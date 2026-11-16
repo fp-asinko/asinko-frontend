@@ -14,7 +14,7 @@ const STAMP_CLASSES: Record<Exclude<ThesisTicketState, 'open'>, string> = {
 
 /** A stamp's look, shared by the state's and the number's (specs/thesis-number TN-02). */
 const STAMP =
-  'inline-flex w-fit items-center gap-1 rounded-md border-2 border-current px-2 py-0.5 text-[0.6875rem] leading-[1.4] font-extrabold tracking-widest uppercase'
+  'inline-flex w-fit items-center gap-1 rounded-md border-2 border-current px-2 py-0.5 type-caption font-extrabold tracking-widest uppercase'
 
 /**
  * A closed thesis's stamp (specs/thesis-identity TI-14, TI-15, Q3), as on a paid ticket: its state,

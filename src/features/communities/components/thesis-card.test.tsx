@@ -70,7 +70,10 @@ describe('ThesisCard (specs/profile-track-record PT-07, PT-08)', () => {
   it('says it is open in a chip beside its deadline, in the ticket (PO, 2026-11-05)', () => {
     renderWithIntl(<ThesisCard thesis={thesis()} />)
     const chip = screen.getByText('Open', { selector: '[data-state]' })
-    expect(chip.closest('dt')).toHaveTextContent(/^Deadline\s*Open$/)
+    // Its own dd after the term, so it reads "Deadline: Open", not as part of the term.
+    const dd = chip.closest('dd')!
+    expect(dd.previousElementSibling).toHaveProperty('tagName', 'DT')
+    expect(dd.previousElementSibling).toHaveTextContent(/^Deadline$/)
   })
 
   it.each([

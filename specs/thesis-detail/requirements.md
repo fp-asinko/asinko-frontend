@@ -28,7 +28,7 @@ Que una tesis se vea donde se publica, igual que un post: en el Home, en su grup
 
 - [x] **TD-01** Las tesis aparecen en los feeds que las mandan: Home (Explorar y Siguiendo), la página de un grupo y la de un activo, en el orden del backend, mezcladas con los posts. El front las pide (`kind=…,THESIS`): hasta ahora pedía solo posts, thoughts y encuestas. La pestaña Posts del perfil sigue sin ellas: las tesis de una persona tienen su pestaña (ajuste de la implementación, 2026-11-03).
 - [x] **TD-02** La cabecera es la de cualquier tarjeta (`specs/community-first`): el grupo con su avatar y Unirse, el autor debajo; en un canal personal, el autor con su foto. A la derecha, **◎ TESIS**, como **POLL** en una encuesta, para distinguirla de un post (Q2, ajustada el 2026-11-03).
-- [x] **TD-03** El cuerpo es el de la tarjeta del perfil (`specs/profile-track-record` PT-07):
+- [x] **TD-03** El cuerpo es el de la tarjeta del perfil (`specs/profile-track-record` PT-07). **Reemplazado por `specs/thesis-ticket` (PO, 2026-11-05):** el cuerpo es el ticket (`ThesisTicket`, TK-03 a TK-09) y el claim va debajo. Lo que pedía antes:
   - el activo (su precio de referencia va en la página, TD-07: en la tarjeta sumaba otra cifra a la línea del objetivo);
   - el claim como título;
   - el estado en su chip;
@@ -41,7 +41,7 @@ Que una tesis se vea donde se publica, igual que un post: en el Home, en su grup
 ### La página de la tesis
 
 - [x] **TD-06** Cada tesis tiene su página, `/{locale}/thesis/{id}` (Q1). Muestra la tarjeta completa con el razonamiento entero en Markdown, igual que el cuerpo de un post. Arriba, el botón Volver del detalle de post (`specs/post-detail-refresh` PD-01).
-- [x] **TD-07** **Ajuste (PO, 2026-11-03): sin datos repetidos.** En la página, arriba va solo el claim; "La apuesta" es el único lugar de los números: la fecha límite dice también cuánto falta, la convicción va con sus barras y "Publicada" se va (la cabecera ya dice cuándo). La línea de estado aparece solo cuando ya no está abierta.
+- [x] **TD-07** **Ajuste (PO, 2026-11-03): sin datos repetidos.** **Reemplazado por `specs/thesis-ticket` Q4 (PO, 2026-11-05):** "La apuesta" (`ThesisBet`) ya no existe; sus números van en el ticket con la variante `detail`, una sola vez. En la página, arriba va solo el claim; "La apuesta" es el único lugar de los números: la fecha límite dice también cuánto falta, la convicción va con sus barras y "Publicada" se va (la cabecera ya dice cuándo). La línea de estado aparece solo cuando ya no está abierta.
       Lo que pedía antes: **Los datos de la apuesta**, en un bloque:
   - el precio de referencia y cuándo se tomó;
   - el objetivo y la dirección, con el % de diferencia;

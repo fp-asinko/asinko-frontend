@@ -119,17 +119,12 @@ export function ThesisTicket({
   )
   return (
     <Box
-      {...(detail ? { 'aria-labelledby': `ticket-${thesis.id}` } : {})}
+      // Named without a heading: on its page the claim (the h1) comes after it.
+      {...(detail ? { 'aria-label': t('title') } : {})}
       // Two stubs perforated between them, as a paper ticket (specs/thesis-identity TI-12): the bet
       // above, its deadline or its result below.
       className="mt-3"
     >
-      {detail && (
-        <h2 id={`ticket-${thesis.id}`} className="sr-only">
-          {t('title')}
-        </h2>
-      )}
-
       <div className="ticket-stub-top rounded-t-xl border border-b-0 bg-surface p-4">
         {/* Three cells of the same weight and the same shape (PO, 2026-11-06: the three matter):
             a label, a value at 24px and a gray line. From sm, side by side with a hairline between;
@@ -336,12 +331,11 @@ function Datum({
   children: ReactNode
 }) {
   return (
-    <div className={cn('min-w-0', wide && 'col-span-2')}>
-      <dt className="flex items-center gap-2 type-section text-muted-foreground">
-        {label}
-        {aside && <span className="normal-case">{aside}</span>}
-      </dt>
-      <dd className="mt-1 type-small font-semibold">{children}</dd>
+    <div className={cn('flex min-w-0 flex-wrap items-center gap-x-2', wide && 'col-span-2')}>
+      <dt className="type-section text-muted-foreground">{label}</dt>
+      {/* Its own dd, not inside the term: read as "Deadline: Open, …", not "Deadline Open". */}
+      {aside && <dd>{aside}</dd>}
+      <dd className="mt-1 w-full type-small font-semibold">{children}</dd>
     </div>
   )
 }
