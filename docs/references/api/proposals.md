@@ -204,6 +204,18 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 
 **Se deja como está:** la duración del link (1 hora, el default; PO, 2026-11-09).
 
+### P-054: Una tesis vencida sin precio de cierre pasa a `EXPIRED`
+
+**Estado:** propuesta (2026-11-16). Sin mock: el front ya la muestra como vencida (`specs/thesis-resolution-vote` RV-01).
+
+**Endpoint:** el worker que resuelve las tesis (`apps/worker/src/resolveThesis.mjs`); se ve en `GET /api/v1/theses/{id}` y en los listados.
+
+**Motivo:** una tesis con `targetPrice` cuyo deadline pasó y que el worker no pudo resolver, porque no hay precio de cierre, sigue en `OPEN` sin límite. Hoy les pasa a los 61 activos con precios viejos. El front la mostraba abierta, con "¿Estás de acuerdo?" y la barra hacia el objetivo. Ahora la presenta como vencida, pero el backend sigue aceptando cancelarla, publicarle actualizaciones y votarla con Sí / No.
+
+**Cambio:** al no poder resolverla en su deadline, el worker la pasa a `EXPIRED`. La próxima corrida reintenta las `OPEN` **o** `EXPIRED` con objetivo, y la resuelve cuando aparezca el precio. Con `EXPIRED`, cancelar, actualizar y Sí / No responden `409` como con cualquier tesis no abierta.
+
+**Relacionado:** la votación de la comunidad (`resolution-vote`) sigue fuera del MVP. Si se retoma, va en P-055 (`specs/thesis-resolution-vote § 3`).
+
 ## Fase 3 del backend: solo visual en el front
 
 Decisión del 2026-10-21: estas propuestas se implementan en el backend en una fase 3. Hasta entonces, el front las muestra con mocks (desarrollo y CI, `API_MOCKS=missing` o `true`): la forma de abajo es la que ya usa, y es lo que proponemos.

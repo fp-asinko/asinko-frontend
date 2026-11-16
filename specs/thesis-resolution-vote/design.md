@@ -1,6 +1,6 @@
 # Votar el resultado de una tesis vencida — Design
 
-> Borrador, pendiente de aprobación (2026-11-16). La parte B depende de Q1.
+> Preguntas decididas (2026-11-16). La parte B está **pospuesta** (Q1 a): queda escrita para cuando se retome.
 
 ## 1. Contrato
 
@@ -25,7 +25,7 @@ Corrección al snapshot, en el mismo PR: la condición del 409 dice "o la thesis
 
 - **P-054 (propuesta):** "Una tesis con `targetPrice` cuyo deadline pasó y que el worker no pudo resolver pasa a `EXPIRED`; el reintento de la próxima corrida la busca en `OPEN` **o** `EXPIRED` con objetivo". Así el backend también rechaza cancelarla, actualizarla y votarla con Sí / No. Con P-054, la derivación del front se vuelve redundante pero no estorba.
 
-## 3. Parte B: la votación (si Q1 es (b) o (c))
+## 3. Parte B: la votación (pospuesta, Q1)
 
 ### Datos
 

@@ -1,15 +1,15 @@
 # Votar el resultado de una tesis vencida — Tasks
 
-Rama: `feature/thesis-resolution-vote`. **Borrador, pendiente de aprobación** (2026-11-16). La parte B solo se hace si Q1 es (b) o (c).
+Rama: `feature/thesis-resolution-vote`. Preguntas decididas el 2026-11-16. **La parte B está pospuesta** (Q1 a).
 
 ## Parte A: vencida sin resultado
 
-- [ ] **T-01 (S)** P-054 en `proposals.md`. Corrección del 409 en `docs/references/api/E11-contenido-finanzas.md`. → RV-03
+- [x] **T-01 (S)** P-054 en `proposals.md` (2026-11-16). Corrección del 409 en `docs/references/api/E11-contenido-finanzas.md`. → RV-03
 - [ ] **T-02 (S)** Los mappers presentan como `'expired'` una tesis `OPEN` con el deadline vencido, con su test (antes, en y después del deadline). → RV-01
 - [ ] **T-03 (S)** Verificar que la tarjeta, el ticket, `ThesisAgree` y el menú ya responden a `'expired'`; sumar el caso a sus tests (`thesis-ticket.test.tsx`, `thesis-agree.test.tsx`, `thesis-menu.test.tsx`). → RV-01, RV-02
 - [ ] **T-04 (S)** Fixture: una tesis `OPEN` con el deadline vencido. e2e: su página dice "Waiting for resolution" y no ofrece Sí / No ni cancelar. → RV-01, RV-02
 
-## Parte B: la votación
+## Parte B: la votación (pospuesta)
 
 - [ ] **T-05 (S)** P-055 en `proposals.md` (con la regla de (b) si se elige). Esquema crudo opcional y mapper a `ResolutionVote`, con su test. → RV-18
 - [ ] **T-06 (M)** Mocks: ruta `PUT` con `401`, `403 OWN_THESIS`, `409` y el camino feliz; `MockExtension` para `missing`; fixture votable; `fixtures.test.ts` en verde. → RV-11, RV-18

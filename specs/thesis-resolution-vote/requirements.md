@@ -1,6 +1,6 @@
 # Votar el resultado de una tesis vencida — Requirements
 
-> Estado: **borrador, pendiente de aprobación** (2026-11-16). **Bloqueado por Q1**: lo que encontramos en el backend cambia el alcance (ver "Lo que hace el backend").
+> Estado: **preguntas decididas** (2026-11-16). **La votación (parte B) queda pospuesta** (Q1 a): el backend la dejó fuera del MVP y hoy no hay tesis que se puedan votar. El alcance de ahora es la parte A, pendiente de que se pida su implementación.
 >
 > Fuente: el tablero del sprint 2 ("Votar la resolución de una tesis vencida. El endpoint ya existe"), `specs/thesis-detail` (dejó fuera "el voto de resolución de la comunidad: otro ticket") y `overview.md § Tesis` (Vencida, Disputada).
 
@@ -32,6 +32,12 @@
 | Q4  | ¿Se ve cómo va la votación antes de que cierre?                                                                                  | **Solo cuántos votos lleva y cuántos hacen falta** ("9 de 15 votos"), no cómo se reparten, para que nadie se deje llevar por la mayoría (el mismo criterio que `thesis-agree` Q3). El reparto se ve al resolverse.                                                                                                                                                                                     |
 | Q5  | ¿Dónde se vota?                                                                                                                  | **Solo en la página de la tesis.** En el feed, la tarjeta de una vencida dice "Votación abierta" y lleva a la página.                                                                                                                                                                                                                                                                                  |
 
+**Decididas el 2026-11-16, todas como se recomienda:**
+
+- **Q1: (a).** La votación se pospone. Se retoma si el backend la suma al MVP o vuelven las tesis sin objetivo.
+- **Q2:** el front muestra "Esperando resolución" y se le propone al backend P-054.
+- **Q3 a Q5** quedan anotadas para cuando se retome la parte B: el autor no vota, antes de cerrar se ve solo el avance ("9 de 15 votos") y se vota solo en la página de la tesis, con "Votación abierta" en el feed. P-055 se escribe en `proposals.md` recién entonces.
+
 ## User stories
 
 - Como lector, quiero saber que una tesis ya venció aunque todavía no tenga resultado, para no leerla como si siguiera abierta.
@@ -46,7 +52,7 @@
 - [ ] **RV-02** En ese estado no se ofrecen "¿Estás de acuerdo?", cancelar ni publicar una actualización. "¿Estás de acuerdo?" pasa a su resultado en solo lectura (`thesis-agree` AG-02).
 - [ ] **RV-03** P-054 en `proposals.md`: el backend marca `EXPIRED` una tesis con objetivo cuyo deadline pasó sin cierre. Con P-054 implementada, RV-01 sigue funcionando sin cambios.
 
-### B. La votación (solo si Q1 es (b) o (c))
+### B. La votación (pospuesta, Q1)
 
 - [ ] **RV-04** En la página de una tesis vencida que se puede votar, debajo del ticket: **"¿Se cumplió?"** con tres opciones, **Sí**, **No** y **No se puede saber** (`DISPUTED`). Una línea explica la regla: "La comunidad decide hasta el {fecha}. Hacen falta 15 votos y el 60 % de acuerdo."
 - [ ] **RV-05** Al elegir, el voto se marca al instante (optimista). Si la action falla, vuelve al estado anterior y lo dice debajo.
