@@ -30,7 +30,7 @@ import {
   type CreateGroupForm as FormValues,
   type CreateGroupInput,
 } from '../../schemas/create-group.schema'
-import { ProfileImages, type ProfileImageKind } from '../edit-profile-images'
+import { changeImageId, ProfileImages, type ProfileImageKind } from '../edit-profile-images'
 // The cropper (react-easy-crop) comes with the form, itself loaded after the page: one more
 // deferred import would cost every route its entry in the manifest (seo.md § Performance).
 import { GroupImageCropper } from './group-image-cropper'
@@ -91,6 +91,13 @@ export function CreateGroupForm() {
     () => () => Object.values(latest.current).forEach((image) => URL.revokeObjectURL(image.url)),
     [],
   )
+
+  // An image that could not be uploaded: the focus on its button, to try again or remove it
+  // (specs/community-create-images CI-04).
+  useEffect(() => {
+    if (state.status !== 'imageError') return
+    document.getElementById(changeImageId(`${ids}-images`, state.kind))?.focus()
+  }, [state, ids])
 
   // Leaving with something written asks first (CG-12): a group has no drafts.
   const busy = state.status === 'creating' || state.status === 'created'
@@ -352,6 +359,11 @@ export function CreateGroupForm() {
             onPick={(kind, file) => setCropping({ kind, file, source: URL.createObjectURL(file) })}
             onRemove={(kind) => setImage(kind, null)}
           />
+          {state.status === 'imageError' && (
+            <p role="alert" className="type-small text-destructive">
+              {t('images.uploadFailed', { kind: state.kind })}
+            </p>
+          )}
         </div>
 
         <Field data-invalid={invalid('rules') || undefined} className="gap-2">

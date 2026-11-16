@@ -7,7 +7,7 @@ import { CreateGroupForm } from './create-group-form'
 
 const deps = vi.hoisted(() => ({
   createGroup: vi.fn(),
-  uploadGroupImage: vi.fn(),
+  uploadNewGroupImage: vi.fn(),
   checkGroupSlug: vi.fn(),
   findSimilarGroups: vi.fn(),
   openGate: vi.fn(),
@@ -15,8 +15,8 @@ const deps = vi.hoisted(() => ({
 }))
 vi.mock('@/components/organisms/toaster/notify', () => ({ notify: deps.notify }))
 vi.mock('../../actions/create-group.action', () => ({ createGroup: deps.createGroup }))
-vi.mock('../../actions/upload-group-image.action', () => ({
-  uploadGroupImage: deps.uploadGroupImage,
+vi.mock('../../actions/upload-new-group-image.action', () => ({
+  uploadNewGroupImage: deps.uploadNewGroupImage,
 }))
 vi.mock('../../actions/check-group-slug.action', () => ({ checkGroupSlug: deps.checkGroupSlug }))
 vi.mock('../../actions/find-similar-groups.action', () => ({
@@ -40,6 +40,16 @@ const name = () => screen.getByRole('textbox', { name: /Name/ })
 const handle = () => screen.getByRole('textbox', { name: /Handle/ })
 const create = () => screen.getByRole('button', { name: 'Create group' })
 
+/** Picks a photo or banner: the mocked cropper hands it back as soon as it opens. */
+async function pickImage(kind: 'avatar' | 'banner') {
+  const label = kind === 'avatar' ? 'Change photo' : 'Change banner'
+  await userEvent.click(screen.getByRole('button', { name: label }))
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Upload image' }))
+  const input = document.querySelector('input[type="file"]') as HTMLInputElement
+  await userEvent.upload(input, new File(['x'], 'i.png', { type: 'image/png' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Apply crop' }))
+}
+
 describe('CreateGroupForm (specs/community-create)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -50,7 +60,7 @@ describe('CreateGroupForm (specs/community-create)', () => {
     deps.checkGroupSlug.mockResolvedValue('free')
     deps.findSimilarGroups.mockResolvedValue([])
     deps.createGroup.mockResolvedValue({ ok: true, data: { id: 'g1', slug: 'dividendos-latam' } })
-    deps.uploadGroupImage.mockResolvedValue({ ok: true, data: { imageUrl: '/i.webp' } })
+    deps.uploadNewGroupImage.mockResolvedValue({ ok: true, data: { imageUrl: '/i.webp' } })
   })
 
   it('numbers its six steps and marks the optional ones (CG-03)', () => {
@@ -99,27 +109,47 @@ describe('CreateGroupForm (specs/community-create)', () => {
     expect(deps.createGroup).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'Dividendos LatAm', slug: 'dividendos-latam' }),
     )
-    expect(deps.uploadGroupImage).not.toHaveBeenCalled()
+    expect(deps.uploadNewGroupImage).not.toHaveBeenCalled()
     // On its page, a toast says it is ready (CG-21).
     expect(deps.notify).toHaveBeenCalledWith({ message: 'Your group is ready', kind: 'success' })
   })
 
-  it('uploads the images once the group exists (CG-09, Q5)', async () => {
+  it('uploads the images first, then creates the group with them (specs/community-create-images CI-01)', async () => {
     renderWithIntl(<CreateGroupForm />)
     await userEvent.type(name(), 'Dividendos LatAm')
-    await userEvent.click(screen.getByRole('button', { name: 'Change banner' }))
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Upload image' }))
-    const input = document.querySelector('input[type="file"]') as HTMLInputElement
-    await userEvent.upload(input, new File(['x'], 'b.png', { type: 'image/png' }))
-    await userEvent.click(await screen.findByRole('button', { name: 'Apply crop' }))
+    await pickImage('banner')
+    await userEvent.click(create())
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/hub/dividendos-latam'))
+    const sent = deps.uploadNewGroupImage.mock.calls[0]?.[0] as FormData
+    expect([...sent.keys()]).toEqual(['file'])
+    expect(deps.uploadNewGroupImage.mock.invocationCallOrder[0]).toBeLessThan(
+      deps.createGroup.mock.invocationCallOrder[0]!,
+    )
+    expect(deps.createGroup).toHaveBeenCalledWith(
+      expect.objectContaining({ slug: 'dividendos-latam', bannerUrl: '/i.webp' }),
+    )
+    expect(deps.notify).toHaveBeenCalledWith({ message: 'Your group is ready', kind: 'success' })
+  })
+
+  it('does not upload an image again when it retries after a refusal (CI-05)', async () => {
+    deps.createGroup.mockResolvedValueOnce({
+      ok: false,
+      error: 'createGroup.errors.slugTaken',
+      fieldErrors: { slug: ['createGroup.errors.slugTaken'] },
+    })
+    renderWithIntl(<CreateGroupForm />)
+    await userEvent.type(name(), 'Dividendos LatAm')
+    await pickImage('avatar')
+    await userEvent.click(create())
+    expect(await screen.findByText('Already taken')).toBeInTheDocument()
+    await userEvent.clear(handle())
+    await userEvent.type(handle(), 'dividendos-latam-2')
     await userEvent.click(create())
     await waitFor(() => expect(router.push).toHaveBeenCalled())
-    const sent = deps.uploadGroupImage.mock.calls[0]?.[0] as FormData
-    expect(Object.fromEntries([...sent.entries()].filter(([key]) => key !== 'file'))).toEqual({
-      communityId: 'g1',
-      slug: 'dividendos-latam',
-      kind: 'banner',
-    })
+    expect(deps.uploadNewGroupImage).toHaveBeenCalledTimes(1)
+    expect(deps.createGroup).toHaveBeenLastCalledWith(
+      expect.objectContaining({ slug: 'dividendos-latam-2', avatarUrl: '/i.webp' }),
+    )
   })
 
   it('marks a taken handle and puts the focus there (CG-11)', async () => {
@@ -149,21 +179,42 @@ describe('CreateGroupForm (specs/community-create)', () => {
     expect(name()).toHaveValue('Dividendos LatAm')
   })
 
-  it('goes to the group already made even if an image failed, and says which (CG-11)', async () => {
-    deps.uploadGroupImage.mockResolvedValue({ ok: false, error: 'createGroup.errors.imageUpload' })
+  it('does not create the group if an image fails, and says which next to it (CI-04)', async () => {
+    deps.uploadNewGroupImage.mockResolvedValue({
+      ok: false,
+      error: 'createGroup.errors.imageUpload',
+    })
     renderWithIntl(<CreateGroupForm />)
     await userEvent.type(name(), 'Dividendos LatAm')
-    await userEvent.click(screen.getByRole('button', { name: 'Change photo' }))
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Upload image' }))
-    const input = document.querySelector('input[type="file"]') as HTMLInputElement
-    await userEvent.upload(input, new File(['x'], 'a.png', { type: 'image/png' }))
-    await userEvent.click(await screen.findByRole('button', { name: 'Apply crop' }))
+    await pickImage('avatar')
+    await userEvent.click(create())
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "The photo couldn't be uploaded, so the group wasn't created.",
+    )
+    // In step 4, with the images it is about.
+    expect(screen.getByRole('alert').closest('[role="group"]')).toHaveAttribute(
+      'aria-labelledby',
+      expect.stringMatching(/-images-title$/),
+    )
+    expect(screen.getByRole('button', { name: 'Change photo' })).toHaveFocus()
+    expect(deps.createGroup).not.toHaveBeenCalled()
+    expect(router.push).not.toHaveBeenCalled()
+    expect(name()).toHaveValue('Dividendos LatAm')
+
+    // Tried again, it goes through.
+    deps.uploadNewGroupImage.mockResolvedValue({ ok: true, data: { imageUrl: '/i.webp' } })
     await userEvent.click(create())
     await waitFor(() => expect(router.push).toHaveBeenCalledWith('/hub/dividendos-latam'))
-    expect(deps.notify).toHaveBeenCalledWith({
-      message: 'The group was created, but its photo could not be saved.',
-      kind: 'error',
-    })
+  })
+
+  it('opens the account window if the session ended before uploading (CI-06)', async () => {
+    deps.uploadNewGroupImage.mockResolvedValue({ ok: false, error: 'api.errors.UNAUTHENTICATED' })
+    renderWithIntl(<CreateGroupForm />)
+    await userEvent.type(name(), 'Dividendos LatAm')
+    await pickImage('banner')
+    await userEvent.click(create())
+    await waitFor(() => expect(deps.openGate).toHaveBeenCalledWith('login'))
+    expect(deps.createGroup).not.toHaveBeenCalled()
   })
 
   it('asks before leaving with something written (CG-12)', async () => {

@@ -1566,7 +1566,7 @@
     "images": {
       "cropPhoto": "Crop the photo",
       "cropBanner": "Crop the banner",
-      "failed": "The group was created, but its {kind, select, avatar {photo} other {banner}} could not be saved."
+      "uploadFailed": "The {kind, select, avatar {photo} other {banner}} couldn't be uploaded, so the group wasn't created. Try again, or remove it to create the group without it."
     },
     "errors": {
       "nameLength": "The name needs 3 to 50 characters.",

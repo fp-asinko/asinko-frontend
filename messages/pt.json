@@ -1566,7 +1566,7 @@
     "images": {
       "cropPhoto": "Recorte a foto",
       "cropBanner": "Recorte o banner",
-      "failed": "O grupo foi criado, mas não foi possível salvar {kind, select, avatar {a foto} other {o banner}}."
+      "uploadFailed": "Não foi possível enviar {kind, select, avatar {a foto} other {o banner}}, então o grupo não foi criado. Tente de novo ou remova a imagem para criar o grupo sem ela."
     },
     "errors": {
       "nameLength": "O nome precisa ter de 3 a 50 caracteres.",
