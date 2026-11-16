@@ -49,6 +49,26 @@ describe('createGroup (specs/community-create CG-09, CG-10)', () => {
     expect(deps.revalidatePath).toHaveBeenCalledWith('/', 'layout')
   })
 
+  it('sends the photo and banner already uploaded (specs/community-create-images CI-01)', async () => {
+    await createGroup({
+      ...input,
+      avatarUrl: 'https://cdn/a.webp',
+      bannerUrl: 'https://cdn/b.webp',
+    })
+    expect(deps.createGroupAs).toHaveBeenCalledWith(
+      ME,
+      expect.objectContaining({ avatarUrl: 'https://cdn/a.webp', bannerUrl: 'https://cdn/b.webp' }),
+    )
+  })
+
+  it('refuses an image URL that is empty or too long', async () => {
+    expect(await createGroup({ ...input, avatarUrl: '' })).toMatchObject({ ok: false })
+    expect(await createGroup({ ...input, bannerUrl: 'x'.repeat(2049) })).toMatchObject({
+      ok: false,
+    })
+    expect(deps.createGroupAs).not.toHaveBeenCalled()
+  })
+
   it('sends what was written in every field, the description too', async () => {
     await createGroup({
       ...input,

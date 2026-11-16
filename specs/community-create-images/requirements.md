@@ -43,7 +43,7 @@ Además, el front sigue tratando esa ruta como una propuesta (P-029, `implemente
 ### La ruta del backend
 
 - [ ] **CI-07** `POST /uploads/community-image` pasa a ser contrato implementado (`implemented: true`): con `missing` va al backend. El mock acepta el pedido sin `communityId`, como el backend.
-- [ ] **CI-08** Editar un grupo (`community-edit`) y el widget de Imágenes (`community-widgets`) siguen funcionando, sin mandar `communityId`.
+- [ ] **CI-08** Editar un grupo (`community-edit`) y el widget de Imágenes (`community-widgets`) siguen funcionando sin cambios: su `communityId` el backend lo ignora, y el mock lo usa para el control de moderador del widget.
 
 ### Calidad
 

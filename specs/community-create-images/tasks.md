@@ -6,7 +6,7 @@
   - El registro del mock como contrato implementado; `signCommunityImageUpload` sin `communityId`; `uploadSignedImage` deja de mandarlo.
   - `E02-comunidades.md` y `proposals.md` (P-029, P-048).
   - Tests: `fixtures.test.ts` (el ejemplo nuevo), `widgets` (el mock con y sin grupo), `upload-group-image.action.test.ts`.
-- [ ] **T2 — Las actions (S).** → CI-01, CI-04, CI-06
+- [x] **T2 — Las actions (S).** → CI-01, CI-04, CI-06
   - `upload-new-group-image.action.ts` y `avatarUrl` / `bannerUrl` en `createGroupSchema` y `createGroupAs`.
   - Tests: `upload-new-group-image.action.test.ts` (sesión, tipo, tamaño, fallo), `create-group.schema.test.ts` (URLs inválidas), `create-group.action.test.ts` (las manda en el body).
   - Depende de: T1.

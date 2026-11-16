@@ -30,12 +30,12 @@ submit(values, images)
 
 ### `create-group.action.ts`
 
-- `createGroupSchema` suma `avatarUrl` y `bannerUrl` opcionales: `z.url()` con `https:`. El backend decide si son suyas (`resolveProfileImage` rechaza las que no subió esa persona).
+- `createGroupRequestSchema` (el del formulario más `avatarUrl` y `bannerUrl` opcionales, de 1 a 2048 caracteres, como la imagen de un post): el backend decide si son suyas (`resolveProfileImage` rechaza las que no subió esa persona). El formulario sigue con `createGroupSchema`.
 - `createGroupAs` los manda en el body tal cual.
 
-### `upload-group-image.action.ts` (editar)
+### `upload-group-image.action.ts` (editar) y `upload-widget-image.action.ts`
 
-- Sigue igual (sube y guarda con `PATCH`), pero `uploadSignedImage` ya no manda `communityId` (CI-08). El input conserva `communityId` para no cambiar su contrato con `edit-group-dialog`; si queda sin uso, se borra en la misma tarea.
+- Sin cambios (CI-08): siguen mandando el `communityId`, que el backend ignora y el mock usa para el control de moderador del widget.
 
 ## 3. Estado en el hook (`use-create-group.ts`)
 

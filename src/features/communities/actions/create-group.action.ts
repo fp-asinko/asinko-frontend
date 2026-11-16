@@ -5,7 +5,7 @@ import { z } from 'zod'
 import type { ActionResult } from '@/lib/result'
 import { getViewer } from '@/lib/session'
 import { createGroupAs, type CreatedGroup } from '../lib/create-group'
-import { createGroupSchema } from '../schemas/create-group.schema'
+import { createGroupRequestSchema } from '../schemas/create-group.schema'
 
 /** Backend codes about the handle (specs/community-create design § 6), with their message. */
 const SLUG_ERRORS: Record<string, string> = {
@@ -16,13 +16,14 @@ const SLUG_ERRORS: Record<string, string> = {
 /**
  * Creates a group (specs/community-create CG-09, CG-10). A public endpoint: validates with the
  * form's schema, checks the session itself and takes the userId from it. A taken or refused handle
- * comes back as the handle's error. Refreshes the layout so the left column lists the new group.
+ * comes back as the handle's error. Its photo and banner, already uploaded, go in the same request
+ * (specs/community-create-images CI-01). Refreshes the layout so the left column lists the new group.
  */
 export async function createGroup(raw: unknown): Promise<ActionResult<CreatedGroup>> {
   const viewer = await getViewer()
   if (!viewer) return { ok: false, error: 'api.errors.UNAUTHENTICATED' }
 
-  const parsed = createGroupSchema.safeParse(raw)
+  const parsed = createGroupRequestSchema.safeParse(raw)
   if (!parsed.success) {
     return {
       ok: false,

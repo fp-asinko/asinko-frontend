@@ -57,6 +57,20 @@ export const createGroupSchema = z.object({
 export type CreateGroupForm = z.input<typeof createGroupSchema>
 export type CreateGroupInput = z.output<typeof createGroupSchema>
 
+/** An image uploaded with POST /uploads/community-image: the backend decides if it is the viewer's. */
+const uploadedImageSchema = z.string().min(1).max(2048)
+
+/**
+ * What the Server Action takes: the form, plus the photo and banner already uploaded
+ * (specs/community-create-images CI-01).
+ */
+export const createGroupRequestSchema = createGroupSchema.extend({
+  avatarUrl: uploadedImageSchema.optional(),
+  bannerUrl: uploadedImageSchema.optional(),
+})
+
+export type CreateGroupRequest = z.output<typeof createGroupRequestSchema>
+
 /**
  * A group's fields as "Edit group" has them (specs/community-edit § 2): the same rules, without
  * the handle (Q2). The form keeps empty texts as "".
