@@ -41,6 +41,8 @@
 Solo produce `type: USER_PUBLIC`.
 
 **Request body:** `userId` (uuid, quien crea — debe coincidir con la sesión), `slug`, `name`, `description?`, `avatarUrl?`, `bannerUrl?`, `mainUrl?`, `rules?`
+
+`avatarUrl?` · `bannerUrl?`: **solo** una imagen subida con `POST /uploads/community-image` por la misma persona. El backend la re-codifica sin metadatos y la achica, como la foto del perfil: la URL guardada es la de la respuesta (`4a07959`, 2026-10-22).
 **Errores:** `403 USER_MISMATCH` · `409 SLUG_TAKEN` (incluye un `slug` reservado por otra comunidad dentro de su ventana de 1 año) · `422` si `slug` no matchea el formato permitido (minúsculas, guiones, sin espacios)
 
 ### `PATCH /api/v1/communities/{slug}`
@@ -55,6 +57,9 @@ Solo produce `type: USER_PUBLIC`.
 - `SYSTEM_ASSET` / `SYSTEM_GEO` / `SYSTEM_CATEGORY`: no editable — `422` si se intenta.
 
 **Errores (además de los de arriba):** `403 USER_MISMATCH` · `409 SLUG_TAKEN` · `429 SLUG_CHANGE_TOO_SOON` con `retryAfter` — estos dos últimos solo si se mandó `slug`.
+
+### `POST /api/v1/uploads/community-image` — Subir la foto o el banner de un grupo
+**Auth:** requerida (2026-10-22). El mismo flujo que `POST /uploads/avatar` (E01): `{ userId, contentType, size }` → `201 { uploadUrl, imageUrl, path }`, sin el grupo: sirve antes de crearlo. El `imageUrl` se manda como `avatarUrl` o `bannerUrl` en `POST /communities` o `PATCH /communities/{slug}`. Un `communityId` en el body se ignora.
 
 ---
 

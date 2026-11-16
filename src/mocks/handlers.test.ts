@@ -221,10 +221,10 @@ describe('mock handlers behave like the contract', () => {
         '/api/v1/users/:userId',
         // P-040 (specs/thesis-form-steps): the assets with the most theses.
         '/api/v1/theses/top-assets',
-        // P-028 and P-029 (specs/community-widgets): a group's widgets and their images.
+        // P-028 (specs/community-widgets): a group's widgets. Their images' upload is the
+        // backend's (specs/community-create-images CI-07).
         '/api/v1/communities/:slug/widgets',
         '/api/v1/communities/:slug/widgets',
-        '/api/v1/uploads/community-image',
         // P-030 (specs/profile-achievements): a person's trophy case.
         '/api/v1/users/:userId/achievements',
         // P-035 (specs/auth): whether a username is free.

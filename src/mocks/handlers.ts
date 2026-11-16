@@ -471,23 +471,19 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     },
     handler: ({ params, body }) => saveWidgets(params.slug ?? '', body),
   },
-  // P-029 (proposal): where to put a widget's image.
+  // A group's image (the backend's since 2026-10-22, specs/community-create-images CI-07): before
+  // the group exists, or a widget's with its communityId (P-029).
   {
     method: 'POST',
     path: '/api/v1/uploads/community-image',
-    kind: 'proposal',
-    implemented: false,
+    kind: 'contract',
+    implemented: true,
     schema: communityImageUploadSchema,
     example: {
       ...noRequest,
-      body: {
-        userId: DEMO_USER.id,
-        communityId: COMMUNITIES.find((each) => each.slug === 'trading-on-chain')!.id,
-        contentType: 'image/webp',
-        size: 120_000,
-      },
+      body: { userId: DEMO_USER.id, contentType: 'image/webp', size: 120_000 },
     },
-    handler: ({ body }) => signCommunityImageUpload(body),
+    handler: ({ body, accessToken }) => signCommunityImageUpload(body, mockCaller(accessToken)),
   },
   // P-027 (backend, 2026-10-20): where a person published lately (specs/profile-aside).
   {

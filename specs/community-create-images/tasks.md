@@ -1,8 +1,8 @@
 # Imágenes en el alta de un grupo — Tasks
 
-> Basado en `requirements.md` y `design.md` (borrador, 2026-11-16). Rama `feature/community-create-images`, desde `develop`. Cada tarea lleva sus tests.
+> Basado en `requirements.md` y `design.md` (aprobado el 2026-11-16). Rama `feature/community-create-images`, desde `develop`. Cada tarea lleva sus tests.
 
-- [ ] **T1 — La ruta del backend (S).** → CI-07, CI-08
+- [x] **T1 — La ruta del backend (S).** → CI-07, CI-08
   - El registro del mock como contrato implementado; `signCommunityImageUpload` sin `communityId`; `uploadSignedImage` deja de mandarlo.
   - `E02-comunidades.md` y `proposals.md` (P-029, P-048).
   - Tests: `fixtures.test.ts` (el ejemplo nuevo), `widgets` (el mock con y sin grupo), `upload-group-image.action.test.ts`.

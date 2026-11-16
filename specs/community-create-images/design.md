@@ -1,6 +1,6 @@
 # Imágenes en el alta de un grupo — Design
 
-> Para `requirements.md` (borrador, 2026-11-16). Cambia poco: el orden de `use-create-group.ts`, una action de subida sin `PATCH` y el registro del mock.
+> Para `requirements.md` (aprobado el 2026-11-16). Cambia poco: el orden de `use-create-group.ts`, una action de subida sin `PATCH` y el registro del mock.
 
 ## 1. Flujo nuevo (CI-01 a CI-06)
 

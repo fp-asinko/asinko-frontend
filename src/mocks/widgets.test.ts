@@ -124,6 +124,21 @@ describe('widgets mock (P-028, specs/community-widgets)', () => {
     })
   })
 
+  it('signs a new group’s image for the session’s user, without a group (CI-07)', () => {
+    const body = { userId: me, contentType: 'image/webp', size: 1000 }
+    expect(signCommunityImageUpload(body, me)).toMatchObject({
+      status: 200,
+      body: { path: `${me}/community.webp` },
+    })
+    expect(signCommunityImageUpload(body, 'someone-else')).toMatchObject({ status: 403 })
+    expect(signCommunityImageUpload({ ...body, contentType: 'image/svg+xml' }, me)).toMatchObject({
+      status: 422,
+    })
+    expect(signCommunityImageUpload({ ...body, size: 6 * 1024 * 1024 }, me)).toMatchObject({
+      status: 422,
+    })
+  })
+
   it('signs a widget image only for a moderator of that community (P-029)', () => {
     const body = { userId: me, contentType: 'image/webp', size: 1000 }
     expect(

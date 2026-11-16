@@ -445,7 +445,7 @@ Su orden entre las tesis publicadas del autor, desde 1, canceladas incluidas: no
 
 El slug más corto que hoy acepta el backend (1 a 50) seguiría valiendo para los grupos que ya existen.
 
-**~~Pregunta~~ (respondida en el código, 2026-11-12):** sí. En `dev` (`4a07959`, 22/10, desplegado), `POST /uploads/community-image` pide solo `{ userId, contentType, size }`, sin el grupo, y `POST /communities` acepta `avatarUrl` y `bannerUrl` subidos así (los limpia de metadatos y los achica, como la foto del perfil). El front todavía crea el grupo sin imágenes y las guarda después con `PATCH /communities/{slug}`. Puede pasar a mandarlas en el alta, con un spec chico. Queda pendiente la parte de los límites.
+**~~Pregunta~~ (respondida en el código, 2026-11-12):** sí. En `dev` (`4a07959`, 22/10, desplegado), `POST /uploads/community-image` pide solo `{ userId, contentType, size }`, sin el grupo, y `POST /communities` acepta `avatarUrl` y `bannerUrl` subidos así (los limpia de metadatos y los achica, como la foto del perfil). Desde `specs/community-create-images` (2026-11-16), el front sube las imágenes primero y las manda en el alta. Queda pendiente la parte de los límites.
 
 ### P-049: `POST /communities` guarda la descripción
 
@@ -637,7 +637,7 @@ Decisión del 2026-10-21: estas propuestas se implementan en el backend en una f
 
 ### P-029: Imágenes de un grupo
 
-**Estado:** propuesta (2026-10-19), mockeada. **Fase 3 del backend** (2026-10-21). **Backend, 2026-10-22 (`dev`, handoff del 22/10):** existe `POST /uploads/community-image`, pero para el avatar y el banner de una comunidad: `{ userId, contentType, size }`, igual que `POST /uploads/avatar`, sin `communityId` ni control de moderador; la imagen se limpia y se achica recién al guardarla con `POST /communities` o `PATCH /communities/{slug}`. Para los widgets falta que el guardado de P-028 haga lo mismo con sus imágenes: el mock sigue encendido hasta que existan los widgets (revisado contra `dev` en `9924924`, 2026-10-29).
+**Estado:** propuesta (2026-10-19), mockeada. **Fase 3 del backend** (2026-10-21). **Backend, 2026-10-22 (`dev`, handoff del 22/10):** existe `POST /uploads/community-image`, pero para el avatar y el banner de una comunidad: `{ userId, contentType, size }`, igual que `POST /uploads/avatar`, sin `communityId` ni control de moderador; la imagen se limpia y se achica recién al guardarla con `POST /communities` o `PATCH /communities/{slug}`. Para los widgets falta que el guardado de P-028 haga lo mismo con sus imágenes: la subida es la del backend desde `specs/community-create-images` (2026-11-16, ya no se mockea); el widget sigue mandando su `communityId`, que el backend ignora, y el guardado de sus imágenes espera a P-028.
 
 **Endpoint:** `POST /api/v1/uploads/community-image` `{ userId, communityId, contentType, size }` → `{ uploadUrl, imageUrl, path }`.
 

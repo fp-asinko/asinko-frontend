@@ -342,9 +342,18 @@ export function saveWidgets(slug: string, body: unknown): MockResponse {
 const TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
 const MAX_BYTES = 5 * 1024 * 1024
 
-/** POST /uploads/community-image (P-029): a moderator of that community, as a post image. */
-export function signCommunityImageUpload(body: unknown): MockResponse {
+/**
+ * POST /uploads/community-image. The backend's (2026-10-22): `{ userId, contentType, size }`, the
+ * session's user, before the group exists (specs/community-create-images CI-07). With the group's
+ * `communityId` (P-029, a widget's image), only a moderator of that community: the backend ignores
+ * it, the mock keeps the check for the widgets it serves.
+ */
+export function signCommunityImageUpload(
+  body: unknown,
+  caller: string = DEMO_USER.id,
+): MockResponse {
   const input = (body ?? {}) as Record<string, unknown>
+  if (input.communityId === undefined) return signNewGroupImage(input, caller)
   const id = typeof input.communityId === 'string' ? input.communityId : ''
   const community = communityById(id)
   // A group of the real backend: any session's user, as saving its widgets (writer).
@@ -361,7 +370,22 @@ export function signCommunityImageUpload(body: unknown): MockResponse {
   if (typeof input.size !== 'number' || input.size <= 0 || input.size > MAX_BYTES) {
     return error(422, 'VALIDATION_ERROR')
   }
-  const path = `${id}/mock.webp`
+  return signed(`${id}/mock.webp`)
+}
+
+/** A new group's photo or banner (CI-07): the session's own, a valid type and size. */
+function signNewGroupImage(input: Record<string, unknown>, caller: string): MockResponse {
+  if (input.userId !== caller) return error(403, 'USER_MISMATCH')
+  if (typeof input.contentType !== 'string' || !TYPES.has(input.contentType)) {
+    return error(422, 'VALIDATION_ERROR')
+  }
+  if (typeof input.size !== 'number' || input.size <= 0 || input.size > MAX_BYTES) {
+    return error(422, 'VALIDATION_ERROR')
+  }
+  return signed(`${caller}/community.webp`)
+}
+
+function signed(path: string): MockResponse {
   return {
     status: 200,
     body: {

@@ -1,6 +1,6 @@
 # Imágenes en el alta de un grupo — Requirements
 
-> Estado: **borrador** (2026-11-16), para aprobar por el PO. Sigue a `specs/community-create` (MVP-204) y cierra la parte de imágenes de P-048.
+> Estado: **aprobado** por el PO el 2026-11-16 ("dale"), con Q1 a Q3 como se recomendaban. Sigue a `specs/community-create` (MVP-204) y cierra la parte de imágenes de P-048.
 
 ## Por qué
 
