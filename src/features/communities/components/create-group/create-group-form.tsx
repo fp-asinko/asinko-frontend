@@ -335,9 +335,9 @@ export function CreateGroupForm() {
           />
         </Field>
 
-        <div className="flex flex-col gap-2">
+        <div role="group" aria-labelledby={`${ids}-images-title`} className="flex flex-col gap-2">
           {/* The images' own names are their camera buttons; the step titles the group. */}
-          <p className="type-ui font-medium">
+          <p id={`${ids}-images-title`} className="type-ui font-medium">
             {title(4, done.images, t('fields.images.label'), true)}
           </p>
           {/* Up to 512px: the banner as tall as the group's header, not the whole form (CG-16). */}
@@ -419,6 +419,10 @@ export function CreateGroupForm() {
           >
             {busy ? t('creating') : t('submit')}
           </button>
+          {/* The label changes inside the focused button: said aloud too (WCAG 4.1.3). */}
+          <span role="status" className="sr-only">
+            {busy ? t('creating') : ''}
+          </span>
         </div>
       </form>
 

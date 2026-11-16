@@ -57,12 +57,13 @@
   - Imágenes hasta 512 px, `#` sin nombre, placeholders de ejemplo, la dirección y las alternativas del handle, la barra fija en el celular (`ACTIONS_BAR` sube a `components/molecules/field-styles.ts`), el toast al crear (`sonner`, `components/organisms/toaster`), los grupos parecidos (`find-similar-groups.action.ts`) y los tips en la columna derecha.
   - Tests: `create-group-form.test.tsx`, `group-preview.test.tsx`, `slugify.test.ts`, `use-similar-groups.test.ts`, `find-similar-groups.action.test.ts`, `similar-groups.test.ts`, `notify.test.tsx`; e2e: `community-create.spec.ts`, `toasts.spec.ts`.
 
-- [ ] **T11 — Cierre (S).**
+- [x] **T11 — Cierre (S).**
   - Pasar `ui-reviewer`.
   - Actualizar `libraries.md` si hiciera falta (no se esperan dependencias nuevas).
   - Medir el JS de la ruta y anotarlo en `seo.md`.
   - `pnpm lint`, `typecheck`, `test:coverage` y `test:e2e` en verde.
   - Depende de: T10.
+  - **2026-11-16:** `ui-reviewer` sin bloqueantes. El paso de imágenes es un `group` con su título y "Creating…" se anuncia (`role="status"`). Se dejan como están: el botón de 36 px desde `md`, igual que en crear post, y el handle de la vista previa en 17 px y 800 con clases sueltas, como permite § Tipografía cuando el peso no es el de `type-post-title`. Sin dependencias nuevas. `/en/create-group`, 225,0 KB. Suite completa en verde (2370 unitarios, 817 e2e).
 
 ## Criterios → tests
 
