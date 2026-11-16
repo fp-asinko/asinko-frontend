@@ -40,7 +40,8 @@ submit(values, images)
 ## 3. Estado en el hook (`use-create-group.ts`)
 
 - `uploaded: Partial<Record<'avatar' | 'banner', { blob: Blob; url: string }>>` en un `useRef`. Se reusa la URL si el `Blob` es el mismo objeto (`===`); el recorte crea un `Blob` nuevo cada vez, así que cambiar la imagen la vuelve a subir.
-- `CreateGroupState` suma `{ status: 'imageError'; kind: 'avatar' | 'banner'; error: string }`. El formulario lo muestra en el paso 4 con `role="alert"` y mueve el foco al botón de esa imagen.
+- `CreateGroupState` suma `{ status: 'imageError'; kind: 'avatar' | 'banner' }`. El formulario lo muestra en el paso 4 con `role="alert"` y mueve el foco al botón de esa imagen. Un solo mensaje para todo fallo (ajuste de la implementación, 2026-11-16): la imagen llega recortada y preparada en el navegador, así que un rechazo por tipo o tamaño no es un caso real. Quitar o cambiar esa imagen borra el error (`clearImageError`).
+- Queda para después: asociar el aviso al botón de la imagen con `aria-describedby` (pide una prop nueva en `ProfileImages`, compartida con editar). Hoy se anuncia una vez, con `role="alert"`.
 - Se quita el `notify` de `images.failed` y su clave en los tres idiomas.
 
 ## 4. Mocks y contrato (CI-07)

@@ -18,6 +18,7 @@
   - `community-create.spec.ts`: crear con foto y banner y verlos en la página; una imagen que falla no crea el grupo.
   - `performance.spec.ts`, `ui-reviewer`, y la prueba contra `dev` con `missing`.
   - Depende de: T3.
+  - **2026-11-16:** los e2e nuevos en verde en mobile y desktop (con `toasts.spec.ts`, que ahora usa el aviso de listo), `/en/create-group` sigue en 225,0 KB y el `ui-reviewer` sin bloqueantes: quitar o cambiar la imagen que falló borra su error. Suite completa en verde (2381 unitarios). **Falta CI-09**, la prueba contra `dev`: crea un grupo real que el backend no deja borrar.
 
 ## Criterios → tests
 

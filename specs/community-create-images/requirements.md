@@ -30,25 +30,25 @@ Además, el front sigue tratando esa ruta como una propuesta (P-029, `implemente
 
 ### Crear con imágenes
 
-- [ ] **CI-01** Al tocar "Create group", primero se sube cada imagen elegida (la foto, después el banner) y después se crea el grupo con `avatarUrl` y `bannerUrl` en el mismo `POST /communities`. Sin imágenes, un solo pedido, como hoy.
-- [ ] **CI-02** Al crear, la página del grupo ya tiene su foto y su banner, y el aviso es "Your group is ready" (CG-21). El aviso de "la foto no se pudo guardar" (`createGroup.images.failed`) se va.
-- [ ] **CI-03** Mientras sube y crea, el botón dice "Creating…" y no se puede enviar dos veces (CG-09).
+- [x] **CI-01** Al tocar "Create group", primero se sube cada imagen elegida (la foto, después el banner) y después se crea el grupo con `avatarUrl` y `bannerUrl` en el mismo `POST /communities`. Sin imágenes, un solo pedido, como hoy.
+- [x] **CI-02** Al crear, la página del grupo ya tiene su foto y su banner, y el aviso es "Your group is ready" (CG-21). El aviso de "la foto no se pudo guardar" (`createGroup.images.failed`) se va.
+- [x] **CI-03** Mientras sube y crea, el botón dice "Creating…" y no se puede enviar dos veces (CG-09).
 
 ### Errores (Q1, Q2)
 
-- [ ] **CI-04** Una imagen que no se puede subir (tipo, tamaño o un fallo) frena el alta: el grupo no se crea, el error se ve en el paso de imágenes con la imagen todavía elegida, y el foco va ahí. Se puede reintentar o quitarla.
-- [ ] **CI-05** Si el alta falla después de subir (`409 SLUG_TAKEN`, `422`, un fallo inesperado), los errores son los de CG-11 y las imágenes no se vuelven a subir al reintentar, mientras no se cambien.
-- [ ] **CI-06** Sin sesión, la ventana de cuenta (CG-11), antes de subir nada.
+- [x] **CI-04** Una imagen que no se puede subir (tipo, tamaño o un fallo) frena el alta: el grupo no se crea, el error se ve en el paso de imágenes con la imagen todavía elegida, y el foco va ahí. Se puede reintentar o quitarla.
+- [x] **CI-05** Si el alta falla después de subir (`409 SLUG_TAKEN`, `422`, un fallo inesperado), los errores son los de CG-11 y las imágenes no se vuelven a subir al reintentar, mientras no se cambien.
+- [x] **CI-06** Sin sesión, la ventana de cuenta (CG-11), antes de subir nada.
 
 ### La ruta del backend
 
-- [ ] **CI-07** `POST /uploads/community-image` pasa a ser contrato implementado (`implemented: true`): con `missing` va al backend. El mock acepta el pedido sin `communityId`, como el backend.
-- [ ] **CI-08** Editar un grupo (`community-edit`) y el widget de Imágenes (`community-widgets`) siguen funcionando sin cambios: su `communityId` el backend lo ignora, y el mock lo usa para el control de moderador del widget.
+- [x] **CI-07** `POST /uploads/community-image` pasa a ser contrato implementado (`implemented: true`): con `missing` va al backend. El mock acepta el pedido sin `communityId`, como el backend.
+- [x] **CI-08** Editar un grupo (`community-edit`) y el widget de Imágenes (`community-widgets`) siguen funcionando sin cambios: su `communityId` el backend lo ignora, y el mock lo usa para el control de moderador del widget.
 
 ### Calidad
 
 - [ ] **CI-09** Probado contra `dev` con `API_MOCKS=missing`: un grupo creado con foto y banner los muestra en su página. El grupo de prueba se borra o se anota.
-- [ ] **CI-10** El presupuesto de JS de `/en/create-group` no sube más de 0,5 KB.
+- [x] **CI-10** El presupuesto de JS de `/en/create-group` no sube más de 0,5 KB.
 
 ## Fuera de alcance
 

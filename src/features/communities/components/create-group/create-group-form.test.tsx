@@ -201,7 +201,13 @@ describe('CreateGroupForm (specs/community-create)', () => {
     expect(router.push).not.toHaveBeenCalled()
     expect(name()).toHaveValue('Dividendos LatAm')
 
-    // Tried again, it goes through.
+    // Removed, its error goes with it.
+    await userEvent.click(screen.getByRole('button', { name: 'Change photo' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Remove' }))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+    // Picked again and tried again, it goes through.
+    await pickImage('avatar')
     deps.uploadNewGroupImage.mockResolvedValue({ ok: true, data: { imageUrl: '/i.webp' } })
     await userEvent.click(create())
     await waitFor(() => expect(router.push).toHaveBeenCalledWith('/hub/dividendos-latam'))

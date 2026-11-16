@@ -100,5 +100,12 @@ export function useCreateGroup(form: UseFormReturn<CreateGroupForm, unknown, Cre
     router.push(`/hub/${result.data.slug}`)
   }
 
-  return { state, submit }
+  /** The image that failed was removed or changed: its error no longer holds (CI-04). */
+  function clearImageError(kind: ProfileImageKind) {
+    setState((current) =>
+      current.status === 'imageError' && current.kind === kind ? { status: 'idle' } : current,
+    )
+  }
+
+  return { state, submit, clearImageError }
 }

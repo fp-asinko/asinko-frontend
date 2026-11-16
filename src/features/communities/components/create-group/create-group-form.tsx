@@ -65,7 +65,7 @@ export function CreateGroupForm() {
   })
   const { available } = useSlugAvailability(form)
   const similar = useSimilarGroups(name)
-  const { state, submit } = useCreateGroup(form)
+  const { state, submit, clearImageError } = useCreateGroup(form)
   // The handle follows the name until it is edited; emptied, it follows again (CG-05).
   const [slugTouched, setSlugTouched] = useState(false)
   const [images, setImages] = useState<Partial<Record<ProfileImageKind, Image>>>({})
@@ -148,6 +148,7 @@ export function CreateGroupForm() {
   const ready = name.trim().length > 0 && slug.length > 0 && !busy
 
   function setImage(kind: ProfileImageKind, blob: Blob | null) {
+    clearImageError(kind)
     setImages((current) => {
       const previous = current[kind]
       if (previous) URL.revokeObjectURL(previous.url)
