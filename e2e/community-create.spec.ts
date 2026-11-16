@@ -11,6 +11,25 @@ const create = (page: Page) => main(page).getByRole('button', { name: 'Create gr
 const interests = (page: Page) =>
   page.getByRole('region', { name: 'Your interests' }).filter({ visible: true })
 
+/** A real 1×1 PNG: the browser decodes and re-encodes it. */
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64',
+)
+
+/** Picks a photo or banner and applies the crop as it comes. */
+async function pickImage(page: Page, kind: 'photo' | 'banner') {
+  await main(page)
+    .getByRole('button', { name: `Change ${kind}` })
+    .click()
+  await page.getByRole('menuitem', { name: 'Upload image' }).click()
+  await main(page)
+    .locator('input[type="file"]')
+    .setInputFiles({ name: `${kind}.png`, mimeType: 'image/png', buffer: PNG })
+  await page.getByRole('dialog').getByRole('button', { name: 'Apply' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+}
+
 /** A name whose handle no other run has: "E2E Group mobile 1731..." → "e2e-group-mobile-1731...". */
 const unique = (project: string) => `E2E Group ${project} ${Date.now().toString(36)}`
 
@@ -52,6 +71,45 @@ test.describe('Create a group', () => {
       await groups.getByRole('button', { name: 'more: Groups' }).click()
       await expect(groups.getByRole('link', { name: new RegExp(slug) })).toBeVisible()
     }
+  })
+
+  test('is born with its photo and banner, in one request (specs/community-create-images CI-01, CI-02)', async ({
+    page,
+  }, testInfo) => {
+    const groupName = unique(testInfo.project.name)
+    await page.goto('/en/create-group')
+    await name(page).fill(groupName)
+    await pickImage(page, 'photo')
+    await pickImage(page, 'banner')
+    await create(page).click()
+
+    await expect(page).toHaveURL(/\/en\/hub\/e2e-group-/)
+    // "Get your group started" counts them already done: no second save after creating.
+    const images = page.getByRole('listitem').filter({ hasText: 'Add a photo and a banner' })
+    await expect(images).toContainText('Done')
+  })
+
+  test('does not create the group when an image cannot be uploaded (CI-04)', async ({
+    page,
+  }, testInfo) => {
+    // An image's upload is the only Server Action sent as multipart (a FormData): it never arrives.
+    await page.route('**/create-group', (route) => {
+      const type = route.request().headers()['content-type'] ?? ''
+      return route.request().method() === 'POST' && type.startsWith('multipart/')
+        ? route.abort()
+        : route.fallback()
+    })
+    await page.goto('/en/create-group')
+    await name(page).fill(unique(testInfo.project.name))
+    await pickImage(page, 'photo')
+    await create(page).click()
+
+    await expect(main(page).getByRole('alert')).toContainText(
+      "The photo couldn't be uploaded, so the group wasn't created.",
+    )
+    await expect(main(page).getByRole('button', { name: 'Change photo' })).toBeFocused()
+    await expect(page).toHaveURL(/\/en\/create-group$/)
+    await expectNoA11yViolations(page)
   })
 
   test('says a handle is taken, and a 409 on creating marks it (CG-06, CG-11)', async ({
