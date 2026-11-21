@@ -118,6 +118,20 @@ describe('ThesisTicket (specs/thesis-ticket TK-03 to TK-08)', () => {
     expect(datum('Result')).toHaveTextContent('Waiting for resolution')
   })
 
+  it('keeps a long target whole and smaller, so it fits a phone (T-07)', () => {
+    renderWithIntl(
+      <ThesisTicket thesis={ticket({ target: { direction: 'above', price: 1250000 } })} />,
+    )
+    const price = screen.getByText('$1,250,000', { exact: false })
+    expect(price).toHaveClass('whitespace-nowrap')
+    expect(price.closest('.text-lg')).not.toBeNull()
+  })
+
+  it('keeps a short target at its full size', () => {
+    renderWithIntl(<ThesisTicket thesis={ticket()} />)
+    expect(screen.getByText('$240', { exact: false }).closest('.text-lg')).toBeNull()
+  })
+
   it('formats prices in the page language', () => {
     renderWithIntl(
       <ThesisTicket thesis={ticket({ target: { direction: 'below', price: 15000 } })} />,

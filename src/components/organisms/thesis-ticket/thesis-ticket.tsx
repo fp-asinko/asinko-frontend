@@ -41,6 +41,9 @@ const CHANGE_COLORS = {
 } as const
 
 /** The bars, written whole (Tailwind only builds what it finds): the chosen level's blue. */
+/** From this many characters ("$1,250,000"), the target goes at 18px (T-07). */
+const LONG_TARGET = 10
+
 const LEVEL_FILLS = ['bg-level-1', 'bg-level-2', 'bg-level-3', 'bg-level-4'] as const
 const BAR_HEIGHTS = ['h-2', 'h-2.5', 'h-3', 'h-3.5'] as const
 
@@ -183,12 +186,21 @@ export function ThesisTicket({
               }
               className="col-start-2 row-start-1 sm:col-start-3 sm:border-l sm:pl-4"
             >
-              <Value large className={cn('gap-1', TARGET_COLORS[target.direction])}>
+              <Value
+                large
+                className={cn(
+                  'gap-1',
+                  // A long target ("$1,250,000") at 18px: at 24px it does not fit a phone's half
+                  // width (specs/thesis-ticket T-07, PO 2026-11-21).
+                  price(target.price).length >= LONG_TARGET && 'text-lg',
+                  TARGET_COLORS[target.direction],
+                )}
+              >
                 <Arrow aria-hidden className="size-5 shrink-0" strokeWidth={3} />
                 {/* On the price's baseline, not centered on it (PO, 2026-11-09). Wraps: in a
-                    phone's half width, the percent goes under the price. */}
+                    phone's half width, the percent goes under the price; the price itself, never. */}
                 <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-1">
-                  <span>
+                  <span className="whitespace-nowrap">
                     <span className="sr-only">{t(`direction.${target.direction}`)} </span>
                     {price(target.price)}
                   </span>

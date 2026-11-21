@@ -2,6 +2,8 @@
 
 > Rama: `feature/thesis-chart-detail`. Cada tarea lleva sus tests (`testing.md`).
 
+> **Cierre de criterios (2026-11-21):** cada criterio de `requirements.md` tiene su test y queda tildado. Sumados: CH-01 (el feed no lleva el gráfico) y CH-10 (con movimiento reducido no se dibuja) en `e2e/thesis-detail.spec.ts`. CH-13 en `performance.spec.ts`, CH-14 con el test de claves y CH-15 en `asset-prices-api.test.ts` (sin historial, la página sigue sin gráfico).
+
 - [x] **T-01 (S)** P-046 en `proposals.md`; esquema en `contract/assets.ts`. → CH-15
 - [x] **T-02 (M)** Mock `GET /assets/:symbol/prices` (recorrido determinístico que termina en `todayPriceOf`), en `handlers.ts`, `handlers.test.ts` y `README.md`. → CH-15
 - [x] **T-03 (S)** `getAssetPrices` con tests (validación antes de la red, ítems descartados, errores). → CH-06

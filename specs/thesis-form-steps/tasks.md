@@ -2,6 +2,8 @@
 
 Rama: `feature/thesis-form-steps`, desde `develop`. Requirements con Q1 a Q4 resueltas por el PO el 2026-11-04; requirements, design y tasks aprobados por el PO el 2026-11-04 ("si").
 
+> **Cierre de criterios (2026-11-21):** cada criterio de `requirements.md` tiene su test y queda tildado. FS-05 en `top-assets-rail.test.tsx` y `e2e/thesis-form-steps.spec.ts`, FS-12 en `e2e/thesis-create.spec.ts` (TC-36, a 1280×900) y FS-13 en `fixtures.test.ts` y el test de claves.
+
 - [x] **T-01 (S)** `StepTitle` y `ScrollRail` (después `MarqueeRail`) en `components/molecules`, con sus tests. → FS-05, FS-08, FS-09
 - [x] **T-02 (M)** P-040 en `proposals.md`, el contrato, el mock (`implemented: false`) y `getTopThesisAssets`. Tests y `fixtures.test.ts`. → FS-04, FS-13
 - [x] **T-03 (M)** `AssetSearch`: el combobox de shadcn (Base UI) con búsqueda, teclado, la tarjeta elegida con × y el vacío. Tests. → FS-01 a FS-03
