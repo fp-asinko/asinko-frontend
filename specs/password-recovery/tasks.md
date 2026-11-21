@@ -22,7 +22,8 @@ Rama: `feature/password-recovery`, desde `develop`.
   - **2026-11-21, PR-11 con una cuenta creada con Google** (`@asinkotestjuanse`): el link (generado con `admin/generate_link`, sin el mail) abre el formulario, la contraseña nueva deja la sesión abierta y vuelve al perfil; después entra con email y contraseña, y con Google. PR-11 tildado.
   - **Pedir el mail desde la app falla en `dev`:** Supabase responde `500 unexpected_failure` ("Error sending recovery email"), porque su servicio de mails solo escribe a los miembros de la organización. El front lo muestra como "We couldn't reach Asinko" (PR-04). Lo resuelve P-050, con SMTP propio también en `dev`.
   - **Falta, fuera del sprint, con P-050 configurado:** que el mail llegue y su link funcione. El resto del flujo está probado.
-  - **Pedido del PO (2026-11-21):** "Choose a new password" es una página propia; seguiría la lógica de los modales del login. Queda para un spec aparte: cambia cómo se abre el link del mail.
+  - **Pedido del PO (2026-11-21):** "Choose a new password" en el modal del login, no en una página. Hecho en T-07.
+- [x] **T-07 (M)** El formulario en el modal (design.md § 12): `/auth/reset` vuelve a la página con `?reset=1`; la vista `'reset'` del modal; `onDone` y `onRequestNew` en `ResetPasswordForm`; `hasRecoveryLink` desde el layout; `recovery-step.tsx` como único módulo diferido. Tests: `route.test.ts`, `auth-gate.test.tsx`, `auth-gate-forms.test.tsx` y `e2e/password-recovery.spec.ts` (el flujo en el modal, mobile y desktop, axe). Presupuesto: `performance.spec.ts`. → PR-06 a PR-10, PR-16, PR-17
 
 Orden: T-01 → T-02 y T-03 → T-04 → T-05. T-06 depende de P-050.
 

@@ -48,6 +48,8 @@ export function AuthGateDialog({
   const second = view === 'profile'
   // Recovering a password is about the account it has: no other provider (password-recovery PR-01).
   const recover = view === 'recover'
+  // Choosing the new password, from the email's link (PR-06, design.md § 12): only its form.
+  const reset = view === 'reset'
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -85,7 +87,13 @@ export function AuthGateDialog({
           <DialogTitle className="text-[1.375rem] leading-tight font-bold">{title}</DialogTitle>
           {/* The reason to have an account, under every title: the forms too. */}
           <DialogDescription className="leading-normal">
-            {second ? t('profileValue') : recover ? t('recoverValue') : t('value')}
+            {second
+              ? t('profileValue')
+              : recover
+                ? t('recoverValue')
+                : reset
+                  ? t('resetValue')
+                  : t('value')}
           </DialogDescription>
         </div>
 
@@ -128,7 +136,7 @@ export function AuthGateDialog({
           </button>
         )}
 
-        {!second && !recover && (
+        {!second && !recover && !reset && (
           <>
             <div className="flex items-center gap-3 type-meta text-muted-foreground">
               <span aria-hidden className="h-px flex-1 bg-border" />

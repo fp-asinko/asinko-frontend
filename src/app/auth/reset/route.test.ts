@@ -9,10 +9,10 @@ vi.mock('@/lib/auth/session', () => ({ secureCookies: () => true }))
 const open = (query: string) => GET(new NextRequest(`https://asinko.app/auth/reset?${query}`))
 
 describe('/auth/reset (specs/password-recovery PR-06, PR-13, PR-14)', () => {
-  it('keeps the token in an HttpOnly cookie and goes to the page without it', () => {
+  it('keeps the token in an HttpOnly cookie and goes back to the page, without it, to open the form', () => {
     const response = open('next=%2Fes%2Fhub%2Fmacro&token_hash=abc123def456&type=recovery')
     const location = response.headers.get('location') ?? ''
-    expect(location).toBe('https://asinko.app/es/reset-password?next=%2Fes%2Fhub%2Fmacro')
+    expect(location).toBe('https://asinko.app/es/hub/macro?reset=1')
     expect(location).not.toContain('abc123def456')
 
     const cookie = response.cookies.get(RECOVERY_COOKIE)
@@ -21,14 +21,14 @@ describe('/auth/reset (specs/password-recovery PR-06, PR-13, PR-14)', () => {
     expect(cookie?.maxAge).toBe(3600)
   })
 
-  it('goes to the page without a cookie when the link is not a recovery link (PR-08)', () => {
+  it('opens the form without a cookie when the link is not a recovery link (PR-08)', () => {
     const response = open('next=%2Fen&token_hash=bad%3Ctoken&type=recovery')
-    expect(response.headers.get('location')).toBe('https://asinko.app/en/reset-password?next=%2Fen')
+    expect(response.headers.get('location')).toBe('https://asinko.app/en?reset=1')
     expect(response.cookies.get(RECOVERY_COOKIE)).toBeUndefined()
   })
 
   it('drops a next that leaves the site, back to the Home in the default language', () => {
     const response = open('next=https%3A%2F%2Fevil.example&token_hash=abc123def456&type=recovery')
-    expect(response.headers.get('location')).toBe('https://asinko.app/en/reset-password?next=%2F')
+    expect(response.headers.get('location')).toBe('https://asinko.app/?reset=1')
   })
 })

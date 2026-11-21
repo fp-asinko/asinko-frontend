@@ -372,7 +372,8 @@
       "signup": "Junte-se ao Asinko",
       "comment": "Entre no Asinko para comentar",
       "profile": "Escolha seu nome de usuário",
-      "recover": "Recupere sua senha"
+      "recover": "Recupere sua senha",
+      "reset": "Escolha uma nova senha"
     },
     "value": "No Asinko, cada previsão ganha um histórico público e verificável.",
     "signup": "Criar conta",
@@ -403,7 +404,8 @@
     },
     "profileValue": "É como as pessoas encontram e mencionam você no Asinko. Adicione uma foto se quiser.",
     "recoverValue": "Digite o e-mail da sua conta e enviaremos um link para você escolher uma nova senha.",
-    "backToLogin": "Voltar para entrar"
+    "backToLogin": "Voltar para entrar",
+    "resetValue": "Você continua conectado aqui, e encerramos a sessão nos seus outros dispositivos."
   },
   "join": {
     "label": "Participar",

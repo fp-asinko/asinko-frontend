@@ -35,7 +35,7 @@ Que quien olvidó su contraseña pueda elegir una nueva desde un mail, sin ayuda
 
 ### Elegir la contraseña nueva
 
-- [x] **PR-06** El link del mail lleva a una página de Asinko, **en el idioma** en que se pidió. El token queda en el servidor (PR-13) y la página muestra el formulario **"Elegí tu contraseña nueva"**: un campo de contraseña de 8 caracteres o más (AU-06), que se puede mostrar, con `autocomplete="new-password"`.
+- [x] **PR-06** El link del mail lleva de vuelta a **la página donde se pidió**, **en el idioma** en que se pidió, y ahí se abre el **modal de cuenta** con el formulario **"Elegí tu contraseña nueva"**, como la bienvenida al volver de Google (PO, 2026-11-21; antes era una página propia, que sigue en `/reset-password`). El token queda en el servidor (PR-13). El formulario es un campo de contraseña de 8 caracteres o más (AU-06), que se puede mostrar, con `autocomplete="new-password"`.
 - [x] **PR-07** Al guardar, la persona queda **con sesión** y vuelve a la página donde había pedido el mail (`next`, con las reglas de AU-03); sin ella, al Home. Un aviso confirma que la contraseña cambió.
 - [x] **PR-08** **Link vencido (dura 1 hora, Q4), ya usado o inválido:** la página lo dice, sin detalles técnicos, y ofrece pedir uno nuevo (PR-01), con el email vacío. Se sabe al guardar, no al abrir el link: los filtros de mail abren los links antes que la persona, y canjear el token al abrir lo gastaría (`design.md § 1`, 2026-11-09). Sin el token (por ejemplo, la página abierta sin venir del mail), lo dice al abrirla.
 - [x] **PR-09** **Errores al guardar**, en el campo: contraseña débil (`weak_password`), igual a la anterior (`same_password`), sesión vencida mientras se elegía (vuelve a PR-08) y Supabase caído.

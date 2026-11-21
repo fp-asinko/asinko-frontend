@@ -16,12 +16,10 @@ const SignUpForm = dynamic(() => import('./sign-up-form').then((mod) => arriving
   ssr: false,
   loading: () => <FormSkeleton fields={2} />,
 })
-const RecoverForm = dynamic(
-  () => import('./recover-form').then((mod) => arriving(mod.RecoverForm)),
-  { ssr: false, loading: () => <FormSkeleton fields={1} /> },
-)
-const ResetPasswordForm = dynamic(
-  () => import('./reset-password-form').then((mod) => arriving(mod.ResetPasswordForm)),
+// The two recovery forms in one deferred module, the same the account modal loads: every deferred
+// module costs on every route (seo.md, password-recovery § 12).
+const RecoveryStep = dynamic(
+  () => import('./recovery-step').then((mod) => arriving(mod.RecoveryStep)),
   { ssr: false, loading: () => <FormSkeleton fields={1} /> },
 )
 const ProfileForm = dynamic(
@@ -62,7 +60,14 @@ export function LoginPageForm({
     else goTo(next)
   }
   if (mode === 'recover') {
-    return <RecoverForm defaultEmail={rememberedEmail()} next={next} focusFirst={switched} />
+    return (
+      <RecoveryStep
+        step="recover"
+        defaultEmail={rememberedEmail()}
+        next={next}
+        focusFirst={switched}
+      />
+    )
   }
   if (mode === 'signup') return <SignUpForm onDone={done} focusFirst={switched} />
   return (
@@ -79,7 +84,7 @@ export function LoginPageForm({
 
 /** Choosing the new password, from the email's link (specs/password-recovery PR-06). */
 export function ResetPasswordPageForm({ next, hasLink }: { next: string; hasLink: boolean }) {
-  return <ResetPasswordForm next={next} hasLink={hasLink} />
+  return <RecoveryStep step="reset" next={next} hasLink={hasLink} />
 }
 
 /** Choosing the username (specs/auth AU-11): back to `next` when done. */

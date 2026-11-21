@@ -14,14 +14,27 @@ import { newPasswordSchema, type NewPasswordInput } from '../schemas/auth.schema
 import { AuthField, FormAlert } from './auth-field'
 
 const EXPIRED = 'auth.reset.expired'
+const REQUEST_NEW =
+  'flex h-11 tap items-center justify-center rounded-full bg-primary type-ui font-semibold text-primary-foreground'
 
 /**
  * Chooses the new password (specs/password-recovery PR-06 to PR-10). Without the email's link, or
  * when Supabase says it expired, offers a new one (PR-08). Done, back to `next` with the session
- * and a toast; an account without a username goes to the welcome step first (PR-10). Loaded after
- * the page: it brings zod and the toasts (seo.md § Zod).
+ * and a toast; an account without a username goes to the welcome step first (PR-10). In the
+ * account modal (design.md § 12), `onDone` and `onRequestNew` keep both there. Loaded after the
+ * page: it brings zod and the toasts (seo.md § Zod).
  */
-export function ResetPasswordForm({ next, hasLink }: { next: string; hasLink: boolean }) {
+export function ResetPasswordForm({
+  next,
+  hasLink,
+  onDone,
+  onRequestNew,
+}: {
+  next: string
+  hasLink: boolean
+  onDone?: (result: { needsProfile: boolean; suggestion: string | null }) => void
+  onRequestNew?: () => void
+}) {
   const t = useTranslations('auth')
   const ids = useId()
   const router = useRouter()
@@ -37,9 +50,13 @@ export function ResetPasswordForm({ next, hasLink }: { next: string; hasLink: bo
       if (!result.ok && result.error === EXPIRED) setExpired(true)
       return result
     },
-    ({ needsProfile }) => {
+    (result) => {
       notify({ message: t('reset.done'), kind: 'success' })
-      if (needsProfile) {
+      if (onDone) {
+        onDone(result)
+        return
+      }
+      if (result.needsProfile) {
         router.replace({ pathname: '/welcome', query: { next } })
         return
       }
@@ -50,7 +67,7 @@ export function ResetPasswordForm({ next, hasLink }: { next: string; hasLink: bo
   )
 
   // Coming from the form (it had a link): the focus goes to the message, or it would be lost.
-  if (expired) return <ExpiredLink next={next} takeFocus={hasLink} />
+  if (expired) return <ExpiredLink next={next} takeFocus={hasLink} onRequestNew={onRequestNew} />
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-3.5">
@@ -78,7 +95,16 @@ export function ResetPasswordForm({ next, hasLink }: { next: string; hasLink: bo
 }
 
 /** The link no longer works (PR-08): says so, and asks for a new one from the log in page. */
-function ExpiredLink({ next, takeFocus }: { next: string; takeFocus: boolean }) {
+function ExpiredLink({
+  next,
+  takeFocus,
+  onRequestNew,
+}: {
+  next: string
+  takeFocus: boolean
+  /** In the modal: the recovery form there, instead of the log in page. */
+  onRequestNew?: () => void
+}) {
   const t = useTranslations('auth.reset')
   const message = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
@@ -92,12 +118,18 @@ function ExpiredLink({ next, takeFocus }: { next: string; takeFocus: boolean }) 
       <p ref={message} tabIndex={-1} className="type-ui outline-none">
         {t('expired')}
       </p>
-      <Link
-        href={{ pathname: '/login', query: { mode: 'recover', next } }}
-        className="flex h-11 tap items-center justify-center rounded-full bg-primary type-ui font-semibold text-primary-foreground"
-      >
-        {t('requestNew')}
-      </Link>
+      {onRequestNew ? (
+        <button type="button" onClick={onRequestNew} className={REQUEST_NEW}>
+          {t('requestNew')}
+        </button>
+      ) : (
+        <Link
+          href={{ pathname: '/login', query: { mode: 'recover', next } }}
+          className={REQUEST_NEW}
+        >
+          {t('requestNew')}
+        </Link>
+      )}
     </div>
   )
 }

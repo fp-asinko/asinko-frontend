@@ -20,13 +20,17 @@ export type GateRequest = { action: GatedAction; next: string }
 
 /**
  * What the modal shows: the invitation, one of the forms (specs/auth AU-01), the second step of
- * an account without a username (AU-11): its username, photo and terms, or asking for the email
- * to choose a new password (specs/password-recovery PR-01).
+ * an account without a username (AU-11): its username, photo and terms, asking for the email
+ * to choose a new password (specs/password-recovery PR-01), or choosing it from the email's link
+ * (PR-06, design.md § 12).
  */
-export type GateView = 'invite' | 'login' | 'signup' | 'profile' | 'recover'
+export type GateView = 'invite' | 'login' | 'signup' | 'profile' | 'recover' | 'reset'
 
 /** Back from Google without a username, the page opens the second step (design.md § 12). */
 export const WELCOME_PARAM = 'welcome'
+
+/** Back from the email's link, the page opens "Choose a new password" (password-recovery § 12). */
+export const RESET_PARAM = 'reset'
 
 type AuthGate = {
   signedIn: boolean
@@ -129,15 +133,23 @@ export function AuthGateProvider({
     [signedIn, needsProfile, viewerAvatar, openGate, logOut],
   )
 
-  // Back from Google without a username: the second step, over the page the person was on.
+  // Back from Google without a username, the second step; back from the email's link, "Choose a
+  // new password" (password-recovery § 12). Over the page the person was on, after its first
+  // paint; the mark leaves the address at once, before any Server Action renders the page again.
   useEffect(() => {
     const url = new URL(window.location.href)
-    if (!needsProfile || !url.searchParams.has(WELCOME_PARAM)) return
-    // After the page's first paint: the modal comes over it, and the mark leaves the address.
+    const reset = url.searchParams.has(RESET_PARAM)
+    if (!reset && !(needsProfile && url.searchParams.has(WELCOME_PARAM))) return
     const frame = requestAnimationFrame(() => {
+      url.searchParams.delete(RESET_PARAM)
       url.searchParams.delete(WELCOME_PARAM)
-      window.history.replaceState(window.history.state, '', url)
-      openGate('signup')
+      // null, not the current state: Next then takes the new address as its own (its docs).
+      window.history.replaceState(null, '', url)
+      if (!reset) return openGate('signup')
+      const gate = { action: 'login' as const, next: `${url.pathname}${url.search}` }
+      setView('reset')
+      setRequest(gate)
+      setLast(gate)
     })
     return () => cancelAnimationFrame(frame)
   }, [needsProfile, openGate])

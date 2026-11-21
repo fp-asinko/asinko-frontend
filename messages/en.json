@@ -372,7 +372,8 @@
       "signup": "Join Asinko",
       "comment": "Join Asinko to comment",
       "profile": "Choose your username",
-      "recover": "Reset your password"
+      "recover": "Reset your password",
+      "reset": "Choose a new password"
     },
     "value": "Asinko is where calls get a public, verifiable track record.",
     "signup": "Create account",
@@ -403,7 +404,8 @@
     },
     "profileValue": "It’s how people find you and mention you on Asinko. Add a photo if you like.",
     "recoverValue": "Enter your account’s email and we’ll send you a link to choose a new password.",
-    "backToLogin": "Back to log in"
+    "backToLogin": "Back to log in",
+    "resetValue": "You’ll stay logged in here, and we’ll log you out on your other devices."
   },
   "join": {
     "label": "Join",
