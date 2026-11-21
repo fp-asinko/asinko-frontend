@@ -4,6 +4,8 @@
 
 Rama: `feature/password-recovery`, desde `develop`.
 
+> **Cierre de criterios (2026-11-21):** PR-01 a PR-10 y PR-12 a PR-18 tienen su test (unitarios y `e2e/password-recovery.spec.ts`; PR-15 con los tokens del Supabase simulado; PR-17 en `performance.spec.ts`) y quedan tildados. PR-11 queda abierto hasta la prueba con una cuenta de Google real (T-06).
+
 - [x] **T-01 (M)** Supabase Auth: `recover`, `verifyRecovery`, `updatePassword` y `signOutOthers` en `lib/auth/supabase-auth.ts` (`call` acepta el método; `samePassword` en `AuthFailure`). El Supabase simulado: `/recover`, `/verify` con los tokens de prueba, `PUT /user` y `logout?scope=others` (design.md § 2, § 9). Tests. → PR-04, PR-09, PR-12, PR-15
 - [x] **T-02 (S)** Route Handler `/auth/reset`: valida token y `next`, guarda la cookie `asinko-recovery` y redirige sin el token (design.md § 3). Tests. → PR-06, PR-13, PR-14
 - [x] **T-03 (M)** Server Actions `requestRecovery` y `resetPassword`, con sus esquemas: misma respuesta con y sin cuenta, el reintento con la sesión, cerrar las otras sesiones y la cuenta sin perfil (design.md § 5). Textos de error. Tests. → PR-03, PR-04, PR-07 a PR-12, PR-18
