@@ -19,7 +19,10 @@ Rama: `feature/password-recovery`, desde `develop`.
     - PR-09: la misma contraseña se rechaza en el campo y se elige otra sin otro mail.
     - PR-10: sin perfil, a la bienvenida con el `next`.
     - PR-18: el otro navegador queda afuera (Supabase rechaza su access token con 403 y su refresh token con 400).
-  - **Falta, con P-050 configurado:** que el mail llegue y su link funcione, y PR-11 con una cuenta de Google real.
+  - **2026-11-21, PR-11 con una cuenta creada con Google** (`@asinkotestjuanse`): el link (generado con `admin/generate_link`, sin el mail) abre el formulario, la contraseña nueva deja la sesión abierta y vuelve al perfil; después entra con email y contraseña, y con Google. PR-11 tildado.
+  - **Pedir el mail desde la app falla en `dev`:** Supabase responde `500 unexpected_failure` ("Error sending recovery email"), porque su servicio de mails solo escribe a los miembros de la organización. El front lo muestra como "We couldn't reach Asinko" (PR-04). Lo resuelve P-050, con SMTP propio también en `dev`.
+  - **Falta, fuera del sprint, con P-050 configurado:** que el mail llegue y su link funcione. El resto del flujo está probado.
+  - **Pedido del PO (2026-11-21):** "Choose a new password" es una página propia; seguiría la lógica de los modales del login. Queda para un spec aparte: cambia cómo se abre el link del mail.
 
 Orden: T-01 → T-02 y T-03 → T-04 → T-05. T-06 depende de P-050.
 

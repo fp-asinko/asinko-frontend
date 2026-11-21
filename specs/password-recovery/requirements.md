@@ -41,7 +41,7 @@ Que quien olvidó su contraseña pueda elegir una nueva desde un mail, sin ayuda
 - [x] **PR-09** **Errores al guardar**, en el campo: contraseña débil (`weak_password`), igual a la anterior (`same_password`), sesión vencida mientras se elegía (vuelve a PR-08) y Supabase caído.
 - [x] **PR-10** Una cuenta **sin perfil** (creó la cuenta y no terminó la bienvenida) sigue el camino de siempre: después de guardar la contraseña va a la bienvenida (AU-09, AU-11).
 - [x] **PR-18** Al guardar la contraseña nueva, **se cierran las otras sesiones** de la cuenta: en cualquier otro dispositivo, la próxima acción pide entrar de nuevo (AU-13). La sesión actual sigue (Q1).
-- [ ] **PR-11** Una cuenta creada **solo con Google** también puede pedir el mail. Al elegir la contraseña, puede entrar desde ese momento con email y contraseña además de Google (es lo que hace Supabase).
+- [x] **PR-11** Una cuenta creada **solo con Google** también puede pedir el mail. Al elegir la contraseña, puede entrar desde ese momento con email y contraseña además de Google (es lo que hace Supabase).
 
 ### Seguridad
 
