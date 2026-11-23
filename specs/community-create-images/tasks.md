@@ -19,6 +19,7 @@
   - `performance.spec.ts`, `ui-reviewer`, y la prueba contra `dev` con `missing`.
   - Depende de: T3.
   - **2026-11-16:** los e2e nuevos en verde en mobile y desktop (con `toasts.spec.ts`, que ahora usa el aviso de listo), `/en/create-group` sigue en 225,0 KB y el `ui-reviewer` sin bloqueantes: quitar o cambiar la imagen que falló borra su error. Suite completa en verde (2381 unitarios). **Falta CI-09**, la prueba contra `dev`: crea un grupo real que el backend no deja borrar.
+  - **2026-11-22, contra `dev` con `missing`:** cambiar la foto de un grupo existente (`#test-group`, "Editar grupo") sube y guarda contra el backend real (`uploadGroupImage`, la ruta de T1). En `develop` el mismo cambio falla con "No se pudo guardar la foto": ahí la ruta sigue mockeada (`implemented: false`) y el backend rechaza la dirección del mock; lo arregla esta rama. Falta crear un grupo nuevo con foto y banner (`uploadNewGroupImage`).
 
 ## Criterios → tests
 
