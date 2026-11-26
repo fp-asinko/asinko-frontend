@@ -66,15 +66,15 @@ describe('getFeed', () => {
     const result = await getFeed(parseFeedParams({ community: 'BTC' }))
     if (!result.ok) throw new Error('expected ok')
     expect(result.data.items.length).toBeGreaterThan(0)
-    expect(content(result.data.items).every((item) => item.community?.slug === 'BTC')).toBe(true)
-    expect(result.data.community).toEqual({ slug: 'BTC', name: 'Bitcoin', handle: '$BTC' })
+    expect(content(result.data.items).every((item) => item.community?.slug === 'btc')).toBe(true)
+    expect(result.data.community).toEqual({ slug: 'btc', name: '$BTC', handle: '$BTC' })
   })
 
   it('names the filtered community even when the communities list fails', async () => {
     state.routes = MOCK_ROUTES.filter((route) => route.path !== '/api/v1/communities')
     const result = await getFeed(parseFeedParams({ community: 'BTC' }))
     if (!result.ok) throw new Error('expected ok')
-    expect(content(result.data.items).every((item) => item.community?.slug === 'BTC')).toBe(true)
+    expect(content(result.data.items).every((item) => item.community?.slug === 'btc')).toBe(true)
   })
 
   it('returns NOT_FOUND for an unknown community, although Explore answers an empty page', async () => {
@@ -320,7 +320,7 @@ describe('getFilteredCommunity (specs/feed-navigation § 2)', () => {
   it('resolves the filtered community before the list streams', async () => {
     expect(await getFilteredCommunity(parseFeedParams({ community: 'BTC' }))).toEqual({
       ok: true,
-      data: { slug: 'BTC', name: 'Bitcoin', handle: '$BTC' },
+      data: { slug: 'btc', name: '$BTC', handle: '$BTC' },
     })
   })
 
@@ -343,7 +343,7 @@ describe('getFilteredCommunity (specs/feed-navigation § 2)', () => {
             ...route,
             // The filtered one; the page's # mentions are looked up on their own.
             handler: (context) => (
-              context.params.slug === 'BTC' && lookups++,
+              context.params.slug === 'btc' && lookups++,
               route.handler(context)
             ),
           }

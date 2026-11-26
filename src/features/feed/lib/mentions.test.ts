@@ -4,7 +4,9 @@ import type { RawEntity } from '@/lib/api/contract'
 import { markDraftMentions, markMentions, parseMention, type MentionLookup } from './mentions'
 
 const lookup: MentionLookup = {
-  communityOfAsset: (id) => ({ 'asset-btc': 'BTC' })[id],
+  // The communities' slugs since 2026-11-25: never the link (BB-17).
+  communityOfAsset: (id) =>
+    ({ 'asset-btc': 'btc', 'asset-brk': 'brk-b', 'asset-xau': 'xauusd' })[id],
   communitySlug: (id) => ({ 'community-defi': 'defi' })[id],
 }
 
@@ -60,6 +62,21 @@ describe('markMentions', () => {
     expect(markMentions(text, [ok, overlapping], lookup)).toBe('Long [$BTC](asinko:asset/BTC) now')
   })
 
+  it('links an asset by its symbol, never its community’s slug (BRK.B is brk-b)', () => {
+    const text = 'Buy $BRK.B and $XAU/USD.'
+    const marked = markMentions(
+      text,
+      [
+        entity(text, '$BRK.B', 'TICKER', 'asset-brk'),
+        entity(text, '$XAU/USD', 'TICKER', 'asset-xau'),
+      ],
+      lookup,
+    )
+    expect(marked).toBe('Buy [$BRK.B](asinko:asset/BRK.B) and [$XAU/USD](asinko:asset/XAU%2FUSD).')
+    expect(parseMention('asinko:asset/XAU%2FUSD')).toEqual({ type: 'asset', symbol: 'XAU/USD' })
+    expect(parseMention('asinko:asset/%E0%A4%A')).toBeNull()
+  })
+
   it('returns the body untouched without entities', () => {
     expect(markMentions(body, undefined, lookup)).toBe(body)
     expect(markMentions(body, [], lookup)).toBe(body)
@@ -68,7 +85,7 @@ describe('markMentions', () => {
 
 describe('parseMention', () => {
   it('reads back the links made by markMentions', () => {
-    expect(parseMention('asinko:asset/BTC')).toEqual({ type: 'asset', slug: 'BTC' })
+    expect(parseMention('asinko:asset/BTC')).toEqual({ type: 'asset', symbol: 'BTC' })
     expect(parseMention('asinko:ticker')).toEqual({ type: 'ticker' })
     expect(parseMention('asinko:user/maria')).toEqual({ type: 'user', username: 'maria' })
     expect(parseMention('asinko:person')).toEqual({ type: 'person' })

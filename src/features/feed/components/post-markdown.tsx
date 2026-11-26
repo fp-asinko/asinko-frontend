@@ -52,7 +52,12 @@ function Anchor({ href, children }: ComponentProps<'a'>) {
   const mention = parseMention(href)
   if (mention?.type === 'community' || mention?.type === 'asset' || mention?.type === 'user') {
     const kind = mention.type === 'user' ? 'user' : mention.type === 'asset' ? 'asset' : 'group'
-    const slug = mention.type === 'user' ? mention.username : mention.slug
+    const slug =
+      mention.type === 'user'
+        ? mention.username
+        : mention.type === 'asset'
+          ? mention.symbol
+          : mention.slug
     return (
       <Link
         href={communityPath(kind, slug)}

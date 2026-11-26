@@ -24,7 +24,7 @@ const post = (n: number) => POSTS[n - 1]!
 describe('toPostItem', () => {
   it('resolves the community handle and marks the mentions', () => {
     const item = toPostItem(post(1), communities)
-    expect(item.community).toMatchObject({ slug: 'BTC', name: 'Bitcoin', handle: '$BTC' })
+    expect(item.community).toMatchObject({ slug: 'btc', name: '$BTC', handle: '$BTC' })
     expect(item.author).toMatchObject({ username: 'maria', handle: '@maria', accuracyRate: 0.74 })
     expect(item.body).toContain('[$BTC](asinko:asset/BTC)')
     expect(item.body).toContain('[#trading-on-chain](asinko:community/trading-on-chain)')
@@ -134,8 +134,8 @@ describe('toPollItem', () => {
 
   it('takes its community from the content (P-004)', () => {
     expect(toPollItem(POLLS[0]!).community).toMatchObject({
-      slug: 'BTC',
-      name: 'Bitcoin',
+      slug: 'btc',
+      name: '$BTC',
       handle: '$BTC',
     })
   })
@@ -202,7 +202,7 @@ describe('mentionEntities (BC-02)', () => {
 
 describe('toFeedReason (specs/explore-v1 Q1, EX-02)', () => {
   const macro = COMMUNITIES.find((each) => each.slug === 'macro')!
-  const btc = COMMUNITIES.find((each) => each.slug === 'BTC')!
+  const btc = COMMUNITIES.find((each) => each.slug === 'btc')!
   const via = (community: typeof macro) => {
     const { id, slug, name, type, avatarUrl } = community
     return { id, slug, name, type, avatarUrl }
@@ -299,7 +299,7 @@ describe('toThesisItem (specs/thesis-detail § 2)', () => {
     })
     expect(item.reference?.price).toBe(raw.referencePrice)
     expect(item.author).toMatchObject({ username: 'maria' })
-    expect(item.community).toMatchObject({ slug: 'BTC', handle: '$BTC' })
+    expect(item.community).toMatchObject({ slug: 'btc', handle: '$BTC' })
   })
 
   it('says how a resolved one ended, and why a cancelled one was', () => {

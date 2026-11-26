@@ -25,12 +25,18 @@ function community(n: number, seed: Seed): RawCommunity {
   }
 }
 
+/** An asset community's slug, as the backend makes it (P-048 rule, answer of 2026-11-25). */
+export function assetCommunitySlug(symbol: string) {
+  return symbol.toLowerCase().replaceAll('/', '').replaceAll('.', '-')
+}
+
 function assetCommunity(n: number, symbol: string, memberCount: number, description: string) {
   const asset = assetBySymbol(symbol)
   return community(n, {
-    // As the backend: an asset community slug is its symbol, upper case (case-sensitive).
-    slug: symbol,
-    name: asset?.name ?? symbol,
+    // As the backend since 2026-11-25: the symbol in lower case, without `/` and with `-` for `.`
+    // (BTC → btc, BRK.B → brk-b), and named by its mention ($BTC).
+    slug: assetCommunitySlug(symbol),
+    name: `$${symbol}`,
     description,
     type: 'SYSTEM_ASSET',
     assetId: asset?.id ?? null,
@@ -169,10 +175,17 @@ export function addPersonalChannel(profile: { id: string; username: string }) {
   )
 }
 
+/**
+ * A community by its slug. An asset's old one (BTC, before 2026-11-25) still finds it, as the
+ * backend answers it with its new slug.
+ */
 export function communityBySlug(slug: string) {
   return (
     COMMUNITIES.find((each) => each.slug === slug) ??
-    PERSONAL_CHANNELS.find((each) => each.slug === slug)
+    PERSONAL_CHANNELS.find((each) => each.slug === slug) ??
+    COMMUNITIES.find(
+      (each) => each.type === 'SYSTEM_ASSET' && each.slug === assetCommunitySlug(slug),
+    )
   )
 }
 
@@ -181,8 +194,7 @@ export function communitySummary(slug: string): RawCommunitySummary {
   const community = communityBySlug(slug)
   if (!community) throw new Error(`Unknown mock community ${slug}`)
   const { id, name, type, avatarUrl, viewerMembership } = community
-  // avatarUrl and viewerMembership: proposal P-010, the backend does not send them yet.
-  return { id, slug, name, type, avatarUrl, viewerMembership }
+  return { id, slug: community.slug, name, type, avatarUrl, viewerMembership }
 }
 
 export function communityById(id: string) {

@@ -125,7 +125,7 @@ describe('mock handlers behave like the contract', () => {
   })
 
   it('filters the explore feed by community', async () => {
-    const btc = COMMUNITIES.find((each) => each.slug === 'BTC')!
+    const btc = COMMUNITIES.find((each) => each.slug === 'btc')!
     const page = (await call('GET', '/api/v1/feed/explore', { query: { community: 'BTC' } }))
       .body as Page
     expect(page.items.length).toBeGreaterThan(0)
@@ -200,7 +200,7 @@ describe('mock handlers behave like the contract', () => {
     const page = (
       await call('GET', '/api/v1/communities', { query: { search: 'btc', type: 'SYSTEM_ASSET' } })
     ).body as { items: Array<{ slug: string }> }
-    expect(page.items.map((each) => each.slug)).toContain('BTC')
+    expect(page.items.map((each) => each.slug)).toContain('btc')
   })
 
   it('lists only the viewer communities with mine=true', async () => {
@@ -463,7 +463,7 @@ describe('mock handlers behave like the contract', () => {
       .body as {
       linkedCommunity: { slug: string } | null
     }
-    expect(page.linkedCommunity?.slug).toBe('BTC')
+    expect(page.linkedCommunity?.slug).toBe('btc')
   })
 })
 
