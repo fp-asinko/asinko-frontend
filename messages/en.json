@@ -310,6 +310,7 @@
         "yes": "Yes",
         "no": "No",
         "error": "Could not save your answer. Try again.",
+        "closed": "This thesis is closed: it no longer takes answers.",
         "invite": {
           "title": "Think they're wrong?",
           "bet": "{author} bets {symbol} {direction, select, above {goes above} below {falls below} other {lands at}} {price} by {date}.",

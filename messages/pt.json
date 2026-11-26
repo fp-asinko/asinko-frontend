@@ -310,6 +310,7 @@
         "yes": "Sim",
         "no": "Não",
         "error": "Não foi possível salvar sua resposta. Tente de novo.",
+        "closed": "Esta tese já fechou: não aceita mais respostas.",
         "invite": {
           "title": "Acha que está errado?",
           "bet": "{author} aposta que {symbol} {direction, select, above {passa de} below {cai abaixo de} other {chega a}} {price} até {date}.",

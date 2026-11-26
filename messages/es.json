@@ -310,6 +310,7 @@
         "yes": "Sí",
         "no": "No",
         "error": "No pudimos guardar tu respuesta. Probá de nuevo.",
+        "closed": "Esta tesis ya cerró: no se puede responder más.",
         "invite": {
           "title": "¿Creés que se equivoca?",
           "bet": "{author} apuesta a que {symbol} {direction, select, above {supera} below {baja de} other {llega a}} {price} al {date}.",
