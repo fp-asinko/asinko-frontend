@@ -125,3 +125,13 @@ Los cambios sin commitear de `proposals.md` (la actualización del 2026-11-16) s
   5. P-049 (Q3): crear un grupo de prueba con descripción, reglas y sitio, y copiar el body de la action del log del servidor.
 - Una tesis sin claim ni razonamiento, publicada desde el formulario con la cuenta de prueba (queda para siempre, Q4). Después se mira en el feed, en su página, en la imagen para compartir y en la actividad del perfil, comentándola (BB-03, BB-03b, BB-04).
 - El `429` del tope diario solo contra el mock (Q4).
+
+## 11. Cambios al implementar (2026-11-26)
+
+- **Borradores de tesis en el mock:** no se fusionaron con los de posts. Sus rutas con `when` quedan, marcadas `implemented: true`: con `missing` todo va al backend, que ya mezcla los dos tipos. Se borró la marca `thesisDrafts` / `draftsReady`: "Guardar borrador" ya no dice "Próximamente".
+- **El logo del activo** sale solo de `asset.logoUrl`: el respaldo que comparaba el slug de la comunidad con el símbolo ya no hacía falta y fallaba con los slugs nuevos.
+- **Menciones y páginas de activo por su símbolo (BB-17):** al pasar los fixtures a `btc` / `brk-b` aparecieron dos lugares que armaban el link de un activo con el slug de su comunidad (`markMentions` y `resolveAssetRoute`). Andaban porque el slug era el símbolo. Ahora el link de una mención es `asinko:asset/<símbolo codificado>` (`XAU%2FUSD`) y la página usa `page.path`, que sale del símbolo.
+- **Actividad de un perfil:** el smoke contra `dev` mostró que una tesis cualitativa trae `assetSymbol`, `targetPrice` y `targetDirection` en `null`. Son nullables; su título dice solo la fecha límite ("A thesis due …").
+- **"¿Se cumple?" cerrada mientras tanto:** `409 THESIS_CLOSED` tiene mensaje propio (`feed.thesis.agree.closed`) y la tarjeta pide la página de nuevo, que vuelve sin botones.
+- **El tope diario:** `retryAfter` se acepta como fecha o como segundos (la respuesta no dice el formato). El mock aplica el tope por cuenta; los e2e usan una cuenta nueva por test.
+- **La línea del autor de una tesis** dice "Aciertos: insuficiente para calcular" (con el rótulo, para que no quede suelto junto al nombre); el perfil, "Insuficiente para calcular" bajo el "—".

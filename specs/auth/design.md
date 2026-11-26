@@ -187,6 +187,8 @@ Reemplaza la navegación a `/welcome` de § 11.
 
 ## 16. Cambio del PO (2026-10-30): el nombre visible en el paso 2 (AU-23)
 
+> _Actualizado el 2026-11-26 (`specs/backend-answer-1125` BB-07): el backend ya guarda `displayName` en `POST /users` (P-037). El nombre va en el mismo pedido; el `PATCH` queda solo para un perfil ya creado en otra pestaña._
+
 - **Por qué:** el perfil de una cuenta nueva se titulaba solo con `@username`, porque `displayName` (P-011) no se pedía al crearla. El nombre que muestra el panel de Supabase es de Supabase Auth (`user_metadata.full_name` de Google): Asinko no lo usa.
 - **El campo:** "Nombre (opcional)", debajo del username, con `autocomplete="name"`. `profileSchema` lo recorta y lo limita a 50 caracteres, como el backend.
 - **Con Google:** `supabase-auth.ts` lee `full_name` (o `name`) como `name` de los tokens. Sin perfil, la sesión lo guarda como `nameSuggestion`, y el layout y `/welcome` lo pasan al formulario como valor inicial. `createProfile` borra la sugerencia.

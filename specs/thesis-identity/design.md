@@ -53,7 +53,7 @@ Para las dos direcciones vale la misma cuenta: `share = (precio − entrada) / (
 
 ### El acierto
 
-`toThesisItem` deja `author.accuracyRate` en `null` cuando `resolvedCount` llega y es menor que 3 (TI-09, Q2). Sin `resolvedCount`, queda como hoy. Así `CardByline` no conoce la regla.
+_Reemplazado el 2026-11-26 (`specs/backend-answer-1125` § 4):_ el umbral lo aplica el backend (5 resueltas, `accuracyRate: null` por debajo). `toThesisItem` pasa el acierto tal cual llega.
 
 ### Mocks
 
