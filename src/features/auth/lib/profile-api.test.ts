@@ -14,7 +14,7 @@ describe('profile-api (specs/auth design.md § 6)', () => {
 
   it('creates the profile with age and terms accepted, and the given Bearer', async () => {
     api.apiRequest.mockResolvedValue({ ok: true, data: { username: 'ana_92' } })
-    expect(await createProfile('ana_92', 'es', 'access')).toEqual({
+    expect(await createProfile('ana_92', 'es', undefined, 'access')).toEqual({
       ok: true,
       username: 'ana_92',
     })
@@ -25,6 +25,14 @@ describe('profile-api (specs/auth design.md § 6)', () => {
         body: { username: 'ana_92', ageConfirmed: true, termsAccepted: true, language: 'es' },
         accessToken: 'access',
       }),
+    )
+  })
+
+  it('sends the display name in the same request (P-037, backend 2026-11-25)', async () => {
+    api.apiRequest.mockResolvedValue({ ok: true, data: { username: 'ana_92' } })
+    await createProfile('ana_92', 'es', 'Ana Pérez')
+    expect(api.apiRequest).toHaveBeenCalledWith(
+      expect.objectContaining({ body: expect.objectContaining({ displayName: 'Ana Pérez' }) }),
     )
   })
 
