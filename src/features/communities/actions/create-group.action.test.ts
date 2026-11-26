@@ -99,4 +99,18 @@ describe('createGroup (specs/community-create CG-09, CG-10)', () => {
     expect(await createGroup(input)).toEqual({ ok: false, error: 'api.errors.UNAVAILABLE' })
     expect(deps.revalidatePath).not.toHaveBeenCalled()
   })
+
+  it('says a field the backend refused under it (P-048), and an unknown one as the general error', async () => {
+    deps.createGroupAs.mockResolvedValue({ ...failure('VALIDATION_ERROR'), field: 'description' })
+    expect(await createGroup(input)).toEqual({
+      ok: false,
+      error: 'createGroup.errors.descriptionMax',
+      fieldErrors: { description: ['createGroup.errors.descriptionMax'] },
+    })
+    deps.createGroupAs.mockResolvedValue({
+      ...failure('VALIDATION_ERROR', 'api.errors.INVALID'),
+      field: 'somethingNew',
+    })
+    expect(await createGroup(input)).toEqual({ ok: false, error: 'api.errors.INVALID' })
+  })
 })
