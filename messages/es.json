@@ -1216,6 +1216,7 @@
         "example": "ej.: {symbol} > {target} antes de la fecha límite",
         "hint": "La razón principal, en una frase"
       },
+      "optional": "(opcional)",
       "target": {
         "label": "Objetivo",
         "above": "Por encima de",
@@ -1252,15 +1253,15 @@
       },
       "errors": {
         "asset": "Elige un activo",
-        "claimRequired": "Escribe la predicción",
         "claimTooLong": "Hasta {max} caracteres",
         "direction": "Elige por encima o por debajo",
         "targetPrice": "Escribe un precio mayor que cero",
         "deadline": "Elige un día entre mañana y dentro de 5 años",
         "conviction": "Elige tu convicción",
-        "reasoningRequired": "Explica el razonamiento",
         "disclaimer": "Confirma que esto no es asesoramiento financiero",
         "rateLimited": "Espera un momento antes de volver a publicar",
+        "dailyLimit": "Publicaste 10 tesis en las últimas 24 horas, el máximo. Podrás publicar de nuevo desde {when}.",
+        "dailyLimitLater": "Publicaste 10 tesis en las últimas 24 horas, el máximo. Vuelve a intentarlo más tarde.",
         "general": "No se pudo publicar tu tesis. Inténtalo de nuevo.",
         "samePrice": "El objetivo no puede ser el precio actual"
       },

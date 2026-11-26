@@ -7,11 +7,12 @@ import type { CreateThesisInput } from '../schemas/create-thesis.schema'
 /**
  * Publishes a thesis (E11, specs/thesis-create TC-13). The userId always comes from the server
  * session (api-integration.md); the backend takes the reference price itself (E14-02). From a
- * draft, its id (P-038, specs/thesis-drafts TD-04).
+ * draft, its id (P-038, specs/thesis-drafts TD-04). An empty claim or reasoning is left out: both
+ * are optional (P-042).
  */
 export async function createThesisAs(
   userId: string,
-  { direction, disclaimerAccepted, ...input }: CreateThesisInput,
+  { direction, disclaimerAccepted, claim, reasoning, ...input }: CreateThesisInput,
   draftId?: string,
 ): Promise<ApiResult<{ id: string }>> {
   const result = await apiRequest({
@@ -21,6 +22,8 @@ export async function createThesisAs(
     body: {
       userId,
       ...input,
+      ...(claim && { claim }),
+      ...(reasoning && { reasoning }),
       targetDirection: direction,
       disclaimerAccepted,
       ...(draftId && { draftId }),

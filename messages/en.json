@@ -1216,6 +1216,7 @@
         "example": "e.g. {symbol} > {target} before the deadline",
         "hint": "The main reason, in one sentence"
       },
+      "optional": "(optional)",
       "target": {
         "label": "Target",
         "above": "Above",
@@ -1252,15 +1253,15 @@
       },
       "errors": {
         "asset": "Choose an asset",
-        "claimRequired": "Write the claim",
         "claimTooLong": "Up to {max} characters",
         "direction": "Choose above or below",
         "targetPrice": "Enter a price above zero",
         "deadline": "Choose a day from tomorrow to 5 years from now",
         "conviction": "Choose your conviction",
-        "reasoningRequired": "Explain the reasoning",
         "disclaimer": "Confirm that this is not financial advice",
         "rateLimited": "Wait a moment before publishing again",
+        "dailyLimit": "You published 10 theses in the last 24 hours, the limit. You can publish again from {when}.",
+        "dailyLimitLater": "You published 10 theses in the last 24 hours, the limit. Try again later.",
         "general": "Could not publish your thesis. Try again.",
         "samePrice": "The target can't be the current price"
       },

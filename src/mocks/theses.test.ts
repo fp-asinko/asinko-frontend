@@ -4,7 +4,13 @@ import type { RawThesis } from '@/lib/api/contract'
 import { DEMO_USER } from './demo-user'
 import { communityBySlug } from './fixtures/communities'
 import { THESES, thesesBy } from './fixtures/theses'
-import { asSeenBy, cancelMockThesis, createMockThesis, voteMockThesis } from './theses'
+import {
+  asSeenBy,
+  cancelMockThesis,
+  createMockThesis,
+  DAILY_THESES,
+  voteMockThesis,
+} from './theses'
 import type { MockResponse } from './types'
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -43,12 +49,19 @@ describe('the mocked POST /theses (specs/thesis-create § 9)', () => {
     expect(thesesBy(DEMO_USER.id)[0]?.claim).toBe('First of all')
   })
 
+  it('publishes without a claim or a reasoning: blank is null (P-042, backend 2026-11-25)', () => {
+    const response = send({ claim: '  ', reasoning: undefined })
+    expect(response.status).toBe(201)
+    expect(response.body).toMatchObject({ claim: null, reasoning: null })
+    expect(send({ claim: null, reasoning: null }).status).toBe(201)
+  })
+
   it('answers each error as the backend', () => {
     expect(code({ userId: '00000000-0000-4000-8000-000000000999' })).toEqual([403, 'USER_MISMATCH'])
     expect(code({ communityId: 'nope' })).toEqual([422, 'INVALID_COMMUNITY'])
     expect(code({ assetSymbol: 'NOPE' })).toEqual([404, 'ASSET_NOT_FOUND'])
     expect(code({ claim: 'a'.repeat(281) })).toEqual([422, 'CLAIM_TOO_LONG'])
-    expect(code({ reasoning: ' ' })).toEqual([422, 'VALIDATION_ERROR'])
+    expect(code({ reasoning: 42 })).toEqual([422, 'VALIDATION_ERROR'])
     expect(code({ targetPrice: '200' })).toEqual([422, 'VALIDATION_ERROR'])
     expect(code({ disclaimerAccepted: false })).toEqual([422, 'DISCLAIMER_NOT_ACCEPTED'])
     expect(code({ deadline: new Date(Date.now() + DAY_MS / 2).toISOString() })).toEqual([
@@ -218,5 +231,18 @@ describe('the mocked ranking of assets by theses (P-040, specs/thesis-form-steps
       avatarUrl: 'https://example.com/BTC.png',
       viewerMembership: null,
     })
+  })
+})
+
+// Last: it leaves the demo user without a place for a day.
+describe('the daily cap of the mocked POST /theses (P-042, BB-09)', () => {
+  it('refuses the 11th thesis in 24 hours with 429 and when a place frees', () => {
+    let response = send()
+    for (let n = 0; n < DAILY_THESES && response.status === 201; n++) response = send()
+    expect(response.status).toBe(429)
+    const { error } = response.body as { error: { code: string; retryAfter: string } }
+    expect(error.code).toBe('RATE_LIMITED')
+    expect(Date.parse(error.retryAfter)).toBeGreaterThan(Date.now())
+    expect(Date.parse(error.retryAfter)).toBeLessThanOrEqual(Date.now() + DAY_MS)
   })
 })

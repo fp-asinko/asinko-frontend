@@ -3,7 +3,6 @@
 import { z } from 'zod'
 import { getViewer } from '@/lib/session'
 import type { ActionResult } from '@/lib/result'
-import { deleteDraftAs } from '../lib/drafts-api'
 import { createThesisAs } from '../lib/theses-api'
 import { isDeadlineInRange } from '../lib/thesis-deadline'
 import { createThesisSchema } from '../schemas/create-thesis.schema'
@@ -25,6 +24,25 @@ const ERRORS: Record<string, string> = {
   INVALID: 'composer.errors.invalid',
 }
 
+/**
+ * When the daily cap frees a place again (P-042: 10 theses in 24 hours, `429 RATE_LIMITED` with
+ * `retryAfter`), as an instant. It may come as a date or as seconds; anything else, none.
+ */
+export function retryAtOf(retryAfter: string | undefined, now = Date.now()): string | undefined {
+  if (!retryAfter) return undefined
+  const seconds = /^\d+$/.test(retryAfter) ? Number(retryAfter) : NaN
+  const at = Number.isFinite(seconds) ? now + seconds * 1000 : Date.parse(retryAfter)
+  return Number.isNaN(at) ? undefined : new Date(at).toISOString()
+}
+
+/** A failure the editor says with when it can try again: the daily cap (BB-09). */
+export type DailyLimitFailure = {
+  ok: false
+  error: 'composer.thesis.errors.dailyLimit'
+  retryAt?: string
+  fieldErrors?: undefined
+}
+
 const fieldError = (field: string, key: string) => ({
   ok: false as const,
   error: key,
@@ -39,7 +57,7 @@ const fieldError = (field: string, key: string) => ({
 export async function createThesis(
   raw: unknown,
   rawDraftId?: unknown,
-): Promise<ActionResult<{ username: string }>> {
+): Promise<ActionResult<{ username: string }> | DailyLimitFailure> {
   const parsed = createThesisSchema.safeParse(raw)
   if (!parsed.success) {
     return {
@@ -63,10 +81,11 @@ export async function createThesis(
   if (!result.ok && result.code === 'NOT_FOUND' && draftId.success) {
     result = await createThesisAs(viewer.id, parsed.data)
   }
-  if (result.ok) {
-    // Until the backend takes draftId (P-038), the draft goes here; already gone is fine.
-    if (draftId.success) await deleteDraftAs(viewer.id, draftId.data)
-    return { ok: true, data: { username: viewer.username } }
+  // The backend deletes the draft in the same operation (P-038, backend 2026-11-25).
+  if (result.ok) return { ok: true, data: { username: viewer.username } }
+  if (result.code === 'RATE_LIMITED') {
+    const retryAt = retryAtOf(result.kind === 'expected' ? result.retryAfter : undefined)
+    return { ok: false, error: 'composer.thesis.errors.dailyLimit', ...(retryAt && { retryAt }) }
   }
   const field = FIELD_ERRORS[result.code]
   if (field) return fieldError(...field)
