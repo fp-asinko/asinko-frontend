@@ -5,6 +5,7 @@ import {
   createdCommentSchema,
   communityMemberSchema,
   communitySchema,
+  onboardingSuggestionsSchema,
   favoriteResponseSchema,
   feedItemSchema,
   feedPageSchema,
@@ -115,6 +116,14 @@ import {
 import { removePostVote, votePoll, votePost } from './votes'
 
 const notFound = { status: 404, body: { error: { code: 'NOT_FOUND', message: 'mock' } } }
+const invalid = { status: 422, body: { error: { code: 'VALIDATION_ERROR', message: 'mock' } } }
+
+/** Whether the demo viewer marked this person's channel a favorite (specs/favorites). */
+function channelFavorite(userId: string) {
+  return (
+    PERSONAL_CHANNELS.find((each) => each.createdByProfileId === userId)?.viewerIsFavorite === true
+  )
+}
 const validationError = {
   status: 422,
   body: { error: { code: 'VALIDATION_ERROR', message: 'mock' } },
@@ -301,9 +310,15 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     implemented: true,
     schema: paginatedSchema(userSummarySchema),
     example: { ...noRequest, params: { userId: DEMO_USER.id } },
-    handler: ({ params, query }) => {
+    // P-051 (backend 2026-11-25): your own carries each favorite, and favorites come first.
+    handler: ({ params, query, accessToken }) => {
       if (!PROFILES.some((each) => each.id === params.userId)) return notFound
-      const items = followingOf(params.userId ?? '').map(listItem)
+      const own = params.userId === mockCaller(accessToken)
+      const items = followingOf(params.userId ?? '').map((id) => ({
+        ...listItem(id),
+        isFavorite: own ? channelFavorite(id) : null,
+      }))
+      if (own) items.sort((a, b) => Number(b.isFavorite) - Number(a.isFavorite))
       return { status: 200, body: paginate(items, query.cursor) }
     },
   },
@@ -793,6 +808,37 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     handler: unanswerMockThesis,
   },
 
+  // E01, MVP-152 (P-052, backend 2026-11-25): what Suggested shows with a session, the biggest
+  // communities the viewer is not in, never a personal channel; users=0, no people.
+  {
+    method: 'GET',
+    path: '/api/v1/onboarding/suggestions',
+    kind: 'contract',
+    implemented: true,
+    schema: onboardingSuggestionsSchema,
+    example: { ...noRequest, query: { communities: '8', users: '0' } },
+    // The column asks only with a session; the mock does not check it.
+    handler: ({ query }) => {
+      const limit = Number(query.communities ?? 12)
+      if (!Number.isInteger(limit) || limit < 1 || limit > 30) return invalid
+      const communities = COMMUNITIES.filter(
+        (each) => each.viewerMembership === null && each.type !== 'PERSONAL_CHANNEL',
+      )
+        .toSorted((a, b) => b.memberCount - a.memberCount || a.name.localeCompare(b.name))
+        .slice(0, limit)
+        .map((each) => {
+          const { topPost } = withTopPost(each)
+          return {
+            ...communitySummary(each.slug),
+            description: each.description,
+            memberCount: each.memberCount,
+            topPost: topPost ?? null,
+          }
+        })
+      return { status: 200, body: { communities, users: [] } }
+    },
+  },
+
   // E02
   {
     method: 'GET',
@@ -805,6 +851,8 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
       const search = query.search?.toLowerCase()
       // ?mine=true: only the viewer's communities (requires a session; with mocks, the demo user).
       const mine = query.mine === 'true'
+      // Several types, separated by commas (P-051); an unknown one matches nothing.
+      const types = query.type?.split(',')
       // As the backend: the viewer's memberships include the channels of whom it follows, and
       // its favorites come first (specs/favorites).
       const followed = mine
@@ -815,7 +863,7 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
           (each) =>
             (each.type !== 'PERSONAL_CHANNEL' || mine) &&
             (!mine || each.viewerMembership !== null) &&
-            (!query.type || each.type === query.type) &&
+            (!types || types.includes(each.type)) &&
             (!search ||
               each.name.toLowerCase().includes(search) ||
               each.slug.toLowerCase().includes(search)),
@@ -824,7 +872,10 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
           (a, b) =>
             (mine
               ? Number(b.viewerIsFavorite === true) - Number(a.viewerIsFavorite === true)
-              : 0) || b.memberCount - a.memberCount,
+              : 0) ||
+            b.memberCount - a.memberCount ||
+            // sort=members (P-052): ties by id, as the backend.
+            a.id.localeCompare(b.id),
         )
       // P-016 (backend, 2026-10-13): each with its main post.
       return { status: 200, body: paginate(filtered.map(withTopPost), query.cursor) }
@@ -1268,6 +1319,14 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     example: { ...noRequest, query: { q: 'b' } },
     liveExample: { ...noRequest, query: { q: 'b' } },
     handler: ({ query }) => {
+      // P-053 (backend 2026-11-25): these assets, in the order asked; one that does not exist is
+      // not there. Up to 50; never with q.
+      if (query.symbols !== undefined) {
+        const symbols = query.symbols.split(',').filter(Boolean)
+        if (query.q !== undefined || symbols.length > 50) return invalid
+        const found = symbols.flatMap((symbol) => assetBySymbol(symbol) ?? [])
+        return { status: 200, body: { items: found, nextCursor: null } }
+      }
       const q = query.q?.toLowerCase() ?? ''
       const matches = ASSETS.filter(
         (each) => each.symbol.toLowerCase().includes(q) || each.name.toLowerCase().includes(q),
