@@ -32,6 +32,14 @@
       "sessions": 21,
       "memories": 3,
       "prompts": 0
+    },
+    {
+      "id": "9fc4f3c7",
+      "created_by": "Windows 10",
+      "created_at": "2026-11-26T18:27:20.8138275Z",
+      "sessions": 2,
+      "memories": 1,
+      "prompts": 0
     }
   ]
 }
