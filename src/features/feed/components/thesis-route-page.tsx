@@ -10,7 +10,9 @@ import { safeLocale } from '@/i18n/safe-locale'
 import { getOrThrow } from '@/lib/api'
 import { getViewer } from '@/lib/session'
 import { shareImage, thesisImagePath } from '@/lib/share-image/share-metadata'
+import { betOf } from '@/lib/theses/bet'
 import { thesisPrice } from '@/lib/theses/price'
+import { getThesisTitle } from '@/lib/theses/thesis-title'
 import type { ThesisItem } from '../feed.types'
 import { getThesis } from '../lib/thesis-api'
 import { PostMarkdown } from './post-markdown'
@@ -48,11 +50,14 @@ export async function thesisMetadata(id: string, rawLocale: string): Promise<Met
     getTranslations({ locale, namespace: 'feed.thesis.page' }),
     getTranslations({ locale, namespace: 'metadata' }),
   ])
-  const title = thesis.asset
-    ? t('title', { claim: thesis.claim, asset: `$${thesis.asset.symbol}` })
-    : thesis.claim
+  // Without a claim, its bet, which already says the asset (P-042, BB-03).
+  const name = await getThesisTitle(thesis.claim, betOf(thesis), locale)
+  const title =
+    thesis.claim && thesis.asset
+      ? t('title', { claim: thesis.claim, asset: `$${thesis.asset.symbol}` })
+      : name
   const description = await targetLine(thesis, locale)
-  const image = shareImage(thesisImagePath(locale, thesis.id), thesis.claim)
+  const image = shareImage(thesisImagePath(locale, thesis.id), name)
   return {
     title,
     description,
@@ -91,11 +96,14 @@ export async function ThesisDetail({
   /** User input from the URL: validated here (security.md § 5). */
   searchParams: Record<string, string | string[] | undefined>
 }) {
-  const viewer = await getViewer()
+  const [viewer, title] = await Promise.all([
+    getViewer(),
+    getThesisTitle(thesis.claim, betOf(thesis)),
+  ])
   return (
     <>
       {/* Into the right column's "Recently viewed" (specs/recently-viewed RV-11). */}
-      <RecordView item={recentThesis(thesis)} owner={viewer?.id ?? GUEST_OWNER} />
+      <RecordView item={recentThesis(thesis, title)} owner={viewer?.id ?? GUEST_OWNER} />
       <ThesisCard
         thesis={thesis}
         variant="detail"
@@ -109,11 +117,18 @@ export async function ThesisDetail({
           </Suspense>
         }
         leading={<BackButton variant="plain" />}
-        menu={thesis.canCancel ? <ThesisMenu id={thesis.id} claim={thesis.claim} /> : undefined}
+        menu={
+          thesis.canCancel ? (
+            <ThesisMenu id={thesis.id} claim={thesis.claim} bet={betOf(thesis)} />
+          ) : undefined
+        }
       >
-        <div className="mt-4 type-post-body">
-          <PostMarkdown className="gap-4">{thesis.reasoning}</PostMarkdown>
-        </div>
+        {/* None without a reasoning (P-042): the ticket says the bet. */}
+        {thesis.reasoning && (
+          <div className="mt-4 type-post-body">
+            <PostMarkdown className="gap-4">{thesis.reasoning}</PostMarkdown>
+          </div>
+        )}
       </ThesisCard>
       {/* A secondary section: it streams in, and never holds the arguments back. */}
       <Suspense fallback={<UpdatesSkeleton />}>
@@ -147,9 +162,9 @@ function UpdatesSkeleton() {
 
 /**
  * A thesis as "Recently viewed" shows it (RV-11): where it bets ($BTC, or its community without an
- * asset), its claim, its votes, and its arguments as comments.
+ * asset), its claim (or its bet without one), its votes, and its arguments as comments.
  */
-function recentThesis(thesis: ThesisItem) {
+function recentThesis(thesis: ThesisItem, title: string) {
   const label = thesis.asset
     ? `$${thesis.asset.symbol}`
     : (thesis.community?.handle ?? thesis.author?.handle ?? '')
@@ -157,7 +172,7 @@ function recentThesis(thesis: ThesisItem) {
     id: thesis.id,
     href: thesis.path,
     label,
-    title: thesis.claim,
+    title,
     kind: 'thesis' as const,
     score: thesis.score,
     comments: thesis.argumentCount.pro + thesis.argumentCount.contra,

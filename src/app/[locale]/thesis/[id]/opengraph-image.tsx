@@ -5,11 +5,13 @@ import { getThesis } from '@/features/feed/lib/thesis-api'
 import { safeLocale } from '@/i18n/safe-locale'
 import { clampTitle, shareFonts } from '@/lib/share-image/share-image'
 import { SHARE_CONTENT_TYPE, SHARE_SIZE } from '@/lib/share-image/share-size'
+import { betOf } from '@/lib/theses/bet'
+import { getThesisTitle } from '@/lib/theses/thesis-title'
 import { LOGO_SRC } from '../../_share/brand'
 import { GenericShareCard } from '../../_share/generic-card'
 
-// A thesis's image for other apps (specs/thesis-detail TD-11), as a post's: its claim, where it was
-// published and what it bets on. One that cannot be shown gets the brand's image.
+// A thesis's image for other apps (specs/thesis-detail TD-11), as a post's: its claim (its bet without
+// one, P-042), where it was published and what it bets on. One that cannot be shown gets the brand's image.
 
 // Per thesis, at request time: the read goes through the session's cookies (getViewer).
 export const dynamic = 'force-dynamic'
@@ -21,14 +23,15 @@ async function shownThesis(id: string) {
   return result.ok ? result.data : null
 }
 
-/** Its alt text is the claim. */
+/** Its alt text is the claim, or its bet. */
 export async function generateImageMetadata({ params }: { params: Params }) {
+  const locale = safeLocale(params.locale)
   const thesis = await shownThesis(params.id)
-  const t = await getTranslations({ locale: safeLocale(params.locale), namespace: 'metadata' })
+  const t = await getTranslations({ locale, namespace: 'metadata' })
   return [
     {
       id: 'card',
-      alt: thesis?.claim ?? t('description'),
+      alt: thesis ? await getThesisTitle(thesis.claim, betOf(thesis), locale) : t('description'),
       size: SHARE_SIZE,
       contentType: SHARE_CONTENT_TYPE,
     },
@@ -65,7 +68,7 @@ export default async function Image({ params }: { params: Promise<Params> }) {
   return new ImageResponse(
     <ShareCard
       logoSrc={LOGO_SRC}
-      title={clampTitle(thesis.claim)}
+      title={clampTitle(await getThesisTitle(thesis.claim, betOf(thesis), locale))}
       community={
         community
           ? {

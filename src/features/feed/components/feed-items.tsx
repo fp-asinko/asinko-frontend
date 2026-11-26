@@ -1,3 +1,4 @@
+import { betOf } from '@/lib/theses/bet'
 import type { FeedItem } from '../feed.types'
 import { FeedAd } from './feed-ad'
 import { GlossaryCard } from './glossary-card'
@@ -44,7 +45,11 @@ export function FeedItems({
           thesis={item}
           feedCommunity={feedCommunity}
           // Its author, while it can still be cancelled (TD-12).
-          menu={item.canCancel ? <ThesisMenu id={item.id} claim={item.claim} /> : undefined}
+          menu={
+            item.canCancel ? (
+              <ThesisMenu id={item.id} claim={item.claim} bet={betOf(item)} />
+            ) : undefined
+          }
         />
       ) : item.kind === 'glossary' ? (
         <GlossaryCard term={item} />

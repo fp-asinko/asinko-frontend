@@ -3,6 +3,8 @@ import { z } from 'zod'
 import { apiRequest, invalidInput, keepValidItems, type ApiResult } from '@/lib/api'
 import { userCommentSchema, type RawUserComment } from '@/lib/api/contract'
 import { postPath } from '@/lib/posts/paths'
+import type { ThesisBet } from '@/lib/theses/bet'
+import { getThesisTitle } from '@/lib/theses/thesis-title'
 import type { UserReply } from '../feed.types'
 import { toCardCommunity } from './mappers'
 
@@ -16,9 +18,9 @@ const cursorSchema = z.string().regex(/^[A-Za-z0-9_\-=.:]{1,512}$/)
 /**
  * A comment as a profile shows it, out of its thread (specs/backend-adoption BK-03): what it says
  * and where. Only a post has a page, so only a post's comment links to itself (#comment-{id}); a
- * poll's or a thesis's says where without a link.
+ * poll's or a thesis's says where without a link. `title`: what it is under, in words (replyTitle).
  */
-export function toUserReply(comment: RawUserComment): UserReply {
+export function toUserReply(comment: RawUserComment, title: string): UserReply {
   const { content } = comment
   return {
     id: comment.id,
@@ -27,14 +29,34 @@ export function toUserReply(comment: RawUserComment): UserReply {
     createdAt: comment.createdAt,
     edited: comment.editedAt !== null,
     where: {
-      title: content.title,
-      path:
-        content.kind === 'POST'
-          ? `${postPath(content.id, content.title)}#comment-${comment.id}`
-          : null,
+      title,
+      path: content.kind === 'POST' ? `${postPath(content.id, title)}#comment-${comment.id}` : null,
       community: content.community ? toCardCommunity(content.community, false) : null,
     },
   }
+}
+
+type ActivityThesis = NonNullable<RawUserComment['content']['thesis']>
+
+/** A thesis's bet as the activity sends it (backend 2026-11-25), in the ticket's terms. */
+function activityBet(thesis: ActivityThesis): ThesisBet {
+  return {
+    symbol: thesis.assetSymbol,
+    target: {
+      direction: thesis.targetDirection.toLowerCase() as 'above' | 'below' | 'equals',
+      price: thesis.targetPrice,
+    },
+    deadline: thesis.deadline,
+  }
+}
+
+/**
+ * What a comment is under, in words: its title, question or claim; for a thesis without a claim
+ * (`title: null`, P-042), its bet (specs/backend-answer-1125 BB-04).
+ */
+export async function replyTitle(content: RawUserComment['content']): Promise<string> {
+  if (content.title !== null) return content.title
+  return content.thesis ? getThesisTitle(null, activityBet(content.thesis)) : ''
 }
 
 /**
@@ -56,8 +78,8 @@ export async function getUserComments(
   })
   if (!result.ok) return result
   const valid = keepValidItems(result.data.items, userCommentSchema, ENDPOINT)
-  return {
-    ok: true,
-    data: { items: valid.map(toUserReply), nextCursor: result.data.nextCursor },
-  }
+  const items = await Promise.all(
+    valid.map(async (each) => toUserReply(each, await replyTitle(each.content))),
+  )
+  return { ok: true, data: { items, nextCursor: result.data.nextCursor } }
 }

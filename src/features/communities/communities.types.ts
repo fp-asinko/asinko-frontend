@@ -1,3 +1,4 @@
+import type { ThesisBet } from '@/lib/theses/bet'
 import type { ThesisTicketData } from '@/lib/theses/ticket.types'
 // Domain types of the community, asset and profile pages (specs/community-pages § 3). The UI only
 // knows these, never the raw contract shapes.
@@ -139,7 +140,8 @@ export type Preview = { community: PreviewCommunity; profile: ProfileDetails | n
 
 /** A thesis of a person's "Theses" tab (specs/profile-track-record PT-07). */
 /** A thesis in a person's Theses tab (specs/thesis-ticket Q5): its ticket and its claim. */
-export type ThesisItem = ThesisTicketData & { claim: string; publishedAt: string }
+/** `claim` null without one (P-042): its bet says it (BB-03). */
+export type ThesisItem = ThesisTicketData & { claim: string | null; publishedAt: string }
 
 export type ThesesPage = { items: ThesisItem[]; nextCursor: string | null }
 
@@ -192,7 +194,9 @@ export type FeaturedItem =
   | {
       kind: 'thesis'
       id: string
-      claim: string
+      /** null without one (P-042): `bet` says it in words (BB-03). */
+      claim: string | null
+      bet: ThesisBet
       state: ThesisItem['state']
       community: FeaturedCommunity
     }

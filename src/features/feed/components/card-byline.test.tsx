@@ -52,6 +52,25 @@ describe('CardByline (specs/community-first)', () => {
     expect(screen.getByText('74% accuracy, high')).toBeInTheDocument()
   })
 
+  it('says a thesis author has too few resolved theses, and a post’s nothing (BB-06)', () => {
+    const author = { ...MARIA, accuracyRate: null }
+    const byline = (accuracy?: 'words') =>
+      renderWithIntl(
+        <CardByline
+          author={author}
+          community={null}
+          publishedAt={hourAgo()}
+          titleId="t"
+          accuracy={accuracy}
+        />,
+      )
+    const { unmount } = byline('words')
+    expect(screen.getByText('Accuracy: not enough to calculate')).not.toHaveAttribute('data-tier')
+    unmount()
+    byline()
+    expect(screen.queryByText(/accuracy/i)).toBeNull()
+  })
+
   it('puts the group first and the author second, without a photo (CF-01, CF-02)', () => {
     renderWithIntl(
       <CardByline author={MARIA} community={defi()} publishedAt={hourAgo()} titleId="t" />,

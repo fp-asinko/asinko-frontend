@@ -171,7 +171,8 @@
       "related": "Relacionadas",
       "thought": "Thought",
       "thoughtBy": "Thought de {author}",
-      "accuracyWords": "{value} de acertos"
+      "accuracyWords": "{value} de acertos",
+      "accuracyNotEnough": "Acertos: insuficiente para calcular"
     },
     "poll": {
       "badge": "Enquete",
@@ -473,7 +474,7 @@
     },
     "profileCard": {
       "accuracy": "Precisão",
-      "noResolved": "Sem teses resolvidas",
+      "notEnoughResolved": "Insuficiente para calcular",
       "streak": "Sequência",
       "correct": "Acertadas",
       "incorrect": "Erradas",
@@ -961,6 +962,12 @@
       "below": "Abaixo de {price} até {date}",
       "equals": "Em {price} em {date}",
       "none": "Até {date}"
+    },
+    "bet": {
+      "above": "${symbol} acima de {price} até {date}",
+      "below": "${symbol} abaixo de {price} até {date}",
+      "equals": "${symbol} em {price} em {date}",
+      "none": "Uma tese com prazo em {date}"
     },
     "resolved": "Resolvida em {price}",
     "cancelledReason": "Cancelada: {reason}",

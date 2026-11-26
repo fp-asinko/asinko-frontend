@@ -4,6 +4,8 @@ import { EllipsisIcon } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { useTranslations } from 'next-intl'
 import { useRef, useState } from 'react'
+import { useThesisTitle } from '@/hooks/use-thesis-title'
+import type { ThesisBet } from '@/lib/theses/bet'
 
 // The menu and the confirmation come on the first open, fetched ahead when the pointer or the
 // focus reaches "⋯": only this button loads with the feed (specs/thesis-detail TD-19).
@@ -16,8 +18,18 @@ const ThesisMenuPopup = dynamic(() => loadPopup().then((mod) => mod.ThesisMenuPo
  * "⋯" on a thesis its author can still cancel (specs/thesis-detail TD-12): the card draws it only
  * when the backend says `canCancel`.
  */
-export function ThesisMenu({ id, claim }: { id: string; claim: string }) {
+export function ThesisMenu({
+  id,
+  claim,
+  bet,
+}: {
+  id: string
+  /** Its name in the button's label: the claim, or the bet without one (BB-03). */
+  claim: string | null
+  bet: ThesisBet
+}) {
   const t = useTranslations('feed.thesis.cancel')
+  const title = useThesisTitle(claim, bet)
   const trigger = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const [requested, setRequested] = useState(false)
@@ -29,7 +41,7 @@ export function ThesisMenu({ id, claim }: { id: string; claim: string }) {
       <button
         ref={trigger}
         type="button"
-        aria-label={t('menu', { claim })}
+        aria-label={t('menu', { claim: title })}
         aria-haspopup="menu"
         aria-expanded={open}
         onPointerEnter={loadPopup}

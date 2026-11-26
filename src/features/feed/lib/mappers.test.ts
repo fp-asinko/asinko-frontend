@@ -335,14 +335,13 @@ describe('toThesisItem (specs/thesis-detail § 2)', () => {
     })
   })
 
-  it('shows its author’s accuracy only from three resolved theses (specs/thesis-identity TI-09)', () => {
+  it('shows its author’s accuracy as the backend sends it, null under five (BB-05)', () => {
     const raw = byState('OPEN')
-    const withCount = (resolvedCount?: number) =>
-      toThesisItem({ ...raw, creator: { ...raw.creator!, accuracyRate: 1, resolvedCount } }).author
-    expect(withCount(1)?.accuracyRate).toBeNull()
-    expect(withCount(3)?.accuracyRate).toBe(1)
-    // Without the count (P-045 not in the backend yet), as any card's.
-    expect(withCount(undefined)?.accuracyRate).toBe(1)
+    const author = (accuracyRate: number | null, resolvedCount: number) =>
+      toThesisItem({ ...raw, creator: { ...raw.creator!, accuracyRate, resolvedCount } }).author
+    // The backend applies the threshold: the front no longer hides a rate it sends.
+    expect(author(1, 3)?.accuracyRate).toBe(1)
+    expect(author(null, 4)?.accuracyRate).toBeNull()
   })
 
   it('carries its number among its author’s, never a system one’s (specs/thesis-number TN-05)', () => {

@@ -19,7 +19,7 @@ describe('ThesisListItems (specs/profile-track-record PT-05)', () => {
     )
     expect(screen.getAllByRole('listitem')).toHaveLength(3)
     for (const thesis of theses) {
-      expect(screen.getByRole('article', { name: thesis.claim })).toBeInTheDocument()
+      expect(screen.getByRole('article', { name: thesis.claim! })).toBeInTheDocument()
     }
   })
 })

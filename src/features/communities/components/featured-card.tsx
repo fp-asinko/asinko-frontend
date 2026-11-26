@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl'
 import { FeatureMenu } from '@/components/organisms/featured'
 import { ThesisState } from '@/components/organisms/thesis-summary'
+import { useThesisTitle } from '@/hooks/use-thesis-title'
 import { Link } from '@/i18n/navigation'
 import type { FeaturedItem } from '../communities.types'
 
@@ -24,7 +25,10 @@ export function FeaturedCard({
   own: boolean
 }) {
   const t = useTranslations('featured')
-  const title = item.kind === 'thesis' ? item.claim : item.title
+  const title = useThesisTitle(
+    item.kind === 'thesis' ? item.claim : item.title,
+    item.kind === 'thesis' ? item.bet : null,
+  )
   const titleId = `featured-${item.kind}-${item.id}`
   const href = item.kind === 'post' ? item.path : item.kind === 'poll' ? postsPath : thesesPath
   const meta =

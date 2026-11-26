@@ -171,7 +171,8 @@
       "related": "Related",
       "thought": "Thought",
       "thoughtBy": "Thought by {author}",
-      "accuracyWords": "{value} accuracy rate"
+      "accuracyWords": "{value} accuracy rate",
+      "accuracyNotEnough": "Accuracy: not enough to calculate"
     },
     "poll": {
       "badge": "Poll",
@@ -473,7 +474,7 @@
     },
     "profileCard": {
       "accuracy": "Accuracy",
-      "noResolved": "No resolved theses",
+      "notEnoughResolved": "Not enough to calculate",
       "streak": "Streak",
       "correct": "Correct",
       "incorrect": "Incorrect",
@@ -961,6 +962,12 @@
       "below": "Below {price} by {date}",
       "equals": "At {price} by {date}",
       "none": "By {date}"
+    },
+    "bet": {
+      "above": "${symbol} above {price} by {date}",
+      "below": "${symbol} below {price} by {date}",
+      "equals": "${symbol} at {price} on {date}",
+      "none": "A thesis due {date}"
     },
     "resolved": "Resolved at {price}",
     "cancelledReason": "Cancelled: {reason}",
