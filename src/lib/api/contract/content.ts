@@ -355,11 +355,12 @@ export const userCommentSchema = z.object({
     id: z.uuid(),
     title: z.string().nullable(),
     community: communitySummarySchema.nullable(),
+    // A qualitative thesis has no asset nor target: null each (dev, 2026-11-26).
     thesis: z
       .object({
-        assetSymbol: z.string(),
-        targetPrice: z.number(),
-        targetDirection: z.enum(['ABOVE', 'BELOW', 'EQUALS']),
+        assetSymbol: z.string().nullable(),
+        targetPrice: z.number().nullable(),
+        targetDirection: z.enum(['ABOVE', 'BELOW', 'EQUALS']).nullable(),
         deadline: z.iso.datetime(),
       })
       .nullable()

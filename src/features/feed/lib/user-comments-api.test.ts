@@ -103,6 +103,21 @@ describe('user comments (specs/backend-adoption BK-03)', () => {
     expect(
       await replyTitle({ kind: 'THESIS', id, title: 'ETH flips', community: null, thesis: null }),
     ).toBe('ETH flips')
+    // A qualitative thesis: no asset nor target, only its deadline.
+    expect(
+      await replyTitle({
+        kind: 'THESIS',
+        id,
+        title: null,
+        community: null,
+        thesis: {
+          assetSymbol: null,
+          targetPrice: null,
+          targetDirection: null,
+          deadline: '2027-11-04T12:00:00.000Z',
+        },
+      }),
+    ).toBe('A thesis due Nov 4, 2027')
   })
 
   it('checks the id and the cursor before asking, and passes a 404 through', async () => {

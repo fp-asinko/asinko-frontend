@@ -40,12 +40,14 @@ type ActivityThesis = NonNullable<RawUserComment['content']['thesis']>
 
 /** A thesis's bet as the activity sends it (backend 2026-11-25), in the ticket's terms. */
 function activityBet(thesis: ActivityThesis): ThesisBet {
+  const { targetDirection: direction, targetPrice: price } = thesis
   return {
     symbol: thesis.assetSymbol,
-    target: {
-      direction: thesis.targetDirection.toLowerCase() as 'above' | 'below' | 'equals',
-      price: thesis.targetPrice,
-    },
+    // A qualitative one has no target: only its deadline is said.
+    target:
+      direction && price !== null
+        ? { direction: direction.toLowerCase() as 'above' | 'below' | 'equals', price }
+        : null,
     deadline: thesis.deadline,
   }
 }
