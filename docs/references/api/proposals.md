@@ -2,13 +2,19 @@
 
 > Lo que el front necesita y el contrato de la API no tiene. Cada propuesta se mockea en `src/mocks/` con esta forma exacta (ver [`api-integration.md`](../../ai-guidelines/api-integration.md)) y se le pasa al backend para implementarla. Cuando el backend la implementa y el front la adopta, sale de este archivo (queda en el historial de git) y pasa al snapshot del contrato.
 
-**Actualizado el 2026-10-21**, después de la respuesta del backend a `proposals6` ([`responses/2026-10-20-backend.md`](responses/2026-10-20-backend.md)). Lo implementado se adoptó (`specs/backend-answer-1020`) y salió de acá. Queda:
+**Actualizado el 2026-11-16.** La última respuesta del backend es la del 2026-10-20 ([`responses/2026-10-20-backend.md`](responses/2026-10-20-backend.md)); lo implementado ahí se adoptó (`specs/backend-answer-1020`) y salió de acá. Desde entonces se sumaron P-031 a P-053, todavía sin respuesta. Queda:
 
-- **Pendiente ahora:** una pregunta sobre los slugs de los activos, y lo que espera una decisión de producto (P-026, P-023 y la fórmula de `best`, P-014).
+- **Espera una decisión de producto:** los slugs de los activos, "Abierto a" (P-026), las marcas por comunidad (P-023) y la fórmula de `best` (P-014).
+- **Contenido de la plataforma en el feed:** anuncios (P-031) y glosario (P-032), mockeados.
+- **Sprint 2 (MVP-3), por tema:**
+  - **Cuenta:** reglas de la cuenta (P-033), saber si un username está libre (P-035), borrar una cuenta sin dejar el perfil huérfano (P-036), que `POST /users` guarde lo que dice el contrato (P-037) y la configuración de Supabase para recuperar la contraseña (P-050).
+  - **Feed:** Explore con sesión también trae lo popular (P-034).
+  - **Tesis:** borradores (P-038), argumentos y actualizaciones (P-039, consultas), activos con más tesis (P-040), logo del activo (P-041), claim y razonamiento opcionales (P-042), "¿Se cumple?" (P-043), precio de hoy (P-044), tesis resueltas del autor (P-045), historial de precios (P-046) y número de la tesis (P-047).
+  - **Grupos:** límites al crear (P-048) y la descripción que no se guarda al crear (P-049, bug sin causa encontrada).
+  - **Columna "Tus intereses":** una página por sección (P-051), sugeridos por tamaño (P-052, con una propuesta reducida sobre `onboarding/suggestions`) y el precio de varios activos juntos (P-053).
 - **Fase 3 del backend:** los logros (P-030) y los widgets de los grupos (P-028, P-029). En el front ya se ven, contra mocks; el backend los implementa más adelante.
-- **Sprint 2 (MVP-3):** lo nuevo que piden las tareas del sprint, empezando por las reglas de la cuenta (P-033), Explore con sesión (P-034), saber si un username está libre mientras se escribe (P-035), borrar una cuenta sin dejar el perfil huérfano (P-036) que `POST /users` guarde lo que dice el contrato (P-037) y borradores de tesis (P-038). Después, la columna "Tus intereses": una página por sección, sugeridos por tamaño y el precio de varios activos juntos (P-051 a P-053).
 
-**Verificado contra el deploy de `dev` el 2026-10-21** (`pnpm api:smoke` contra `https://asinko-app-web.vercel.app`): 10 de 10 en verde, solo lecturas, cada respuesta con el mismo esquema que usa el mock. Además de lo de antes:
+**Verificado contra el deploy de `dev` el 2026-11-16** (`pnpm api:smoke` contra `https://asinko-app-web.vercel.app`): 10 de 10 en verde, solo lecturas, cada respuesta con el mismo esquema que usa el mock. Cubre, además de lo básico:
 
 - los destacados, "Participa en", los seguidores de una persona y los miembros de un grupo (P-017, P-025, P-027);
 - la comunidad de un activo por su `linkedCommunity`.
@@ -41,6 +47,7 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 1. **Pregunta: slugs de las comunidades de activo.** La respuesta del 2026-10-20 dice que van en minúscula y sin barra (`tsla`, `brk-b`), pero las que ya existen en `dev` siguen en mayúscula (`BTC`, `AAPL`, `VOO`). ¿Se renombran? El front ya no deduce el slug del símbolo (usa `linkedCommunity.slug`), así que funciona de las dos maneras; lo preguntamos para que los links viejos sigan andando.
 2. **P-026: "Abierto a"** y **P-023: marcas por comunidad.** Esperan la decisión de producto (respuesta del 2026-10-20). Los valores y la forma de abajo son lo que el front ya tiene hecho contra mocks; si cambian, se ajusta el mock.
 3. **`best` de los comentarios (P-014).** Espera la fórmula. El front ya manda `sort=best`.
+4. **P-031: anuncios** y **P-032: glosario.** Mockeados; el front los dibuja donde el backend los ponga.
 
 ### P-026: "Abierto a"
 
