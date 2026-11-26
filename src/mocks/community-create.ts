@@ -6,13 +6,23 @@ import type { MockResponse } from './types'
 // process's memory. The new group joins COMMUNITIES, so its page, "mine" and the moderators' checks
 // (its images, its widgets) find it, until the server restarts.
 
-/** The backend's rule (asinko-app SLUG_RE): lower case, digits and hyphens, 1 to 50. */
-const SLUG = /^[a-z0-9-]{1,50}$/
+/**
+ * The backend's rule for a new slug (P-048, backend 2026-11-25): lower case and digits, single
+ * hyphens between them, 3 to 30. Groups that already exist keep theirs.
+ */
+const SLUG = /^(?=.{3,30}$)[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 const error = (status: number, code: string): MockResponse => ({
   status,
   body: { error: { code, message: 'mock' } },
 })
+
+const fieldError = (field: string): MockResponse => ({
+  status: 422,
+  body: { error: { code: 'VALIDATION_ERROR', message: 'mock', field } },
+})
+
+const slugError = { error: { code: 'INVALID_SLUG', message: 'mock', field: 'slug' } }
 
 const optional = (value: unknown) => (typeof value === 'string' ? value : null)
 
@@ -22,21 +32,30 @@ export function createCommunity(body: unknown, caller: string): MockResponse {
   if (input.userId !== caller) return error(403, 'USER_MISMATCH')
   if (typeof input.slug !== 'string' || !input.slug) return error(400, 'BAD_REQUEST')
   if (typeof input.name !== 'string' || !input.name) return error(400, 'BAD_REQUEST')
-  if (!SLUG.test(input.slug)) return error(422, 'INVALID_SLUG')
-  // Taken, as the backend's: any community with that slug (the asset ones are upper case).
+  if (!SLUG.test(input.slug)) return { ...fieldError('slug'), body: slugError }
+  // P-048: each text within its limit, the name trimmed and of 3 at least; else its field.
+  const name = input.name.trim()
+  if (name.length < 3 || name.length > EDITABLE.name) return fieldError('name')
+  for (const key of ['description', 'rules', 'mainUrl'] as const) {
+    const value = input[key]
+    if (value === undefined || value === null) continue
+    if (typeof value !== 'string' || value.length > EDITABLE[key]) return fieldError(key)
+  }
+  // Taken, as the backend's: any community with that slug, an asset's included.
   if (communityBySlug(input.slug)) return error(409, 'SLUG_TAKEN')
 
   const created: RawCommunity = {
     id: crypto.randomUUID(),
     slug: input.slug,
     slugChangedAt: null,
-    name: input.name,
+    name,
     description: optional(input.description),
     avatarUrl: optional(input.avatarUrl),
     bannerUrl: optional(input.bannerUrl),
     type: 'USER_PUBLIC',
     assetId: null,
-    mainUrl: optional(input.mainUrl),
+    // "" removes it, as null (P-048).
+    mainUrl: optional(input.mainUrl) || null,
     rules: optional(input.rules),
     memberCount: 1,
     createdByProfileId: caller,
@@ -62,11 +81,6 @@ const EDITABLE = {
   avatarUrl: Infinity,
   bannerUrl: Infinity,
 } as const
-
-const fieldError = (field: string): MockResponse => ({
-  status: 422,
-  body: { error: { code: 'VALIDATION_ERROR', message: 'mock', field } },
-})
 
 /** PATCH /communities/{slug} { userId, name?, description?, rules?, mainUrl?, avatarUrl?, bannerUrl? } */
 export function updateCommunity(slug: string, body: unknown, caller: string): MockResponse {

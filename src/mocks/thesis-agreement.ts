@@ -101,33 +101,3 @@ export function unanswerMockThesis({ params, query, accessToken }: MockContext):
   ANSWERS.get(thesisId)?.delete(caller)
   return { status: 200, body: agreementOf(thesisId, caller) }
 }
-
-/**
- * With API_MOCKS=missing: the backend's theses with their answers (MOCK_EXTENSIONS), in a feed's
- * items or a thesis's page.
- */
-export function extendWithAgreement(response: MockResponse, context: MockContext): MockResponse {
-  const body = response.body
-  if (response.status !== 200 || typeof body !== 'object' || body === null) return response
-  if ('items' in body && Array.isArray(body.items)) {
-    const items = body.items.map((item: unknown) => {
-      const each = item as { kind?: unknown; content?: unknown }
-      return each.kind === 'THESIS' && isThesis(each.content)
-        ? { ...each, content: withAgreement(each.content, context.accessToken) }
-        : item
-    })
-    return { ...response, body: { ...body, items } }
-  }
-  return isThesis(body) ? { ...response, body: withAgreement(body, context.accessToken) } : response
-}
-
-function isThesis(value: unknown): value is RawThesis {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'id' in value &&
-    typeof value.id === 'string' &&
-    'state' in value &&
-    'deadline' in value
-  )
-}

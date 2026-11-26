@@ -8,7 +8,7 @@ import { mockCaller } from './auth'
 import { assetBySymbol } from './fixtures/assets'
 import { communityById, communityBySlug, communitySummary } from './fixtures/communities'
 import { MOCK_NOW, mockId } from './fixtures/ids'
-import { THESES } from './fixtures/theses'
+import { IDENTITY_BASE, THESES } from './fixtures/theses'
 import { withAgreement } from './thesis-agreement'
 import { withIdentity } from './thesis-identity'
 import { takeThesisDraft } from './thesis-drafts'
@@ -79,7 +79,7 @@ export function createMockThesis({ body, accessToken }: MockContext): MockRespon
     id: mockId(41, created),
     communityId: community.id,
     community: communitySummary(community.slug),
-    asset: { id: asset.id, symbol: asset.symbol, name: asset.name },
+    asset: { ...IDENTITY_BASE, id: asset.id, symbol: asset.symbol, name: asset.name },
     claim,
     reasoning,
     conviction: input.conviction as RawThesis['conviction'],
@@ -96,8 +96,10 @@ export function createMockThesis({ body, accessToken }: MockContext): MockRespon
     cancelledAt: null,
     cancellationReason: null,
     disclaimerAcceptedAt: at,
-    creator: summary(author.username),
+    creator: { ...summary(author.username), resolvedCount: 0 },
     creatorType: 'USER',
+    authorSequence: null,
+    agreement: null,
     score: 0,
     viewerVote: null,
     argumentCounts: { pro: 0, contra: 0 },

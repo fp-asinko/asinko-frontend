@@ -59,8 +59,8 @@ import { withTopPost } from './top-post'
 import { followersOf, followingOf, listItem } from './fixtures/follows'
 import { membersOf } from './fixtures/members'
 import { feedTheses, THESES, thesesBy, thesisById } from './fixtures/theses'
-import { answerMockThesis, extendWithAgreement, unanswerMockThesis } from './thesis-agreement'
-import { extendWithIdentity, withIdentity } from './thesis-identity'
+import { answerMockThesis, unanswerMockThesis } from './thesis-agreement'
+import { withIdentity } from './thesis-identity'
 import { mockAssetPrices } from './asset-prices'
 import { createCommunity, updateCommunity } from './community-create'
 
@@ -350,13 +350,13 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     example: { ...noRequest, params: { userId: PROFILES[1]!.id } },
     handler: ({ params, query }) => userComments(params.userId ?? '', query.cursor),
   },
-  // P-038 (proposal, specs/thesis-drafts): a thesis's drafts. Only these with API_MOCKS=missing;
-  // the list adds them to the backend's (MOCK_EXTENSIONS).
+  // P-038 (backend 2026-11-25, specs/thesis-drafts): a thesis's drafts, kept apart from a post's in
+  // the mock (`when`); the backend takes both on the same routes.
   {
     method: 'POST',
     path: '/api/v1/drafts',
-    kind: 'proposal',
-    implemented: false,
+    kind: 'contract',
+    implemented: true,
     when: (_query, body) => (body as { type?: unknown } | undefined)?.type === 'THESIS',
     schema: draftSchema,
     example: {
@@ -368,8 +368,8 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
   {
     method: 'PATCH',
     path: '/api/v1/drafts/:draftId',
-    kind: 'proposal',
-    implemented: false,
+    kind: 'contract',
+    implemented: true,
     when: (_query, _body, params) => isThesisDraftId(params?.draftId),
     schema: draftSchema,
     example: {
@@ -382,8 +382,8 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
   {
     method: 'DELETE',
     path: '/api/v1/drafts/:draftId',
-    kind: 'proposal',
-    implemented: false,
+    kind: 'contract',
+    implemented: true,
     when: (_query, _body, params) => isThesisDraftId(params?.draftId),
     schema: noContentSchema,
     example: {
@@ -568,12 +568,13 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     },
     handler: createMockProfile,
   },
-  // P-035 (proposal): whether a username is free, while the welcome step is typed (specs/auth).
+  // P-035 (backend 2026-11-25): whether a username is free, while the welcome step is typed
+  // (specs/auth). Case-insensitive; needs a session, so no liveExample.
   {
     method: 'GET',
     path: '/api/v1/usernames/:username',
-    kind: 'proposal',
-    implemented: false,
+    kind: 'contract',
+    implemented: true,
     schema: usernameAvailabilitySchema,
     example: { ...noRequest, params: { username: 'maria' }, accessToken: 'mock-access.example' },
     handler: checkMockUsername,
@@ -632,14 +633,16 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     handler: createMockThesis,
   },
 
-  // P-040: the assets with the most theses, for the thesis form's rail (specs/thesis-form-steps).
+  // P-040 (backend 2026-11-25): the assets with the most theses, for the thesis form's rail
+  // (specs/thesis-form-steps).
   {
     method: 'GET',
     path: '/api/v1/theses/top-assets',
-    kind: 'proposal',
-    implemented: false,
+    kind: 'contract',
+    implemented: true,
     schema: topThesisAssetsSchema,
     example: { ...noRequest, query: { days: '30', limit: '10' } },
+    liveExample: { ...noRequest, query: { days: '30', limit: '10' } },
     handler: topThesisAssets,
   },
   // E11: a thesis's page (specs/thesis-detail § 4). `canCancel` is the caller's.
@@ -761,12 +764,13 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     handler: mockAssetPrices,
   },
 
-  // P-043 (proposal): "Do you agree?" on a thesis, yes or no (specs/thesis-agree). No liveExample.
+  // P-043 (backend 2026-11-25): "Do you agree?" on a thesis, yes or no (specs/thesis-agree). No
+  // liveExample: it writes.
   {
     method: 'PUT',
     path: '/api/v1/theses/:id/agreement',
-    kind: 'proposal',
-    implemented: false,
+    kind: 'contract',
+    implemented: true,
     schema: thesisAgreementSchema,
     example: {
       ...noRequest,
@@ -778,8 +782,8 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
   {
     method: 'DELETE',
     path: '/api/v1/theses/:id/agreement',
-    kind: 'proposal',
-    implemented: false,
+    kind: 'contract',
+    implemented: true,
     schema: thesisAgreementSchema,
     example: {
       ...noRequest,
@@ -1317,48 +1321,19 @@ function extendFeed(response: MockResponse, home: boolean): MockResponse {
  */
 export const MOCK_EXTENSIONS: readonly MockExtension[] = [
   {
-    // P-038: the thesis drafts, mocked, among the backend's post drafts.
-    method: 'GET',
-    path: '/api/v1/users/:userId/drafts',
-    extend: (response, { params }) => {
-      const body = response.body as { items?: unknown } | undefined
-      if (response.status !== 200 || !Array.isArray(body?.items)) return response
-      const items = withThesisDrafts(body.items as RawDraft[], params.userId ?? '')
-      return { ...response, body: { ...body, items } }
-    },
-  },
-  {
     method: 'GET',
     path: '/api/v1/feed/explore',
-    extend: (response, context) =>
-      extendWithIdentity(
-        extendWithAgreement(extendFeed(response, !context.query.community), context),
-      ),
+    extend: (response, context) => extendFeed(response, !context.query.community),
   },
   {
     method: 'GET',
     path: '/api/v1/feed/following',
-    extend: (response, context) =>
-      extendWithIdentity(extendWithAgreement(extendFeed(response, true), context)),
+    extend: (response) => extendFeed(response, true),
   },
   {
     method: 'GET',
     path: '/api/v1/users/:userId/content',
-    extend: (response, context) =>
-      extendWithIdentity(extendWithAgreement(extendFeed(response, false), context)),
-  },
-  {
-    // P-043: a thesis's page with its "Do you agree?" (specs/thesis-agree), and P-044 / P-045
-    // (specs/thesis-identity).
-    method: 'GET',
-    path: '/api/v1/theses/:id',
-    extend: (response, context) => extendWithIdentity(extendWithAgreement(response, context)),
-  },
-  {
-    // P-044 / P-045 on a person's theses (specs/thesis-identity).
-    method: 'GET',
-    path: '/api/v1/users/:userId/theses',
-    extend: extendWithIdentity,
+    extend: (response) => extendFeed(response, false),
   },
   {
     // A post's whole tree carries its ads (P-031, specs/ads AD-04); a search (?q) or a card's

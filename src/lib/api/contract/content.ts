@@ -194,19 +194,18 @@ export const thesisSchema = z.object({
       id: z.uuid(),
       symbol: z.string(),
       name: z.string(),
-      /** P-041 (proposal): the asset's logo. Optional until the backend sends it. */
-      logoUrl: z.string().nullable().optional(),
-      /**
-       * P-044 (proposal, specs/thesis-identity): today's price, as GET /assets/{symbol}. Optional
-       * until the backend sends it: without it, the ticket has no progress bar.
-       */
-      price: z.number().nullable().optional(),
-      priceUpdatedAt: z.iso.datetime().nullable().optional(),
-      priceStale: z.boolean().optional(),
+      /** P-041 (backend 2026-11-25): the asset's logo, its community's avatar. */
+      logoUrl: z.string().nullable(),
+      /** P-044 (backend 2026-11-25): today's price, the same fields as GET /assets/{symbol}. */
+      price: z.number().nullable(),
+      priceChangePct: z.number().nullable(),
+      priceUpdatedAt: z.iso.datetime().nullable(),
+      priceStale: z.boolean(),
     })
     .nullable(),
-  claim: z.string(),
-  reasoning: z.string(),
+  /** Optional since P-042 (backend 2026-11-25): a thesis reads by its bet; null without them. */
+  claim: z.string().nullable(),
+  reasoning: z.string().nullable(),
   conviction: z.enum(['LOW', 'MEDIUM', 'HIGH', 'EXTREME']),
   deadline: z.iso.datetime(),
   referencePrice: z.number().nullable(),
@@ -222,22 +221,25 @@ export const thesisSchema = z.object({
   disclaimerAcceptedAt: z.iso.datetime(),
   creator: userSummarySchema
     .extend({
-      /** P-045 (proposal, specs/thesis-identity TI-09): their resolved theses, correct + incorrect. */
-      resolvedCount: z.number().int().nonnegative().optional(),
+      /**
+       * P-045 (backend 2026-11-25): their resolved theses, correct + incorrect. `accuracyRate` is
+       * null until 5 (E12): the backend applies the threshold, not the front.
+       */
+      resolvedCount: z.number().int().nonnegative(),
     })
     .nullable(),
   creatorType: z.enum(['USER', 'SYSTEM']),
-  /** P-047 (proposal, specs/thesis-number): its order among its author's theses, from 1. */
-  authorSequence: z.number().int().positive().optional(),
+  /** P-047 (backend 2026-11-25): its order among its author's theses, from 1; null in the system's. */
+  authorSequence: z.number().int().positive().nullable(),
   score: z.number().int(),
   viewerVote: z.union([z.literal(1), z.literal(-1)]).nullable(),
   argumentCounts: z.object({ pro: z.number().int(), contra: z.number().int() }),
   canCancel: z.boolean(),
   /**
-   * P-043 (proposal, specs/thesis-agree): who thinks it will happen. Optional until the backend
-   * sends it; a malformed one leaves the thesis without the row, not out of the feed.
+   * P-043 (backend 2026-11-25, specs/thesis-agree): who thinks it will happen. A malformed one
+   * leaves the thesis without the row, not out of the feed.
    */
-  agreement: thesisAgreementSchema.nullable().optional().catch(null),
+  agreement: thesisAgreementSchema.nullable().catch(null),
   publishedAt: z.iso.datetime(),
   createdAt: z.iso.datetime(),
 })
@@ -255,14 +257,8 @@ export const thesisUpdateSchema = z.object({
   author: z.object({ id: z.uuid(), username: z.string(), avatarUrl: z.string().nullable() }),
 })
 
-/**
- * A thesis's updates. The backend answers `{ items }` (dev, 2026-11-03), though E11 says a bare
- * list: both are taken (Q6, P-039).
- */
-export const thesisUpdateListSchema = z.union([
-  z.object({ items: z.array(thesisUpdateSchema) }),
-  z.array(thesisUpdateSchema).transform((items) => ({ items })),
-])
+/** A thesis's updates: `{ items }`, as E11 says (backend 2026-11-25, P-039; our snapshot was off). */
+export const thesisUpdateListSchema = z.object({ items: z.array(thesisUpdateSchema) })
 
 export type RawThesisUpdate = z.infer<typeof thesisUpdateSchema>
 
@@ -350,12 +346,24 @@ export const userCommentSchema = z.object({
   editedAt: z.iso.datetime().nullable(),
   deleted: z.boolean(),
   createdAt: z.iso.datetime(),
-  /** The post, poll or thesis it is under: `title` is its title, question or claim. */
+  /**
+   * The post, poll or thesis it is under: `title` is its title, question or claim. A thesis without
+   * a claim has `title: null` and its bet in `thesis` (P-042, backend 2026-11-25); null otherwise.
+   */
   content: z.object({
     kind: z.enum(['POST', 'POLL', 'THESIS']),
     id: z.uuid(),
-    title: z.string(),
+    title: z.string().nullable(),
     community: communitySummarySchema.nullable(),
+    thesis: z
+      .object({
+        assetSymbol: z.string(),
+        targetPrice: z.number(),
+        targetDirection: z.enum(['ABOVE', 'BELOW', 'EQUALS']),
+        deadline: z.iso.datetime(),
+      })
+      .nullable()
+      .optional(),
   }),
 })
 

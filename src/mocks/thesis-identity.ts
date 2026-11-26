@@ -1,10 +1,12 @@
 import type { RawThesis } from '@/lib/api/contract'
 import { THESES } from './fixtures/theses'
 import { userByUsername } from './fixtures/users'
-import type { MockContext, MockResponse } from './types'
+// P-041, P-044, P-045 and P-047 (backend 2026-11-25, specs/thesis-identity): what the backend adds to
+// a thesis, as the mocked backend computes it (API_MOCKS=true). Stable per thesis, so a page always
+// looks the same.
 
-// P-044 and P-045 (proposals, specs/thesis-identity): today's price of a thesis's asset and how many
-// theses its author has resolved. Stable per thesis, so a page always looks the same.
+/** Resolved theses an accuracy needs: below, the backend sends it null (E12, backend 2026-11-25). */
+export const MIN_RESOLVED_FOR_ACCURACY = 5
 
 function hashOf(value: string): number {
   let hash = 0
@@ -27,12 +29,12 @@ export function todayPriceOf(thesis: RawThesis): number | null {
   return Math.round((entry + (target - entry) * share) * 100) / 100
 }
 
-/** The author's resolved theses: the fixture's profile, else one under or over the 3 (TI-09). */
+/** The author's resolved theses: the fixture's profile, else one under or over the 5 (E12). */
 export function resolvedCountOf(creator: NonNullable<RawThesis['creator']>): number {
   const profile = userByUsername(creator.username)
   if (profile) return profile.correctCount + profile.incorrectCount
   const hash = hashOf(creator.id)
-  return hash % 4 === 0 ? 1 : 3 + (hash % 30)
+  return hash % 4 === 0 ? 1 : MIN_RESOLVED_FOR_ACCURACY + (hash % 30)
 }
 
 /**
@@ -69,53 +71,35 @@ export function sequenceOf(thesis: RawThesis): number {
   return index >= 0 ? index + 1 : 1 + (hashOf(thesis.id) % 40)
 }
 
-/** A thesis with today's price and its author's count, as the backend would send them. */
+/** Today's change of the asset, a few percent either way, from the thesis's id. */
+function changeOf(thesis: RawThesis): number {
+  return ((hashOf(thesis.id) % 900) - 450) / 100
+}
+
+/**
+ * A thesis with today's price, its author's count and its number, as the backend sends them. The
+ * accuracy goes null under 5 resolved theses, as the backend does (E12).
+ */
 export function withIdentity(thesis: RawThesis): RawThesis {
   const price = todayPriceOf(thesis)
   remember(thesis, price)
+  const resolvedCount = thesis.creator ? resolvedCountOf(thesis.creator) : 0
   return {
     ...thesis,
     asset: thesis.asset && {
       ...thesis.asset,
       price,
+      priceChangePct: price === null ? null : changeOf(thesis),
       priceUpdatedAt: price === null ? null : new Date(Date.now() - 60_000).toISOString(),
       // One in seven a stale price, to show its date (TI-06).
       priceStale: hashOf(thesis.id) % 7 === 0,
     },
     creator: thesis.creator && {
       ...thesis.creator,
-      resolvedCount: resolvedCountOf(thesis.creator),
+      resolvedCount,
+      accuracyRate:
+        resolvedCount < MIN_RESOLVED_FOR_ACCURACY ? null : (thesis.creator.accuracyRate ?? null),
     },
-    authorSequence: sequenceOf(thesis),
+    authorSequence: thesis.creatorType === 'SYSTEM' ? null : sequenceOf(thesis),
   }
-}
-
-/**
- * With API_MOCKS=missing: the backend's theses with what P-044 and P-045 add (MOCK_EXTENSIONS),
- * in a list's items, a feed's (`{ kind: 'THESIS', content }`) or a thesis's page.
- */
-export function extendWithIdentity(response: MockResponse, _context?: MockContext): MockResponse {
-  const body = response.body
-  if (response.status !== 200 || typeof body !== 'object' || body === null) return response
-  if ('items' in body && Array.isArray(body.items)) {
-    const items = body.items.map((item: unknown) => {
-      if (isThesis(item)) return withIdentity(item)
-      const each = item as { kind?: unknown; content?: unknown }
-      return each.kind === 'THESIS' && isThesis(each.content)
-        ? { ...each, content: withIdentity(each.content) }
-        : item
-    })
-    return { ...response, body: { ...body, items } }
-  }
-  return isThesis(body) ? { ...response, body: withIdentity(body) } : response
-}
-
-function isThesis(value: unknown): value is RawThesis {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'id' in value &&
-    'deadline' in value &&
-    'referencePrice' in value
-  )
 }
