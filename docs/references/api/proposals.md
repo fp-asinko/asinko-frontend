@@ -255,7 +255,7 @@ Decisión del 2026-10-21: estas propuestas se implementan en el backend en una f
 
 Lo que necesita sesión, contra `dev` con una cuenta de prueba (la lista del backend del 2026-11-25):
 
-- [ ] `GET /usernames/{username}` con un username ocupado en otra capitalización (`maria` ya da ocupado);
+- [x] `GET /usernames/{username}` sin distinguir mayúsculas: `maria`, `Maria` y `MARIA` dan ocupado, y el propio en otra capitalización, libre (2026-11-29);
 - [x] guardar y publicar un borrador de tesis con `draftId`: se publica y sale de Borradores (2026-11-27);
 - [x] publicar una tesis sin claim ni razonamiento: se ve en el perfil, el feed, su página y la actividad (`title: null`) (2026-11-29). La 11ª del día se probó solo contra el mock, para no dejar 11 tesis en `dev`;
 - [x] responder, cambiar y quitar "¿Se cumple?": `PUT` y `DELETE /agreement`, con los conteos al recargar (2026-11-29);
