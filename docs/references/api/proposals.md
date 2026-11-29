@@ -271,13 +271,13 @@ Decisión del 2026-10-21: estas propuestas se implementan en el backend en una f
 
 ## Por verificar con datos reales
 
-Lo que necesita sesión y no se probó contra el deploy (la lista del backend del 2026-11-25):
+Lo que necesita sesión, contra `dev` con una cuenta de prueba (la lista del backend del 2026-11-25):
 
-- `GET /usernames/{username}` con un username ocupado en otra capitalización;
-- guardar y publicar un borrador de tesis con `draftId`;
-- publicar una tesis sin claim ni razonamiento (la 11ª del día se probó solo contra el mock, para no dejar 11 tesis en `dev`);
-- responder, cambiar y quitar "¿Se cumple?";
-- `following` propio con favoritos, y `onboarding/suggestions?users=0`.
+- [ ] `GET /usernames/{username}` con un username ocupado en otra capitalización (`maria` ya da ocupado);
+- [x] guardar y publicar un borrador de tesis con `draftId`: se publica y sale de Borradores (2026-11-27);
+- [x] publicar una tesis sin claim ni razonamiento: se ve en el perfil, el feed, su página y la actividad (`title: null`) (2026-11-29). La 11ª del día se probó solo contra el mock, para no dejar 11 tesis en `dev`;
+- [x] responder, cambiar y quitar "¿Se cumple?": `PUT` y `DELETE /agreement`, con los conteos al recargar (2026-11-29);
+- [x] `following` propio con favoritos primero, `onboarding/suggestions?users=0` (8 grupos) y `GET /assets?symbols=` con los precios de la columna (2026-11-29).
 
 ## Formato de una propuesta
 
