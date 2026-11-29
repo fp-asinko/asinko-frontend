@@ -88,7 +88,7 @@ Que lo que el backend ya implementó deje de mockearse o de esquivarse, que el f
 
 ## Calidad
 
-- [ ] **BB-22** Mobile first a 360 px, axe sin violaciones en claro y oscuro, textos nuevos en en, es y pt, presupuesto de JS dentro de 241 KB.
+- [x] **BB-22** Mobile first a 360 px, axe sin violaciones en claro y oscuro, textos nuevos en en, es y pt, presupuesto de JS dentro de 241 KB. **2026-11-29:** `pnpm test:e2e` en verde (mobile y desktop), con el presupuesto y axe.
 
 ## Fuera de alcance
 
