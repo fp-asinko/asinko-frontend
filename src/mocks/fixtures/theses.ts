@@ -1,7 +1,7 @@
 import type { RawThesis } from '@/lib/api/contract'
 import { assetBySymbol } from './assets'
 import { communitySummary } from './communities'
-import { daysAgo, mockId } from './ids'
+import { daysAgo, MOCK_NOW, mockId } from './ids'
 import { summary, userByUsername } from './users'
 
 // Theses for the profile's "Theses" tab (specs/profile-track-record PT-12). One of each state, and
@@ -281,7 +281,9 @@ const SEEDED = new Set(THESES.map((each) => each.id))
  * profile's tab.
  */
 export function feedTheses(): RawThesis[] {
-  const since = Date.now() - 61 * 24 * 60 * 60 * 1000
+  // From the fixtures' clock, not today's: against Date.now() they aged out of the feeds as
+  // real time passed (e2e, 2026-11-29: one thesis of five).
+  const since = MOCK_NOW - 61 * 24 * 60 * 60 * 1000
   return THESES.filter((each) => SEEDED.has(each.id) && Date.parse(each.publishedAt) >= since)
 }
 
