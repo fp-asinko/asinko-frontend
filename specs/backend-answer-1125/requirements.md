@@ -59,7 +59,7 @@ Que lo que el backend ya implementó deje de mockearse o de esquivarse, que el f
 ## Grupos
 
 - [x] **BB-12** **Límites de un grupo** (P-048): `422 INVALID_SLUG` y `422 VALIDATION_ERROR` con `error.field` se dicen bajo el campo que nombra `field`, al crear y al editar un grupo, sin perder lo escrito. Sin `field` conocido, el error general del formulario.
-- [ ] **BB-13** (Q3) **P-049:** se crea un grupo de prueba en `dev` desde el front, con descripción, reglas y sitio, y se anota el body del `POST` y lo que guardó el backend. Si la descripción se pierde, el body va a `proposals.md` para el backend; si no, P-049 sale como resuelto.
+- [x] **BB-13** (Q3) **P-049:** se crea un grupo de prueba en `dev` desde el front, con descripción, reglas y sitio, y se anota el body del `POST` y lo que guardó el backend. Si la descripción se pierde, el body va a `proposals.md` para el backend; si no, P-049 sale como resuelto. **2026-11-29:** no se reprodujo (`#p049-test-group` en `dev`); sale de `proposals.md`.
 
 ## "Tus intereses" (P-051 a P-053)
 

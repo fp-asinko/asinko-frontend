@@ -7,7 +7,7 @@
 - **Lo que hace el backend más adelante:** anuncios (P-031, con MVP-208 en el sprint MVP-7, ahora también entre los argumentos de una tesis) e historial de precios (P-046, con el plan pago de Twelve Data). Mockeados.
 - **Espera una decisión de producto:** glosario (P-032, en backlog), "Abierto a" (P-026), las marcas por comunidad (P-023), la fórmula de `best` (P-014), cuánto dura el bloqueo del username de una cuenta borrada (hoy no vence) y el texto de los Términos para "18 años o más" (P-033).
 - **Configuración de Supabase, avisa el backend:** la contraseña de 8 o más (P-033) y la recuperación de la contraseña con SMTP propio (P-050).
-- **Del lado del front:** reproducir P-049 en `dev` y pasarle el body al backend; borrar la cuenta en Auth desde la app (P-036, punto 3), cuando haya spec.
+- **Del lado del front:** borrar la cuenta en Auth desde la app (P-036, punto 3), cuando haya spec.
 - **Fase 3 del backend:** los logros (P-030) y los widgets de los grupos (P-028, P-029). En el front ya se ven, contra mocks.
 
 **Verificado contra el deploy de `dev` el 2026-11-26** (`pnpm api:smoke` contra `https://asinko-app-web.vercel.app`): 15 de 15 en verde, solo lecturas, cada respuesta con el mismo esquema que usa el mock. Suma a lo de antes:
@@ -47,6 +47,7 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 | P-042 claim y razonamiento      | Opcionales en el formulario; sin claim, la apuesta es el título. Tope de 10 tesis en 24 horas.                    | `backend-answer-1125` |
 | P-043 "¿Se cumple?"             | Contra el backend; una tesis cerrada mientras tanto se dice.                                                       | `backend-answer-1125` |
 | P-048 límites de un grupo       | Los errores con `error.field` se dicen bajo su campo, al crear y al editar.                                        | `backend-answer-1125` |
+| P-049 descripción al crear      | No se reprodujo en `dev` (2026-11-29, `#p049-test-group`): el `POST` con descripción, reglas y sitio guardó los tres, y siguen después del `PATCH` de la foto. |  `backend-answer-1125` |
 | P-051 a P-053 "Tus intereses"   | Una página por sección, favoritos del backend, sugeridos por tamaño y precios en un pedido.                       | `backend-answer-1125` |
 | Slugs de activo en minúscula    | Fixtures con `btc`, `brk-b`; menciones y páginas de activo por su símbolo, nunca por el slug.                      | `backend-answer-1125` |
 | P-034 Explore vacío con sesión  | Lo corrigió el backend (era el filtro de idioma); el front no cambia.                                              | —                     |
@@ -61,7 +62,6 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 3. **P-031: anuncios.** Forma aceptada (2026-11-25); el backend los implementa con MVP-208. También `ads` en `GET /theses/{id}/comments`, para cada lado, uno arriba y uno cada 10 argumentos (P-039).
 4. **P-032: glosario.** En el backlog de producto. Mockeado.
 5. **P-046: historial de precios.** Lo implementa el backend con el plan pago de Twelve Data.
-6. **P-049: la descripción al crear un grupo.** El backend no la reproduce: le pasamos el body exacto desde `dev`.
 
 ### P-026: "Abierto a"
 
@@ -162,24 +162,6 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 **Pregunta:** ¿Twelve Data da el historial con el plan actual, o hay que guardarlo nosotros día a día?
 
 **Respuesta del 2026-11-25:** Twelve Data da el historial con el plan actual, pero el plan gratis no permite mostrarlo en público. Se implementa con esta forma cuando se contrate el plan pago, para el lanzamiento. Mantener el mock.
-
-### P-049: `POST /communities` guarda la descripción
-
-**Estado:** bug (2026-11-09), encontrado al probar `specs/community-create` contra `dev`. Como P-037, pero en grupos.
-
-**Motivo:** E02 dice que `POST /communities` acepta `description?`. Un grupo creado desde el front con descripción, reglas y sitio web (`#test-group`, 2026-11-09) quedó con `rules` y `mainUrl` guardados y `description: null`. El `201` dice que salió bien. El front manda los tres campos en el mismo body, ya recortados (lo cubre `create-group.action.test.ts`).
-
-**Efecto:** el grupo nuevo aparece sin descripción, y su checklist (`specs/community-edit` CE-07) le pide "Say what the group is about" aunque ya la escribió.
-
-**Cambio:** que `POST /communities` guarde `description` como lo hace `PATCH`. Si no se va a aceptar al crear, corregir E02 y responder `422` en lugar de ignorarla.
-
-**Solo al crear:** con `PATCH /communities/{slug}` ("Edit group") la descripción sí se guarda (probado en `dev` el mismo día). El bug está en el alta, no en el campo.
-
-**Revisado el 2026-11-12, sin causa encontrada:** el código de `dev` guarda `description` en el alta desde `c4f6bdf` (17/09), igual que `rules` y `mainUrl`. El front la manda en el mismo body (`createGroupAs`: `{ userId, ...input }`). El `PATCH` de las imágenes, que corre justo después, manda solo la imagen, y el backend solo toca `description` si llega como string. No vemos por qué quedó en `null`. **Pregunta:** ¿lo pueden reproducir en `dev`, o ver qué body llegó al crear `#test-group` el 2026-11-09? Si hace falta, lo reproducimos con un grupo de prueba, aunque quedaría en la base porque no hay forma de borrar un grupo.
-
-**Mientras tanto, en el front:** nada (`api-integration.md`: no se compensa en el front). La descripción se puede cargar después con "Edit group".
-
-**Respuesta del 2026-11-25:** el backend agregó un test que crea un grupo con `description`, `rules` y `mainUrl` en el mismo body, y los tres se guardan. Pide reproducirlo en `dev` y pasarle el body exacto del `POST`. Ojo con P-048: un `name` de menos de 3 caracteres ahora da `422`.
 
 ## Fase 3 del backend: solo visual en el front
 
