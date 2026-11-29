@@ -51,7 +51,8 @@ test.describe('Create a thesis', () => {
     await expect(publish).toHaveAttribute('aria-disabled', 'true')
     await publish.click({ force: true })
     await expect(main(page).getByText('Choose an asset', { exact: true }).last()).toBeVisible()
-    await expect(main(page).getByText('Write the claim')).toBeVisible()
+    // The claim is optional (P-042, specs/backend-answer-1125 BB-03b): nothing asks for it.
+    await expect(main(page).getByText('Write the claim')).toHaveCount(0)
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await main(page).getByRole('textbox', { name: 'Claim' }).fill('Kept across tabs')
 
