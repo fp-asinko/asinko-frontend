@@ -4,8 +4,6 @@ import { EllipsisIcon } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { useTranslations } from 'next-intl'
 import { useRef, useState } from 'react'
-import { useThesisTitle } from '@/hooks/use-thesis-title'
-import type { ThesisBet } from '@/lib/theses/bet'
 
 // The menu and the confirmation come on the first open, fetched ahead when the pointer or the
 // focus reaches "⋯": only this button loads with the feed (specs/thesis-detail TD-19).
@@ -20,16 +18,16 @@ const ThesisMenuPopup = dynamic(() => loadPopup().then((mod) => mod.ThesisMenuPo
  */
 export function ThesisMenu({
   id,
-  claim,
-  bet,
+  title,
 }: {
   id: string
-  /** Its name in the button's label: the claim, or the bet without one (BB-03). */
-  claim: string | null
-  bet: ThesisBet
+  /**
+   * Its name in the button's label: the claim, or the bet without one (BB-03). Already written by
+   * the server: the bet's words would bring their formatter to every feed (JS budget, seo.md).
+   */
+  title: string
 }) {
   const t = useTranslations('feed.thesis.cancel')
-  const title = useThesisTitle(claim, bet)
   const trigger = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const [requested, setRequested] = useState(false)

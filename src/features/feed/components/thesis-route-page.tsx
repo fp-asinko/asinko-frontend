@@ -120,11 +120,7 @@ export async function ThesisDetail({
           </Suspense>
         }
         leading={<BackButton variant="plain" />}
-        menu={
-          thesis.canCancel ? (
-            <ThesisMenu id={thesis.id} claim={thesis.claim} bet={betOf(thesis)} />
-          ) : undefined
-        }
+        menu={thesis.canCancel ? <ThesisMenu id={thesis.id} title={title} /> : undefined}
       >
         {/* None without a reasoning (P-042): the ticket says the bet. */}
         {thesis.reasoning && (
