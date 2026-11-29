@@ -27,9 +27,11 @@ import { thesisArgumentsQuerySchema } from '../schemas/thesis-arguments-query.sc
 
 /** "Above $150,000 by Dec 3, 2026": the thesis's description, as its summary says it. */
 async function targetLine(thesis: ThesisItem, locale: ReturnType<typeof safeLocale>) {
+  // The request's formatter: its time zone is the viewer's (specs/local-time). With an explicit
+  // locale it is UTC, and a deadline at 23:59 in UTC−3 would say the next day.
   const [t, format] = await Promise.all([
     getTranslations({ locale, namespace: 'thesisSummary' }),
-    getFormatter({ locale }),
+    getFormatter(),
   ])
   const date = format.dateTime(new Date(thesis.deadline), { dateStyle: 'medium' })
   if (!thesis.target) return t('target.none', { date })
@@ -51,7 +53,8 @@ export async function thesisMetadata(id: string, rawLocale: string): Promise<Met
     getTranslations({ locale, namespace: 'metadata' }),
   ])
   // Without a claim, its bet, which already says the asset (P-042, BB-03).
-  const name = await getThesisTitle(thesis.claim, betOf(thesis), locale)
+  // In the viewer's zone, like the page (see targetLine); a crawler has no cookie: UTC.
+  const name = await getThesisTitle(thesis.claim, betOf(thesis))
   const title =
     thesis.claim && thesis.asset
       ? t('title', { claim: thesis.claim, asset: `$${thesis.asset.symbol}` })
