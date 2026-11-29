@@ -153,7 +153,6 @@ export function EditGroupDialog({
       const image = pending[kind]
       if (!image) continue
       const data = new FormData()
-      data.set('communityId', group.id)
       data.set('slug', group.slug)
       data.set('kind', kind)
       data.set('file', image.blob)

@@ -109,7 +109,7 @@ describe('EditGroupDialog (specs/community-edit)', () => {
     await waitFor(() => expect(deps.updateGroup).toHaveBeenCalled())
     const sent = deps.uploadGroupImage.mock.calls[0]?.[0] as FormData
     expect(sent.get('kind')).toBe('avatar')
-    expect(sent.get('communityId')).toBe(GROUP.id)
+    expect(sent.get('slug')).toBe(GROUP.slug)
     expect(deps.updateGroup).toHaveBeenCalledWith('options-flow', { bannerUrl: null })
   })
 

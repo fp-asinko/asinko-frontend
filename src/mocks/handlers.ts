@@ -78,7 +78,13 @@ import { listAchievements } from './achievements'
 import { userComments, userContent, activeCommunities } from './user-activity'
 import { createDraft, deleteDraft, listDrafts, SEED_DRAFT_ID, updateDraft } from './drafts'
 import { addFeatured, listFeatured, removeFeatured } from './featured'
-import { listWidgets, saveWidgets, signCommunityImageUpload } from './widgets'
+import {
+  hasCommunityId,
+  listWidgets,
+  saveWidgets,
+  signCommunityImageUpload,
+  signGroupImageUpload,
+} from './widgets'
 import { isProposedUserChange, updateUser } from './profile-edit'
 import { signProfileImageUpload } from './profile-image'
 import { paginate } from './paginate'
@@ -486,12 +492,13 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     },
     handler: ({ params, body }) => saveWidgets(params.slug ?? '', body),
   },
-  // P-029 (proposal): where to put a widget's image.
+  // P-029 (proposal): where to put a widget's image, with its communityId.
   {
     method: 'POST',
     path: '/api/v1/uploads/community-image',
     kind: 'proposal',
     implemented: false,
+    when: (_query, body) => hasCommunityId(body),
     schema: communityImageUploadSchema,
     example: {
       ...noRequest,
@@ -503,6 +510,20 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
       },
     },
     handler: ({ body }) => signCommunityImageUpload(body),
+  },
+  // A group's photo and banner (backend, 2026-10-22): the same path without a communityId. Not
+  // mocked with API_MOCKS=missing: the real PATCH refused the mock's URL (P-049 check, 2026-11-29).
+  {
+    method: 'POST',
+    path: '/api/v1/uploads/community-image',
+    kind: 'contract',
+    implemented: true,
+    schema: communityImageUploadSchema,
+    example: {
+      ...noRequest,
+      body: { userId: DEMO_USER.id, contentType: 'image/webp', size: 120_000 },
+    },
+    handler: ({ body, accessToken }) => signGroupImageUpload(body, mockCaller(accessToken)),
   },
   // P-027 (backend, 2026-10-20): where a person published lately (specs/profile-aside).
   {

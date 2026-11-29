@@ -54,14 +54,13 @@ export function useCreateGroup(form: UseFormReturn<CreateGroupForm, unknown, Cre
       return setState({ status: 'error', error: result.error })
     }
 
-    const { id, slug } = result.data
+    const { slug } = result.data
     const href = `/hub/${slug}`
     let failed: ProfileImageKind | null = null
     for (const kind of ['avatar', 'banner'] as const) {
       const image = images[kind]
       if (!image) continue
       const data = new FormData()
-      data.set('communityId', id)
       data.set('slug', slug)
       data.set('kind', kind)
       data.set('file', image)

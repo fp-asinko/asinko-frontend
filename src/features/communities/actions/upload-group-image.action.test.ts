@@ -4,7 +4,6 @@ import { MAX_UPLOAD_BYTES } from '@/lib/prepare-image'
 import { uploadGroupImage } from './upload-group-image.action'
 
 const ME = '00000000-0000-4000-8000-000000000100'
-const GROUP = '00000000-0000-4000-8000-000000000200'
 const deps = vi.hoisted(() => ({
   viewer: null as { id: string; username: string } | null,
   uploadSignedImage: vi.fn(),
@@ -21,11 +20,11 @@ const WEBP = [...'RIFF']
     [...'WEBP'].map((c) => c.charCodeAt(0)),
   )
 
-type Fields = Partial<Record<'communityId' | 'slug' | 'kind', string>>
+type Fields = Partial<Record<'slug' | 'kind', string>>
 
 function form(fields: Fields = {}, bytes = WEBP, extra = 0) {
   const data = new FormData()
-  const all = { communityId: GROUP, slug: 'options-flow', kind: 'banner', ...fields }
+  const all = { slug: 'options-flow', kind: 'banner', ...fields }
   for (const [key, value] of Object.entries(all)) data.set(key, value)
   data.set('file', new Blob([new Uint8Array([...bytes, ...new Array(extra).fill(0)])]))
   return data
@@ -46,9 +45,10 @@ describe('uploadGroupImage (specs/community-create CG-11)', () => {
       expect.objectContaining({
         userId: ME,
         contentType: 'image/webp',
-        extra: { communityId: GROUP },
       }),
     )
+    // The backend's group images take no communityId (that one is the widgets' proposal, P-029).
+    expect(deps.uploadSignedImage.mock.calls[0]?.[1]).not.toHaveProperty('extra')
     expect(deps.updateGroupImageAs).toHaveBeenCalledWith(ME, 'options-flow', 'banner', '/up.webp')
   })
 
@@ -59,7 +59,7 @@ describe('uploadGroupImage (specs/community-create CG-11)', () => {
       error: 'api.errors.UNAUTHENTICATED',
     })
     deps.viewer = { id: ME, username: 'demo' }
-    for (const bad of [{ communityId: 'x' }, { slug: '../a' }, { kind: 'cover' }]) {
+    for (const bad of [{ slug: '../a' }, { kind: 'cover' }]) {
       expect(await uploadGroupImage(form(bad))).toMatchObject({
         error: 'createGroup.errors.imageType',
       })
