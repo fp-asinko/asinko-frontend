@@ -66,9 +66,14 @@ export function AuthGateForms({
   }
 
   if (dialog.view === 'profile') {
-    // The page again with the profile (and its photo), then the modal goes.
-    const finish = () => {
-      router.refresh()
+    // With nothing pending, to the new profile (specs/signup-landing SL-01, SL-02); with an action,
+    // the page again with the profile (and its photo), as before (SL-03). Then the modal goes.
+    const finish = (username: string) => {
+      // Nothing pending when it opened as Log in or Sign up. Written here, the profile's path too: an
+      // import would add its chunk to the modal's list on every page (JS budget, seo.md).
+      if (dialog.action === 'login' || dialog.action === 'signup') {
+        router.push(`/user/${encodeURIComponent(username)}`)
+      } else router.refresh()
       dialog.close()
     }
     return (

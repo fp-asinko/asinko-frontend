@@ -27,7 +27,7 @@ async function signedIn(page: Page) {
 }
 
 test.describe('Log in and sign up (specs/auth)', () => {
-  test('creates an account with email and password, chooses the suggested username, and comes back (AU-01, AU-05, AU-07, AU-11)', async ({
+  test('creates an account with email and password, chooses the suggested username, and lands on its profile (AU-01, AU-05, AU-07, AU-11, specs/signup-landing SL-01)', async ({
     page,
   }) => {
     await page.goto('/en/hub/defi')
@@ -50,8 +50,9 @@ test.describe('Log in and sign up (specs/auth)', () => {
     await second.getByRole('checkbox', { name: /I’m 18 or older/ }).click()
     await go.click()
 
+    // Opened from the bar, nothing was pending: the new profile (specs/signup-landing SL-01, SL-02).
     await expect(page.getByRole('dialog')).toHaveCount(0)
-    await expect(page).toHaveURL(/\/en\/hub\/defi$/)
+    await expect(page).toHaveURL(new RegExp(`/en/user/${username}$`))
     await signedIn(page)
   })
 
@@ -87,9 +88,11 @@ test.describe('Log in and sign up (specs/auth)', () => {
     await expect(page.getByLabel('Username')).toBeVisible()
     await page.getByRole('checkbox', { name: /I’m 18 or older/ }).click()
     await page.getByRole('main').getByRole('button', { name: 'Continue', exact: true }).click()
-    await expect(page).toHaveURL(/\/en$/)
+    // /login without next: the new profile (specs/signup-landing SL-01).
+    await expect(page).toHaveURL(new RegExp(`/en/user/${username}$`))
     await signedIn(page)
     // Your own photo right away, not the initials (design.md § 14).
+    await page.goto('/en')
     await expect(
       page.getByRole('main').getByTestId('user-avatar').first().locator('img'),
     ).toBeVisible()
@@ -192,10 +195,13 @@ test.describe('Log in and sign up (specs/auth)', () => {
     await page.keyboard.press('Escape')
     await page.getByRole('banner').getByRole('button', { name: 'Choose username' }).click()
     await expect(second.getByRole('button', { name: 'Remove' })).toBeVisible()
-    await second.getByLabel('Username').fill(freshUsername('g'))
+    const username = freshUsername('g')
+    await second.getByLabel('Username').fill(username)
     await second.getByRole('checkbox', { name: /I’m 18 or older/ }).click()
     await second.getByRole('button', { name: 'Continue', exact: true }).click()
     await expect(page.getByRole('dialog')).toHaveCount(0)
+    // Google was asked for from the bar: the new profile too (specs/signup-landing SL-05).
+    await expect(page).toHaveURL(new RegExp(`/en/user/${username}$`))
     await signedIn(page)
     // Uploaded with the profile: your own photo in the composer, not the initials.
     await page.goto('/en')

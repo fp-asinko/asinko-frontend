@@ -23,7 +23,8 @@ export function AccountButtons({ children }: { children: ReactNode }) {
   // Signed in without a username: the one thing left to do (specs/auth AU-11).
   if (needsProfile) {
     return (
-      <Button size="lg" className={PILL} onClick={() => openGate('post')}>
+      // From the bar, nothing pending: the step ends on the new profile (specs/signup-landing SL-01).
+      <Button size="lg" className={PILL} onClick={() => openGate('signup')}>
         {t('chooseUsername')}
       </Button>
     )

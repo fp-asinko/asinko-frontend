@@ -29,11 +29,14 @@ export function ProfileForm({
   suggestion?: string | null
   /** Back from Google, its name (AU-23, design.md § 16). */
   suggestedName?: string | null
-  onDone: () => void
+  /** With the username it chose: the welcome step may end on its profile (specs/signup-landing). */
+  onDone: (username: string) => void
 }) {
   const t = useTranslations('auth')
   const ids = useId()
   const photo = useRef<Blob | null>(null)
+  // The one the backend kept: Continue again (the photo failed) keeps it.
+  const chosen = useRef('')
   const form = useForm<ProfileInput>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
@@ -47,12 +50,13 @@ export function ProfileForm({
   async function save(values: ProfileInput): Promise<ActionResult<null>> {
     const created = await createProfile(values)
     if (!created.ok) return created
+    chosen.current = created.data.username
     if (!photo.current) return { ok: true, data: null }
     const body = new FormData()
     body.set('file', photo.current)
     return setAvatar(body)
   }
-  const { submit, pending, alert, error } = useAuthForm(form, save, onDone)
+  const { submit, pending, alert, error } = useAuthForm(form, save, () => onDone(chosen.current))
   const { available } = useUsernameCheck(form)
 
   return (
