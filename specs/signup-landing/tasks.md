@@ -1,0 +1,10 @@
+# A dónde lleva terminar el registro — Tasks
+
+| #   | Tarea                                                                                                                      | Criterios            | Test                                                                     | Tamaño | Depende |
+| --- | -------------------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------ | ------ | ------- |
+| 1   | `afterWelcome(action, username)` y su test                                                                                 | SL-01, SL-03         | Unitario: cada `GatedAction` y `null`                                    | S      | —       |
+| 2   | `ProfileForm.onDone(username)`; el modal va al perfil o hace refresh según `afterWelcome`; `action` en `GateDialog`        | SL-01 a SL-03, SL-06 | Unitarios de `profile-form` y `auth-gate-forms` (los dos caminos)        | M      | 1       |
+| 3   | `/welcome` con `hasNext`: sin `next` pedido, al perfil                                                                     | SL-01, SL-04         | Unitario de `WelcomePageForm`                                            | S      | 1       |
+| 4   | Google: `?welcome=<action>` validado, y el modal se abre con esa acción                                                    | SL-05                | Unitarios del efecto de `AuthGateProvider` y de la ruta `/auth/google`   | M      | 2       |
+| 5   | e2e con mocks, mobile y desktop: desde la barra superior → el perfil; desde un voto → la página; `/login` sin y con `next` | SL-01 a SL-04, SL-07 | `e2e/signup-landing.spec.ts`; `e2e/performance.spec.ts` dentro de 241 KB | M      | 2, 3    |
+| 6   | `specs/auth` AU-03, AU-07 y AU-10 remiten a este spec                                                                      | —                    | —                                                                        | S      | 5       |

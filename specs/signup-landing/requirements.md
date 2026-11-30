@@ -1,0 +1,46 @@
+# A dónde lleva terminar el registro — Requirements
+
+> **Estado:** borrador, para aprobar por el PO.
+>
+> Viene de la prueba del registro contra `dev` (2026-11-30, `specs/backend-answer-1125`): al terminar la bienvenida, el PO esperaba llegar a su perfil. Hoy se vuelve a la página donde estaba (`specs/auth` AU-07, AU-10). El PO eligió, entre tres opciones, ir al perfil **solo cuando no había nada que retomar** (opción 2).
+
+## Objetivo
+
+Que quien crea una cuenta sin estar en medio de algo llegue a su perfil, donde "Completá tu perfil" le dice qué sigue. Quien se registró para hacer algo (votar, comentar, unirse) vuelve a donde estaba, como hoy, para terminarlo.
+
+## Criterios de aceptación
+
+### Al perfil
+
+- [ ] **SL-01** El registro termina en el perfil propio (`/user/{username}`) cuando empezó sin una acción pendiente:
+  - desde "Crear cuenta" o "Entrar" de la barra superior, la columna de invitado o el menú "⋯" (el modal abierto con `signup` o `login`);
+  - desde `/login` o `/welcome` sin `?next=` (un link directo a la página).
+- [ ] **SL-02** El perfil se abre con la sesión y el perfil nuevos: nombre, foto (si la subió) y "Completá tu perfil". Nada de la página anterior queda abierto (el modal se cierra).
+
+### De vuelta a la página
+
+- [ ] **SL-03** El registro que empezó por una acción (votar un post, una encuesta o una tesis, "¿Se cumple?", comentar, publicar, unirse a un grupo) vuelve a esa página, como hoy (AU-07). La acción no se repite sola (`specs/auth`, fuera de alcance).
+- [ ] **SL-04** `/login` y `/welcome` con `?next=` vuelven a esa ruta, como hoy (AU-03). `next` sigue aceptando solo rutas internas (`security.md § 5`).
+
+### Con Google
+
+- [ ] **SL-05** Al volver de Google sin username, el paso de la bienvenida sabe cómo empezó: sin acción pendiente, termina en el perfil (SL-01); con una, en la página (SL-03). Hoy la vuelta de Google pierde la acción y abre siempre como `signup`.
+
+### Entrar no cambia
+
+- [ ] **SL-06** Entrar con una cuenta que ya tiene perfil (email o Google) no pasa por la bienvenida y sigue donde estaba, como hoy. Este spec cambia solo el final del registro.
+
+## Calidad
+
+- [ ] **SL-07** Tests unitarios de la decisión (con y sin acción, con y sin `next`) y e2e del registro con mocks en mobile y desktop: desde la barra superior termina en el perfil; desde un voto, en la página. Presupuesto de JS dentro de 241 KB.
+
+## Fuera de alcance
+
+- Repetir sola la acción que abrió el modal (sigue fuera, como en `specs/auth`).
+- Un aviso de bienvenida (toast) en la página (opción 3, descartada).
+- Cambiar "Completá tu perfil" o el perfil nuevo.
+
+## Dependencias
+
+- Ninguna del backend: es solo navegación del front.
+- Actualiza `specs/auth` AU-03, AU-07 y AU-10 con la excepción.
