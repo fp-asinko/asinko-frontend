@@ -125,7 +125,7 @@ describe('mock handlers behave like the contract', () => {
   })
 
   it('filters the explore feed by community', async () => {
-    const btc = COMMUNITIES.find((each) => each.slug === 'BTC')!
+    const btc = COMMUNITIES.find((each) => each.slug === 'btc')!
     const page = (await call('GET', '/api/v1/feed/explore', { query: { community: 'BTC' } }))
       .body as Page
     expect(page.items.length).toBeGreaterThan(0)
@@ -200,7 +200,7 @@ describe('mock handlers behave like the contract', () => {
     const page = (
       await call('GET', '/api/v1/communities', { query: { search: 'btc', type: 'SYSTEM_ASSET' } })
     ).body as { items: Array<{ slug: string }> }
-    expect(page.items.map((each) => each.slug)).toContain('BTC')
+    expect(page.items.map((each) => each.slug)).toContain('btc')
   })
 
   it('lists only the viewer communities with mine=true', async () => {
@@ -213,30 +213,18 @@ describe('mock handlers behave like the contract', () => {
 
   it('marks as missing only what the backend does not have: the proposals', () => {
     const missing = MOCK_ROUTES.filter((route) => !route.implemented).map((route) => route.path)
-    // "Open to" (P-026) goes alone: the rest of that endpoint is the backend's. The profile's fields
-    // and uploads (P-019 to P-021, P-024) and where a person publishes (P-027) are the backend's
-    // since 2026-10-20 (specs/backend-answer-1020).
+    // "Open to" (P-026) goes alone: the rest of that endpoint is the backend's. What the backend
+    // implemented on 2026-11-25 (P-035, P-038, P-040, P-043) left the list (specs/backend-answer-1125).
     expect(missing.toSorted()).toEqual(
       [
         '/api/v1/users/:userId',
-        // P-040 (specs/thesis-form-steps): the assets with the most theses.
-        '/api/v1/theses/top-assets',
         // P-028 and P-029 (specs/community-widgets): a group's widgets and their images.
         '/api/v1/communities/:slug/widgets',
         '/api/v1/communities/:slug/widgets',
         '/api/v1/uploads/community-image',
         // P-030 (specs/profile-achievements): a person's trophy case.
         '/api/v1/users/:userId/achievements',
-        // P-035 (specs/auth): whether a username is free.
-        '/api/v1/usernames/:username',
-        // P-038 (specs/thesis-drafts): a thesis's drafts, beside the backend's post drafts.
-        '/api/v1/drafts',
-        '/api/v1/drafts/:draftId',
-        '/api/v1/drafts/:draftId',
-        // P-043 (specs/thesis-agree): "Do you agree?" on a thesis.
-        '/api/v1/theses/:id/agreement',
-        '/api/v1/theses/:id/agreement',
-        // P-046 (specs/thesis-chart): an asset's price history.
+        // P-046 (specs/thesis-chart): an asset's price history, until Twelve Data's paid plan.
         '/api/v1/assets/:symbol/prices',
       ].toSorted(),
     )
@@ -475,7 +463,7 @@ describe('mock handlers behave like the contract', () => {
       .body as {
       linkedCommunity: { slug: string } | null
     }
-    expect(page.linkedCommunity?.slug).toBe('BTC')
+    expect(page.linkedCommunity?.slug).toBe('btc')
   })
 })
 

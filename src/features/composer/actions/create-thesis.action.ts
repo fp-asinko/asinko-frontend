@@ -3,7 +3,7 @@
 import { z } from 'zod'
 import { getViewer } from '@/lib/session'
 import type { ActionResult } from '@/lib/result'
-import { deleteDraftAs } from '../lib/drafts-api'
+import { retryAtOf } from '../lib/retry-at'
 import { createThesisAs } from '../lib/theses-api'
 import { isDeadlineInRange } from '../lib/thesis-deadline'
 import { createThesisSchema } from '../schemas/create-thesis.schema'
@@ -25,6 +25,14 @@ const ERRORS: Record<string, string> = {
   INVALID: 'composer.errors.invalid',
 }
 
+/** A failure the editor says with when it can try again: the daily cap (BB-09). */
+export type DailyLimitFailure = {
+  ok: false
+  error: 'composer.thesis.errors.dailyLimit'
+  retryAt?: string
+  fieldErrors?: undefined
+}
+
 const fieldError = (field: string, key: string) => ({
   ok: false as const,
   error: key,
@@ -39,7 +47,7 @@ const fieldError = (field: string, key: string) => ({
 export async function createThesis(
   raw: unknown,
   rawDraftId?: unknown,
-): Promise<ActionResult<{ username: string }>> {
+): Promise<ActionResult<{ username: string }> | DailyLimitFailure> {
   const parsed = createThesisSchema.safeParse(raw)
   if (!parsed.success) {
     return {
@@ -63,10 +71,11 @@ export async function createThesis(
   if (!result.ok && result.code === 'NOT_FOUND' && draftId.success) {
     result = await createThesisAs(viewer.id, parsed.data)
   }
-  if (result.ok) {
-    // Until the backend takes draftId (P-038), the draft goes here; already gone is fine.
-    if (draftId.success) await deleteDraftAs(viewer.id, draftId.data)
-    return { ok: true, data: { username: viewer.username } }
+  // The backend deletes the draft in the same operation (P-038, backend 2026-11-25).
+  if (result.ok) return { ok: true, data: { username: viewer.username } }
+  if (result.code === 'RATE_LIMITED') {
+    const retryAt = retryAtOf(result.kind === 'expected' ? result.retryAfter : undefined)
+    return { ok: false, error: 'composer.thesis.errors.dailyLimit', ...(retryAt && { retryAt }) }
   }
   const field = FIELD_ERRORS[result.code]
   if (field) return fieldError(...field)

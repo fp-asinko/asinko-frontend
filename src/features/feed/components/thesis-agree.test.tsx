@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthGateProvider } from '@/components/organisms/auth-gate'
+import { router } from '@/test/navigation-mock'
 import { renderWithIntl } from '@/test/render-with-intl'
 import type { ThesisAgreement } from '../feed.types'
 import { ThesisAgree } from './thesis-agree'
@@ -163,6 +164,16 @@ describe('ThesisAgree (specs/thesis-agree)', () => {
     )
     expect(screen.getByRole('button', { name: 'No', pressed: false })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Bet against it' })).toBeNull()
+  })
+
+  it('says a thesis closed meanwhile, and asks for the page again (P-043, BB-10)', async () => {
+    action.answerThesis.mockResolvedValue({ ok: false, error: 'feed.thesis.agree.closed' })
+    render()
+    await userEvent.click(screen.getByRole('button', { name: 'Yes' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This thesis is closed: it no longer takes answers.',
+    )
+    expect(router.refresh).toHaveBeenCalled()
   })
 
   it('ignores a second press while saving (AG-09)', async () => {

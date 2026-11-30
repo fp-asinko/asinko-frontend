@@ -8,7 +8,7 @@ import { mockCaller } from './auth'
 import { assetBySymbol } from './fixtures/assets'
 import { communityById, communityBySlug, communitySummary } from './fixtures/communities'
 import { MOCK_NOW, mockId } from './fixtures/ids'
-import { THESES } from './fixtures/theses'
+import { IDENTITY_BASE, THESES } from './fixtures/theses'
 import { withAgreement } from './thesis-agreement'
 import { withIdentity } from './thesis-identity'
 import { takeThesisDraft } from './thesis-drafts'
@@ -31,6 +31,22 @@ const error = (status: number, code: string): MockResponse => ({
 
 const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value : null)
 
+/** Theses an account publishes in 24 hours, the cancelled counted (P-042, backend 2026-11-25). */
+export const DAILY_THESES = 10
+
+/**
+ * When the cap frees a place for an author: 24 hours after the oldest of the last 10 in a day;
+ * null while under the cap.
+ */
+function dailyCapUntil(authorId: string, now: number): string | null {
+  const recent = THESES.filter(
+    (each) => each.creator?.id === authorId && now - Date.parse(each.publishedAt) < DAY_MS,
+  )
+  if (recent.length < DAILY_THESES) return null
+  const oldest = Math.min(...recent.map((each) => Date.parse(each.publishedAt)))
+  return new Date(oldest + DAY_MS).toISOString()
+}
+
 let created = 0
 
 /** Validates in the backend's order, and the new thesis goes first in its author's. */
@@ -41,6 +57,13 @@ export function createMockThesis({ body, accessToken }: MockContext): MockRespon
   if (input.userId !== caller) return error(403, 'USER_MISMATCH')
   const author = PROFILES.find((each) => each.id === caller)
   if (!author) return error(403, 'PROFILE_REQUIRED')
+  const capUntil = dailyCapUntil(author.id, Date.now())
+  if (capUntil) {
+    return {
+      status: 429,
+      body: { error: { code: 'RATE_LIMITED', message: 'RATE_LIMITED', retryAfter: capUntil } },
+    }
+  }
 
   const community = communityById(String(input.communityId))
   if (!community) return error(422, 'INVALID_COMMUNITY')
@@ -50,11 +73,16 @@ export function createMockThesis({ body, accessToken }: MockContext): MockRespon
   const asset = typeof input.assetSymbol === 'string' ? assetBySymbol(input.assetSymbol) : null
   if (!asset) return error(404, 'ASSET_NOT_FOUND')
 
+  // Both optional (P-042): left out, null or blank is null; anything but text, refused.
+  for (const key of ['claim', 'reasoning'] as const) {
+    const value = input[key]
+    if (value !== undefined && value !== null && typeof value !== 'string') {
+      return error(422, 'VALIDATION_ERROR')
+    }
+  }
   const claim = text(input.claim)
-  if (!claim) return error(422, 'VALIDATION_ERROR')
-  if (claim.length > CLAIM_MAX) return error(422, 'CLAIM_TOO_LONG')
+  if (claim && claim.length > CLAIM_MAX) return error(422, 'CLAIM_TOO_LONG')
   const reasoning = text(input.reasoning)
-  if (!reasoning) return error(422, 'VALIDATION_ERROR')
   if (!CONVICTIONS.includes(String(input.conviction))) return error(422, 'VALIDATION_ERROR')
   if (!DIRECTIONS.includes(String(input.targetDirection))) return error(422, 'VALIDATION_ERROR')
   if (typeof input.targetPrice !== 'number' || !Number.isFinite(input.targetPrice)) {
@@ -79,7 +107,7 @@ export function createMockThesis({ body, accessToken }: MockContext): MockRespon
     id: mockId(41, created),
     communityId: community.id,
     community: communitySummary(community.slug),
-    asset: { id: asset.id, symbol: asset.symbol, name: asset.name },
+    asset: { ...IDENTITY_BASE, id: asset.id, symbol: asset.symbol, name: asset.name },
     claim,
     reasoning,
     conviction: input.conviction as RawThesis['conviction'],
@@ -96,8 +124,10 @@ export function createMockThesis({ body, accessToken }: MockContext): MockRespon
     cancelledAt: null,
     cancellationReason: null,
     disclaimerAcceptedAt: at,
-    creator: summary(author.username),
+    creator: { ...summary(author.username), resolvedCount: 0 },
     creatorType: 'USER',
+    authorSequence: null,
+    agreement: null,
     score: 0,
     viewerVote: null,
     argumentCounts: { pro: 0, contra: 0 },

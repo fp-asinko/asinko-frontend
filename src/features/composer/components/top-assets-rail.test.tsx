@@ -28,6 +28,17 @@ describe('TopAssetsRail (specs/thesis-form-steps FS-04 to FS-07)', () => {
     expect(rail).not.toHaveTextContent(/thes[ie]s/)
   })
 
+  it('says an asset named as its handle once (backend 2026-11-25: "$BTC")', () => {
+    renderWithIntl(
+      <TopAssetsRail
+        suggested={{ basis: 'interests', assets: [{ ...BTC, name: '$BTC' }] }}
+        chosen={null}
+        onChoose={vi.fn()}
+      />,
+    )
+    expect(screen.getByRole('button', { name: /^\$BTC$/ })).toBeInTheDocument()
+  })
+
   it('says they are the popular ones when the viewer has none of their own', () => {
     renderWithIntl(
       <TopAssetsRail

@@ -10,7 +10,6 @@ vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
 vi.mock('../actions/cancel-thesis.action', () => action)
 
 const CLAIM = 'BTC prints a new all-time high'
-
 async function openConfirmation() {
   await userEvent.click(screen.getByRole('button', { name: `Options for the thesis ${CLAIM}` }))
   await userEvent.click(await screen.findByRole('menuitem', {}, { timeout: 8000 }))
@@ -21,7 +20,7 @@ describe('ThesisMenu (specs/thesis-detail TD-12 to TD-15)', () => {
   beforeEach(() => vi.clearAllMocks())
 
   it('offers to cancel it, and says what that means before doing it', async () => {
-    renderWithIntl(<ThesisMenu id="t1" claim={CLAIM} />)
+    renderWithIntl(<ThesisMenu id="t1" title={CLAIM} />)
     const dialog = await openConfirmation()
     expect(dialog).toHaveTextContent('It stays on your track record as Cancelled')
     // The focus goes where the person writes: the reason.
@@ -29,7 +28,7 @@ describe('ThesisMenu (specs/thesis-detail TD-12 to TD-15)', () => {
   })
 
   it('asks for a reason, and counts it against 280 (Q4)', async () => {
-    renderWithIntl(<ThesisMenu id="t1" claim={CLAIM} />)
+    renderWithIntl(<ThesisMenu id="t1" title={CLAIM} />)
     await openConfirmation()
     await userEvent.click(screen.getByRole('button', { name: 'Cancel thesis' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Say why you are cancelling it')
@@ -39,7 +38,7 @@ describe('ThesisMenu (specs/thesis-detail TD-12 to TD-15)', () => {
   })
 
   it('says why a reason over 280 characters does not go (WCAG 3.3.1)', async () => {
-    renderWithIntl(<ThesisMenu id="t1" claim={CLAIM} />)
+    renderWithIntl(<ThesisMenu id="t1" title={CLAIM} />)
     await openConfirmation()
     const field = screen.getByRole('textbox')
     await userEvent.click(field)
@@ -52,7 +51,7 @@ describe('ThesisMenu (specs/thesis-detail TD-12 to TD-15)', () => {
 
   it('cancels it and asks the page again, closing the confirmation', async () => {
     action.cancelThesis.mockResolvedValue({ ok: true, data: null })
-    renderWithIntl(<ThesisMenu id="t1" claim={CLAIM} />)
+    renderWithIntl(<ThesisMenu id="t1" title={CLAIM} />)
     await openConfirmation()
     await userEvent.type(screen.getByRole('textbox'), 'Wrong asset.')
     await userEvent.click(screen.getByRole('button', { name: 'Cancel thesis' }))
@@ -66,7 +65,7 @@ describe('ThesisMenu (specs/thesis-detail TD-12 to TD-15)', () => {
       ok: false,
       error: 'feed.thesis.cancel.errors.notCancellable',
     })
-    renderWithIntl(<ThesisMenu id="t1" claim={CLAIM} />)
+    renderWithIntl(<ThesisMenu id="t1" title={CLAIM} />)
     await openConfirmation()
     await userEvent.type(screen.getByRole('textbox'), 'Too late.')
     await userEvent.click(screen.getByRole('button', { name: 'Cancel thesis' }))

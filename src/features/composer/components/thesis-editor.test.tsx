@@ -53,11 +53,7 @@ const MACRO: CommunityOption = {
 }
 const KEY = thesisDraftKey('u1')
 
-function renderEditor({
-  community = NVDA as CommunityOption | null,
-  signedIn = true,
-  draftsReady = true,
-} = {}) {
+function renderEditor({ community = NVDA as CommunityOption | null, signedIn = true } = {}) {
   const onPublished = vi.fn()
   const onFormat = vi.fn()
   const onCommunityChange = vi.fn()
@@ -67,7 +63,6 @@ function renderEditor({
       <ThesisEditor
         community={community}
         storageKey={KEY}
-        draftsReady={draftsReady}
         draftRef={draftRef}
         onCancel={vi.fn()}
         onFormat={onFormat}
@@ -79,10 +74,11 @@ function renderEditor({
   return { onPublished, onFormat, onCommunityChange, draftRef }
 }
 
-const claim = () => screen.getByRole('textbox', { name: /Claim$/ })
+// Optional both (P-042, BB-03b): their labels say it.
+const claim = () => screen.getByRole('textbox', { name: /Claim \(optional\)$/ })
 const price = () => screen.getByRole('textbox', { name: /Target price$/ })
 const deadline = () => screen.getByLabelText('Deadline date', { selector: 'input' })
-const reasoning = () => screen.getByRole('textbox', { name: /Reasoning$/ })
+const reasoning = () => screen.getByRole('textbox', { name: /Reasoning \(optional\)$/ })
 const publish = () => screen.getByRole('button', { name: 'Publish' })
 
 /** Everything but where it goes and the asset, which come from the URL. */
@@ -187,18 +183,18 @@ describe('ThesisEditor (specs/thesis-create)', () => {
   it('numbers the six steps, and marks each one done (specs/thesis-form-steps FS-08, FS-09)', async () => {
     renderEditor()
     expect(screen.getByRole('group', { name: 'Step 1 of 6, done: Asset' })).toBeInTheDocument()
-    expect(claim()).toHaveAccessibleName('Step 5 of 6: Claim')
-    expect(reasoning()).toHaveAccessibleName('Step 6 of 6: Reasoning')
+    expect(claim()).toHaveAccessibleName('Step 5 of 6: Claim (optional)')
+    expect(reasoning()).toHaveAccessibleName('Step 6 of 6: Reasoning (optional)')
     // The claim right above the reasoning, with what it is for beside its label (PO, 2026-11-05).
     expect(claim()).toHaveAccessibleDescription(/^The main reason, in one sentence/)
     expect(claim().compareDocumentPosition(reasoning())).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     expect(price().compareDocumentPosition(claim())).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     await fill()
-    expect(claim()).toHaveAccessibleName('Step 5 of 6, done: Claim')
+    expect(claim()).toHaveAccessibleName('Step 5 of 6, done: Claim (optional)')
     expect(price()).toHaveAccessibleName('Step 3 of 6, done: Target price')
     expect(screen.getByRole('radiogroup', { name: 'Step 2 of 6, done: Deadline' })).toBeVisible()
     expect(screen.getByRole('radiogroup', { name: 'Step 4 of 6, done: Conviction' })).toBeVisible()
-    expect(reasoning()).toHaveAccessibleName('Step 6 of 6, done: Reasoning')
+    expect(reasoning()).toHaveAccessibleName('Step 6 of 6, done: Reasoning (optional)')
   })
 
   it('chooses the asset’s community, unless one was chosen by hand (TC-03)', async () => {
@@ -228,16 +224,6 @@ describe('ThesisEditor (specs/thesis-create)', () => {
     expect(screen.getByRole('combobox', { name: 'Publishing in' })).toHaveTextContent('#macro')
   })
 
-  it('says Save draft is coming soon until the backend has thesis drafts (P-038)', async () => {
-    renderEditor({ draftsReady: false })
-    await userEvent.type(claim(), 'Kept in the browser')
-    const save = screen.getByRole('button', { name: 'Save draft' })
-    expect(save).toHaveAttribute('aria-disabled', 'true')
-    await userEvent.click(save)
-    expect(screen.getByText('Coming soon')).toHaveAttribute('role', 'status')
-    expect(actions.saveDraft).not.toHaveBeenCalled()
-  })
-
   it('counts the claim, and says what is missing when Publish is pressed early (TC-04, TC-09)', async () => {
     renderEditor()
     expect(publish()).toHaveAttribute('aria-disabled', 'true')
@@ -248,7 +234,8 @@ describe('ThesisEditor (specs/thesis-create)', () => {
     expect(screen.getByText('Choose a day from tomorrow to 5 years from now')).toBeVisible()
     // The bars' name and the error say it.
     expect(screen.getAllByText('Choose your conviction')).toHaveLength(2)
-    expect(screen.getByText('Explain the reasoning')).toBeVisible()
+    // The claim and the reasoning are optional (P-042, BB-03b): nothing missing there.
+    expect(screen.queryByText('Explain the reasoning')).toBeNull()
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
@@ -346,6 +333,47 @@ describe('ThesisEditor (specs/thesis-create)', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Publish thesis' }))
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
       'Wait a moment before publishing again',
+    )
+  })
+
+  it('publishes the bet alone, without a claim or a reasoning (P-042, BB-03b)', async () => {
+    actions.createThesis.mockResolvedValue({ ok: true, data: { username: 'demo' } })
+    renderEditor()
+    await screen.findByText('NVIDIA')
+    await userEvent.type(price(), '200')
+    await userEvent.click(screen.getByRole('radio', { name: '3 months' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'High' }))
+    expect(publish()).not.toHaveAttribute('aria-disabled')
+    await userEvent.click(publish())
+    const dialog = await screen.findByRole('dialog', { name: 'Publish thesis' })
+    expect(dialog).toHaveTextContent(/Asset.*\$NVDA/)
+    await userEvent.click(within(dialog).getByRole('checkbox'))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Publish thesis' }))
+    expect(actions.createThesis.mock.calls[0]?.[0]).toMatchObject({ claim: '', reasoning: '' })
+  })
+
+  it('says the daily cap in the confirmation, with when it can publish again (BB-09)', async () => {
+    // Tomorrow at 10:30 in the viewer's zone (UTC in the tests): the day and the hour.
+    const retryAt = new Date(Date.now() + 24 * 60 * 60 * 1000)
+    retryAt.setUTCHours(10, 30, 0, 0)
+    actions.createThesis.mockResolvedValue({
+      ok: false,
+      error: 'composer.thesis.errors.dailyLimit',
+      retryAt: retryAt.toISOString(),
+    })
+    renderEditor()
+    await fill()
+    await userEvent.click(publish())
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.click(within(dialog).getByRole('checkbox'))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Publish thesis' }))
+    const when = new Intl.DateTimeFormat('en', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: 'UTC',
+    }).format(retryAt)
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      `You published 10 theses in the last 24 hours, the limit. You can publish again from ${when}.`,
     )
   })
 

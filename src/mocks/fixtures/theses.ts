@@ -1,7 +1,7 @@
 import type { RawThesis } from '@/lib/api/contract'
 import { assetBySymbol } from './assets'
 import { communitySummary } from './communities'
-import { daysAgo, mockId } from './ids'
+import { daysAgo, MOCK_NOW, mockId } from './ids'
 import { summary, userByUsername } from './users'
 
 // Theses for the profile's "Theses" tab (specs/profile-track-record PT-12). One of each state, and
@@ -24,6 +24,15 @@ type Seed = {
   cancellationReason?: string
 }
 
+/** What the backend adds to a thesis's asset (P-041, P-044), before the mock computes it. */
+export const IDENTITY_BASE = {
+  logoUrl: null,
+  price: null,
+  priceChangePct: null,
+  priceUpdatedAt: null,
+  priceStale: false,
+} as const
+
 function thesis(n: number, seed: Seed): RawThesis {
   const author = userByUsername(seed.author)
   if (!author) throw new Error(`No mock user ${seed.author}`)
@@ -34,8 +43,11 @@ function thesis(n: number, seed: Seed): RawThesis {
     id: mockId(9, n),
     communityId: community.id,
     community,
-    // P-041: the asset's logo; the mock's assets have none.
-    asset: asset ? { id: asset.id, symbol: asset.symbol, name: asset.name, logoUrl: null } : null,
+    // P-041: the asset's logo, which the mock's assets do not have. Today's price and the author's
+    // count are the mocked backend's (thesis-identity.ts, withIdentity).
+    asset: asset
+      ? { ...IDENTITY_BASE, id: asset.id, symbol: asset.symbol, name: asset.name }
+      : null,
     claim: seed.claim,
     reasoning: 'Flows, positioning and the macro calendar all point the same way.',
     conviction: seed.conviction ?? 'MEDIUM',
@@ -51,8 +63,10 @@ function thesis(n: number, seed: Seed): RawThesis {
     cancelledAt: seed.state === 'CANCELLED' ? daysAgo(seed.publishedDaysAgo - 1) : null,
     cancellationReason: seed.cancellationReason ?? null,
     disclaimerAcceptedAt: daysAgo(seed.publishedDaysAgo),
-    creator: summary(seed.author),
+    creator: { ...summary(seed.author), resolvedCount: 0 },
     creatorType: 'USER',
+    authorSequence: null,
+    agreement: null,
     score: 40 - n,
     viewerVote: null,
     argumentCounts: { pro: 3, contra: 1 },
@@ -267,7 +281,9 @@ const SEEDED = new Set(THESES.map((each) => each.id))
  * profile's tab.
  */
 export function feedTheses(): RawThesis[] {
-  const since = Date.now() - 61 * 24 * 60 * 60 * 1000
+  // From the fixtures' clock, not today's: against Date.now() they aged out of the feeds as
+  // real time passed (e2e, 2026-11-29: one thesis of five).
+  const since = MOCK_NOW - 61 * 24 * 60 * 60 * 1000
   return THESES.filter((each) => SEEDED.has(each.id) && Date.parse(each.publishedAt) >= since)
 }
 

@@ -5,7 +5,7 @@ import { COMMUNITIES } from '@/mocks/fixtures/communities'
 import { kindOf, toCommunityPage } from './mappers'
 
 const defi = COMMUNITIES.find((each) => each.slug === 'defi')!
-const btc = COMMUNITIES.find((each) => each.slug === 'BTC')!
+const btc = COMMUNITIES.find((each) => each.slug === 'btc')!
 
 describe('community page mappers (specs/community-pages)', () => {
   it.each([
@@ -20,7 +20,10 @@ describe('community page mappers (specs/community-pages)', () => {
 
   it('titles a group with # and an asset with $, the name below only when it says more', () => {
     expect(toCommunityPage(defi)).toMatchObject({ handle: '#defi', kind: 'group' })
-    expect(toCommunityPage(btc)).toMatchObject({ handle: '$BTC', subtitle: 'Bitcoin' })
+    expect(toCommunityPage({ ...btc, name: 'Bitcoin' })).toMatchObject({
+      handle: '$BTC',
+      subtitle: 'Bitcoin',
+    })
     // The backend names system communities with their symbol: no repeated subtitle.
     expect(toCommunityPage({ ...defi, slug: 'macro', name: '#Macro' }).subtitle).toBeNull()
   })

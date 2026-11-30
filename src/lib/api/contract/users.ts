@@ -12,6 +12,11 @@ export const userSummarySchema = z.object({
   isFollowedByViewer: z.boolean().nullable().optional(),
   /** In the lists of people too (2026-10-20). */
   displayName: z.string().nullable().optional(),
+  /**
+   * P-051 (backend 2026-11-25): in your own `following`, whether you marked that person's channel
+   * a favorite; null in anyone else's, absent elsewhere.
+   */
+  isFavorite: z.boolean().nullable().optional(),
 })
 
 export const userSchema = z.object({

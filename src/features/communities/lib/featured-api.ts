@@ -15,6 +15,8 @@ import {
 } from '@/lib/api/contract'
 import { mentionOf } from '@/lib/communities/paths'
 import { postPath } from '@/lib/posts/paths'
+import { betOf } from '@/lib/theses/bet'
+import { toThesisTicket } from '@/lib/theses/ticket'
 import type { FeaturedItem, ThesisItem } from '../communities.types'
 
 // What a person put at the front of their profile (P-025, backend 2026-10-20, specs/profile-showcase,
@@ -63,6 +65,7 @@ export function toFeaturedItem(featured: RawFeatured): FeaturedItem {
     kind: 'thesis',
     id: thesis.id,
     claim: thesis.claim,
+    bet: betOf(toThesisTicket(thesis)),
     state: thesis.state.toLowerCase() as ThesisItem['state'],
     community: communityOf(thesis.community),
   }

@@ -3,6 +3,7 @@ import {
   activeCommunitiesSchema,
   activeCommunitySchema,
   assetPageSchema,
+  assetSchema,
   commentListSchema,
   communitySchema,
   communityMemberSchema,
@@ -10,6 +11,7 @@ import {
   featuredSchema,
   feedItemSchema,
   profileSchema,
+  thesisSchema,
   userCommentSchema,
   userSummarySchema,
 } from '@/lib/api/contract'
@@ -214,5 +216,55 @@ describe(`contract smoke against ${baseUrl}`, () => {
       schema: communitySchema,
     })
     expect(community, JSON.stringify(community)).toMatchObject({ ok: true })
+  })
+
+  // The answer of 2026-11-25 (specs/backend-answer-1125 BB-18): what can be read without a session.
+  it('GET a thesis of the feed with its asset’s price, its author’s count and its number', async () => {
+    const feed = await api({
+      method: 'GET',
+      path: '/api/v1/feed/explore',
+      query: { kind: 'THESIS' },
+      schema: paginatedSchema(feedItemSchema),
+    })
+    if (!feed.ok) throw new Error(JSON.stringify(failures.at(-1) ?? feed))
+    const thesis = feed.data.items.find((each) => each.kind === 'THESIS')
+    if (!thesis || thesis.kind !== 'THESIS') return
+    expect(thesisSchema.safeParse(thesis.content).success).toBe(true)
+    expect(thesis.content.creator?.resolvedCount).toBeTypeOf('number')
+    expect(thesis.content).toHaveProperty('authorSequence')
+  })
+
+  it('GET /api/v1/assets?symbols= answers those assets, in that order (P-053)', async () => {
+    const assets = await api({
+      method: 'GET',
+      path: '/api/v1/assets',
+      query: { symbols: 'BTC,XAU/USD,brk.b,NOPE' },
+      schema: paginatedSchema(assetSchema),
+    })
+    if (!assets.ok) throw new Error(JSON.stringify(failures.at(-1) ?? assets))
+    expect(assets.data.items.map((each) => each.symbol)).toEqual(['BTC', 'XAU/USD', 'BRK.B'])
+  })
+
+  it('GET /api/v1/communities?sort=members answers the biggest first (P-052)', async () => {
+    const page = await api({
+      method: 'GET',
+      path: '/api/v1/communities',
+      query: { sort: 'members', type: 'SYSTEM_ASSET,SYSTEM_GEO,SYSTEM_CATEGORY,USER_PUBLIC' },
+      schema: paginatedSchema(communitySchema),
+    })
+    if (!page.ok) throw new Error(JSON.stringify(failures.at(-1) ?? page))
+    const counts = page.data.items.map((each) => each.memberCount)
+    expect(counts).toEqual(counts.toSorted((a, b) => b - a))
+    expect(page.data.items.some((each) => each.type === 'PERSONAL_CHANNEL')).toBe(false)
+  })
+
+  it('GET /api/v1/communities/BTC still answers, with its new slug btc', async () => {
+    const community = await api({
+      method: 'GET',
+      path: '/api/v1/communities/:slug',
+      params: { slug: 'BTC' },
+      schema: communitySchema,
+    })
+    expect(community).toMatchObject({ ok: true, data: { slug: 'btc' } })
   })
 })

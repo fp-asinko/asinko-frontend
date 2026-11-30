@@ -24,7 +24,7 @@ const post = (n: number) => POSTS[n - 1]!
 describe('toPostItem', () => {
   it('resolves the community handle and marks the mentions', () => {
     const item = toPostItem(post(1), communities)
-    expect(item.community).toMatchObject({ slug: 'BTC', name: 'Bitcoin', handle: '$BTC' })
+    expect(item.community).toMatchObject({ slug: 'btc', name: '$BTC', handle: '$BTC' })
     expect(item.author).toMatchObject({ username: 'maria', handle: '@maria', accuracyRate: 0.74 })
     expect(item.body).toContain('[$BTC](asinko:asset/BTC)')
     expect(item.body).toContain('[#trading-on-chain](asinko:community/trading-on-chain)')
@@ -134,8 +134,8 @@ describe('toPollItem', () => {
 
   it('takes its community from the content (P-004)', () => {
     expect(toPollItem(POLLS[0]!).community).toMatchObject({
-      slug: 'BTC',
-      name: 'Bitcoin',
+      slug: 'btc',
+      name: '$BTC',
       handle: '$BTC',
     })
   })
@@ -202,7 +202,7 @@ describe('mentionEntities (BC-02)', () => {
 
 describe('toFeedReason (specs/explore-v1 Q1, EX-02)', () => {
   const macro = COMMUNITIES.find((each) => each.slug === 'macro')!
-  const btc = COMMUNITIES.find((each) => each.slug === 'BTC')!
+  const btc = COMMUNITIES.find((each) => each.slug === 'btc')!
   const via = (community: typeof macro) => {
     const { id, slug, name, type, avatarUrl } = community
     return { id, slug, name, type, avatarUrl }
@@ -299,7 +299,7 @@ describe('toThesisItem (specs/thesis-detail § 2)', () => {
     })
     expect(item.reference?.price).toBe(raw.referencePrice)
     expect(item.author).toMatchObject({ username: 'maria' })
-    expect(item.community).toMatchObject({ slug: 'BTC', handle: '$BTC' })
+    expect(item.community).toMatchObject({ slug: 'btc', handle: '$BTC' })
   })
 
   it('says how a resolved one ended, and why a cancelled one was', () => {
@@ -335,14 +335,13 @@ describe('toThesisItem (specs/thesis-detail § 2)', () => {
     })
   })
 
-  it('shows its author’s accuracy only from three resolved theses (specs/thesis-identity TI-09)', () => {
+  it('shows its author’s accuracy as the backend sends it, null under five (BB-05)', () => {
     const raw = byState('OPEN')
-    const withCount = (resolvedCount?: number) =>
-      toThesisItem({ ...raw, creator: { ...raw.creator!, accuracyRate: 1, resolvedCount } }).author
-    expect(withCount(1)?.accuracyRate).toBeNull()
-    expect(withCount(3)?.accuracyRate).toBe(1)
-    // Without the count (P-045 not in the backend yet), as any card's.
-    expect(withCount(undefined)?.accuracyRate).toBe(1)
+    const author = (accuracyRate: number | null, resolvedCount: number) =>
+      toThesisItem({ ...raw, creator: { ...raw.creator!, accuracyRate, resolvedCount } }).author
+    // The backend applies the threshold: the front no longer hides a rate it sends.
+    expect(author(1, 3)?.accuracyRate).toBe(1)
+    expect(author(null, 4)?.accuracyRate).toBeNull()
   })
 
   it('carries its number among its author’s, never a system one’s (specs/thesis-number TN-05)', () => {

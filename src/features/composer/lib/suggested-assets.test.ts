@@ -30,7 +30,7 @@ describe('getSuggestedAssets (specs/thesis-form-steps FS-04, PO 2026-11-05)', ()
     const { basis, assets } = await getSuggestedAssets()
     expect(basis).toBe('interests')
     // The demo user's favorite asset (specs/favorites).
-    expect(assets[0]).toMatchObject({ slug: 'BTC', handle: '$BTC' })
+    expect(assets[0]).toMatchObject({ slug: 'btc', handle: '$BTC' })
     expect(assets.every((each) => each.handle.startsWith('$'))).toBe(true)
     const slugs = assets.map((each) => each.slug)
     expect(new Set(slugs).size).toBe(slugs.length)

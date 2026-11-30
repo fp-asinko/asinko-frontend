@@ -2,16 +2,21 @@
 
 > Lo que el front necesita y el contrato de la API no tiene. Cada propuesta se mockea en `src/mocks/` con esta forma exacta (ver [`api-integration.md`](../../ai-guidelines/api-integration.md)) y se le pasa al backend para implementarla. Cuando el backend la implementa y el front la adopta, sale de este archivo (queda en el historial de git) y pasa al snapshot del contrato.
 
-**Actualizado el 2026-10-21**, después de la respuesta del backend a `proposals6` ([`responses/2026-10-20-backend.md`](responses/2026-10-20-backend.md)). Lo implementado se adoptó (`specs/backend-answer-1020`) y salió de acá. Queda:
+**Actualizado el 2026-11-26**, después de la respuesta del backend del 2026-11-25 ([`responses/2026-11-25-backend.md`](responses/2026-11-25-backend.md)). Lo implementado se adoptó (`specs/backend-answer-1125`) y salió de acá. Queda:
 
-- **Pendiente ahora:** una pregunta sobre los slugs de los activos, y lo que espera una decisión de producto (P-026, P-023 y la fórmula de `best`, P-014).
-- **Fase 3 del backend:** los logros (P-030) y los widgets de los grupos (P-028, P-029). En el front ya se ven, contra mocks; el backend los implementa más adelante.
-- **Sprint 2 (MVP-3):** lo nuevo que piden las tareas del sprint, empezando por las reglas de la cuenta (P-033), Explore con sesión (P-034), saber si un username está libre mientras se escribe (P-035), borrar una cuenta sin dejar el perfil huérfano (P-036) que `POST /users` guarde lo que dice el contrato (P-037) y borradores de tesis (P-038). Después, la columna "Tus intereses": una página por sección, sugeridos por tamaño y el precio de varios activos juntos (P-051 a P-053).
+- **Lo que hace el backend más adelante:** anuncios (P-031, con MVP-208 en el sprint MVP-7, ahora también entre los argumentos de una tesis) e historial de precios (P-046, con el plan pago de Twelve Data). Mockeados.
+- **Espera una decisión de producto:** glosario (P-032, en backlog), "Abierto a" (P-026), las marcas por comunidad (P-023), la fórmula de `best` (P-014), cuánto dura el bloqueo del username de una cuenta borrada (hoy no vence) y el texto de los Términos para "18 años o más" (P-033).
+- **Configuración de Supabase, avisa el backend:** la contraseña de 8 o más (P-033) y la recuperación de la contraseña con SMTP propio (P-050).
+- **Del lado del front:** borrar la cuenta en Auth desde la app (P-036, punto 3), cuando haya spec.
+- **Fase 3 del backend:** los logros (P-030) y los widgets de los grupos (P-028, P-029). En el front ya se ven, contra mocks.
 
-**Verificado contra el deploy de `dev` el 2026-10-21** (`pnpm api:smoke` contra `https://asinko-app-web.vercel.app`): 10 de 10 en verde, solo lecturas, cada respuesta con el mismo esquema que usa el mock. Además de lo de antes:
+**Verificado contra el deploy de `dev` el 2026-11-26** (`pnpm api:smoke` contra `https://asinko-app-web.vercel.app`): 15 de 15 en verde, solo lecturas, cada respuesta con el mismo esquema que usa el mock. Suma a lo de antes:
 
-- los destacados, "Participa en", los seguidores de una persona y los miembros de un grupo (P-017, P-025, P-027);
-- la comunidad de un activo por su `linkedCommunity`.
+- una tesis del feed con el precio de su activo, las resueltas de su autor y su número (P-041, P-044, P-045, P-047);
+- los activos con más tesis (P-040), `GET /assets?symbols=` (P-053) y `GET /communities?sort=members` (P-052);
+- el slug viejo `BTC`, que responde la comunidad con su slug nuevo `btc`.
+
+El smoke encontró una diferencia: en la actividad de un perfil, una tesis cualitativa trae `assetSymbol`, `targetPrice` y `targetDirection` en `null`. El front ya lo acepta.
 
 Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar-con-datos-reales).
 
@@ -33,14 +38,30 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 | P-025 destacados                | La forma de `FeedItem` con `featuredAt`; también se destacan encuestas.                                           | `backend-answer-1020` |
 | P-027 dónde publica             | "Participa en" contra el backend (cuenta también las tesis).                                                       | `backend-answer-1020` |
 | Catálogo                        | Rutas y menciones con `.` y `/` (`BRK.B`, `XAU/USD`); la comunidad de un activo sale de `linkedCommunity`.       | `backend-answer-1020` |
+| P-035 username libre            | Se pregunta mientras se escribe; sin distinguir mayúsculas.                                                        | `backend-answer-1125` |
+| P-037 `displayName` al crear   | Registrarse es un solo `POST /users`.                                                                              | `backend-answer-1125` |
+| P-038 borradores de tesis       | Contra el backend; se publican con `draftId`.                                                                      | `backend-answer-1125` |
+| P-039 argumentos y updates      | `/updates` es `{ items }` (nuestro snapshot estaba mal); 2000 caracteres.                                          | `backend-answer-1125` |
+| P-040 activos con más tesis     | La columna del formulario de tesis, contra el backend.                                                             | `backend-answer-1125` |
+| P-041, P-044, P-045, P-047      | Logo, precio de hoy, resueltas del autor y número de la tesis; el acierto, "Insuficiente para calcular" bajo 5.   | `backend-answer-1125` |
+| P-042 claim y razonamiento      | Opcionales en el formulario; sin claim, la apuesta es el título. Tope de 10 tesis en 24 horas.                    | `backend-answer-1125` |
+| P-043 "¿Se cumple?"             | Contra el backend; una tesis cerrada mientras tanto se dice.                                                       | `backend-answer-1125` |
+| P-048 límites de un grupo       | Los errores con `error.field` se dicen bajo su campo, al crear y al editar.                                        | `backend-answer-1125` |
+| P-049 descripción al crear      | No se reprodujo en `dev` (2026-11-29, `#p049-test-group`): el `POST` con descripción, reglas y sitio guardó los tres, y siguen después del `PATCH` de la foto. |  `backend-answer-1125` |
+| P-051 a P-053 "Tus intereses"   | Una página por sección, favoritos del backend, sugeridos por tamaño y precios en un pedido.                       | `backend-answer-1125` |
+| Slugs de activo en minúscula    | Fixtures con `btc`, `brk-b`; menciones y páginas de activo por su símbolo, nunca por el slug.                      | `backend-answer-1125` |
+| P-034 Explore vacío con sesión  | Lo corrigió el backend (era el filtro de idioma); el front no cambia.                                              | —                     |
+| P-036 borrar una cuenta         | Implementado en el backend; el front no tiene "Borrar la cuenta" todavía.                                          | —                     |
 | P-005 orden del feed            | Descartado por el backend (solo Following y Explore). El front no tenía Hot ni Top: no cambia nada.               | —                     |
 | `GET /assets` paginado y huérfanas | Resueltos del lado del backend; el front no los usa todavía.                                                  | —                     |
 
 ## Pendientes, en orden de prioridad para el front
 
-1. **Pregunta: slugs de las comunidades de activo.** La respuesta del 2026-10-20 dice que van en minúscula y sin barra (`tsla`, `brk-b`), pero las que ya existen en `dev` siguen en mayúscula (`BTC`, `AAPL`, `VOO`). ¿Se renombran? El front ya no deduce el slug del símbolo (usa `linkedCommunity.slug`), así que funciona de las dos maneras; lo preguntamos para que los links viejos sigan andando.
-2. **P-026: "Abierto a"** y **P-023: marcas por comunidad.** Esperan la decisión de producto (respuesta del 2026-10-20). Los valores y la forma de abajo son lo que el front ya tiene hecho contra mocks; si cambian, se ajusta el mock.
-3. **`best` de los comentarios (P-014).** Espera la fórmula. El front ya manda `sort=best`.
+1. **P-026: "Abierto a"** y **P-023: marcas por comunidad.** Esperan la decisión de producto. Los valores y la forma de abajo son lo que el front ya tiene hecho contra mocks; si cambian, se ajusta el mock.
+2. **`best` de los comentarios (P-014).** Espera la fórmula. El front ya manda `sort=best`.
+3. **P-031: anuncios.** Forma aceptada (2026-11-25); el backend los implementa con MVP-208. También `ads` en `GET /theses/{id}/comments`, para cada lado, uno arriba y uno cada 10 argumentos (P-039).
+4. **P-032: glosario.** En el backlog de producto. Mockeado.
+5. **P-046: historial de precios.** Lo implementa el backend con el plan pago de Twelve Data.
 
 ### P-026: "Abierto a"
 
@@ -117,280 +138,7 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 
 **Propuesta del front** (decisión del PO, 2026-10-08), la de Hacker News: `score / (horas desde createdAt + 2) ^ 1,5`, de mayor a menor; un comentario nuevo y votado sube, y uno viejo baja de a poco. El mock la usa. Reddit usa el intervalo de Wilson sobre votos a favor y en contra por separado, y el contrato solo tiene `score`. Si el backend prefiere otra (o guardar votos a favor y en contra para usar Wilson), el front no cambia: solo manda `sort=best`.
 
-## Sprint 2 (MVP-3, 25/10 al 7/11)
-
-Lo que pide el trabajo del sprint: login (MVP-210), tesis (MVP-137, MVP-140, MVP-141, MVP-143), crear comunidad (MVP-204) y notificaciones (MVP-146).
-
-### P-033: Reglas de la cuenta del lado del backend
-
-**Estado:** propuesta (2026-10-29), `specs/auth` (MVP-210). No hace falta mock: el front ya aplica las dos reglas.
-
-**Motivo:** el PO fijó dos reglas para crear una cuenta, y hoy solo las aplica el front. Una cuenta creada por otro camino (la página `/login` del backend, o una llamada directa a Supabase) se las saltea.
-
-**Cambio:**
-
-- **Contraseña de 8 caracteres o más:** en Supabase Auth, _Authentication → Policies → Minimum password length_ en 8 (hoy, el default de 6). Con eso, `signUp` rechaza una más corta, venga de donde venga. Es un cambio de Auth: necesita OK explícito.
-- **Edad mínima de 18 años:** el checkbox del front dice "Tengo 18 años o más y acepto los Términos". `POST /users` guarda solo `ageConfirmed` como un booleano. Proponemos que la edad quede escrita en los Términos (`TERMS_VERSION`) y en el contrato de E01, así `ageConfirmed: true` significa siempre "18 o más". No hace falta un campo nuevo.
-
-### P-034: Explore con sesión también trae lo popular
-
-**Estado:** propuesta (2026-10-30), encontrado al probar `specs/auth` con una cuenta nueva. Sin mock: el front no lo compensa (`api-integration.md § Contrato`).
-
-**Motivo:** una cuenta recién creada ve el Home vacío ("No posts yet"). Sin sesión, el mismo pedido trae posts. La respuesta del 2026-10-20 dice que el ranking con sesión suma "lo popular de lo que seguís, comunidades parecidas, tu país y lo popular de toda la plataforma", pero hoy solo trae lo primero:
-
-| `GET /feed/explore?kind=POST,POLL,THOUGHT`, todas las páginas | Ítems | `reason`                       |
-| ------------------------------------------------------------- | ----- | ------------------------------ |
-| Sin sesión                                                    | 32    | `TRENDING` 28, `COUNTRY` 4     |
-| Con sesión (cuenta de QA que sigue comunidades, país FI)      | 21    | `FOLLOWING` 17, `SIMILAR` 4    |
-| Con sesión, cuenta nueva que no sigue nada                    | 0     | —                              |
-
-Medido contra `dev` el 2026-10-30.
-
-**Cambio:** con sesión, Explore suma también `COUNTRY` y `TRENDING` (excluyendo lo que ya vino por `FOLLOWING` o `SIMILAR`), como sin sesión. Así una cuenta nueva arranca con lo popular, y una que sigue poco no se queda sin feed a la segunda página. El país de la cuenta (`countryCode`), o el de la IP si no tiene.
-
-### P-035: Saber si un username está libre
-
-**Estado:** propuesta (2026-10-30), mockeada. `specs/auth` (AU-24).
-
-**Endpoint:** `GET /api/v1/usernames/{username}`. Requiere sesión: la usa una cuenta recién creada, en el paso de elegir su username.
-
-**Motivo:** hoy un username tomado se sabe recién al enviar el formulario (`POST /users` → `409 USERNAME_TAKEN`). Queremos avisarlo mientras la persona escribe. Desde el front no se puede saber bien:
-
-- `GET /profiles/{identifier}` responde `404` para un perfil privado, que igual ocupa su username;
-- tampoco ve los usernames viejos reservados por un año (`SlugHistory`).
-
-**Cambio:**
-
-```jsonc
-// 200
-{ "available": false }
-```
-
-- `available: false` con las mismas reglas que `POST /users` y `PATCH /users/{userId}`:
-  - el username de otro, sin distinguir mayúsculas, aunque su perfil sea privado;
-  - uno reservado dentro de su ventana de un año.
-- El username propio de quien pregunta cuenta como disponible: sirve también para cambiarlo desde "Editar perfil".
-- **Errores:**
-  - `422 INVALID_USERNAME` si no cumple `USERNAME_RE` (3 a 30 letras, números o `_`);
-  - `401` sin sesión;
-  - `429` con `retryAfter` si se abusa. El front pregunta 400 ms después de la última tecla, uno por vez.
-- **Es solo un aviso:** `POST /users` sigue decidiendo, y su `409` se sigue mostrando, por ejemplo si dos personas eligen el mismo a la vez.
-
-### P-036: Borrar una cuenta sin dejar el perfil huérfano
-
-**Estado:** propuesta (2026-10-30), encontrada al probar `specs/auth`: había que borrar una cuenta para volver a entrar con Google. No hace falta mock: el front no lo consume.
-
-**Motivo:** el perfil no está atado al usuario de Supabase Auth. `Profile.id = auth.users.id` es una convención, sin clave foránea (`schema.prisma`, `asinko-app` `dev` en `9924924`). Por eso:
-
-- **Si se borra el usuario en Supabase Auth** (desde el panel o con la API de admin), el `Profile` queda huérfano y activo: conserva su username, su foto y su página pública, y nadie puede entrar a esa cuenta. El username queda trabado para siempre.
-- **`DELETE /users/{userId}`**, el borrado lógico, sí libera el username: lo cambia a `del_<id>` y vacía los datos. Pero:
-  - necesita la sesión de esa misma cuenta, y no borra el usuario de Supabase Auth (el código ya lo marca como pendiente);
-  - no le cambia el slug al canal personal. El canal sigue con el username viejo, aunque `PATCH /users/{userId}` mantiene los dos iguales. Si otra cuenta elige después ese username, crear su canal podría chocar con el slug. No lo verificamos.
-
-**Cambio:**
-
-1. **Borrar el usuario en Supabase Auth hace el borrado lógico del perfil**, igual que `DELETE /users/{userId}`:
-   - username a `del_<id>`;
-   - sin foto, bio, nombre, headline, ciudad ni links;
-   - sin borradores ni banner;
-   - `isDeleted` y `deletedAt`.
-
-   Por ejemplo, con un trigger `AFTER DELETE ON auth.users` en una migración. No puede ser un `ON DELETE CASCADE`: la fila tiene que quedar, porque las tesis son inmutables y no pierden a su autor (E1-11-03).
-2. **El borrado lógico también cambia el slug del canal personal** al username nuevo (`del_<id>`), en la misma transacción, como ya hace `PATCH` al cambiar el username.
-3. **Para más adelante ("Borrar la cuenta" en el front, todavía sin spec):** que `DELETE /users/{userId}` también borre el usuario de Supabase Auth, o lo deshabilite, y cierre sus sesiones. Requiere la clave `service_role`, que solo puede estar en el backend. Así una cuenta se borra con un solo pedido, desde la app.
-
-**Pregunta:** ¿el username de una cuenta borrada se reserva un año, como uno cambiado (`SlugHistory`)? Hoy queda libre al instante. Reservarlo evita que alguien se haga pasar por la cuenta borrada en los links y las menciones viejas. Liberarlo permite volver a crear la cuenta con el mismo nombre. Es una decisión de producto.
-
-**Mientras tanto, en `dev`:** para volver a probar el registro con una cuenta ya usada, se borra el usuario en Supabase Auth y se elige otro username. El perfil viejo queda huérfano.
-
-### P-037: `POST /users` guarda los campos que dice el contrato
-
-**Estado:** propuesta (2026-10-30), encontrada al probar `specs/auth` con Google: el nombre del paso 2 no se guardaba. El front ya lo resolvió por su lado; no hace falta mock.
-
-**Motivo:** E01 dice que `POST /users` acepta, además de lo listado, "cualquier otro campo client-safe de `User`/`Profile`". Pero `createUserProfile` (`asinko-app` `dev` en `9924924`) guarda solo `username`, `countryCode`, `language`, `avatarUrl`, `bio` e `isPublic`. El resto, como `displayName`, se ignora sin error, y el `201` dice que salió bien.
-
-**Mientras tanto, en el front:** el nombre se manda con `PATCH /users/{userId}` apenas se crea el perfil. Son dos pedidos, y si el segundo falla, el perfil queda sin nombre hasta que se reintenta.
-
-**Cambio**, una de dos:
-
-1. **(Preferida)** `POST /users` guarda también `displayName`, con las mismas reglas que `PATCH`: hasta 50 caracteres (`422 DISPLAY_NAME_TOO_LONG`) y `null` si es igual al username. Con eso, el front vuelve a un solo pedido.
-2. Corregir E01: listar exactamente lo que guarda, y responder `422` a un campo que no acepta, en lugar de ignorarlo.
-
-### P-038: Borradores de tesis
-
-**Estado:** propuesta (2026-11-02, `specs/thesis-drafts`). Mockeada: con `API_MOCKS=missing`, solo los borradores de tesis van al mock; los de posts siguen yendo al backend.
-
-**Motivo:** las tesis se crean desde la misma página que los posts (`specs/thesis-create`), pero los borradores (P-022, E03) solo aceptan `TEXT`, `LINK`, `IMAGE` y `THOUGHT`. Una tesis lleva más trabajo que un post (activo, objetivo, fecha, convicción, razonamiento), y hoy no se puede guardar para terminarla después.
-
-**Cambio:**
-
-- `Draft.type` suma `THESIS`. Una tesis usa `title` para la predicción (`claim`) y `body` para el razonamiento, y suma `thesis` (`null` en los demás tipos):
-
-  ```jsonc
-  "thesis": {
-    "assetSymbol": "BTC" | null,
-    "targetPrice": 150000 | null,
-    "targetDirection": "ABOVE" | "BELOW" | null,
-    "deadline": "ISO 8601" | null, // el fin del día elegido, como en POST /theses
-    "conviction": "LOW" | "MEDIUM" | "HIGH" | "EXTREME" | null
-  } | null
-  ```
-
-- `POST /drafts` y `PATCH /drafts/{id}` aceptan `thesis`; como hoy, nada es obligatorio y el límite de 20 es de todos los borradores juntos.
-- `POST /theses` acepta `draftId`: publica y borra el borrador en la misma operación; inexistente o ajeno, `404` sin publicar (igual que `POST /posts`).
-
-**Mientras tanto, en el front:** después de publicar una tesis que vino de un borrador, el front lo borra con `DELETE /drafts/{id}`. Con `draftId` en el backend, ese pedido se va.
-
-### P-039: Argumentos y actualizaciones de una tesis
-
-**Estado:** consultas (2026-11-03, `specs/thesis-arguments`). El front ya usa lo que el backend tiene; esto aclara cuatro puntos. Con `API_MOCKS=true` se ven con mocks; con `missing`, todo va al backend.
-
-**Motivo:** la página de una tesis muestra sus argumentos a favor y en contra (los comentarios con `side`, E05) y las actualizaciones de su autor (E11). Lo probamos contra `dev` el 2026-11-03.
-
-**Consultas:**
-
-**Probado en `dev` el 2026-11-03:** una respuesta con el `side` de su padre se guarda bien; los comentarios de una tesis no traen `ads`; `/updates` devuelve `{ items }`. Quedan abiertas la 1 (¿rechaza el lado contrario?), la 2 y la 3.
-
-1. **El lado de una respuesta.** E05 dice que `side` es obligatorio en un comentario de una tesis. El front manda también en cada respuesta el `side` del argumento al que responde. ¿El backend lo acepta así? ¿Rechaza una respuesta con el lado contrario al de su padre? Proponemos que la rechace (`422`) o que tome el del padre.
-2. **El largo de una actualización.** El contrato no fija un máximo para el `body` de `POST /theses/{id}/updates`. El front corta en 2.000 caracteres. ¿Hay un límite en el backend?
-3. **Anuncios entre los argumentos.** En un post, `GET /posts/{id}/comments` trae `ads` (P-031). Proponemos lo mismo en `GET /theses/{id}/comments`, para cada lado: uno arriba y uno cada 10 argumentos. Con la lista vacía no los vimos. Mientras tanto, con `API_MOCKS=missing` el front los agrega a la respuesta real (`MOCK_EXTENSIONS`), como los de un post.
-4. **La forma de `GET /theses/{id}/updates`.** `dev` devuelve `{ "items": [...] }`; E11 dice una lista suelta. Seguimos al backend y corregimos el snapshot de E11 (el front acepta las dos).
-
-### P-040: Los activos con más tesis
-
-**Estado:** propuesta (2026-11-04, `specs/thesis-form-steps`). Mockeada: con `API_MOCKS=missing` va al mock; con `false`, el formulario no muestra el carrusel.
-
-**Motivo:** el formulario de tesis muestra, al lado del buscador de activos, un carrusel con los activos de los que más tesis se publican, para elegir uno con un toque. No hay un endpoint para eso: `GET /users/{id}/active-communities` (P-027) es de una persona y cuenta también posts y encuestas.
-
-**Cambio:** `GET /api/v1/theses/top-assets?days=30&limit=10`, público:
-
-```jsonc
-{ "items": [{ "community": CommunitySummary, "thesisCount": 12 }] }
-```
-
-- Las comunidades de activo (`SYSTEM_ASSET`) con más tesis publicadas en los últimos `days` días, de más a menos (a igual cantidad, por slug).
-- Cuenta abiertas y resueltas; no las canceladas.
-- `days` de 1 a 365 (por defecto 30), `limit` de 1 a 20 (por defecto 10). Fuera de rango, `422`.
-- Con `API_MOCKS=missing`, el mock toma las comunidades del backend real (`GET /communities/{slug}`): ids y logos de verdad; solo inventa los conteos.
-
-### P-041: El logo del activo de una tesis
-
-**Estado:** propuesta (2026-11-05, `specs/thesis-ticket` TK-04). Mockeada con `API_MOCKS=true`; con `missing` y `false`, el front usa el avatar de la comunidad cuando la tesis está en la comunidad del activo, y si no, las iniciales.
-
-**Motivo:** la tarjeta de una tesis lleva el logo del activo grande, como en el prototipo. `thesis.asset` trae `{ id, symbol, name }`, sin imagen; el logo existe (es el avatar de la comunidad del activo), pero una tesis publicada en un grupo no lo tiene a mano.
-
-**Cambio:** un campo más en `thesis.asset`, en todo lo que devuelve tesis (feed, `GET /theses/{id}`, `GET /users/{id}/theses`):
-
-```jsonc
-{ "asset": { "id": "uuid", "symbol": "NVDA", "name": "NVIDIA", "logoUrl": "https://…/asset-logos/NVDA.png" } }
-```
-
-- `logoUrl`: `string | null`, la misma imagen que el `avatarUrl` de la comunidad del activo.
-
-### P-042: Claim y razonamiento opcionales en una tesis
-
-**Estado:** propuesta (2026-11-05, pedido del PO). Sin mockear todavía: el front lo adopta con su spec cuando esté acordada.
-
-**Motivo:** desde `specs/thesis-ticket`, la tesis se lee por su apuesta: el activo, el precio objetivo con su dirección, el plazo y la convicción. El claim y el razonamiento pasan a segundo plano, y el PO quiere que se pueda publicar una tesis sin ellos. Hoy E11 los exige a los dos en `POST /theses`.
-
-**Cambio:**
-
-1. **`POST /api/v1/theses`:** `claim` y `reasoning` pasan a ser **opcionales**. Se pueden omitir o mandar `null`. Un string vacío o con solo espacios se guarda como `null`. Las demás reglas no cambian: `claim` de 280 caracteres como máximo (`422 CLAIM_TOO_LONG`), y el resto del body igual que hoy.
-
-   ```jsonc
-   {
-     "userId": "uuid",
-     "communityId": "uuid",
-     "assetSymbol": "ETH",
-     "conviction": "HIGH",
-     "deadline": "2027-11-04T23:59:59.000Z",
-     "targetPrice": 3773,
-     "targetDirection": "ABOVE",
-     "disclaimerAccepted": true
-     // claim y reasoning: opcionales
-   }
-   ```
-
-2. **El recurso `Thesis`** (feed, `GET /theses/{id}`, `GET /users/{id}/theses`, destacados): `claim: string | null` y `reasoning: string | null`.
-
-3. **Lo que hoy usa el claim en el backend** (búsqueda, notificaciones, menciones del razonamiento, el título de una actividad) tiene que aceptar `null`. Sin claim, el backend no inventa un texto: el front arma el título con la apuesta ("$ETH por encima de $3.773 antes del 4 nov 2027"), traducido a cada idioma.
-
-4. **Las actualizaciones del autor y los argumentos** (`POST /theses/{id}/updates`, comentarios) no cambian.
-
-**Preguntas:**
-
-1. ¿Hay algo más del backend que dependa del claim o del razonamiento (moderación, el resumen de una notificación, el índice de búsqueda)?
-2. Una tesis sin claim y sin razonamiento, ¿necesita alguna otra señal para no parecer spam (por ejemplo, un límite de tesis por día)? El rate limit de hoy (`429`) ¿alcanza?
-
-### P-043: "¿Se cumple?" Sí / No en una tesis
-
-**Estado:** propuesta (2026-11-05, `specs/thesis-agree`). Mockeada con `API_MOCKS=true` y `missing` (con `missing`, un `MockExtension` agrega `agreement` a las tesis reales del feed y de `GET /theses/{id}`); con `false`, la fila no se muestra.
-
-**Motivo:** debajo del ticket de una tesis abierta, "¿Se cumple?" con Sí y No (pedido del PO, 2026-11-05). Es otra cosa que los votos ▲▼, que siguen: ▲▼ dice si la tesis es buena; Sí / No, si la persona cree que se va a cumplir. Los porcentajes se ven después de responder; el autor no responde su propia tesis. Al responder No, el front invita a publicar una tesis en contra.
-
-**Cambio:**
-
-1. **`PUT /api/v1/theses/{id}/agreement`**, body `{ "userId": "uuid", "value": "YES" | "NO" }`: responde o cambia la respuesta (una por persona y tesis).
-2. **`DELETE /api/v1/theses/{id}/agreement?userId=uuid`**: la quita.
-
-   Los dos responden `200` con los conteos nuevos:
-
-   ```jsonc
-   { "yes": 62, "no": 38, "viewerVote": "NO", "canVote": true }
-   ```
-
-   Errores: `401`; `403 USER_MISMATCH`; `403 OWN_THESIS` (su autor); `404 NOT_FOUND`; `409 THESIS_CLOSED` (cualquier estado que no sea `OPEN`); `422 VALIDATION_ERROR` (otro `value`).
-
-3. **El recurso `Thesis`** (feed, `GET /theses/{id}`, `GET /users/{id}/theses`): un campo más,
-
-   ```jsonc
-   { "agreement": { "yes": 62, "no": 38, "viewerVote": "YES" | "NO" | null, "canVote": true } }
-   ```
-
-   - `viewerVote`: la respuesta de quien pide; `null` sin sesión o sin responder.
-   - `canVote`: si quien pide puede responder. `false` para su autor y cuando la tesis ya no está abierta; `true` sin sesión (el front pide la cuenta al tocar), como `canCancel` lo decide el backend.
-
-**Preguntas:**
-
-1. Al cerrarse la tesis, ¿se congelan los conteos? El front los muestra en solo lectura.
-2. ¿Hace falta rate limit propio, o alcanza el de los votos?
-
-### P-044: El precio de hoy del activo en una tesis
-
-**Estado:** propuesta (2026-11-05, `specs/thesis-identity`). Mockeada con `API_MOCKS=true` y `missing` (con `missing`, un `MockExtension` agrega el precio a las tesis reales del feed y de `GET /theses/{id}`); con `false` y sin el campo, el ticket queda como hoy.
-
-**Motivo:** el ticket de una tesis muestra una barra de **entrada → hoy → objetivo**, para ver de un vistazo si va ganando o perdiendo (pedido del PO, 2026-11-05). El feed no puede pedir cada activo aparte (`GET /assets/{symbol}`): serían 20 requests por página.
-
-**Cambio:** en el recurso `Thesis` (feed, `GET /theses/{id}`, `GET /users/{id}/theses`), el `asset` suma los mismos campos de precio que `GET /assets/{symbol}`:
-
-```jsonc
-{
-  "asset": {
-    "id": "uuid",
-    "symbol": "NVDA",
-    "name": "NVIDIA Corp.",
-    "price": 236.4, // null sin datos de mercado
-    "priceUpdatedAt": "2026-11-05T14:00:00Z",
-    "priceStale": false,
-  },
-}
-```
-
-**Pregunta:** si es más simple para el backend, nos sirve también `GET /assets?symbols=NVDA,BTC` con los precios de varios activos en un request.
-
-### P-045: Cuántas tesis resueltas tiene el autor
-
-**Estado:** propuesta (2026-11-05, `specs/thesis-identity` TI-09). Mockeada; sin el campo, el front muestra el acierto como hoy.
-
-**Motivo:** en una tesis, junto al autor, "68 % de aciertos". Con 1 o 2 tesis resueltas el porcentaje dice poco (1 de 1 es 100 %): el front lo muestra desde 3 resueltas (PO, 2026-11-05).
-
-**Cambio:** en el `creator` del recurso `Thesis`, junto a `accuracyRate`:
-
-```jsonc
-{ "creator": { "id": "uuid", "username": "maria", "avatarUrl": null, "accuracyRate": 0.68, "resolvedCount": 12 } }
-```
-
-`resolvedCount`: acertadas + erradas (las que cuentan para `accuracyRate`).
+## Pendientes del backend y bugs
 
 ### P-046: El historial de precios de un activo
 
@@ -413,149 +161,7 @@ Medido contra `dev` el 2026-10-30.
 
 **Pregunta:** ¿Twelve Data da el historial con el plan actual, o hay que guardarlo nosotros día a día?
 
-### P-047: El número de una tesis entre las de su autor
-
-**Estado:** propuesta (2026-11-06, `specs/thesis-number`). Mockeada; sin el campo, el front no lo muestra.
-
-**Motivo:** cada tesis lleva su número entre las de su autor, como la serie de un boleto: "#12" dice si es su primera apuesta o la duodécima (pedido del PO, 2026-11-06). El front no puede calcularlo: ve una página de tesis por vez.
-
-**Cambio:** en el recurso `Thesis` (feed, `GET /theses/{id}`, `GET /users/{id}/theses`):
-
-```jsonc
-{ "authorSequence": 12 }
-```
-
-Su orden entre las tesis publicadas del autor, desde 1, canceladas incluidas: no cambia nunca. Sin él en las tesis del sistema.
-
-### P-048: Límites al crear un grupo, e imágenes antes de que exista
-
-**Estado:** propuesta (2026-11-07, `specs/community-create`, MVP-204). No cambia ninguna forma: el front ya valida estos límites y crea el grupo antes de subir sus imágenes.
-
-**Motivo:** `POST /communities` solo valida el formato del slug. Un nombre, una descripción o unas reglas de cualquier largo, o un `mainUrl` que no es un link, llegan a la base si alguien llama a la API sin pasar por el front.
-
-**Cambio:** en `POST` y `PATCH /communities`, `422 VALIDATION_ERROR` con el campo cuando no se cumple:
-
-| Campo         | Regla                                                                         |
-| ------------- | ----------------------------------------------------------------------------- |
-| `slug`        | 3 a 30, `^[a-z0-9]+(?:-[a-z0-9]+)*$` (sin guion al principio, al final ni doble) |
-| `name`        | 3 a 50, sin espacios a los costados                                            |
-| `description` | hasta 500                                                                     |
-| `rules`       | hasta 2000                                                                    |
-| `mainUrl`     | `http(s)` con dominio, hasta 300 (la regla de los links del perfil, P-019)     |
-
-El slug más corto que hoy acepta el backend (1 a 50) seguiría valiendo para los grupos que ya existen.
-
-**~~Pregunta~~ (respondida en el código, 2026-11-12):** sí. En `dev` (`4a07959`, 22/10, desplegado), `POST /uploads/community-image` pide solo `{ userId, contentType, size }`, sin el grupo, y `POST /communities` acepta `avatarUrl` y `bannerUrl` subidos así (los limpia de metadatos y los achica, como la foto del perfil). El front todavía crea el grupo sin imágenes y las guarda después con `PATCH /communities/{slug}`. Puede pasar a mandarlas en el alta, con un spec chico. Queda pendiente la parte de los límites.
-
-### P-049: `POST /communities` guarda la descripción
-
-**Estado:** bug (2026-11-09), encontrado al probar `specs/community-create` contra `dev`. Como P-037, pero en grupos.
-
-**Motivo:** E02 dice que `POST /communities` acepta `description?`. Un grupo creado desde el front con descripción, reglas y sitio web (`#test-group`, 2026-11-09) quedó con `rules` y `mainUrl` guardados y `description: null`. El `201` dice que salió bien. El front manda los tres campos en el mismo body, ya recortados (lo cubre `create-group.action.test.ts`).
-
-**Efecto:** el grupo nuevo aparece sin descripción, y su checklist (`specs/community-edit` CE-07) le pide "Say what the group is about" aunque ya la escribió.
-
-**Cambio:** que `POST /communities` guarde `description` como lo hace `PATCH`. Si no se va a aceptar al crear, corregir E02 y responder `422` en lugar de ignorarla.
-
-**Solo al crear:** con `PATCH /communities/{slug}` ("Edit group") la descripción sí se guarda (probado en `dev` el mismo día). El bug está en el alta, no en el campo.
-
-**Revisado el 2026-11-12, sin causa encontrada:** el código de `dev` guarda `description` en el alta desde `c4f6bdf` (17/09), igual que `rules` y `mainUrl`. El front la manda en el mismo body (`createGroupAs`: `{ userId, ...input }`). El `PATCH` de las imágenes, que corre justo después, manda solo la imagen, y el backend solo toca `description` si llega como string. No vemos por qué quedó en `null`. **Pregunta:** ¿lo pueden reproducir en `dev`, o ver qué body llegó al crear `#test-group` el 2026-11-09? Si hace falta, lo reproducimos con un grupo de prueba, aunque quedaría en la base porque no hay forma de borrar un grupo.
-
-**Mientras tanto, en el front:** nada (`api-integration.md`: no se compensa en el front). La descripción se puede cargar después con "Edit group".
-
-### P-050: Configurar Supabase para recuperar la contraseña
-
-**Estado:** propuesta (2026-11-09), `specs/password-recovery` (MVP-217). No es un endpoint de `asinko-app`: es configuración de Supabase Auth, a cargo de quien lo administra. Sin mock propio: el Supabase simulado (`src/mocks/auth.ts`) ya cubre el flujo.
-
-**Motivo:** el front suma "Forgot your password?" con la API de Supabase Auth (`/recover`, `/verify`, `PUT /user`), desde el servidor como el login. Para que el mail llegue y el link funcione hace falta configurar tres cosas del proyecto.
-
-**Cambio:**
-
-1. **SMTP propio** (_Authentication → Emails → SMTP Settings_). El de Supabase manda muy pocos mails por hora y no sirve para producción. En `dev` se puede probar sin esto.
-2. **Plantilla "Reset password"** (_Authentication → Emails → Templates_), en inglés (PO, 2026-11-09). El link tiene que llevar el token hash a nuestra ruta, no el link por defecto de Supabase:
-
-   ```html
-   <h2>Reset your password</h2>
-   <p>Someone asked to reset the password of your Asinko account. If it was you, choose a new one:</p>
-   <p><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery">Choose a new password</a></p>
-   <p>The link works for 1 hour. If you didn't ask for it, ignore this email: your password stays the same.</p>
-   ```
-
-   `{{ .RedirectTo }}` es `{origen}/auth/reset?next=…`, que manda el front. Por qué no el link por defecto: los filtros de mail abren los links antes que la persona, y el link por defecto gastaría el token (`specs/password-recovery/design.md § 1`).
-
-3. **Redirect URLs** (_Authentication → URL Configuration_): `{dominio del front}/auth/reset` y lo mismo para las previews (`https://*-asinko.vercel.app/auth/reset` o el patrón que ya usan).
-
-**Se deja como está:** la duración del link (1 hora, el default; PO, 2026-11-09).
-
-### P-051: "Tus intereses" con una página por sección
-
-**Estado:** propuesta (2026-11-11). Sin mock. **Mientras tanto, el front recorre las páginas** de `mine=true` con `nextCursor`, hasta 5 (100 membresías), y separa las secciones él: nada se pierde, pero una cuenta que sigue a mucha gente hace varios pedidos.
-
-**Endpoint:** `GET /api/v1/communities?mine=true` y `GET /api/v1/users/{userId}/following`.
-
-**Motivo:** la columna izquierda con sesión ("Tus intereses") muestra tres secciones: Grupos, Personas y Activos. Cuántos ítems se ven lo decide el alto de la pantalla (de 2 a 6 grupos, de 1 a 5 personas y de 3 a 9 activos). "more" muestra el resto, **todo lo que llegó del backend** (`specs/sidebar-fill`, `specs/sidebar-more`). Hoy los datos salen de dos pedidos, y el front lee solo su primera página:
-
-| Sección  | De dónde sale                                  | Tope |
-| -------- | ---------------------------------------------- | ---- |
-| Grupos   | `mine=true`, sin `SYSTEM_ASSET` ni canales     | 20 entre los tres |
-| Activos  | `mine=true`, los `SYSTEM_ASSET`                | ↑    |
-| Personas | `following`                                    | 20   |
-
-**El problema:** la página de 20 de `mine=true` mezcla todas las membresías: grupos, activos, el canal propio y **el canal personal de cada persona que se sigue**. Con 10 personas seguidas, 11 de los 20 lugares son canales, y quedan 9 para grupos y activos juntos. Lo que pasa del 20 (lo menos activo y no favorito, por el orden de `pageOfMine`) no aparecía ni con "more", sin aviso: le pasó a una cuenta de prueba de `dev` que sigue a 10 personas, hasta que el front empezó a recorrer las páginas.
-
-Además, la estrella de favorito de una persona sale de esa misma página (su canal en `mine=true`, `viewerIsFavorite`). Si su canal quedó fuera de los 20, la estrella se ve apagada aunque sea favorita.
-
-**Cambio:**
-
-1. **`type` acepta varios tipos**, separados por coma, como `assetClass` en `GET /assets`: `type=SYSTEM_GEO,SYSTEM_CATEGORY,USER_PUBLIC`. Un tipo desconocido se ignora, como hoy. Con eso el front pide cada sección por separado, con su propia página de 20 y el mismo orden (favoritos primero, después por actividad):
-   - Grupos: `mine=true&type=SYSTEM_GEO,SYSTEM_CATEGORY,USER_PUBLIC`
-   - Activos: `mine=true&type=SYSTEM_ASSET`
-2. **`isFavorite` en cada fila de `following`**, cuando `{userId}` es el viewer: si marcó como favorito el canal de esa persona. En cualquier otro caso, `null` (como `isFollowedByViewer`, P-017). Así Personas no depende de `mine=true`.
-
-   ```jsonc
-   { "id": "uuid", "username": "michael_burry", "isFavorite": true /* … */ }
-   ```
-
-3. **El orden de `following`, como el de `mine=true`:** favoritos primero, después por actividad. Hoy la columna los reordena, pero solo dentro de la página que le llegó. Un favorito en la segunda página no sube.
-
-**Pregunta:** más de 20 por sección, ¿se espera en el MVP? Si sí, "more" pasaría a cargar la página siguiente con `nextCursor`. Por ahora, con 20 por sección alcanza.
-
-### P-052: Sugeridos: las comunidades con más miembros, sin las mías
-
-**Estado:** propuesta (2026-11-11). Sin mock.
-
-**Endpoint:** `GET /api/v1/communities`.
-
-**Motivo:** "Sugeridos", al pie de la columna izquierda, muestra las comunidades más grandes a las que la persona no pertenece (hasta 8; decisión del 2026-10-03). `GET /communities` sin `mine` devuelve las 20 **más recientes**. El front saca las propias y ordena por miembros **esas 20**: no son las más grandes del sitio, sino las más grandes entre las últimas creadas. A alguien que ya está en casi todas las nuevas le quedan una o dos, por ejemplo un grupo de prueba con 1 miembro (`#test-group`, 2026-11-10), y nunca le aparecen las grandes y viejas.
-
-**Cambio:** dos parámetros nuevos:
-
-| Parámetro      | Qué hace                                                                                                  |
-| -------------- | --------------------------------------------------------------------------------------------------------- |
-| `sort=members` | De más miembros a menos (desempate por `id`). Sin `sort`, como hoy: las más recientes.                   |
-| `notMine=true` | Sin las comunidades donde el viewer es miembro. Sin sesión se ignora. Junto con `mine=true`, `422`.      |
-
-El front pediría `GET /communities?sort=members&notMine=true&type=SYSTEM_ASSET,SYSTEM_GEO,SYSTEM_CATEGORY,USER_PUBLIC` (los canales personales no se sugieren; `type` con varios valores es P-051). Sin sesión, lo mismo sin `notMine`.
-
-**Con sesión, ya existe algo que sirve (2026-11-12):** `GET /api/v1/onboarding/suggestions` (MVP-152, `64acff1`, 22/10, desplegado en `dev`; todavía no está en nuestro snapshot de E01). Sin `interests` devuelve las comunidades donde la persona no está, sin canales personales, de más miembros a menos: lo que Sugeridos necesita. `?communities=8` (de 1 a 30). También devuelve `users`: sin un `users=0`, la columna pediría al menos una persona que no usa.
-
-- **Propuesta reducida:** con sesión, el front usa `onboarding/suggestions` y no hace falta `notMine`. Pedimos solo dos cosas:
-  - que `users` acepte `0`, para no calcular personas que no se muestran;
-  - que cada comunidad traiga `topPost`, como en `GET /communities` (P-016), porque la fila muestra su post principal.
-- **Sin sesión** (la columna de un invitado, `specs/guest-sidebar`) sigue haciendo falta `sort=members` en `GET /communities`: `onboarding/suggestions` responde `401`.
-- **Antes de adoptarlo:** sumar el endpoint al snapshot de E01, con su esquema y un mock, y probarlo con `pnpm api:smoke` (necesita sesión).
-
-### P-053: El precio de varios activos en un pedido
-
-**Estado:** propuesta (2026-11-11). Sin mock.
-
-**Endpoint:** `GET /api/v1/assets`.
-
-**Motivo:** cada mosaico de Activos en la columna izquierda muestra el precio y la variación del día. `mine=true` trae la comunidad del activo, pero no su precio. Por eso el front pide `GET /assets/{symbol}` **una vez por activo**, en cada página que se carga: con 20 activos, 20 pedidos (y cada uno trae también sus tesis abiertas, que la columna no usa).
-
-**Cambio:** `symbols` en el catálogo, separados por coma (hasta 50): `GET /assets?symbols=BTC,XAU/USD,BRK.B`. Devuelve `{ items: Asset[], nextCursor: null }` con esos activos, en el orden pedido. Un símbolo que no existe no viene (sin `404`). Con `q`, `422`.
-
-**Alternativa:** que cada comunidad `SYSTEM_ASSET` de `mine=true` traiga su `asset` (`symbol`, `price`, `priceChangePct`, `priceStale`). Ahorra el segundo pedido, pero suma una consulta a una lista que también se usa en otros lugares. Preferimos `symbols`, que además sirve para otras listas de activos.
+**Respuesta del 2026-11-25:** Twelve Data da el historial con el plan actual, pero el plan gratis no permite mostrarlo en público. Se implementa con esta forma cuando se contrate el plan pago, para el lanzamiento. Mantener el mock.
 
 ## Fase 3 del backend: solo visual en el front
 
@@ -647,12 +253,14 @@ Decisión del 2026-10-21: estas propuestas se implementan en el backend en una f
 
 ## Por verificar con datos reales
 
-Lo que necesita sesión y no se probó contra el deploy (lo mismo que listó el backend el 2026-10-20):
+Lo que necesita sesión, contra `dev` con una cuenta de prueba (la lista del backend del 2026-11-25):
 
-- subir foto y banner (bucket `profile-images`) y que el perfil muestre la URL que devuelve `PATCH /users`;
-- destacar y sacar destacados, también una encuesta;
-- crear un post con relacionadas, y guardar, editar y publicar un borrador con `draftId`;
-- seguir y dejar de seguir desde una fila de las listas.
+- [x] `GET /usernames/{username}` sin distinguir mayúsculas: `maria`, `Maria` y `MARIA` dan ocupado, y el propio en otra capitalización, libre (2026-11-29);
+- [x] guardar y publicar un borrador de tesis con `draftId`: se publica y sale de Borradores (2026-11-27);
+- [x] publicar una tesis sin claim ni razonamiento: se ve en el perfil, el feed, su página y la actividad (`title: null`) (2026-11-29). La 11ª del día se probó solo contra el mock, para no dejar 11 tesis en `dev`;
+- [x] responder, cambiar y quitar "¿Se cumple?": `PUT` y `DELETE /agreement`, con los conteos al recargar (2026-11-29);
+- [x] registrarse con nombre visible en un solo `POST /users`: `@signup_check_1130` quedó titulado "Signup Check" (2026-11-30);
+- [x] `following` propio con favoritos primero, `onboarding/suggestions?users=0` (8 grupos) y `GET /assets?symbols=` con los precios de la columna (2026-11-29).
 
 ## Formato de una propuesta
 

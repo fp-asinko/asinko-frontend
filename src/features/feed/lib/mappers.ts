@@ -244,7 +244,8 @@ export function toThesisItem(thesis: RawThesis, signedIn = false): ThesisItem {
     path: thesisPath(thesis.id),
     claim: thesis.claim,
     reasoning: thesis.reasoning,
-    author: thesis.creatorType === 'SYSTEM' ? null : toThesisAuthor(thesis.creator),
+    // Its accuracy as the backend sends it: null under 5 resolved theses (P-045, E12; BB-05).
+    author: thesis.creatorType === 'SYSTEM' ? null : toAuthor(thesis.creator),
     community: toCardCommunity(thesis.community, signedIn),
     score: thesis.score,
     viewerVote: thesis.viewerVote,
@@ -254,20 +255,6 @@ export function toThesisItem(thesis: RawThesis, signedIn = false): ThesisItem {
     agreement: thesis.agreement ? toThesisAgreement(thesis.agreement) : null,
     publishedAt: thesis.publishedAt,
   }
-}
-
-/** Resolved theses an accuracy needs to mean something (specs/thesis-identity TI-09, Q2). */
-export const MIN_RESOLVED_FOR_ACCURACY = 3
-
-/**
- * A thesis's author: their accuracy only from 3 resolved theses (TI-09), so a 1 of 1 does not say
- * 100 %. Without the count (P-045 not yet in the backend), as any card's.
- */
-function toThesisAuthor(creator: RawThesis['creator']): Author | null {
-  const author = toAuthor(creator)
-  const resolved = creator?.resolvedCount
-  if (!author || resolved === undefined || resolved >= MIN_RESOLVED_FOR_ACCURACY) return author
-  return { ...author, accuracyRate: null }
 }
 
 /** "Do you agree?" as the UI reads it (specs/thesis-agree § 3): the answers in lowercase. */

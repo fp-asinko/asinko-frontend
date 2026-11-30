@@ -13,6 +13,8 @@ test.describe('The feed’s type filter', () => {
     await expect(page).toHaveURL(/\/en\?type=theses$/)
     await expect(articles(page).first()).toBeVisible()
     for (const card of await articles(page).all()) {
+      // Glossary terms stay among them (FT-06), one after every 8 (specs/glossary GL-01).
+      if ((await card.getAttribute('aria-label'))?.startsWith('Glossary:')) continue
       // Its badge, wherever its header puts it.
       await expect(card.getByText('Thesis', { exact: true })).toBeVisible()
     }

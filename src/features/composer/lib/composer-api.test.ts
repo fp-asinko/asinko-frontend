@@ -120,7 +120,7 @@ describe('createPostAs (PC-10)', () => {
     if (!result.ok) throw new Error('expected ok')
     const post = findPost(result.data.id)!
     expect(post.body).toBe('Only this.')
-    expect(post.related?.map((each) => each.slug)).toEqual(['macro', 'BTC'])
+    expect(post.related?.map((each) => each.slug)).toEqual(['macro', 'btc'])
   })
 
   it('refuses a related one that cannot be tagged, before asking the backend (BA-08)', async () => {

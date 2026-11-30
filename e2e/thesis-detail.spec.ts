@@ -68,7 +68,8 @@ test.describe('A thesis in the feed and on its page', () => {
     test.skip(isMobile, 'In a phone the conviction has its own line, below')
     await page.goto('/en/asset/BTC')
     const card = main(page).getByRole('article', { name: MARIA_OPEN })
-    const asset = (await card.getByRole('link', { name: /\$BTC/ }).first().boundingBox())!
+    // The ticket's column, by its label: the header's group is also "$BTC" (backend 2026-11-25).
+    const asset = (await card.getByText('Asset', { exact: true }).boundingBox())!
     const conviction = (await card.getByText('Conviction', { exact: true }).boundingBox())!
     const target = (await card.getByText(/^Above \$150,000$/).boundingBox())!
     expect(conviction.x).toBeGreaterThan(asset.x + asset.width)

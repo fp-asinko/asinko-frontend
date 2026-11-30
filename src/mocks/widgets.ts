@@ -1,6 +1,7 @@
 import { WIDGET_LIMITS as L, WIDGET_TYPES, type RawWidget } from '@/lib/api/contract'
 import { MOCK_STORAGE_HOST } from '@/lib/uploads/mock-storage'
 import { DEMO_USER } from './demo-user'
+import { signPostImageUpload } from './post-image'
 import { communityById, communityBySlug, communitySummary } from './fixtures/communities'
 import { GROUP_WIDGETS } from './fixtures/widget-seeds'
 import type { MockResponse } from './types'
@@ -362,6 +363,30 @@ export function signCommunityImageUpload(body: unknown): MockResponse {
     return error(422, 'VALIDATION_ERROR')
   }
   const path = `${id}/mock.webp`
+  return {
+    status: 200,
+    body: {
+      uploadUrl: `https://${MOCK_STORAGE_HOST}/upload/${path}`,
+      imageUrl: MOCK_WIDGET_IMAGE,
+      path,
+    },
+  }
+}
+
+/** A widget's image upload (P-029) names its group; a group's photo and banner do not. */
+export function hasCommunityId(body: unknown): boolean {
+  return typeof (body as { communityId?: unknown } | null)?.communityId === 'string'
+}
+
+/**
+ * POST /uploads/community-image for a group's photo or banner (backend, 2026-10-22): as
+ * POST /uploads/avatar, the caller's own userId, without communityId nor a moderator check (the
+ * PATCH that saves it checks that). Answers the widgets' image, which the mocked PATCH keeps.
+ */
+export function signGroupImageUpload(body: unknown, caller: string = DEMO_USER.id): MockResponse {
+  const signed = signPostImageUpload(body, caller)
+  if (signed.status !== 200) return signed
+  const path = `${caller}/community.webp`
   return {
     status: 200,
     body: {

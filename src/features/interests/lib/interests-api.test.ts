@@ -10,9 +10,12 @@ const state = vi.hoisted(() => ({ routes: [] as readonly MockRoute[] }))
 vi.mock('@/lib/api', async () => {
   const { createApiClient } = await import('@/lib/api/create-client')
   const { paginatedSchema } = await import('@/lib/api/schemas')
+  const { keepValidItems } = await import('@/lib/api/helpers')
   const failingFetch = () => Promise.reject(new Error('offline'))
   return {
     paginatedSchema,
+    keepValidItems: (items: unknown[], schema: Parameters<typeof keepValidItems>[1]) =>
+      keepValidItems(items, schema, () => {}),
     apiRequest: (request: Parameters<ReturnType<typeof createApiClient>>[0]) =>
       createApiClient({ baseUrl: 'http://mock', fetch: failingFetch, mocks: state.routes })(
         request,
@@ -69,18 +72,19 @@ describe('getInterests', () => {
     expect(interests.assets.ok).toBe(true)
   })
 
-  it('fails the community-based sections when communities are down', async () => {
+  it('fails the viewer’s community sections when communities are down, not Suggested', async () => {
     state.routes = without('/api/v1/communities')
     const interests = await getInterests(viewer)
 
     expect(interests.assets).toEqual({ ok: false })
     expect(interests.groups).toEqual({ ok: false })
-    expect(interests.suggested).toEqual({ ok: false })
+    // With a session, Suggested comes from the onboarding's (P-052).
+    expect(interests.suggested.ok).toBe(true)
     expect(interests.people.ok).toBe(true)
   })
 
-  it('fails the assets section only when every asset request fails', async () => {
-    state.routes = without('/api/v1/assets/:symbol')
+  it('fails the assets section when their prices cannot be read (P-053)', async () => {
+    state.routes = without('/api/v1/assets')
     const interests = await getInterests(viewer)
 
     expect(interests.assets).toEqual({ ok: false })
@@ -115,77 +119,59 @@ describe('getInterests', () => {
     expect(interests.suggested.ok).toBe(true)
   })
 
-  describe("the viewer's communities in more than one page", () => {
-    // mine=true mixes groups, assets and the channels of whom the viewer follows in pages of 20:
-    // past the first page there can still be groups (bug, 2026-11-11, P-051).
-    const extraGroup = {
-      id: '00000000-0000-4000-8000-00000000f001',
-      slug: 'late-group',
-      slugChangedAt: null,
-      name: 'Late group',
-      description: null,
-      avatarUrl: null,
-      bannerUrl: null,
-      type: 'USER_PUBLIC',
-      assetId: null,
-      mainUrl: null,
-      rules: null,
-      memberCount: 3,
-      createdByProfileId: null,
-      createdAt: '2026-11-01T00:00:00.000Z',
-      viewerMembership: 'MEMBER',
-      viewerIsFavorite: false,
-    }
-    const requests: (string | undefined)[] = []
+  describe('a request per section (specs/backend-answer-1125 BB-14 to BB-16)', () => {
+    const requests: { path: string; query: Record<string, string> }[] = []
 
-    /** mine=true answers its usual page, then `pages` more: the extra group in the last one. */
-    function mineIn(pages: number, { failAt }: { failAt?: number } = {}) {
+    /** Every route as it is, writing down what was asked. */
+    function recording() {
       requests.length = 0
-      state.routes = MOCK_ROUTES.map((route) =>
-        route.path === '/api/v1/communities'
-          ? {
-              ...route,
-              handler: async (context) => {
-                if (context.query.mine !== 'true') return route.handler(context)
-                const cursor = context.query.cursor
-                requests.push(cursor)
-                const page = cursor ? Number(cursor) : 0
-                if (page === failAt) return { status: 500, body: { error: { code: 'HTTP' } } }
-                const nextCursor = page < pages ? String(page + 1) : null
-                if (page === 0) {
-                  const first = await route.handler({ ...context, query: { mine: 'true' } })
-                  return { ...first, body: { ...(first.body as object), nextCursor } }
-                }
-                return {
-                  status: 200,
-                  body: { items: page === pages ? [extraGroup] : [], nextCursor },
-                }
-              },
-            }
-          : route,
-      )
+      state.routes = MOCK_ROUTES.map((route) => ({
+        ...route,
+        handler: (context) => {
+          requests.push({ path: route.path, query: context.query })
+          return route.handler(context)
+        },
+      }))
     }
 
-    it('follows nextCursor, so a group past the first page still shows', async () => {
-      mineIn(1)
+    it('asks groups and assets apart, by type, and every price in one request', async () => {
+      recording()
       const interests = await getInterests(viewer)
-      expect(requests).toEqual([undefined, '1'])
-      expect(interests.groups.ok && interests.groups.data.map((group) => group.slug)).toContain(
-        'late-group',
-      )
+      const mine = requests.filter((each) => each.query.mine === 'true')
+      expect(mine.map((each) => each.query.type).toSorted()).toEqual([
+        'SYSTEM_ASSET',
+        'SYSTEM_GEO,SYSTEM_CATEGORY,USER_PUBLIC',
+      ])
+      expect(mine.every((each) => each.query.cursor === undefined)).toBe(true)
+      const prices = requests.filter((each) => each.path === '/api/v1/assets')
+      expect(prices).toHaveLength(1)
+      expect(prices[0]!.query.symbols?.split(',')).toEqual(expect.arrayContaining(['BTC', 'ETH']))
+      expect(requests.some((each) => each.path === '/api/v1/assets/:symbol')).toBe(false)
+      expect(interests.assets.ok && interests.assets.data[0]?.price).not.toBeUndefined()
     })
 
-    it('stops at 5 pages, however many there are', async () => {
-      mineIn(50)
+    it('takes Suggested from the onboarding with a session, and by members without one (P-052)', async () => {
+      recording()
       await getInterests(viewer)
-      expect(requests).toHaveLength(5)
+      expect(
+        requests.find((each) => each.path === '/api/v1/onboarding/suggestions')?.query,
+      ).toEqual({ communities: '8', users: '0' })
+
+      recording()
+      await getInterests(null)
+      expect(requests).toEqual([
+        {
+          path: '/api/v1/communities',
+          query: { sort: 'members', type: 'SYSTEM_ASSET,SYSTEM_GEO,SYSTEM_CATEGORY,USER_PUBLIC' },
+        },
+      ])
     })
 
-    it('keeps what arrived when a later page fails', async () => {
-      mineIn(3, { failAt: 2 })
+    it('puts the people the viewer marked first, as the backend says (P-051)', async () => {
       const interests = await getInterests(viewer)
-      expect(interests.groups.ok && interests.groups.data[0]?.slug).toBe('trading-on-chain')
-      expect(interests.assets.ok).toBe(true)
+      const people = interests.people.ok ? interests.people.data : []
+      const firstOther = people.findIndex((each) => !each.favorite)
+      expect(people.slice(firstOther).some((each) => each.favorite)).toBe(false)
     })
   })
 

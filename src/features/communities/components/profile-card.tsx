@@ -71,7 +71,7 @@ export function ProfileCard({
             <>
               <span aria-hidden>—</span>
               <span className="block type-meta font-normal text-muted-foreground">
-                {t('noResolved')}
+                {t('notEnoughResolved')}
               </span>
             </>
           ) : (

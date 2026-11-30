@@ -41,11 +41,27 @@ describe('answerThesis (specs/thesis-agree AG-04, AG-05, AG-08)', () => {
   })
 
   it('takes the answer back with null, and passes errors as their key', async () => {
-    deps.answerThesisAs.mockResolvedValue({ ok: false, errorKey: 'api.errors.THESIS_CLOSED' })
+    deps.answerThesisAs.mockResolvedValue({
+      ok: false,
+      code: 'OWN_THESIS',
+      errorKey: 'api.errors.UNKNOWN',
+    })
     expect(await answerThesis({ thesisId: ID, value: null })).toEqual({
       ok: false,
-      error: 'api.errors.THESIS_CLOSED',
+      error: 'api.errors.UNKNOWN',
     })
     expect(deps.answerThesisAs).toHaveBeenCalledWith(DEMO_USER.id, { thesisId: ID, value: null })
+  })
+
+  it('says a thesis closed meanwhile with its own key (P-043, BB-10)', async () => {
+    deps.answerThesisAs.mockResolvedValue({
+      ok: false,
+      code: 'THESIS_CLOSED',
+      errorKey: 'api.errors.UNKNOWN',
+    })
+    expect(await answerThesis({ thesisId: ID, value: 'yes' })).toEqual({
+      ok: false,
+      error: 'feed.thesis.agree.closed',
+    })
   })
 })

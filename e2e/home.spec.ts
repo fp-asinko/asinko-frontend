@@ -130,9 +130,9 @@ test.describe('Home feed', () => {
     await page.goto('/en')
     await expect(articles(page)).toHaveCount(22)
     await page.getByRole('button', { name: 'Load more' }).scrollIntoViewIfNeeded()
-    // 30 posts and polls and 5 theses in two pages, and 3 glossary terms (specs/glossary,
-    // specs/thoughts, specs/thesis-detail).
-    await expect(articles(page)).toHaveCount(38)
+    // 30 posts, polls and thoughts, 9 theses (the seeded ones of two months before the fixtures' date,
+    // one of each state) and 4 glossary terms, in two pages (specs/glossary, specs/thesis-detail).
+    await expect(articles(page)).toHaveCount(43)
     await expect(page.getByRole('button', { name: 'Load more' })).toBeHidden()
   })
 
@@ -153,7 +153,7 @@ test.describe('Home feed', () => {
       ;(window as Window & { lowest?: number }).lowest = Infinity
       return scrollY
     })
-    await expect(articles(page)).toHaveCount(38)
+    await expect(articles(page)).toHaveCount(43)
     expect(before).toBeGreaterThan(1000)
     const lowest = await page.evaluate(() => (window as Window & { lowest?: number }).lowest ?? 0)
     expect(lowest).toBeGreaterThanOrEqual(before - 200)
@@ -240,9 +240,9 @@ test.describe('Home health', () => {
       .click()
     await expect(page.getByRole('link', { name: 'Ver todos los comentarios' })).toBeVisible()
     await page.getByRole('button', { name: 'Cargar más' }).scrollIntoViewIfNeeded()
-    // 30 posts and polls and 5 theses in two pages, and 3 glossary terms (specs/glossary,
-    // specs/thoughts, specs/thesis-detail).
-    await expect(articles(page)).toHaveCount(38)
+    // 30 posts, polls and thoughts, 9 theses (the seeded ones of two months before the fixtures' date,
+    // one of each state) and 4 glossary terms, in two pages (specs/glossary, specs/thesis-detail).
+    await expect(articles(page)).toHaveCount(43)
     expect(errors).toEqual([])
   })
 })

@@ -58,9 +58,9 @@ describe('ProfileCard (specs/profile-aside PA-01)', () => {
     expect(stat(card, 'Member since')).toHaveTextContent('Mar 2025')
   })
 
-  it('says there is no resolved thesis instead of an accuracy', () => {
+  it('says there are not enough resolved theses for an accuracy (BB-06: null under 5)', () => {
     const card = renderCard({ accuracyRate: null })
-    expect(stat(card, 'Accuracy')).toHaveTextContent('No resolved theses')
+    expect(stat(card, 'Accuracy')).toHaveTextContent('Not enough to calculate')
   })
 
   it('takes more sections at its end (the achievements)', () => {

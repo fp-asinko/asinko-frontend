@@ -5,6 +5,7 @@ import {
   createdCommentSchema,
   communityMemberSchema,
   communitySchema,
+  onboardingSuggestionsSchema,
   favoriteResponseSchema,
   feedItemSchema,
   feedPageSchema,
@@ -59,8 +60,8 @@ import { withTopPost } from './top-post'
 import { followersOf, followingOf, listItem } from './fixtures/follows'
 import { membersOf } from './fixtures/members'
 import { feedTheses, THESES, thesesBy, thesisById } from './fixtures/theses'
-import { answerMockThesis, extendWithAgreement, unanswerMockThesis } from './thesis-agreement'
-import { extendWithIdentity, withIdentity } from './thesis-identity'
+import { answerMockThesis, unanswerMockThesis } from './thesis-agreement'
+import { withIdentity } from './thesis-identity'
 import { mockAssetPrices } from './asset-prices'
 import { createCommunity, updateCommunity } from './community-create'
 
@@ -77,7 +78,13 @@ import { listAchievements } from './achievements'
 import { userComments, userContent, activeCommunities } from './user-activity'
 import { createDraft, deleteDraft, listDrafts, SEED_DRAFT_ID, updateDraft } from './drafts'
 import { addFeatured, listFeatured, removeFeatured } from './featured'
-import { listWidgets, saveWidgets, signCommunityImageUpload } from './widgets'
+import {
+  hasCommunityId,
+  listWidgets,
+  saveWidgets,
+  signCommunityImageUpload,
+  signGroupImageUpload,
+} from './widgets'
 import { isProposedUserChange, updateUser } from './profile-edit'
 import { signProfileImageUpload } from './profile-image'
 import { paginate } from './paginate'
@@ -115,6 +122,14 @@ import {
 import { removePostVote, votePoll, votePost } from './votes'
 
 const notFound = { status: 404, body: { error: { code: 'NOT_FOUND', message: 'mock' } } }
+const invalid = { status: 422, body: { error: { code: 'VALIDATION_ERROR', message: 'mock' } } }
+
+/** Whether the demo viewer marked this person's channel a favorite (specs/favorites). */
+function channelFavorite(userId: string) {
+  return (
+    PERSONAL_CHANNELS.find((each) => each.createdByProfileId === userId)?.viewerIsFavorite === true
+  )
+}
 const validationError = {
   status: 422,
   body: { error: { code: 'VALIDATION_ERROR', message: 'mock' } },
@@ -301,9 +316,15 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     implemented: true,
     schema: paginatedSchema(userSummarySchema),
     example: { ...noRequest, params: { userId: DEMO_USER.id } },
-    handler: ({ params, query }) => {
+    // P-051 (backend 2026-11-25): your own carries each favorite, and favorites come first.
+    handler: ({ params, query, accessToken }) => {
       if (!PROFILES.some((each) => each.id === params.userId)) return notFound
-      const items = followingOf(params.userId ?? '').map(listItem)
+      const own = params.userId === mockCaller(accessToken)
+      const items = followingOf(params.userId ?? '').map((id) => ({
+        ...listItem(id),
+        isFavorite: own ? channelFavorite(id) : null,
+      }))
+      if (own) items.sort((a, b) => Number(b.isFavorite) - Number(a.isFavorite))
       return { status: 200, body: paginate(items, query.cursor) }
     },
   },
@@ -350,13 +371,13 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     example: { ...noRequest, params: { userId: PROFILES[1]!.id } },
     handler: ({ params, query }) => userComments(params.userId ?? '', query.cursor),
   },
-  // P-038 (proposal, specs/thesis-drafts): a thesis's drafts. Only these with API_MOCKS=missing;
-  // the list adds them to the backend's (MOCK_EXTENSIONS).
+  // P-038 (backend 2026-11-25, specs/thesis-drafts): a thesis's drafts, kept apart from a post's in
+  // the mock (`when`); the backend takes both on the same routes.
   {
     method: 'POST',
     path: '/api/v1/drafts',
-    kind: 'proposal',
-    implemented: false,
+    kind: 'contract',
+    implemented: true,
     when: (_query, body) => (body as { type?: unknown } | undefined)?.type === 'THESIS',
     schema: draftSchema,
     example: {
@@ -368,8 +389,8 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
   {
     method: 'PATCH',
     path: '/api/v1/drafts/:draftId',
-    kind: 'proposal',
-    implemented: false,
+    kind: 'contract',
+    implemented: true,
     when: (_query, _body, params) => isThesisDraftId(params?.draftId),
     schema: draftSchema,
     example: {
@@ -382,8 +403,8 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
   {
     method: 'DELETE',
     path: '/api/v1/drafts/:draftId',
-    kind: 'proposal',
-    implemented: false,
+    kind: 'contract',
+    implemented: true,
     when: (_query, _body, params) => isThesisDraftId(params?.draftId),
     schema: noContentSchema,
     example: {
@@ -471,12 +492,13 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     },
     handler: ({ params, body }) => saveWidgets(params.slug ?? '', body),
   },
-  // P-029 (proposal): where to put a widget's image.
+  // P-029 (proposal): where to put a widget's image, with its communityId.
   {
     method: 'POST',
     path: '/api/v1/uploads/community-image',
     kind: 'proposal',
     implemented: false,
+    when: (_query, body) => hasCommunityId(body),
     schema: communityImageUploadSchema,
     example: {
       ...noRequest,
@@ -488,6 +510,20 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
       },
     },
     handler: ({ body }) => signCommunityImageUpload(body),
+  },
+  // A group's photo and banner (backend, 2026-10-22): the same path without a communityId. Not
+  // mocked with API_MOCKS=missing: the real PATCH refused the mock's URL (P-049 check, 2026-11-29).
+  {
+    method: 'POST',
+    path: '/api/v1/uploads/community-image',
+    kind: 'contract',
+    implemented: true,
+    schema: communityImageUploadSchema,
+    example: {
+      ...noRequest,
+      body: { userId: DEMO_USER.id, contentType: 'image/webp', size: 120_000 },
+    },
+    handler: ({ body, accessToken }) => signGroupImageUpload(body, mockCaller(accessToken)),
   },
   // P-027 (backend, 2026-10-20): where a person published lately (specs/profile-aside).
   {
@@ -568,12 +604,13 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     },
     handler: createMockProfile,
   },
-  // P-035 (proposal): whether a username is free, while the welcome step is typed (specs/auth).
+  // P-035 (backend 2026-11-25): whether a username is free, while the welcome step is typed
+  // (specs/auth). Case-insensitive; needs a session, so no liveExample.
   {
     method: 'GET',
     path: '/api/v1/usernames/:username',
-    kind: 'proposal',
-    implemented: false,
+    kind: 'contract',
+    implemented: true,
     schema: usernameAvailabilitySchema,
     example: { ...noRequest, params: { username: 'maria' }, accessToken: 'mock-access.example' },
     handler: checkMockUsername,
@@ -632,14 +669,16 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     handler: createMockThesis,
   },
 
-  // P-040: the assets with the most theses, for the thesis form's rail (specs/thesis-form-steps).
+  // P-040 (backend 2026-11-25): the assets with the most theses, for the thesis form's rail
+  // (specs/thesis-form-steps).
   {
     method: 'GET',
     path: '/api/v1/theses/top-assets',
-    kind: 'proposal',
-    implemented: false,
+    kind: 'contract',
+    implemented: true,
     schema: topThesisAssetsSchema,
     example: { ...noRequest, query: { days: '30', limit: '10' } },
+    liveExample: { ...noRequest, query: { days: '30', limit: '10' } },
     handler: topThesisAssets,
   },
   // E11: a thesis's page (specs/thesis-detail § 4). `canCancel` is the caller's.
@@ -761,12 +800,13 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     handler: mockAssetPrices,
   },
 
-  // P-043 (proposal): "Do you agree?" on a thesis, yes or no (specs/thesis-agree). No liveExample.
+  // P-043 (backend 2026-11-25): "Do you agree?" on a thesis, yes or no (specs/thesis-agree). No
+  // liveExample: it writes.
   {
     method: 'PUT',
     path: '/api/v1/theses/:id/agreement',
-    kind: 'proposal',
-    implemented: false,
+    kind: 'contract',
+    implemented: true,
     schema: thesisAgreementSchema,
     example: {
       ...noRequest,
@@ -778,8 +818,8 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
   {
     method: 'DELETE',
     path: '/api/v1/theses/:id/agreement',
-    kind: 'proposal',
-    implemented: false,
+    kind: 'contract',
+    implemented: true,
     schema: thesisAgreementSchema,
     example: {
       ...noRequest,
@@ -787,6 +827,37 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
       query: { userId: DEMO_USER.id },
     },
     handler: unanswerMockThesis,
+  },
+
+  // E01, MVP-152 (P-052, backend 2026-11-25): what Suggested shows with a session, the biggest
+  // communities the viewer is not in, never a personal channel; users=0, no people.
+  {
+    method: 'GET',
+    path: '/api/v1/onboarding/suggestions',
+    kind: 'contract',
+    implemented: true,
+    schema: onboardingSuggestionsSchema,
+    example: { ...noRequest, query: { communities: '8', users: '0' } },
+    // The column asks only with a session; the mock does not check it.
+    handler: ({ query }) => {
+      const limit = Number(query.communities ?? 12)
+      if (!Number.isInteger(limit) || limit < 1 || limit > 30) return invalid
+      const communities = COMMUNITIES.filter(
+        (each) => each.viewerMembership === null && each.type !== 'PERSONAL_CHANNEL',
+      )
+        .toSorted((a, b) => b.memberCount - a.memberCount || a.name.localeCompare(b.name))
+        .slice(0, limit)
+        .map((each) => {
+          const { topPost } = withTopPost(each)
+          return {
+            ...communitySummary(each.slug),
+            description: each.description,
+            memberCount: each.memberCount,
+            topPost: topPost ?? null,
+          }
+        })
+      return { status: 200, body: { communities, users: [] } }
+    },
   },
 
   // E02
@@ -801,6 +872,8 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
       const search = query.search?.toLowerCase()
       // ?mine=true: only the viewer's communities (requires a session; with mocks, the demo user).
       const mine = query.mine === 'true'
+      // Several types, separated by commas (P-051); an unknown one matches nothing.
+      const types = query.type?.split(',')
       // As the backend: the viewer's memberships include the channels of whom it follows, and
       // its favorites come first (specs/favorites).
       const followed = mine
@@ -811,7 +884,7 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
           (each) =>
             (each.type !== 'PERSONAL_CHANNEL' || mine) &&
             (!mine || each.viewerMembership !== null) &&
-            (!query.type || each.type === query.type) &&
+            (!types || types.includes(each.type)) &&
             (!search ||
               each.name.toLowerCase().includes(search) ||
               each.slug.toLowerCase().includes(search)),
@@ -820,7 +893,10 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
           (a, b) =>
             (mine
               ? Number(b.viewerIsFavorite === true) - Number(a.viewerIsFavorite === true)
-              : 0) || b.memberCount - a.memberCount,
+              : 0) ||
+            b.memberCount - a.memberCount ||
+            // sort=members (P-052): ties by id, as the backend.
+            a.id.localeCompare(b.id),
         )
       // P-016 (backend, 2026-10-13): each with its main post.
       return { status: 200, body: paginate(filtered.map(withTopPost), query.cursor) }
@@ -1264,6 +1340,14 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     example: { ...noRequest, query: { q: 'b' } },
     liveExample: { ...noRequest, query: { q: 'b' } },
     handler: ({ query }) => {
+      // P-053 (backend 2026-11-25): these assets, in the order asked; one that does not exist is
+      // not there. Up to 50; never with q.
+      if (query.symbols !== undefined) {
+        const symbols = query.symbols.split(',').filter(Boolean)
+        if (query.q !== undefined || symbols.length > 50) return invalid
+        const found = symbols.flatMap((symbol) => assetBySymbol(symbol) ?? [])
+        return { status: 200, body: { items: found, nextCursor: null } }
+      }
       const q = query.q?.toLowerCase() ?? ''
       const matches = ASSETS.filter(
         (each) => each.symbol.toLowerCase().includes(q) || each.name.toLowerCase().includes(q),
@@ -1317,48 +1401,19 @@ function extendFeed(response: MockResponse, home: boolean): MockResponse {
  */
 export const MOCK_EXTENSIONS: readonly MockExtension[] = [
   {
-    // P-038: the thesis drafts, mocked, among the backend's post drafts.
-    method: 'GET',
-    path: '/api/v1/users/:userId/drafts',
-    extend: (response, { params }) => {
-      const body = response.body as { items?: unknown } | undefined
-      if (response.status !== 200 || !Array.isArray(body?.items)) return response
-      const items = withThesisDrafts(body.items as RawDraft[], params.userId ?? '')
-      return { ...response, body: { ...body, items } }
-    },
-  },
-  {
     method: 'GET',
     path: '/api/v1/feed/explore',
-    extend: (response, context) =>
-      extendWithIdentity(
-        extendWithAgreement(extendFeed(response, !context.query.community), context),
-      ),
+    extend: (response, context) => extendFeed(response, !context.query.community),
   },
   {
     method: 'GET',
     path: '/api/v1/feed/following',
-    extend: (response, context) =>
-      extendWithIdentity(extendWithAgreement(extendFeed(response, true), context)),
+    extend: (response) => extendFeed(response, true),
   },
   {
     method: 'GET',
     path: '/api/v1/users/:userId/content',
-    extend: (response, context) =>
-      extendWithIdentity(extendWithAgreement(extendFeed(response, false), context)),
-  },
-  {
-    // P-043: a thesis's page with its "Do you agree?" (specs/thesis-agree), and P-044 / P-045
-    // (specs/thesis-identity).
-    method: 'GET',
-    path: '/api/v1/theses/:id',
-    extend: (response, context) => extendWithIdentity(extendWithAgreement(response, context)),
-  },
-  {
-    // P-044 / P-045 on a person's theses (specs/thesis-identity).
-    method: 'GET',
-    path: '/api/v1/users/:userId/theses',
-    extend: extendWithIdentity,
+    extend: (response) => extendFeed(response, false),
   },
   {
     // A post's whole tree carries its ads (P-031, specs/ads AD-04); a search (?q) or a card's

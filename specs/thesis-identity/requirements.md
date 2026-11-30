@@ -27,7 +27,7 @@ Hoy el ticket dice **la apuesta** (activo, objetivo, convicción y plazo) pero n
 ### 2. Quién apuesta: su historial
 
 - [ ] **TI-08** Ya existe un chip chico de acierto junto al autor en toda tarjeta (`CardByline`, "68%", con el color de su tramo, `specs/feed-cards`). **En una tesis** se dice en palabras: "68 % de aciertos". Es la píldora de la apuesta: quien la firma y cuánto suele acertar. El dato ya está en el contrato (`creator.accuracyRate`, E11).
-- [ ] **TI-09** En una tesis, el acierto se muestra solo con **3 tesis resueltas o más** (Q2): con menos, no hay chip. Así un 1 de 1 no dice 100 %. Mientras el backend no mande cuántas tiene (P-045), el chip se muestra como hoy.
+- [x] **TI-09** En una tesis, el acierto se muestra solo con **5 tesis resueltas o más**. _Cambio del 2026-11-26 (`specs/backend-answer-1125` BB-05, BB-06): era 3 (Q2); el backend lo aplica desde 5 (E12) y manda `accuracyRate: null` por debajo. El front no tiene umbral propio y, con `null`, dice "Insuficiente para calcular"._
 - [ ] **TI-10** La píldora no lleva a ningún lado propio: el nombre del autor ya lleva a su perfil, donde está el track record (`specs/profile-track-record`).
 - [ ] **TI-11** En la pestaña "Tesis" de un perfil no se muestra (el perfil ya lo dice arriba).
 

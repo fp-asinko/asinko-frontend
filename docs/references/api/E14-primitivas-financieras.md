@@ -36,7 +36,7 @@
 
 ### `GET /api/v1/assets` — Catálogo / autocomplete
 **Público.**
-**Query params:** `q?` (string) — matchea `symbol`/`name` · `cursor?` · `assetClass?` (`EQUITY,ETF`…, sin distinguir mayúsculas; una clase desconocida da `422`).
+**Query params:** `q?` (string) — matchea `symbol`/`name` · `cursor?` · `assetClass?` (`EQUITY,ETF`…, sin distinguir mayúsculas; una clase desconocida da `422`) · `symbols?` (P-053, 2026-11-25): `BTC,XAU/USD,BRK.B`, hasta 50, sin distinguir mayúsculas; devuelve esos activos en el orden pedido, sin los que no existen, con `nextCursor: null`. Más de 50 o junto con `q`: `422`. Se combina con `assetClass`.
 
 **Respuesta (2026-10-20):** `{ items: Asset[], nextCursor }`. Sin `q`: el catálogo entero, alfabético por símbolo, de a 50 con cursor. Con `q`: el autocomplete (hasta 20), `nextCursor: null`.
 

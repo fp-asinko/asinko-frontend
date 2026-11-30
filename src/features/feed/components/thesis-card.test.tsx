@@ -113,6 +113,25 @@ describe('ThesisCard in a feed (specs/thesis-detail TD-02 to TD-05, specs/thesis
     ).not.toBeInTheDocument()
   })
 
+  it('without a claim, the ticket is its title: its bet names it, hidden from sight (BB-03)', () => {
+    const thesis = thesisItem({
+      claim: null,
+      reasoning: null,
+      deadline: '2027-11-04T12:00:00.000Z',
+    })
+    const { unmount } = renderWithIntl(<ThesisCard thesis={thesis} />)
+    const name = '$BTC above $150,000 by Nov 4, 2027'
+    expect(screen.getByRole('article', { name })).toBeInTheDocument()
+    const title = screen.getByRole('heading', { level: 2, name })
+    expect(title).toHaveClass('sr-only')
+    // Still the keyboard's way into its page; the card shows its focus (CardLink).
+    expect(screen.getByRole('link', { name })).toHaveAttribute('data-card-title-hidden', 'true')
+    unmount()
+
+    renderWithIntl(<ThesisCard thesis={thesis} variant="detail" />)
+    expect(screen.getByRole('heading', { level: 1, name })).toHaveClass('sr-only')
+  })
+
   it('does not offer to join the community the feed is filtered by (CP-07)', () => {
     renderWithIntl(<ThesisCard thesis={thesisItem()} feedCommunity="macro" />)
     expect(screen.queryByRole('button', { name: /join/i })).not.toBeInTheDocument()

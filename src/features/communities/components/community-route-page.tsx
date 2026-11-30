@@ -101,7 +101,8 @@ async function assetMetadata(
 export async function resolveAssetRoute(symbol: string, locale: string) {
   const resolved = await resolveAssetPage(symbol, safeLocale(locale))
   return resolved.kind === 'community'
-    ? { ...resolved, path: communityPath('asset', resolved.page.slug) }
+    ? // Its page by its symbol, as the page says it: never by its community's slug (brk-b).
+      { ...resolved, path: resolved.page.path }
     : resolved
 }
 

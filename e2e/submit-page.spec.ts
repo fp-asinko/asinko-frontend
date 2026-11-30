@@ -78,7 +78,7 @@ test.describe('Page to create a post', () => {
     await community(page).click()
     // Another of the viewer's communities: an asset.
     await page.getByRole('option', { name: /\$BTC/ }).click()
-    await expect(page).toHaveURL(/\/en\/submit\?community=BTC$/)
+    await expect(page).toHaveURL(/\/en\/submit\?community=btc$/)
     await expect(title(page)).toHaveValue('Keep me')
     if (!isMobile) await expect(card('$BTC')).toBeVisible()
   })

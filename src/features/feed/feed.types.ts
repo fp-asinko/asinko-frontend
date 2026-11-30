@@ -157,9 +157,10 @@ export type GlossaryItem = {
 export type ThesisItem = ThesisTicketData & {
   kind: 'thesis'
   path: string
-  claim: string
-  /** Markdown: whole only on its page. */
-  reasoning: string
+  /** null without one (P-042): the ticket is its title, and its bet its name (BB-03). */
+  claim: string | null
+  /** Markdown: whole only on its page; null without one (P-042). */
+  reasoning: string | null
   author: Author | null
   community: CardCommunity | null
   score: number

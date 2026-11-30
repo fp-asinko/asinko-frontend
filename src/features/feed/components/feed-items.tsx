@@ -1,3 +1,6 @@
+import { useThesisTitle } from '@/hooks/use-thesis-title'
+import { betOf } from '@/lib/theses/bet'
+import type { ThesisItem } from '../feed.types'
 import type { FeedItem } from '../feed.types'
 import { FeedAd } from './feed-ad'
 import { GlossaryCard } from './glossary-card'
@@ -44,7 +47,7 @@ export function FeedItems({
           thesis={item}
           feedCommunity={feedCommunity}
           // Its author, while it can still be cancelled (TD-12).
-          menu={item.canCancel ? <ThesisMenu id={item.id} claim={item.claim} /> : undefined}
+          menu={item.canCancel ? <CancelMenu thesis={item} /> : undefined}
         />
       ) : item.kind === 'glossary' ? (
         <GlossaryCard term={item} />
@@ -53,4 +56,9 @@ export function FeedItems({
       )}
     </li>
   ))
+}
+
+/** ⋯ with its thesis's title written here, on the server (BB-03). */
+function CancelMenu({ thesis }: { thesis: ThesisItem }) {
+  return <ThesisMenu id={thesis.id} title={useThesisTitle(thesis.claim, betOf(thesis))} />
 }

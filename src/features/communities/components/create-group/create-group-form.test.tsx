@@ -116,7 +116,6 @@ describe('CreateGroupForm (specs/community-create)', () => {
     await waitFor(() => expect(router.push).toHaveBeenCalled())
     const sent = deps.uploadGroupImage.mock.calls[0]?.[0] as FormData
     expect(Object.fromEntries([...sent.entries()].filter(([key]) => key !== 'file'))).toEqual({
-      communityId: 'g1',
       slug: 'dividendos-latam',
       kind: 'banner',
     })

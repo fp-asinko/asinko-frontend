@@ -16,18 +16,26 @@ const FAILURE_BY_CODE: Record<string, ProfileFailure> = {
 /**
  * Creates the profile of the account that is signing up (E01, POST /users): the backend takes the
  * user from the Bearer, and also creates the personal channel. Age and terms go as accepted: the
- * form does not send without them (AU-05).
+ * form does not send without them (AU-05). The display name goes in the same request (P-037,
+ * backend 2026-11-25): a name it refuses creates nothing.
  */
 export async function createProfile(
   username: string,
   language: string,
+  displayName?: string,
   accessToken?: string,
 ): Promise<{ ok: true; username: string } | { ok: false; reason: ProfileFailure }> {
   const result = await apiRequest({
     method: 'POST',
     path: '/api/v1/users',
     schema: userSchema.pick({ username: true }),
-    body: { username, ageConfirmed: true, termsAccepted: true, language },
+    body: {
+      username,
+      ageConfirmed: true,
+      termsAccepted: true,
+      language,
+      ...(displayName ? { displayName } : {}),
+    },
     accessToken,
   })
   if (result.ok) return { ok: true, username: result.data.username }
@@ -51,8 +59,8 @@ export async function saveAvatar(userId: string, avatarUrl: string): Promise<str
 }
 
 /**
- * Saves the display name of the profile just created (AU-23): E01, PATCH /users/{id}. POST /users
- * does not keep it, although E01 says it takes any field of User (P-037, design.md § 16).
+ * Saves the display name of a profile already made (AU-23): E01, PATCH /users/{id}. Only when the
+ * profile came before the name (another tab); a new one takes it in POST /users (P-037).
  */
 export async function saveDisplayName(
   userId: string,

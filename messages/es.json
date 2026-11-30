@@ -171,7 +171,8 @@
       "related": "Relacionadas",
       "thought": "Thought",
       "thoughtBy": "Thought de {author}",
-      "accuracyWords": "{value} de aciertos"
+      "accuracyWords": "{value} de aciertos",
+      "accuracyNotEnough": "Aciertos: insuficiente para calcular"
     },
     "poll": {
       "badge": "Encuesta",
@@ -309,6 +310,7 @@
         "yes": "Sí",
         "no": "No",
         "error": "No pudimos guardar tu respuesta. Probá de nuevo.",
+        "closed": "Esta tesis ya cerró: no se puede responder más.",
         "invite": {
           "title": "¿Creés que se equivoca?",
           "bet": "{author} apuesta a que {symbol} {direction, select, above {supera} below {baja de} other {llega a}} {price} al {date}.",
@@ -473,7 +475,7 @@
     },
     "profileCard": {
       "accuracy": "Precisión",
-      "noResolved": "Sin tesis resueltas",
+      "notEnoughResolved": "Insuficiente para calcular",
       "streak": "Racha",
       "correct": "Acertadas",
       "incorrect": "Erradas",
@@ -962,6 +964,12 @@
       "equals": "En {price} el {date}",
       "none": "Antes del {date}"
     },
+    "bet": {
+      "above": "${symbol} por encima de {price} antes del {date}",
+      "below": "${symbol} por debajo de {price} antes del {date}",
+      "equals": "${symbol} en {price} el {date}",
+      "none": "Una tesis con fecha límite el {date}"
+    },
     "resolved": "Resuelta en {price}",
     "cancelledReason": "Cancelada: {reason}",
     "conviction": {
@@ -1209,6 +1217,7 @@
         "example": "ej.: {symbol} > {target} antes de la fecha límite",
         "hint": "La razón principal, en una frase"
       },
+      "optional": "(opcional)",
       "target": {
         "label": "Objetivo",
         "above": "Por encima de",
@@ -1245,15 +1254,15 @@
       },
       "errors": {
         "asset": "Elige un activo",
-        "claimRequired": "Escribe la predicción",
         "claimTooLong": "Hasta {max} caracteres",
         "direction": "Elige por encima o por debajo",
         "targetPrice": "Escribe un precio mayor que cero",
         "deadline": "Elige un día entre mañana y dentro de 5 años",
         "conviction": "Elige tu convicción",
-        "reasoningRequired": "Explica el razonamiento",
         "disclaimer": "Confirma que esto no es asesoramiento financiero",
         "rateLimited": "Espera un momento antes de volver a publicar",
+        "dailyLimit": "Publicaste 10 tesis en las últimas 24 horas, el máximo. Podrás publicar de nuevo desde {when}.",
+        "dailyLimitLater": "Publicaste 10 tesis en las últimas 24 horas, el máximo. Vuelve a intentarlo más tarde.",
         "general": "No se pudo publicar tu tesis. Inténtalo de nuevo.",
         "samePrice": "El objetivo no puede ser el precio actual"
       },

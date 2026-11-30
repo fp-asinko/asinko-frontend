@@ -70,3 +70,27 @@ export const communityMemberSchema = z.object({
 export type RawCommunityMember = z.infer<typeof communityMemberSchema>
 
 export const favoriteResponseSchema = z.object({ viewerIsFavorite: z.literal(true) })
+
+/**
+ * GET /api/v1/onboarding/suggestions (E01, MVP-152; P-052, backend 2026-11-25): communities the
+ * viewer is not in, the most members first, never a personal channel, each with its main post.
+ * With `users=0`, no people. Needs a session.
+ */
+export const suggestedCommunitySchema = z.object({
+  id: z.uuid(),
+  slug: z.string(),
+  name: z.string(),
+  type: communityTypeSchema,
+  avatarUrl: z.string().nullable(),
+  viewerMembership: membershipSchema.nullable(),
+  description: z.string().nullable(),
+  memberCount: z.number().int(),
+  topPost: z.object({ id: z.string(), title: z.string() }).nullable(),
+})
+
+export const onboardingSuggestionsSchema = z.object({
+  communities: z.array(z.unknown()),
+  users: z.array(z.unknown()),
+})
+
+export type RawSuggestedCommunity = z.infer<typeof suggestedCommunitySchema>

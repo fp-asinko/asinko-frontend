@@ -56,14 +56,21 @@ User & {
 
 **Request body:**
 - `username` (string, 3-30 caracteres, único) — requerido
-- `ageConfirmed` (boolean, debe ser `true`) — requerido
+- `ageConfirmed` (boolean, debe ser `true`) — requerido. Desde el 2026-11-25 significa "tiene 18 años o más" (P-033); el texto de los Términos está pendiente
 - `termsAccepted` (boolean, debe ser `true`) — requerido
+- `displayName?` (string, ≤50; `null` si es igual al username, como en `PATCH`; P-037, 2026-11-25). Si no es válido, no se crea nada: `422 DISPLAY_NAME_TOO_LONG`
 - `countryCode?`, `language?`, `avatarUrl?`, `bio?`, `isPublic?` — opcionales
 - cualquier otro campo *client-safe* de `User`/`Profile` no listado arriba — también aceptado, opcional
 
 **Respuesta `201`:** el `User` creado (no el `Profile` extendido).
 **Errores (P-019, P-024, 2026-10-20):** `422 HEADLINE_TOO_LONG` · `422 CITY_TOO_LONG` · `422 BIO_TOO_LONG` · `422 INVALID_LINK` (con el link en `error.link`) · `422 TOO_MANY_LINKS`.
-**Errores de `username`:** `409 USERNAME_TAKEN` · `422` si `ageConfirmed`/`termsAccepted` no son `true`.
+**Errores de `username`:** `409 USERNAME_TAKEN` (sin distinguir mayúsculas desde el 2026-11-25: si existe `maria`, `Maria` está ocupado) · `422` si `ageConfirmed`/`termsAccepted` no son `true`.
+
+### `GET /api/v1/usernames/{username}` — ¿Está libre? (P-035, 2026-11-25)
+**Auth:** requerida. **Respuesta `200`:** `{ "available": boolean }`.
+
+Ocupado: el de otra persona (aunque su perfil sea privado), uno reservado por un cambio dentro de su año, el de una cuenta borrada y el slug de un grupo. Sin distinguir mayúsculas. El propio de quien pregunta cuenta como libre. Sin `429` por ahora.
+**Errores:** `401` · `422 INVALID_USERNAME`.
 
 ---
 
@@ -92,13 +99,15 @@ User & {
 **Política de cambio de `username`:** el valor viejo queda reservado 1 año; un segundo cambio exige 2 años desde el anterior (`usernameChangedAt`).
 
 **Respuesta `200`:** el `User` actualizado (no la forma extendida `Profile`).
-**Errores:** `409 USERNAME_TAKEN` (incluye un `username` reservado por otro usuario dentro de su ventana de 1 año) · `429 USERNAME_CHANGE_TOO_SOON` con `retryAfter` (ISO 8601) si todavía no pasaron los 2 años del cambio anterior — ambos solo si se mandó `username`.
+**Errores:** `409 USERNAME_TAKEN` (incluye un `username` reservado por otro usuario dentro de su ventana de 1 año; sin distinguir mayúsculas desde el 2026-11-25) · `429 USERNAME_CHANGE_TOO_SOON` con `retryAfter` (ISO 8601) si todavía no pasaron los 2 años del cambio anterior — ambos solo si se mandó `username`.
 
 ### `DELETE /api/v1/users/{userId}`
 **Auth:** requerida.
 **Usuario:** debe ser igual a `{userId}` — mismo chequeo.
 
 Soft-delete — no borra la fila; pasa a `status: DELETED`, `username`/`avatarUrl`/`bio` se scrubbean.
+
+Desde el 2026-11-25 (P-036): lo mismo pasa al borrar el usuario en Supabase Auth (un trigger). El username pasa a `del_<id>` y queda **trabado, sin vencimiento** (decisión de producto pendiente); el perfil se vacía (foto, bio, nombre, titular, ciudad, links), se borran sus borradores y el canal personal toma el slug `del_<id>` sin banner. Que `DELETE` también borre el usuario de Auth, más adelante.
 **Respuesta:** `204 No Content` — sin body.
 **Errores:** `403`.
 
@@ -115,10 +124,15 @@ Soft-delete — no borra la fila; pasa a `status: DELETED`, `username`/`avatarUr
 **Público.** Sus comentarios, del más nuevo al más viejo (`{ items, nextCursor }`). Cada uno es un `Comment` sin hilo, más dónde está:
 
 ```jsonc
-"content": { "kind": "POST | POLL | THESIS", "id": "uuid", "title": "string", "community": { /* CommunitySummary */ } }
+"content": {
+  "kind": "POST | POLL | THESIS", "id": "uuid", "title": "string | null",
+  "community": { /* CommunitySummary */ },
+  // Solo en una tesis; null en posts y encuestas (2026-11-25). Una cualitativa, sin activo ni objetivo.
+  "thesis": { "assetSymbol": "string | null", "targetPrice": "number | null", "targetDirection": "ABOVE | BELOW | EQUALS | null", "deadline": "ISO 8601" } | null
+}
 ```
 
-`title` es el título del post, la pregunta de la encuesta o el claim de la tesis. Sin comentarios borrados ni en contenido borrado o programado.
+`title` es el título del post, la pregunta de la encuesta o el claim de la tesis. **Una tesis sin claim trae `title: null`** (P-042): el título se arma con su apuesta (`thesis`). Sin comentarios borrados ni en contenido borrado o programado.
 
 **Errores:** `404` — perfil privado para quien no es su dueño, o usuario inexistente.
 
@@ -168,6 +182,24 @@ Idempotente.
 - **`following`** = otras `PERSONAL_CHANNEL` de las que `{userId}` es miembro (excluye la propia).
 
 Lista paginada por cursor, forma resumida de `User`: `id`, `username`, `displayName`, `avatarUrl`, `accuracyRate` e `isFollowedByViewer` (`boolean | null`: `null` sin sesión y en la fila del propio viewer; P-017, 2026-10-20).
+
+**`following` del propio viewer (P-051, 2026-11-25):** cada fila trae `isFavorite` (`boolean`; `null` para cualquier otro viewer) y el orden es favoritos primero, después por la última publicación en el canal de cada persona. Para otro viewer, el orden de siempre.
+
+---
+
+## Sugerencias (MVP-152; P-052, 2026-11-25)
+
+### `GET /api/v1/onboarding/suggestions?interests=&communities=12&users=8`
+**Auth:** requerida.
+
+```jsonc
+{
+  "communities": [{ /* CommunitySummary */ "description": "string | null", "memberCount": 0, "topPost": { "id", "title" } | null }],
+  "users": [{ "id", "username", "displayName", "avatarUrl", "headline", "accuracyRate" }]
+}
+```
+
+Comunidades donde la persona no está, nunca canales personales, de más miembros a menos (sin `interests`, las más populares). `communities` de 1 a 30; `users` de 0 a 20 (`0`: no calcula personas).
 
 ---
 

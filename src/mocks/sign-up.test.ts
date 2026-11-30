@@ -22,15 +22,26 @@ describe('the mocked POST /users (specs/auth design.md § 9)', () => {
     })
   })
 
-  it('does not keep a display name, as the backend (P-037)', () => {
-    const { id, accessToken } = token()
-    const username = `new_${id.slice(0, 8)}`
-    createMockProfile({
-      ...noRequest,
-      body: { ...body(username), displayName: 'Ana Pérez' },
-      accessToken,
+  it('keeps the display name, null when it is the username (P-037, backend 2026-11-25)', () => {
+    const create = (displayName: string) => {
+      const { id, accessToken } = token()
+      const username = `new_${id.slice(0, 8)}`
+      const name = displayName === '=' ? username : displayName
+      const response = createMockProfile({
+        ...noRequest,
+        body: { ...body(username), displayName: name },
+        accessToken,
+      })
+      return { response, profile: PROFILES.find((each) => each.id === id) }
+    }
+    expect(create(' Ana Pérez ').profile?.displayName).toBe('Ana Pérez')
+    expect(create('=').profile?.displayName).toBeNull()
+    const long = create('a'.repeat(51))
+    expect(long.response).toMatchObject({
+      status: 422,
+      body: { error: { code: 'DISPLAY_NAME_TOO_LONG' } },
     })
-    expect(PROFILES.find((each) => each.id === id)?.displayName).toBeNull()
+    expect(long.profile).toBeUndefined()
   })
 
   it('answers as the backend: no Bearer, invalid, terms, taken, twice', () => {
@@ -65,6 +76,11 @@ describe('the mocked GET /usernames/{username} (P-035)', () => {
     expect(check('MARIA').body).toEqual({ available: false })
     expect(check(MOCK_TAKEN_USERNAME).body).toEqual({ available: false })
     expect(check('nobody_has_this').body).toEqual({ available: true })
+  })
+
+  it('says free for the asker’s own username, in any case', () => {
+    const maria = PROFILES.find((each) => each.username === 'maria')!
+    expect(check('Maria', token(maria.id).accessToken).body).toEqual({ available: true })
   })
 
   it('answers 422 to an invalid one and 401 without a session', () => {

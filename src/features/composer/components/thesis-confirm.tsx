@@ -121,7 +121,8 @@ export function ThesisConfirm({
                 </span>
               </div>
               <ThesisTicket thesis={summary.ticket} variant="preview" />
-              <p className="mt-3 type-post-title">{summary.claim}</p>
+              {/* Without a claim, the ticket says it all (P-042, BB-03b). */}
+              {summary.claim.trim() && <p className="mt-3 type-post-title">{summary.claim}</p>}
               {summary.reasoning.trim() && (
                 // Its first lines, as text: the real render is the server's (markdown-text.ts).
                 <p className="mt-1.5 line-clamp-3 type-post-body whitespace-pre-line text-muted-foreground">

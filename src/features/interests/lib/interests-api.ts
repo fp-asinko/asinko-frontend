@@ -1,18 +1,19 @@
-import { assetSymbolOf } from '@/lib/communities/paths'
 import 'server-only'
-import { apiRequest, paginatedSchema } from '@/lib/api'
+import { apiRequest, keepValidItems, paginatedSchema } from '@/lib/api'
 import {
-  assetPageSchema,
+  assetSchema,
   communitySchema,
+  onboardingSuggestionsSchema,
+  suggestedCommunitySchema,
   userSummarySchema,
-  type RawCommunity,
+  type RawAsset,
 } from '@/lib/api/contract'
+import { assetSymbolOf } from '@/lib/communities/paths'
 import type { Viewer } from '@/lib/session'
 import type { Interests, SectionResult } from '../interests.types'
 import {
   SUGGESTION_COUNT,
   favoritesFirst,
-  followedChannels,
   memberAssetCommunities,
   toAssetRow,
   toGroups,
@@ -26,125 +27,156 @@ function section<T>(data: T): SectionResult<T> {
   return { ok: true, data }
 }
 
-const emptyPage = { ok: true as const, data: { items: [], nextCursor: null } }
+/** The types of each section (P-051): a group is any community but an asset or a person's. */
+const GROUP_TYPES = 'SYSTEM_GEO,SYSTEM_CATEGORY,USER_PUBLIC'
+const SUGGESTED_TYPES = `SYSTEM_ASSET,${GROUP_TYPES}`
+
+const communitiesPage = paginatedSchema(communitySchema)
+
+/** The viewer's communities of some types, favorites first and then by activity (P-051). */
+function mine(type: string) {
+  return apiRequest({
+    method: 'GET',
+    path: '/api/v1/communities',
+    query: { mine: 'true', type },
+    schema: communitiesPage,
+  })
+}
 
 /**
- * Data of the "Your interests" column. Each section degrades on its own (H-19): a failed request
- * empties only that section. Unexpected failures are already reported by the API client.
+ * Data of the "Your interests" column (specs/backend-answer-1125 BB-14 to BB-16). Each section
+ * degrades on its own (H-19): a failed request empties only that section. Unexpected failures are
+ * already reported by the API client.
  *
- * - Assets and Groups: GET /communities?mine=true (backend dev; needs a session, so without a
- *   viewer those sections stay empty).
- * - Suggested: the biggest communities from GET /communities that are not mine.
+ * - Groups and Assets: a page each of GET /communities?mine=true&type= (P-051).
+ * - People: the viewer's GET /users/{id}/following, with each favorite and in the backend's order.
+ * - Suggested: with a session, GET /onboarding/suggestions (the biggest the viewer is not in,
+ *   P-052); without one, GET /communities?sort=members.
+ * - The assets' prices: one GET /assets?symbols= (P-053).
  *
  * `sampleAssets` is for development only: symbols to show when a signed-in account belongs to no
- * asset community, so the column can be shown with a fresh test account while the asset routes
- * are mocked (API_MOCKS=missing). The caller never passes it in production.
+ * asset community, so the column can be shown with a fresh test account. The caller never passes
+ * it in production.
  */
 export async function getInterests(
   viewer: Viewer | null,
   { sampleAssets = [] }: { sampleAssets?: readonly string[] } = {},
 ): Promise<Interests> {
-  const communitiesPage = paginatedSchema(communitySchema)
-  const [mine, all, following] = await Promise.all([
-    viewer ? allMyCommunities() : Promise.resolve(emptyPage),
-    apiRequest({ method: 'GET', path: '/api/v1/communities', schema: communitiesPage }),
-    viewer
-      ? apiRequest({
-          method: 'GET',
-          path: '/api/v1/users/:userId/following',
-          params: { userId: viewer.id },
-          schema: paginatedSchema(userSummarySchema),
-        })
-      : Promise.resolve(emptyPage),
+  if (!viewer) {
+    const suggested = await guestSuggestions()
+    return {
+      signedIn: false,
+      assets: section([]),
+      people: section([]),
+      groups: section([]),
+      suggested,
+    }
+  }
+
+  const [groups, assetCommunities, following, suggested] = await Promise.all([
+    mine(GROUP_TYPES),
+    mine('SYSTEM_ASSET'),
+    apiRequest({
+      method: 'GET',
+      path: '/api/v1/users/:userId/following',
+      params: { userId: viewer.id },
+      schema: paginatedSchema(userSummarySchema),
+    }),
+    signedInSuggestions(),
   ])
 
-  // Whom the viewer marked as a favorite, by their channel (specs/favorites FV-01).
-  const channels = followedChannels(mine.ok ? mine.data.items : [])
-  const people = following.ok
-    ? section(
-        favoritesFirst(following.data.items.map((user) => toPerson(user, channels.get(user.id)))),
-      )
-    : failed
-  const signedIn = viewer !== null
-  const count = signedIn ? SUGGESTION_COUNT.signedIn : SUGGESTION_COUNT.guest
-  const suggested = all.ok ? section(toSuggestions(all.data.items, count)) : failed
-  if (!mine.ok) return { signedIn, assets: failed, people, groups: failed, suggested }
+  const people = following.ok ? section(following.data.items.map(toPerson)) : failed
+  const base = { signedIn: true, people, suggested }
+  if (!assetCommunities.ok) {
+    return {
+      ...base,
+      assets: failed,
+      groups: groups.ok ? section(toGroups(groups.data.items)) : failed,
+    }
+  }
 
   // Each asset by its symbol and its community's slug, both from the community (BA-10).
-  const members = memberAssetCommunities(mine.data.items).map((community) => ({
+  const members = memberAssetCommunities(assetCommunities.data.items).map((community) => ({
     slug: community.slug,
     symbol: assetSymbolOf(community),
     favorite: community.viewerIsFavorite === true,
   }))
-  const chosen =
-    members.length > 0 || !signedIn
-      ? members
-      : sampleAssetsOf(sampleAssets, all.ok ? all.data.items : [])
-  const assetSlugs = chosen.map((each) => each.slug)
-  const assetPages = await Promise.all(
-    chosen.map(({ symbol }) =>
-      apiRequest({
-        method: 'GET',
-        path: '/api/v1/assets/:symbol',
-        params: { symbol },
-        schema: assetPageSchema,
-      }),
-    ),
-  )
+  const chosen = members.length > 0 ? members : sampleAssetsOf(sampleAssets)
+  const prices = await assetsBySymbol(chosen.map((each) => each.symbol))
 
-  // A missing asset drops only its row; the section fails only if every asset failed.
-  const rows = favoritesFirst(
-    assetPages.flatMap((page, index) =>
-      page.ok ? [toAssetRow(page.data, assetSlugs[index]!, chosen[index]!.favorite)] : [],
-    ),
-  )
-  const assets = rows.length === 0 && assetPages.length > 0 ? failed : section(rows)
+  // An asset the catalog does not send drops only its row; the section fails only if the request
+  // did. Favorites first: the backend's order is by activity (P-051).
+  const assets = prices.ok
+    ? section(
+        favoritesFirst(
+          chosen.flatMap(({ symbol, slug, favorite }) => {
+            const asset = prices.data.get(symbol.toUpperCase())
+            return asset ? [toAssetRow(asset, slug, favorite)] : []
+          }),
+        ),
+      )
+    : chosen.length === 0
+      ? section([])
+      : failed
 
-  return { signedIn, assets, people, groups: section(toGroups(mine.data.items)), suggested }
+  return {
+    ...base,
+    assets,
+    groups: groups.ok ? section(toGroups(groups.data.items)) : failed,
+  }
 }
 
-/** Pages of mine=true read at most: 100 memberships, so an unusual account never loops on. */
-const MINE_MAX_PAGES = 5
+/** The assets of these symbols in one request (P-053), by their symbol in capitals. */
+async function assetsBySymbol(
+  symbols: readonly string[],
+): Promise<{ ok: true; data: Map<string, RawAsset> } | { ok: false }> {
+  if (symbols.length === 0) return { ok: true, data: new Map() }
+  const result = await apiRequest({
+    method: 'GET',
+    path: '/api/v1/assets',
+    query: { symbols: symbols.join(',') },
+    schema: paginatedSchema(assetSchema),
+  })
+  if (!result.ok) return failed
+  return {
+    ok: true,
+    data: new Map(result.data.items.map((each) => [each.symbol.toUpperCase(), each])),
+  }
+}
 
-/**
- * Every community of the viewer, following nextCursor. Its pages of 20 mix groups, assets and the
- * channels of whom it follows (10 people followed take half the first page): reading only the
- * first one left groups and assets out, even behind "more" (bug, 2026-11-11). P-051 asks for a page
- * per section. Only the first page failing fails the sections; a later one keeps what arrived (the
- * client already reported it).
- */
-async function allMyCommunities() {
-  const first = await apiRequest({
+/** Suggested with a session: the biggest communities the viewer is not in, no people (P-052). */
+async function signedInSuggestions() {
+  const result = await apiRequest({
+    method: 'GET',
+    path: '/api/v1/onboarding/suggestions',
+    query: { communities: String(SUGGESTION_COUNT.signedIn), users: '0' },
+    schema: onboardingSuggestionsSchema,
+  })
+  if (!result.ok) return failed
+  const items = keepValidItems(
+    result.data.communities,
+    suggestedCommunitySchema,
+    'GET /api/v1/onboarding/suggestions',
+  )
+  return section(toSuggestions(items, SUGGESTION_COUNT.signedIn))
+}
+
+/** Suggested without a session: the biggest communities of the site (P-052), no personal channel. */
+async function guestSuggestions() {
+  const result = await apiRequest({
     method: 'GET',
     path: '/api/v1/communities',
-    query: { mine: 'true' },
-    schema: paginatedSchema(communitySchema),
+    query: { sort: 'members', type: SUGGESTED_TYPES },
+    schema: communitiesPage,
   })
-  if (!first.ok) return first
-  const items = [...first.data.items]
-  let cursor = first.data.nextCursor
-  for (let page = 1; cursor && page < MINE_MAX_PAGES; page++) {
-    const next = await apiRequest({
-      method: 'GET',
-      path: '/api/v1/communities',
-      query: { mine: 'true', cursor },
-      schema: paginatedSchema(communitySchema),
-    })
-    if (!next.ok) break
-    items.push(...next.data.items)
-    cursor = next.data.nextCursor
-  }
-  return { ok: true as const, data: { items, nextCursor: null } }
+  return result.ok ? section(toSuggestions(result.data.items, SUGGESTION_COUNT.guest)) : failed
 }
 
-/** Each sample symbol with its community's slug, when the backend has one. */
-function sampleAssetsOf(symbols: readonly string[], communities: readonly RawCommunity[]) {
+/** Each sample symbol with the slug the backend gives an asset's community (lower case, `-`). */
+function sampleAssetsOf(symbols: readonly string[]) {
   return symbols.map((symbol) => ({
     symbol,
     favorite: false,
-    slug:
-      communities.find(
-        (community) => community.type === 'SYSTEM_ASSET' && assetSymbolOf(community) === symbol,
-      )?.slug ?? symbol.toLowerCase(),
+    slug: symbol.toLowerCase().replace(/\//g, '').replace(/\./g, '-'),
   }))
 }
