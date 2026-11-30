@@ -1,57 +1,60 @@
 # A dónde lleva terminar el registro — Design
 
-## 1. La regla, en un solo lugar
+## 1. La regla
 
 El modal ya sabe qué lo abrió: `GateRequest.action` (`components/organisms/auth-gate/auth-gate.tsx`). `signup` y `login` son los que no traen una acción pendiente (los botones de la barra, la columna de invitado y el menú "⋯"); el resto (`vote-post`, `vote-poll`, `post`, `comment`, `join`) sí.
 
-```ts
-// components/organisms/auth-gate/after-welcome.ts
-/** Where the welcome step ends (specs/signup-landing): the profile, unless an action is pending. */
-export function afterWelcome(action: GatedAction | null, username: string): 'profile' | 'page'
-```
-
-Una función pura, sin navegación: los dos lugares que terminan la bienvenida (el modal y la página `/welcome`) la usan y deciden cómo navegar.
+`Landing` (`lib/auth/landing.ts`) es el resultado: `'profile' | 'page'`. `parseLanding` lee uno que vino de afuera (la cookie de Google, la marca de la vuelta): solo `profile` es uno; cualquier otro valor, o ninguno, es `page`, como antes de este spec.
 
 ## 2. El modal (SL-01 a SL-03)
 
-- `ProfileForm.onDone` pasa a recibir el `username` que devuelve `createProfile` (`{ ok: true, data: { username } }`, ya existe).
-- `AuthGateForms`, en el paso `profile`: con `afterWelcome(...) === 'profile'`, `router.push({ pathname: '/user/[username]', params })` de `@/i18n/navigation` y cierra el modal; si no, `router.refresh()` y cerrar, como hoy.
-- `GateDialog` expone `action` (hoy solo `next`).
+- `ProfileForm.onDone(username)`: el `username` que guardó `createProfile` (`{ ok: true, data: { username } }`).
+- `GateDialog` expone `action`. `AuthGateForms`, en el paso `profile`: con `action` `login` o `signup`, `router.push('/user/<username>')` (localizado, el `username` codificado); si no, `router.refresh()` como antes. Después cierra el modal.
+- El botón "Elegir usuario" de la barra (una cuenta sin username) abre con `signup`: nada pendiente.
 
-## 3. La página `/welcome` y `/login` (SL-01, SL-04)
+## 3. Las páginas `/login` y `/welcome` (SL-01, SL-04)
 
-- `app/[locale]/welcome/page.tsx` distingue un `next` **pedido** de uno por defecto: `safeNext` sigue igual, y la página pasa además `hasNext: boolean` (`searchParams.next` presente y válido).
-- `WelcomePageForm`: sin `next` pedido, al perfil; con él, `goTo(next)` como hoy.
-- `LoginPageForm` ya manda a `/welcome?next=` solo si lo tenía: sin `next`, `/welcome` sin parámetro.
+- Las dos distinguen un `next` **pedido** del de por defecto: `hasNext = safeNext(query.next, '') !== ''`. `next` sigue igual (el Home por defecto).
+- Sin `next` pedido, los links entre formularios y las redirecciones no inventan uno: `/welcome` sin parámetro.
+- `WelcomePageForm`: sin `next` pedido, `/<locale>/user/<username>`; con él, `next`, como antes. Navegación completa (`location.assign`), como antes.
 
 ## 4. Google (SL-05)
 
-Hoy `next` viaja así: `SocialLogins` → `/auth/google?next=` → `startGoogle` lo guarda en la cookie `HttpOnly` del flujo (`OAUTH_COOKIE`) → `/auth/callback` lo lee y arma la vuelta con `welcomePath(next)` (`?welcome=1`). El modal se abre con `openGate('signup')`: la acción se pierde.
+`next` viaja así: `SocialLogins` → `/auth/google?next=` → `startGoogle` lo guarda en la cookie `HttpOnly` del flujo (`OAUTH_COOKIE`) → `/auth/callback` lo lee y arma la vuelta con `welcomePath(next)`.
 
-- La acción hace el mismo viaje que `next`: `/auth/google?next=…&action=…`, guardada en la misma cookie, validada contra `GatedAction` en las dos puntas (cualquier otro valor, o ninguno, es `signup`).
-- `welcomePath(next, action)` marca `?welcome=<action>`.
-- El efecto de `AuthGateProvider` abre `openGate(action)` con la acción validada.
-- `next` no cambia: la página de donde salió.
+- Viaja también la decisión ya tomada, no la acción: `/auth/google?next=…&landing=profile|page`, en la misma cookie y con `parseLanding` en las dos puntas.
+  - El modal la toma de su acción; `/login`, de `hasNext`; la tarjeta "¿Nuevo en Asinko?", `profile`.
+- `welcomePath(next, landing)` marca `?welcome=profile`, o `?welcome=1` como antes.
+- `AuthGateProvider`, al ver la marca, abre el modal con `signup` (`profile`) o con `post` (una acción: de vuelta a la página).
+- La marca se quita con `history.replaceState(null, …)`, como la guía de Next: con el `state` de Next, su router guardaba la dirección vieja y un `refresh` la traía de vuelta.
 
 ## 5. Archivos
 
-| Archivo                                                                       | Cambio                                              |
-| ----------------------------------------------------------------------------- | --------------------------------------------------- |
-| `components/organisms/auth-gate/after-welcome.ts`                             | Nuevo, con su test                                  |
-| `components/organisms/auth-gate/auth-gate.tsx`                                | `action` en `GateDialog`; `?welcome=<action>`       |
-| `features/auth/components/profile-form.tsx`                                   | `onDone(username)`                                  |
-| `features/auth/components/auth-gate-forms.tsx`                                | Al perfil o refresh, por `afterWelcome`             |
-| `features/auth/components/page-forms.tsx`                                     | `WelcomePageForm` con `hasNext`                     |
-| `app/[locale]/welcome/page.tsx`                                               | `hasNext`                                           |
-| `components/organisms/auth-gate/social-logins.tsx`                            | Manda la acción a `/auth/google`                    |
-| `app/auth/google/route.ts`, `app/auth/callback/route.ts`, `app/auth/paths.ts` | La acción en la cookie del flujo y en `welcomePath` |
-| `specs/auth/requirements.md`                                                  | AU-03, AU-07, AU-10 remiten acá                     |
+| Archivo                                                                                             | Cambio                                                                              |
+| --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `lib/auth/landing.ts`                                                                               | Nuevo: `Landing` y `parseLanding`, con su test                                      |
+| `components/organisms/auth-gate/auth-gate.tsx`                                                      | `action` en `GateDialog`; la marca abre con `signup` o `post`; `replaceState(null)` |
+| `components/organisms/auth-gate/auth-gate-dialog.tsx`                                               | `landing` a `SocialLogins`, de la acción                                            |
+| `components/organisms/auth-gate/social-logins.tsx`, `join-card.tsx`, `gate-buttons.tsx`             | `landing` explícito; "Elegir usuario" con `signup`                                  |
+| `features/auth/components/profile-form.tsx`                                                         | `onDone(username)`                                                                  |
+| `features/auth/components/auth-gate-forms.tsx`                                                      | Al perfil o `refresh`, por la acción                                                |
+| `features/auth/components/page-forms.tsx`, `auth-pages.tsx`                                         | `hasNext`                                                                           |
+| `app/[locale]/login/page.tsx`, `app/[locale]/welcome/page.tsx`                                      | `hasNext`                                                                           |
+| `lib/auth/google.ts`, `app/auth/google/route.ts`, `app/auth/callback/route.ts`, `app/auth/paths.ts` | `landing` en la cookie del flujo y en la marca                                      |
 
 ## 6. Presupuesto de JS
 
-`afterWelcome` es una comparación; el `router.push` ya está en el modal. Sin dependencias nuevas. Se mide con `e2e/performance.spec.ts`.
+Medido contra el build de producción, chunk por chunk (2026-11-30): un grupo pasó de 240,90 a 240,96 KB.
+
+- La primera versión llegó a 241,07: el modal importaba `communityPath` y una función de `lib/auth/landing`, y cada módulo nuevo que importa un componente diferido suma su chunk a la lista del cargador en **todas** las páginas (`seo.md`).
+- Por eso el chequeo de la acción y la ruta del perfil están escritos en el modal y en sus formularios, sin imports nuevos. El cliente de la compuerta importa `Landing` solo como tipo.
 
 ## 7. Seguridad
 
-- El perfil es una ruta interna armada con `username` de la respuesta del servidor (zod en `profileSchema`), con `params`: nunca se concatena.
-- El valor de `?welcome=` se valida contra la lista de `GatedAction`; no es una URL ni llega a ningún lado.
+- El perfil es una ruta interna armada con el `username` de la respuesta del servidor (validado con zod), codificado con `encodeURIComponent`.
+- `landing` es una de dos palabras: no es una URL ni se usa para armar una. Llega por query y por cookie, y `parseLanding` descarta el resto.
+- `next` sigue pasando por `safeNext` (`security.md § 5`).
+
+## 8. Fuera de este spec
+
+Los e2e del Home y de las tesis que cuentan tarjetas del feed fallan en `develop` desde el 2026-11-25 por el reloj de los fixtures. Los arregla `specs/backend-answer-1125` (`cdc1697`); acá no se repite.
