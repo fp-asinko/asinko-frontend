@@ -31,7 +31,7 @@ describe('SiteFooter (RC-03)', () => {
   it('shows the legal name and the current year (Q3, decided 2026-10-05)', () => {
     renderWithIntl(<SiteFooter />)
     expect(
-      screen.getByText(`Asinko, Inc. © ${new Date().getUTCFullYear()}. All rights reserved.`),
+      screen.getByText(`Asinko Oy © ${new Date().getUTCFullYear()}. All rights reserved.`),
     ).toBeInTheDocument()
   })
 })
