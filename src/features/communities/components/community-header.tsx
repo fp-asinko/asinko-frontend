@@ -10,13 +10,24 @@ import { UserAvatar } from '@/components/molecules/user-avatar'
 import { cn } from '@/lib/utils'
 import type { CommunityPage, ProfileDetails } from '../communities.types'
 import { CommunityActions } from './community-actions'
-import { MemberCount, ProfileStats } from './community-stats'
+import { MemberCount } from './community-stats'
 import { ProfileMarks } from './profile-marks'
-import { EditProfileButton, EditProfileProvider } from './edit-profile-button'
-import { OpenToCard } from './open-to-card'
 import { ProfileAbout } from './profile-about'
-import { ProfileIntro } from './profile-intro'
-import { toEditableProfile } from '../lib/editable-profile'
+
+/**
+ * A profile's client parts, built by CommunityTop (community-top.tsx): imported here they would
+ * travel to every group's page, which renders this header too (JS budget, seo.md).
+ */
+export type ProfileParts = {
+  /** "Edit profile", on your own (specs/profile-edit PE-01). */
+  edit?: ReactNode
+  /** Headline, location and links (specs/profile-presentation). */
+  intro: ReactNode
+  /** Followers and following (specs/profile-aside PA-02). */
+  stats: ReactNode
+  /** "Open to" (specs/profile-showcase). */
+  openTo: ReactNode
+}
 
 /**
  * The top of a community page, as the prototype (specs/community-pages § 1, measured on its
@@ -30,10 +41,13 @@ import { toEditableProfile } from '../lib/editable-profile'
 export function CommunityHeader({
   page,
   profile,
+  profileParts,
   moderation,
 }: {
   page: CommunityPage
   profile?: ProfileDetails
+  /** With `profile`, its client parts (CommunityTop). */
+  profileParts?: ProfileParts
   /** A moderator's tools, by the actions (specs/community-widgets CW-08: "Edit widgets"). */
   moderation?: ReactNode
 }) {
@@ -57,7 +71,7 @@ export function CommunityHeader({
   // Anyone posts in a group or an asset; in a profile, only its owner (PC-03).
   const canPost = !profile || profile.isSelf
 
-  const header = (
+  return (
     <header className="border-b px-4 pb-4 sm:px-0">
       {/* -mx: the banner bleeds over the column's gutter (16px phones, the main's padding from sm). */}
       <div className="relative -mx-4">
@@ -101,7 +115,7 @@ export function CommunityHeader({
           )}
           {moderation}
           {/* Your own profile: edit it where others follow (specs/profile-edit PE-01). */}
-          {profile?.isSelf && <EditProfileButton />}
+          {profile?.isSelf && profileParts?.edit}
           {!profile?.isSelf && (
             <CommunityActions
               slug={page.slug}
@@ -126,7 +140,7 @@ export function CommunityHeader({
         </div>
       </div>
       {/* Under the name and the actions, the whole width: a long headline never squeezes them. */}
-      {profile && <ProfileIntro profile={profile} />}
+      {profile && profileParts?.intro}
       {/* A person's About clamps at three lines (specs/profile-showcase PS-04). */}
       {description &&
         (profile ? (
@@ -138,7 +152,7 @@ export function CommunityHeader({
           </p>
         ))}
       {profile ? (
-        <ProfileStats profile={profile} className="mt-3" />
+        profileParts?.stats
       ) : (
         <MemberCount
           count={page.memberCount}
@@ -158,10 +172,7 @@ export function CommunityHeader({
           </ComingSoon>
         </div>
       )}
-      {profile && <OpenToCard values={profile.openTo} isSelf={profile.isSelf} />}
+      {profile && profileParts?.openTo}
     </header>
   )
-
-  if (!profile?.isSelf) return header
-  return <EditProfileProvider profile={toEditableProfile(profile)}>{header}</EditProfileProvider>
 }

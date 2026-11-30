@@ -2,7 +2,6 @@ import { CheckIcon, XIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import { FollowCounts } from './follow-counts'
 import { MembersButton } from './members-button'
 import type { ProfileDetails } from '../communities.types'
 
@@ -32,35 +31,9 @@ export function MemberCount({
   )
 }
 
-function Strong({ children }: { children: ReactNode }) {
+/** A number in bold, in the gray line of numbers. */
+export function Strong({ children }: { children: ReactNode }) {
   return <strong className="font-semibold text-foreground">{children}</strong>
-}
-
-/**
- * Under a person's name: followers and following, which open their lists (specs/follow-lists
- * FL-01). The rest of the numbers are in the profile's card (specs/profile-aside PA-02).
- */
-export function ProfileStats({
-  profile,
-  className,
-}: {
-  profile: Pick<ProfileDetails, 'id' | 'username' | 'isSelf' | 'followerCount' | 'followingCount'>
-  className?: string
-}) {
-  const t = useTranslations('communities.profile')
-  const b = (chunks: ReactNode) => <Strong>{chunks}</Strong>
-
-  return (
-    <p className={cn('flex flex-wrap gap-x-5 gap-y-1 type-meta text-muted-foreground', className)}>
-      <FollowCounts
-        userId={profile.id}
-        handle={`@${profile.username}`}
-        isSelf={profile.isSelf}
-        followers={t.rich('followers', { count: profile.followerCount, b })}
-        following={t.rich('following', { count: profile.followingCount, b })}
-      />
-    </p>
-  )
 }
 
 /**
