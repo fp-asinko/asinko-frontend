@@ -48,6 +48,9 @@ export function AuthGateDialog({
   const second = view === 'profile'
   // Recovering a password is about the account it has: no other provider (password-recovery PR-01).
   const recover = view === 'recover'
+  // Where a new account lands after Google (specs/signup-landing SL-05): its profile when nothing
+  // was pending, as in auth-gate-forms. Written here so the modal imports nothing new (seo.md).
+  const landing = request.action === 'login' || request.action === 'signup' ? 'profile' : 'page'
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -135,7 +138,7 @@ export function AuthGateDialog({
               {t('or')}
               <span aria-hidden className="h-px flex-1 bg-border" />
             </div>
-            <SocialLogins next={request.next} />
+            <SocialLogins next={request.next} landing={landing} />
           </>
         )}
       </DialogContent>

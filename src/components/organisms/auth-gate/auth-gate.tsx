@@ -25,7 +25,10 @@ export type GateRequest = { action: GatedAction; next: string }
  */
 export type GateView = 'invite' | 'login' | 'signup' | 'profile' | 'recover'
 
-/** Back from Google without a username, the page opens the second step (design.md § 12). */
+/**
+ * Back from Google without a username, the page opens the second step (design.md § 12). Its value
+ * says where that step ends: `profile`, or anything else for back here (specs/signup-landing SL-05).
+ */
 export const WELCOME_PARAM = 'welcome'
 
 type AuthGate = {
@@ -60,6 +63,8 @@ export type GateDialog = {
   view: GateView
   setView: (view: GateView) => void
   next: string
+  /** What opened it: where its welcome step ends depends on it (specs/signup-landing). */
+  action: GatedAction
   close: () => void
 }
 
@@ -134,19 +139,26 @@ export function AuthGateProvider({
     const url = new URL(window.location.href)
     if (!needsProfile || !url.searchParams.has(WELCOME_PARAM)) return
     // After the page's first paint: the modal comes over it, and the mark leaves the address.
+    // Its mark says where it ends (SL-05): `profile` opens it as Sign up does, anything else as an
+    // action, back here.
+    const action: GatedAction =
+      url.searchParams.get(WELCOME_PARAM) === 'profile' ? 'signup' : 'post'
     const frame = requestAnimationFrame(() => {
       url.searchParams.delete(WELCOME_PARAM)
-      window.history.replaceState(window.history.state, '', url)
-      openGate('signup')
+      // null, as Next's guide: its router takes the new address, and a refresh does not bring the
+      // mark back (it did with its own state, specs/signup-landing SL-05).
+      window.history.replaceState(null, '', url)
+      openGate(action)
     })
     return () => cancelAnimationFrame(frame)
   }, [needsProfile, openGate])
 
   const close = useCallback(() => setRequest(null), [])
-  const dialog = useMemo<GateDialog | null>(
-    () => (last ? { view, setView, next: (request ?? last).next, close } : null),
-    [last, request, view, close],
-  )
+  const dialog = useMemo<GateDialog | null>(() => {
+    if (!last) return null
+    const { next, action } = request ?? last
+    return { view, setView, next, action, close }
+  }, [last, request, view, close])
 
   return (
     <AuthGateContext.Provider value={value}>

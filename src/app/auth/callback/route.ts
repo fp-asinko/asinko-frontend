@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     ? googleErrorPath(next)
     : started.session.username
       ? next
-      : welcomePath(next)
+      : welcomePath(next, result?.landing)
   const response = NextResponse.redirect(new URL(target, origin))
   response.cookies.delete({ name: OAUTH_COOKIE, path: '/auth' })
   return response

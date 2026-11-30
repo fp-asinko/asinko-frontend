@@ -18,16 +18,20 @@ export default async function LoginRoute({ params, searchParams }: PageProps<'/[
   const locale = safeLocale((await params).locale)
   const query = await searchParams
   const next = safeNext(query.next, `/${locale}`)
+  // Asked for in the URL, not the Home by default: without it, a new account lands on its profile
+  // (specs/signup-landing SL-01).
+  const hasNext = safeNext(query.next, '') !== ''
 
   const state = await getAccountState()
   if (state === 'ready') redirect(splitLocale(next))
   if (state === 'needs-profile')
-    redirect({ href: { pathname: '/welcome', query: { next } }, locale })
+    redirect({ href: { pathname: '/welcome', query: hasNext ? { next } : {} }, locale })
 
   return (
     <LoginView
       mode={query.mode === 'signup' || query.mode === 'recover' ? query.mode : 'login'}
       next={next}
+      hasNext={hasNext}
       googleFailed={query.error === 'google'}
     />
   )

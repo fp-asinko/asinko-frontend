@@ -39,7 +39,8 @@ export function JoinCard() {
       <p className="mt-1.5 text-center type-meta text-muted-foreground">{t('joinCard.body')}</p>
 
       <div className="mt-4 flex flex-col gap-2">
-        <SocialLogins />
+        {/* Nothing pending: a new account lands on its profile (specs/signup-landing SL-01). */}
+        <SocialLogins landing="profile" />
         <EmailSignUpButton />
       </div>
 

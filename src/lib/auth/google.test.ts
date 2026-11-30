@@ -39,6 +39,7 @@ describe('Google with PKCE (specs/auth AU-10)', () => {
       ok: true,
       tokens: TOKENS,
       next: '/es/hub/macro',
+      landing: 'page',
     })
     expect(exchangeCode).toHaveBeenCalledWith('the-code', 'v'.repeat(43))
   })
@@ -46,13 +47,31 @@ describe('Google with PKCE (specs/auth AU-10)', () => {
   it('fails without the cookie, without a code, or when Supabase refuses the code', async () => {
     const exchangeCode = vi.fn(async () => ({ ok: false as const, reason: 'expired' as const }))
     const cookie = JSON.stringify({ verifier: 'v'.repeat(43), next: '/es' })
-    expect(await finishGoogle({ exchangeCode }, 'code', undefined)).toEqual({
-      ok: false,
-      next: '/',
+    const failed = (next: string) => ({ ok: false, next, landing: 'page' })
+    expect(await finishGoogle({ exchangeCode }, 'code', undefined)).toEqual(failed('/'))
+    expect(await finishGoogle({ exchangeCode }, null, cookie)).toEqual(failed('/es'))
+    expect(await finishGoogle({ exchangeCode }, 'code', cookie)).toEqual(failed('/es'))
+    expect(await finishGoogle({ exchangeCode }, 'code', '{bad')).toEqual(failed('/'))
+  })
+
+  it('keeps where a new account lands while the person is at Google (specs/signup-landing SL-05)', async () => {
+    const exchangeCode = vi.fn(async () => ({ ok: true as const, tokens: TOKENS }))
+    const started = await startGoogle(
+      { googleUrl: () => '' },
+      'https://asinko.app',
+      '/en',
+      'profile',
+    )
+    expect(JSON.parse(started.cookie).landing).toBe('profile')
+    expect(await finishGoogle({ exchangeCode }, 'code', started.cookie)).toMatchObject({
+      ok: true,
+      landing: 'profile',
     })
-    expect(await finishGoogle({ exchangeCode }, null, cookie)).toEqual({ ok: false, next: '/es' })
-    expect(await finishGoogle({ exchangeCode }, 'code', cookie)).toEqual({ ok: false, next: '/es' })
-    expect(await finishGoogle({ exchangeCode }, 'code', '{bad')).toEqual({ ok: false, next: '/' })
+    // Anything else, or a cookie from before this spec, goes back to the page.
+    const other = await startGoogle({ googleUrl: () => '' }, 'https://asinko.app', '/en', '/evil')
+    expect(JSON.parse(other.cookie).landing).toBe('page')
+    expect(welcomePath('/en', 'profile')).toBe('/en?welcome=profile')
+    expect(welcomePath('/en', 'page')).toBe('/en?welcome=1')
   })
 
   it('goes to choose a username, or to the login page, in the language of the way back', () => {

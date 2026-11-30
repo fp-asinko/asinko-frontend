@@ -1,13 +1,13 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { AuthGateProvider, useAuthGate } from '@/components/organisms/auth-gate'
+import { AuthGateProvider, useAuthGate, type GatedAction } from '@/components/organisms/auth-gate'
 import { router } from '@/test/navigation-mock'
 import { renderWithIntl } from '@/test/render-with-intl'
 import { AuthGateForms } from './auth-gate-forms'
 import { FormSkeleton } from './form-skeleton'
 import { LogOutButton } from './log-out-button'
-import { LoginPageForm } from './page-forms'
+import { LoginPageForm, WelcomePageForm } from './page-forms'
 
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
 const actions = vi.hoisted(() => ({ logIn: vi.fn(), signUp: vi.fn(), logOut: vi.fn() }))
@@ -25,22 +25,24 @@ vi.mock('../actions/request-recovery.action', () => ({
 }))
 vi.mock('../actions/reset-password.action', () => ({ resetPassword: vi.fn() }))
 
-function OpenLogIn() {
+function OpenLogIn({ action = 'login' }: { action?: GatedAction }) {
   const { openGate } = useAuthGate()
   return (
-    <button type="button" onClick={() => openGate('login')}>
+    <button type="button" onClick={() => openGate(action)}>
       Open
     </button>
   )
 }
 
-async function logInThroughTheModal() {
+async function logInThroughTheModal(action?: GatedAction) {
   renderWithIntl(
     <AuthGateProvider signedIn={false} forms={<AuthGateForms />}>
-      <OpenLogIn />
+      <OpenLogIn action={action} />
     </AuthGateProvider>,
   )
   await userEvent.click(screen.getByRole('button', { name: 'Open' }))
+  // An action opens the invitation first; Log in from there.
+  if (action) await userEvent.click(await screen.findByRole('button', { name: 'Log in' }))
   await userEvent.type(await screen.findByLabelText('Email', {}, { timeout: 5000 }), 'a@b.co')
   await userEvent.type(screen.getByLabelText('Password'), 'secret')
   await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
@@ -69,16 +71,52 @@ describe('the forms in the modal (specs/auth AU-01, AU-02, AU-11)', () => {
     expect(router.push).not.toHaveBeenCalled()
   })
 
-  it('renders the page again with the new profile, then closes (design.md § 14)', async () => {
+  async function welcome(action?: GatedAction) {
     actions.logIn.mockResolvedValue({ ok: true, data: { needsProfile: true, suggestion: 'ana' } })
-    profile.createProfile.mockResolvedValue({ ok: true, data: { username: 'ana' } })
-    await logInThroughTheModal()
+    profile.createProfile.mockResolvedValue({ ok: true, data: { username: 'ana_92' } })
+    await logInThroughTheModal(action)
     await screen.findByLabelText('Username', {}, { timeout: 5000 })
     await userEvent.click(screen.getByRole('checkbox', { name: /I’m 18 or older/ }))
     await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    expect(router.refresh).toHaveBeenCalledOnce()
+  }
+
+  it('with nothing pending, lands on the new profile (specs/signup-landing SL-01)', async () => {
+    await welcome()
+    expect(router.push).toHaveBeenCalledWith('/user/ana_92')
+    expect(router.refresh).not.toHaveBeenCalled()
   })
+
+  it('after an action, renders the page again with the new profile, then closes (SL-03, design.md § 14)', async () => {
+    await welcome('vote-post')
+    expect(router.refresh).toHaveBeenCalledOnce()
+    expect(router.push).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['profile', true],
+    ['1', false],
+  ])(
+    'back from Google with ?welcome=%s, ends where its sign-up began (SL-05)',
+    async (mark, toProfile) => {
+      window.history.pushState({}, '', `/en/hub/macro?welcome=${mark}`)
+      profile.createProfile.mockResolvedValue({ ok: true, data: { username: 'ana_92' } })
+      renderWithIntl(
+        <AuthGateProvider signedIn needsProfile forms={<AuthGateForms />}>
+          <p>Page</p>
+        </AuthGateProvider>,
+      )
+      await screen.findByLabelText('Username', {}, { timeout: 5000 })
+      expect(window.location.search).toBe('')
+      await userEvent.type(screen.getByLabelText('Username'), 'ana_92')
+      await userEvent.click(screen.getByRole('checkbox', { name: /I’m 18 or older/ }))
+      await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+      await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+      if (toProfile) expect(router.push).toHaveBeenCalledWith('/user/ana_92')
+      else expect(router.refresh).toHaveBeenCalledOnce()
+      window.history.pushState({}, '', '/')
+    },
+  )
 
   it('asks for the recovery email in the same modal, with the email written (password-recovery PR-01, PR-02)', async () => {
     recovery.requestRecovery.mockResolvedValue({ ok: true, data: null })
@@ -134,6 +172,17 @@ describe('the login page form (AU-03)', () => {
     )
   })
 
+  it('without a next asked for, chooses the username without one (specs/signup-landing SL-01)', async () => {
+    actions.logIn.mockResolvedValue({ ok: true, data: { needsProfile: true } })
+    renderWithIntl(<LoginPageForm mode="login" next="/en" hasNext={false} />)
+    await userEvent.type(await screen.findByLabelText('Email', {}, { timeout: 5000 }), 'a@b.co')
+    await userEvent.type(screen.getByLabelText('Password'), 'secret')
+    await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+    await vi.waitFor(() =>
+      expect(router.replace).toHaveBeenCalledWith({ pathname: '/welcome', query: {} }),
+    )
+  })
+
   it('switches to the recovery mode with the email written, never in the URL (PR-02)', async () => {
     renderWithIntl(<LoginPageForm mode="login" next="/es" />)
     await userEvent.type(
@@ -162,6 +211,29 @@ describe('the login page form (AU-03)', () => {
     expect(
       await screen.findByRole('button', { name: 'Create account' }, { timeout: 5000 }),
     ).toBeInTheDocument()
+  })
+})
+
+describe('the welcome page form (specs/signup-landing SL-01, SL-04)', () => {
+  async function chooseUsername(hasNext: boolean) {
+    const assign = vi.fn()
+    vi.stubGlobal('location', { ...window.location, assign })
+    profile.createProfile.mockResolvedValue({ ok: true, data: { username: 'ana_92' } })
+    renderWithIntl(<WelcomePageForm next="/en/hub/macro" hasNext={hasNext} suggestion="ana_92" />)
+    await screen.findByLabelText('Username', {}, { timeout: 5000 })
+    await userEvent.click(screen.getByRole('checkbox', { name: /I’m 18 or older/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    await vi.waitFor(() => expect(assign).toHaveBeenCalledOnce())
+    vi.unstubAllGlobals()
+    return assign.mock.calls[0]?.[0]
+  }
+
+  it('without a next asked for, lands on the new profile', async () => {
+    expect(await chooseUsername(false)).toBe('/en/user/ana_92')
+  })
+
+  it('with one, goes back to it, as before', async () => {
+    expect(await chooseUsername(true)).toBe('/en/hub/macro')
   })
 })
 
