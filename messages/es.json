@@ -1638,6 +1638,9 @@
       "loading": "Cargando…",
       "loaded": "{count, plural, one {Se cargó # notificación más} other {Se cargaron # notificaciones más}}",
       "error": "No se pudo cargar más. Inténtalo de nuevo."
-    }
+    },
+    "close": "Cerrar las notificaciones",
+    "failed": "No se pudieron cargar tus notificaciones",
+    "retry": "Reintentar"
   }
 }

@@ -17,19 +17,19 @@ const SOON_ITEM =
 /*
  * Mobile only (< md), five items as in the prototype (Home · Search · Create · Notif · Profile).
  * Only the registered destinations work; the rest are shown disabled (H-26). Create opens the
- * post editor (specs/post-create-detail PC-02). Notif opens the notifications
+ * post editor (specs/post-create-detail PC-02). Notif opens the notifications' panel
  * (specs/notifications-center NC-01). Profile takes you to your own page, or without a
  * session opens the log-in modal (specs/header-refresh HR-02).
  */
 export function BottomNav({
   items,
   profileHref = null,
-  unread,
+  bell,
 }: {
   items: NavItem[]
   profileHref?: string | null
-  /** The bell's number. */
-  unread?: ReactNode
+  /** The notifications' bell, which opens their panel. */
+  bell?: ReactNode
 }) {
   const t = useTranslations('common.nav')
   const soon = (label: string, icon: ReactNode) => (
@@ -67,14 +67,7 @@ export function BottomNav({
         </SignedInOnly>
         <li>
           {profileHref ? (
-            <NavLink
-              href="/notifications"
-              label={t('notificationsShort')}
-              name={t('notifications')}
-              icon={<BellIcon />}
-              variant="bar"
-              badge={unread}
-            />
+            bell
           ) : (
             <GatedComingSoon
               action="login"

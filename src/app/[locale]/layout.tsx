@@ -16,6 +16,7 @@ import { env } from '@/env'
 import { MentionPreviews } from '@/features/communities/components/mention-previews'
 import { ComposeProvider } from '@/components/organisms/compose'
 // By its path (JS budget).
+import { NotificationsBell } from '@/features/notifications/components/notifications-bell'
 import { UnreadCount } from '@/features/notifications/components/unread-count'
 import { InterestsSidebar, InterestsSkeleton } from '@/features/interests'
 import { OG_LOCALES } from '@/i18n/alternates'
@@ -69,6 +70,19 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
 
 // viewport-fit=cover exposes the iPhone safe areas (notch, home indicator) to env().
 export const viewport: Viewport = { viewportFit: 'cover' }
+
+/** Both bells, each with the unread number streamed in (specs/notifications-center NC-02). */
+function bellsOf(name: string, short: string) {
+  const badge = (
+    <Suspense fallback={null}>
+      <UnreadCount />
+    </Suspense>
+  )
+  return {
+    top: <NotificationsBell variant="icon" name={name} badge={badge} />,
+    bar: <NotificationsBell variant="bar" name={name} label={short} badge={badge} />,
+  }
+}
 
 export default async function LocaleLayout({ children, right, params }: LayoutProps<'/[locale]'>) {
   const { locale } = await params
@@ -138,12 +152,8 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
                     // Your own page, from the bars' "Profile" (specs/header-refresh HR-02).
                     profileHref={viewer && communityPath('user', viewer.username)}
                     // The shell and the page never wait for it (specs/notifications-center NC-03).
-                    unread={
-                      viewer && (
-                        <Suspense fallback={null}>
-                          <UnreadCount />
-                        </Suspense>
-                      )
+                    bells={
+                      viewer ? bellsOf(t('notifications'), t('notificationsShort')) : undefined
                     }
                     leftFolded={leftFolded}
                   >

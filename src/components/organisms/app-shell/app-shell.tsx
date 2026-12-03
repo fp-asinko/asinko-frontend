@@ -19,7 +19,7 @@ export function AppShell({
   sidebar,
   right,
   profileHref = null,
-  unread,
+  bells,
   leftFolded = false,
   children,
 }: {
@@ -30,8 +30,8 @@ export function AppShell({
   right?: ReactNode
   /** The viewer's own page (/user/maria), or null without a session (specs/header-refresh HR-02). */
   profileHref?: string | null
-  /** The bells' number, drawn in each (specs/notifications-center NC-02). */
-  unread?: ReactNode
+  /** The notifications' bells, of the top bar and the bottom one (specs/notifications-center). */
+  bells?: { top: ReactNode; bar: ReactNode }
   children: ReactNode
 }) {
   const t = useTranslations('common')
@@ -47,7 +47,7 @@ export function AppShell({
       </a>
       <SiteHeader
         profileHref={profileHref}
-        unread={unread}
+        bell={bells?.top}
         menu={<MobileSidebar>{sidebar}</MobileSidebar>}
       />
       {/* The left column opens and folds, as Reddit's (specs/sidebar-toggle): folded, a 32px
@@ -104,7 +104,7 @@ export function AppShell({
           )}
         </div>
       </div>
-      <BottomNav items={navItems} profileHref={profileHref} unread={unread} />
+      <BottomNav items={navItems} profileHref={profileHref} bell={bells?.bar} />
     </>
   )
 }

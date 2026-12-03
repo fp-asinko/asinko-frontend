@@ -1,8 +1,8 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useEffect, useRef, useState } from 'react'
-import { getUnread, setUnread } from '@/lib/notifications/unread-store'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { getUnread, setUnread, subscribeUnread } from '@/lib/notifications/unread-store'
 import { markAllRead } from '../actions/mark-all-read.action'
 import { useReadScope } from './read-scope'
 
@@ -15,6 +15,8 @@ export function MarkAllButton() {
   const t = useTranslations('notifications.markAll')
   const { readUpTo, setReadUpTo } = useReadScope()
   const [failed, setFailed] = useState(false)
+  // Nothing to mark: no button (the bells' number; unknown, it is offered).
+  const unread = useSyncExternalStore(subscribeUnread, getUnread, () => null)
   const place = useRef<HTMLParagraphElement>(null)
   const button = useRef<HTMLButtonElement>(null)
 
@@ -48,7 +50,7 @@ export function MarkAllButton() {
           {t('error')}
         </p>
       )}
-      {readUpTo === null && (
+      {readUpTo === null && unread !== 0 && (
         <button
           ref={button}
           type="button"

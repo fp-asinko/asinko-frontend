@@ -30,8 +30,9 @@ function item(over: Partial<NotificationItem> = {}): NotificationItem {
     ...over,
   }
 }
+const onLeave = vi.fn()
 const rows = (...items: NotificationItem[]) => (
-  <ReadScope>
+  <ReadScope onLeave={onLeave}>
     <MarkAllButton />
     <ul>
       <NotificationRows items={items} />
@@ -81,6 +82,7 @@ describe('opening one (NC-12, NC-13)', () => {
     await userEvent.click(link)
     await userEvent.click(link)
     expect(actions.markRead).toHaveBeenCalledExactlyOnceWith('n1')
+    expect(onLeave).toHaveBeenCalled()
     expect(link).not.toHaveAttribute('data-unread')
     expect(getUnread()).toBe(1)
   })
@@ -111,6 +113,7 @@ describe('opening one (NC-12, NC-13)', () => {
     expect(screen.queryByRole('link')).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: /replied to your comment/ }))
     expect(actions.markRead).toHaveBeenCalledExactlyOnceWith('n1')
+    expect(onLeave).not.toHaveBeenCalled()
   })
 })
 

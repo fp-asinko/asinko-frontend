@@ -2,6 +2,8 @@
 
 > **Estado:** aprobado por el PO el 2026-12-03 ("approved"), con Q1 a Q8 como se recomiendan.
 >
+> **Cambio del PO, 2026-12-03 (después de verlo):** las notificaciones van en un **panel que se abre desde la derecha**, en todos los tamaños, como el menú de la columna izquierda pero del otro lado. La página `/notifications` se borra. Reemplaza Q1, y NC-01, NC-05, NC-09 y NC-11 quedan como se leen abajo.
+>
 > Fuente: MVP-146 (sprint 3), el prototipo (`NotificationsScreen`) y `E07`. Los mails son MVP-147, las preferencias MVP-211 y MVP-212, y los avisos de seguidores, votos y mensajes MVP-213: no entran acá.
 
 ## Objetivo
@@ -33,7 +35,7 @@ Tres cosas que no se ven en el contrato:
 
 | #   | Pregunta                                                                                 | Recomendación                                                                                                                                                                                                      |
 | --- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Q1  | ¿La campana abre una página o un panel?                                                  | **Una página, `/notifications`, en todos los tamaños**, como el prototipo. Un panel suma JavaScript a todas las páginas y casi no queda margen.                                                                    |
+| Q1  | ¿La campana abre una página o un panel?                                                  | ~~Una página~~ **Un panel desde la derecha, en todos los tamaños** (PO, 2026-12-03). Se carga recién al abrirlo: no suma peso a las páginas. Sin JavaScript, la campana no abre nada.                              |
 | Q2  | ¿Cuándo queda leído un aviso?                                                            | **Al abrirlo, o con "Marcar todas como leídas".** Entrar a la página no marca nada. En el prototipo, entrar pone el número en 0, pero el backend no distingue "visto" de "leído": se perdería cuáles faltan abrir. |
 | Q3  | ¿Cuándo se actualiza el número de la campana?                                            | **Al cambiar de página y al volver a la pestaña**, una vez por minuto como máximo. No en tiempo real (fase 3).                                                                                                     |
 | Q4  | El aviso no trae foto, título ni texto. ¿Esperamos?                                      | **No.** Sale con lo que hay ("@wolfy respondió tu comentario") y se le propone al backend sumar el resto (P-056). Cuando llegue, la fila lo muestra. Pedirlo aparte serían hasta 20 pedidos por página.            |
@@ -52,20 +54,20 @@ Tres cosas que no se ven en el contrato:
 
 ### La campana
 
-- [x] **NC-01** Con sesión, la campana de la barra superior (desde `md`) y "Notif" de la barra inferior (mobile) llevan a `/notifications`, marcadas como activas ahí. Dejan de decir "Próximamente".
+- [x] **NC-01** Con sesión, la campana de la barra superior (desde `md`) y "Notif" de la barra inferior (mobile) abren el **panel de notificaciones desde la derecha**: todo el ancho en un teléfono, 448 px desde `sm`. Se cierra con la X, con Escape o tocando afuera, y el foco vuelve a la campana. Dejan de decir "Próximamente".
 - [x] **NC-02** Con avisos sin leer, un globo con el número: hasta 9, y "9+" de ahí en más. Sin avisos, o si el pedido falla, la campana sola. El lector de pantalla lee "Notificaciones, 3 sin leer".
 - [x] **NC-03** El número se actualiza según Q3 y al marcar avisos como leídos. La página nunca espera ese pedido.
 - [x] **NC-04** Sin sesión, "Notif" abre el modal de cuenta, como "Perfil". Una cuenta sin username va a elegirlo.
 
 ### La lista
 
-- [x] **NC-05** `/notifications` (igual en los tres idiomas): título, "Marcar todas como leídas" y los avisos, del más nuevo al más viejo, con su hora relativa. Los siguientes se cargan al llegar al final, con un botón como alternativa.
+- [x] **NC-05** El panel: título, preferencias y cerrar; debajo, el filtro y "Marcar todas como leídas"; después los avisos, del más nuevo al más viejo, con su hora relativa. Se piden cada vez que se abre. Los siguientes se cargan al llegar al final, con un botón como alternativa. Abrir un aviso cierra el panel.
 - [x] **NC-06** Cada tipo tiene su ícono y su texto, en los tres idiomas. El resultado de una tesis dice Acertada, Errada o Disputada, nunca solo con color. `PRICE_ALERT_TRIGGERED` ya tiene el suyo.
 - [x] **NC-07** Un aviso sin leer se distingue por el punto, el fondo y un texto para el lector de pantalla.
 - [x] **NC-08** Un tipo desconocido se ignora **sin reportarlo** a Sentry. Uno conocido pero mal formado se descarta y se reporta (`keepValidItems`). Si una página queda vacía por eso y hay más, se puede seguir cargando.
-- [x] **NC-09** Filtro **Todas / Sin leer**, en la URL.
-- [x] **NC-10** Vacío: "Todavía no tenés notificaciones" o "Estás al día" (en Sin leer). Si falla la carga, `error.tsx` con reintento.
-- [x] **NC-11** Sin sesión, `/notifications` lleva a `/login` y vuelve al entrar. Nunca se indexa.
+- [x] **NC-09** Filtro **Todas / Sin leer** dentro del panel (no va en la URL: el panel no tiene dirección).
+- [x] **NC-10** Vacío: "Todavía no tenés notificaciones" o "Estás al día" (en Sin leer). Si falla la carga, lo dice en el panel, con "Reintentar".
+- [x] **NC-11** Sin sesión no hay campana arriba, y "Notif" abre el modal de cuenta (NC-04).
 
 ### Abrir y marcar
 

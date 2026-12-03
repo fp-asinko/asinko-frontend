@@ -30,7 +30,7 @@ export function NotificationLink({
   unreadLabel: string
   children: ReactNode
 }) {
-  const { readUpTo } = useReadScope()
+  const { readUpTo, onLeave } = useReadScope()
   const [opened, setOpenedHere] = useState(() => wasOpened(id))
   const unread = !read && !opened && !(readUpTo !== null && createdAt <= readUpTo)
 
@@ -52,7 +52,10 @@ export function NotificationLink({
   const row = {
     'data-unread': unread ? '' : undefined,
     className: ROW,
-    onClick: () => void open(),
+    onClick: () => {
+      void open()
+      if (href !== null) onLeave?.()
+    },
     children: (
       <>
         {unread && <span className="sr-only">{unreadLabel}</span>} {children}

@@ -29,8 +29,8 @@ const ICONS: Record<NotificationKind, LucideIcon> = {
 
 /**
  * Notifications as a list (NC-05 to NC-07): who did it, with what on a corner of their avatar, or
- * the icon alone; what happened; what they wrote when it is known (P-056); and when. Rendered on
- * the server: only each row's link is the browser's. The result of a thesis is always said in words.
+ * the icon alone; what happened; what they wrote when it is known (P-056); and when. Drawn in the
+ * panel, which comes on the first open. The result of a thesis is always said in words.
  */
 export function NotificationRows({ items }: { items: readonly NotificationItem[] }) {
   const t = useTranslations('notifications')

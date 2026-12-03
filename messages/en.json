@@ -1638,6 +1638,9 @@
       "loading": "Loading…",
       "loaded": "{count, plural, one {# more notification loaded} other {# more notifications loaded}}",
       "error": "Could not load more. Try again."
-    }
+    },
+    "close": "Close notifications",
+    "failed": "Could not load your notifications",
+    "retry": "Try again"
   }
 }

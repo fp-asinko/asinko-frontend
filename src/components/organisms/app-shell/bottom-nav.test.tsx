@@ -27,13 +27,16 @@ describe('BottomNav', () => {
     expect(screen.getByRole('button', { name: 'Search' })).toHaveAttribute('aria-disabled', 'true')
   })
 
-  it('links Notif to the notifications, with how many are unread (specs/notifications-center NC-01)', () => {
+  it('has the notifications’ bell with a session (specs/notifications-center NC-01)', () => {
     renderWithIntl(
-      <BottomNav items={ITEMS} profileHref="/user/maria" unread={<span>, 3 unread</span>} />,
+      <BottomNav
+        items={ITEMS}
+        profileHref="/user/maria"
+        bell={<button type="button">Bell</button>}
+      />,
     )
-    expect(screen.getByRole('link', { name: 'Notifications, 3 unread' })).toHaveAttribute(
-      'href',
-      '/notifications',
+    expect(screen.getAllByRole('listitem')[3]).toContainElement(
+      screen.getByRole('button', { name: 'Bell' }),
     )
   })
 

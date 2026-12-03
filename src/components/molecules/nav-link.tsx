@@ -5,7 +5,8 @@ import type { ReactNode } from 'react'
 import { Link, usePathname } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
 
-const navLinkVariants = cva(
+/** Also for a bell that opens a panel instead of a page (specs/notifications-center). */
+export const navLinkVariants = cva(
   'flex items-center rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
   {
     variants: {

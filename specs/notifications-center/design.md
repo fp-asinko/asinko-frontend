@@ -1,21 +1,25 @@
 # Centro de notificaciones — Design
 
 > **Estado:** aprobado por el PO el 2026-12-03, con el punto de "sin leer" en azul (`--brand-dot`) y el número en negro (§ 5).
+>
+> **2026-12-03, después de verlo:** panel desde la derecha en vez de página (requirements Q1). Este documento ya lo describe así.
 
 ## 1. Dónde vive
 
 Feature nuevo, `features/notifications/`:
 
-| Archivo                    | Qué                                                                                                                              |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `lib/notifications-api.ts` | `server-only`. `getNotifications({ cursor, unreadOnly })`, `getUnreadCount()`, `markRead(id, userId)`, `markAllRead(userId)`     |
-| `lib/to-notification.ts`   | Esquema crudo a dominio: tipo, partes del texto y `href` (o `null`)                                                              |
-| `actions/`                 | `mark-read`, `mark-all-read`, `load-more-notifications`                                                                          |
-| `components/`              | `notifications-view`, `notification-row` (servidor), `notification-link`, `mark-all-button`, `load-more-notifications` (cliente) |
+| Archivo                                                         | Qué                                                                                                          |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `lib/notifications-api.ts`                                      | `server-only`. `getNotifications({ cursor, unreadOnly })`, `getUnreadCount()`, `markReadAs`, `markAllReadAs` |
+| `lib/to-notification.ts`                                        | Esquema crudo a dominio: tipo, partes del texto y `href` (o `null`)                                          |
+| `actions/`                                                      | `load-notifications` (una página, como datos), `mark-read`, `mark-all-read`                                  |
+| `components/notifications-bell.tsx`                             | La campana (las dos barras): un botón que carga el panel al primer toque                                     |
+| `components/notifications-sheet.tsx`, `notifications-panel.tsx` | El panel (`Sheet` de shadcn, `side="right"`), diferido                                                       |
+| `components/notification-rows.tsx`, `notification-link.tsx`     | Las filas, dibujadas en el panel                                                                             |
 
-- Ruta: `app/[locale]/notifications/page.tsx`, **fuera de `(main)` y sin `loading.tsx`**, porque redirige sin sesión. La lista entra por su `Suspense`.
-- La columna derecha es la de siempre, `@right/default` (solo el pie). Se verifica al navegar desde una página con columna propia.
-- No se suma a `sitemap.ts`; `robots: noindex`.
+- **Sin página:** el panel no tiene dirección (decisión del PO).
+- El layout arma las dos campanas y se las pasa al shell (`bells`): los organismos no conocen el feature.
+- **La action devuelve datos, no filas dibujadas.** Las filas llevan `NotificationLink`, un componente cliente que ninguna página importa. Next no puede mandarle al navegador un componente cliente que no está en su manifiesto, y la action fallaba con "Could not find the module … in the React Client Manifest". El panel, que ya es diferido, dibuja las filas.
 
 ## 2. Datos
 
@@ -34,9 +38,11 @@ Feature nuevo, `features/notifications/`:
 - Marcar como leído avisa con un evento de `window`, que ajusta el número sin otro pedido.
 - El Route Handler responde `{ count }` con `Cache-Control: private, no-store`, y 0 sin sesión.
 - Las filas pueden hidratarse antes que la campana: `seedUnread` no pisa lo que la persona ya abrió o marcó.
-- **Presupuesto:** entró. Las marcas de Instagram y X dejaron de viajar en todas las páginas (−1,1 KB); la campana sumó unos 0,65. El perfil quedó en 240,29 KB y un grupo en 240,14.
+- **Presupuesto:** entró. Las marcas de Instagram y X dejaron de viajar en todas las páginas (−1,1 KB); la campana con su panel diferido sumó cerca de 1 KB. El perfil quedó en 240,70 KB y un grupo en 240,57.
 
 ## 4. Marcar como leído
+
+- Abrir un aviso con link cierra el panel (`ReadScope.onLeave`).
 
 - `NotificationLink` es un `Link` normal: funciona con clic del medio y sin JavaScript. Al activarlo llama a la action sin esperarla. La navegación no la cancela (verificado en el e2e: el servidor lo sabe al volver).
 - No se marca con un `GET`: la precarga de links los marcaría solos.

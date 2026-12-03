@@ -22,8 +22,16 @@ async function signIn(context: BrowserContext, baseURL: string) {
 }
 
 /** The bell there is at this size: the top bar's, or the bottom bar's on mobile. */
-const bell = (page: Page) => page.getByRole('link', { name: /^Notif/ }).filter({ visible: true })
-const rows = (page: Page) => page.getByRole('main').getByRole('listitem')
+const bell = (page: Page) =>
+  page.getByRole('button', { name: /^Notifications/ }).filter({ visible: true })
+const panel = (page: Page) => page.getByRole('dialog', { name: 'Notifications' })
+const rows = (page: Page) => panel(page).getByRole('listitem')
+
+async function openPanel(page: Page, path = '/en') {
+  await page.goto(path)
+  await bell(page).click()
+  await expect(rows(page).first()).toBeVisible()
+}
 
 test.describe('notifications (specs/notifications-center)', () => {
   test.beforeEach(async ({ context, baseURL }) => signIn(context, baseURL!))
@@ -35,45 +43,39 @@ test.describe('notifications (specs/notifications-center)', () => {
     await page.goto('/en')
     await expect(bell(page)).toHaveAccessibleName(/, 3 unread$/)
     await bell(page).click()
-    await expect(page.getByRole('heading', { level: 1, name: 'Notifications' })).toBeVisible()
-    await expect(bell(page)).toHaveAttribute('aria-current', 'page')
+    await expect(panel(page)).toBeVisible()
 
     const reply = rows(page).first().getByRole('link')
     await expect(reply).toHaveAccessibleName(/^Unread: @\w+ replied to your comment/)
-    const saved = page.waitForResponse((response) => response.request().method() === 'POST')
+    const saved = page.waitForResponse(
+      (response) => response.request().method() === 'POST' && response.url().includes('/en'),
+    )
     await reply.click()
+    await expect(panel(page)).toBeHidden()
     await expect(page).toHaveURL(/\/en\/post\/[\w-]+\/[\w-]+#comment-[\w-]+$/)
-    const id = new URL(page.url()).hash
-    await expect(page.locator(id)).toBeInViewport()
+    await expect(page.locator(new URL(page.url()).hash)).toBeInViewport()
     await expect(bell(page)).toHaveAccessibleName(/, 2 unread$/)
     expect((await saved).ok()).toBe(true)
 
     // The navigation did not cancel it: the server knows.
-    await page.goto('/en/notifications')
+    await page.reload()
     await expect(bell(page)).toHaveAccessibleName(/, 2 unread$/)
+    await bell(page).click()
     await expect(rows(page).first().getByRole('link')).toHaveAccessibleName(/^@\w+ replied/)
     expect(errors).toEqual([])
-  })
-
-  test('going back does not show it unread again', async ({ page }) => {
-    await page.goto('/en/notifications')
-    await rows(page).first().getByRole('link').click()
-    await expect(page).toHaveURL(/\/en\/post\//)
-    await page.goBack()
-    await expect(rows(page).first().getByRole('link')).toHaveAccessibleName(/^@\w+ replied/)
   })
 
   test('opens an argument against on its tab, and a post without its title (NC-12)', async ({
     page,
   }) => {
-    await page.goto('/en/notifications')
+    await openPanel(page)
     await rows(page)
       .getByRole('link', { name: /mentioned you in a comment/ })
       .click()
     await expect(page).toHaveURL(/\/en\/thesis\/[\w-]+\?side=contra#comment-[\w-]+$/)
     await expect(page.locator(new URL(page.url()).hash)).toBeInViewport()
 
-    await page.goto('/en/notifications')
+    await bell(page).click()
     await rows(page)
       .getByRole('link', { name: /mentioned you in a post/ })
       .click()
@@ -83,7 +85,7 @@ test.describe('notifications (specs/notifications-center)', () => {
   test('keeps the comment of a link through the redirect to the post’s whole address', async ({
     page,
   }) => {
-    await page.goto('/en/notifications')
+    await openPanel(page)
     const href = (await rows(page).first().getByRole('link').getAttribute('href'))!
     const [, post, comment] = /^\/en\/post\/([\w-]+)\/[^#]+(#.+)$/.exec(href)!
     await page.goto(`/en/post/${post}${comment}`)
@@ -94,31 +96,43 @@ test.describe('notifications (specs/notifications-center)', () => {
   test('marks a poll’s, which leads nowhere, and then all of them (NC-14, Q5)', async ({
     page,
   }) => {
-    await page.goto('/en/notifications')
+    await openPanel(page)
     await rows(page)
       .getByRole('button', { name: /replied to your comment/ })
       .click()
+    await expect(panel(page)).toBeVisible()
+    // The rest of the page is out of reach while the panel is open: the bell is read after it.
+    await page.keyboard.press('Escape')
     await expect(bell(page)).toHaveAccessibleName(/, 2 unread$/)
-    await expect(page).toHaveURL(/\/en\/notifications$/)
 
-    await page.getByRole('button', { name: 'Mark all as read' }).click()
-    await expect(bell(page)).toHaveAccessibleName(/^Notif\w*$/)
+    await bell(page).click()
+    await panel(page).getByRole('button', { name: 'Mark all as read' }).click()
     await expect(rows(page).getByRole('link', { name: /^Unread/ })).toHaveCount(0)
+    await expect(panel(page).getByRole('button', { name: 'Mark all as read' })).toHaveCount(0)
 
-    await page.getByRole('link', { name: 'Unread', exact: true }).click()
-    await expect(page).toHaveURL(/\?filter=unread$/)
-    await expect(page.getByText('You’re all caught up')).toBeVisible()
+    await panel(page).getByRole('button', { name: 'Unread', exact: true }).click()
+    await expect(panel(page).getByText('You’re all caught up')).toBeVisible()
     await expectNoA11yViolations(page)
+    await page.keyboard.press('Escape')
+    await expect(bell(page)).toHaveAccessibleName(/^Notifications$/)
   })
 
   test('loads the rest at the end, without the type it does not know (NC-05, NC-08)', async ({
     page,
   }) => {
-    await page.goto('/en/notifications')
+    await openPanel(page)
     await expect(rows(page)).toHaveCount(19)
-    await page.getByRole('button', { name: 'Load more' }).scrollIntoViewIfNeeded()
+    await panel(page).getByRole('button', { name: 'Load more' }).scrollIntoViewIfNeeded()
     await expect(rows(page)).toHaveCount(24)
-    await expect(page.getByRole('button', { name: 'Load more' })).toHaveCount(0)
+    await expect(panel(page).getByRole('button', { name: 'Load more' })).toHaveCount(0)
+  })
+
+  test('closes with Escape and gives the focus back to the bell', async ({ page }) => {
+    await openPanel(page)
+    await page.keyboard.press('Escape')
+    await expect(panel(page)).toBeHidden()
+    await expect(bell(page)).toBeFocused()
+    await expect(bell(page)).toHaveAttribute('aria-expanded', 'false')
   })
 
   for (const locale of ['en', 'es', 'pt']) {
@@ -126,32 +140,34 @@ test.describe('notifications (specs/notifications-center)', () => {
       test(`is accessible and fits 360px in ${locale}, ${theme} (NC-19)`, async ({ page }) => {
         await page.addInitScript((value) => localStorage.setItem('theme', value), theme)
         await page.setViewportSize({ width: 360, height: 800 })
-        await page.goto(`/${locale}/notifications`)
-        await expect(rows(page).first()).toBeVisible()
-        expect(
-          await page.evaluate(
-            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          ),
-        ).toBe(0)
+        await page.goto(`/${locale}`)
+        await page
+          .getByRole('navigation')
+          .last()
+          .getByRole('button', { name: /^Notif/ })
+          .click()
+        await expect(page.getByRole('dialog').getByRole('listitem').first()).toBeVisible()
+        const box = (await page.getByRole('dialog').boundingBox())!
+        expect(box.x).toBe(0)
+        expect(box.width).toBe(360)
         await expectNoA11yViolations(page)
       })
     }
   }
 })
 
-test.describe('without a session (NC-04, NC-11)', () => {
+test.describe('without a session (NC-04)', () => {
   test.beforeEach(async ({ context, baseURL }) => {
     await context.addCookies([{ name: 'asinko-mock-guest', value: '1', url: baseURL! }])
   })
 
-  test('the page asks to log in and is never indexed', async ({ page }) => {
-    await page.goto('/es/notifications')
-    await expect(page).toHaveURL('/es/login?next=%2Fes%2Fnotifications')
-  })
-
-  test('the bottom bar’s opens the account modal', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'The bottom bar is mobile only')
+  test('there is no bell up, and the bottom bar’s opens the account modal', async ({
+    page,
+    isMobile,
+  }) => {
     await page.goto('/en')
+    await expect(page.getByRole('button', { name: /^Notifications/ })).toHaveCount(0)
+    test.skip(!isMobile, 'The bottom bar is mobile only')
     await page
       .getByRole('navigation', { name: 'Main navigation' })
       .getByRole('button', { name: 'Notif' })
