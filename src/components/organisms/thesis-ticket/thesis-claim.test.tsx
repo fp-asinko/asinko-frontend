@@ -34,7 +34,7 @@ describe('ThesisClaim (specs/thesis-ticket TK-09)', () => {
 
   it('without a claim, its hidden title says the bet (specs/backend-answer-1125 BB-03)', () => {
     renderWithIntl(<ThesisClaim claim={null} bet={BET} titleId="claim-1" href="/thesis/1" />)
-    const heading = screen.getByRole('heading', { level: 2, name: /NVDA above $240/ })
+    const heading = screen.getByRole('heading', { level: 2, name: /^\$NVDA above \$240/ })
     expect(heading).toHaveClass('sr-only')
   })
 })
