@@ -1,6 +1,6 @@
 # Centro de notificaciones — Tasks
 
-> **Estado:** borrador (2026-12-03). Al aprobarse, se cargan en Jira bajo MVP-146.
+> **Estado:** aprobado por el PO el 2026-12-03. En Jira, bajo MVP-146.
 
 | #   | Tarea                                                                                  | Criterios                   | Test                                                                      | Tamaño | Depende |
 | --- | -------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------- | ------ | ------- |

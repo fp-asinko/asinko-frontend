@@ -1,6 +1,6 @@
 # Centro de notificaciones — Requirements
 
-> **Estado:** borrador (2026-12-03), con preguntas abiertas para el PO. Sin código hasta que se apruebe.
+> **Estado:** aprobado por el PO el 2026-12-03 ("approved"), con Q1 a Q8 como se recomiendan.
 >
 > Fuente: MVP-146 (sprint 3), el prototipo (`NotificationsScreen`) y `E07`. Los mails son MVP-147, las preferencias MVP-211 y MVP-212, y los avisos de seguidores, votos y mensajes MVP-213: no entran acá.
 
@@ -29,7 +29,7 @@ Tres cosas que no se ven en el contrato:
 2. **Los argumentos de una tesis están en dos pestañas** (a favor y en contra) y el aviso no dice en cuál.
 3. **Responder "¿Se cumple?" no cuenta como voto:** quien respondió Sí o No no se entera de las actualizaciones de esa tesis.
 
-## Preguntas abiertas
+## Preguntas (decididas el 2026-12-03, todas como se recomienda)
 
 | #   | Pregunta                                                                                 | Recomendación                                                                                                                                                                                                      |
 | --- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

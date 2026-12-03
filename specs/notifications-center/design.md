@@ -1,6 +1,6 @@
 # Centro de notificaciones — Design
 
-> **Estado:** borrador (2026-12-03). Supone las recomendaciones de `requirements.md`.
+> **Estado:** aprobado por el PO el 2026-12-03, con el punto de "sin leer" en azul (`--brand-dot`) y el número en negro (§ 5).
 
 ## 1. Dónde vive
 
@@ -44,7 +44,7 @@ Feature nuevo, `features/notifications/`:
 ## 5. Interfaz
 
 - Fila del prototipo: punto, círculo con el ícono (o la foto, con P-056), texto, detalle opcional y hora. Mínimo 44 px de alto.
-- Colores, solo tokens que existen. El prototipo usa un azul tenue para lo no leído; acá va `bg-surface` con el punto `--brand-dot`, porque el design system reserva el azul para el punto del logo, las menciones y la convicción. **El punto suma un uso más del azul:** si el PO no lo quiere, va en `foreground`.
+- Colores, solo tokens que existen. El prototipo usa un azul tenue para lo no leído; acá va `bg-surface` con el punto `--brand-dot`, porque el design system reserva el azul para el punto del logo, las menciones y la convicción. El punto es un uso más del azul, aprobado por el PO el 2026-12-03 (se anota en `design-system.md`).
 - Globo del número: `bg-primary` con `text-primary-foreground`, no el rojo del prototipo, que acá significa error.
 - Entrada con `stagger`, como el feed.
 - Textos en el namespace `notifications`, con `t.rich` para el username. Del lado del cliente, solo lo que usan los componentes cliente.
