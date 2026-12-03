@@ -12,6 +12,11 @@ const ITEMS: FeaturedItem[] = [
     kind: 'thesis',
     id: 't1',
     claim: 'BTC above $150K before December',
+    bet: {
+      symbol: 'BTC',
+      target: { direction: 'above', price: 150000 },
+      deadline: '2026-12-01T00:00:00.000Z',
+    },
     state: 'correct',
     community: { handle: '$BTC', path: '/asset/BTC' },
   },

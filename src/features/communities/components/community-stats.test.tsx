@@ -2,7 +2,8 @@ import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/render-with-intl'
 import { profileDetails } from '../profile.fixture'
-import { MemberCount, ProfileStats, TrackRecord } from './community-stats'
+import { MemberCount, TrackRecord } from './community-stats'
+import { ProfileStats } from './profile-stats'
 
 vi.mock('../actions/load-people.action', () => ({ loadPeople: vi.fn() }))
 

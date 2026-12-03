@@ -171,7 +171,8 @@
       "related": "Related",
       "thought": "Thought",
       "thoughtBy": "Thought by {author}",
-      "accuracyWords": "{value} accuracy rate"
+      "accuracyWords": "{value} accuracy rate",
+      "accuracyNotEnough": "Accuracy: not enough to calculate"
     },
     "poll": {
       "badge": "Poll",
@@ -309,6 +310,7 @@
         "yes": "Yes",
         "no": "No",
         "error": "Could not save your answer. Try again.",
+        "closed": "This thesis is closed: it no longer takes answers.",
         "invite": {
           "title": "Think they're wrong?",
           "bet": "{author} bets {symbol} {direction, select, above {goes above} below {falls below} other {lands at}} {price} by {date}.",
@@ -343,7 +345,7 @@
         "careers": "Careers",
         "press": "Press"
       },
-      "copyright": "Asinko, Inc. © {year}. All rights reserved.",
+      "copyright": "Asinko Oy © {year}. All rights reserved.",
       "version": "Version {version}"
     },
     "recent": {
@@ -473,7 +475,7 @@
     },
     "profileCard": {
       "accuracy": "Accuracy",
-      "noResolved": "No resolved theses",
+      "notEnoughResolved": "Not enough to calculate",
       "streak": "Streak",
       "correct": "Correct",
       "incorrect": "Incorrect",
@@ -962,6 +964,12 @@
       "equals": "At {price} by {date}",
       "none": "By {date}"
     },
+    "bet": {
+      "above": "${symbol} above {price} by {date}",
+      "below": "${symbol} below {price} by {date}",
+      "equals": "${symbol} at {price} on {date}",
+      "none": "A thesis due {date}"
+    },
     "resolved": "Resolved at {price}",
     "cancelledReason": "Cancelled: {reason}",
     "conviction": {
@@ -1209,6 +1217,7 @@
         "example": "e.g. {symbol} > {target} before the deadline",
         "hint": "The main reason, in one sentence"
       },
+      "optional": "(optional)",
       "target": {
         "label": "Target",
         "above": "Above",
@@ -1245,15 +1254,15 @@
       },
       "errors": {
         "asset": "Choose an asset",
-        "claimRequired": "Write the claim",
         "claimTooLong": "Up to {max} characters",
         "direction": "Choose above or below",
         "targetPrice": "Enter a price above zero",
         "deadline": "Choose a day from tomorrow to 5 years from now",
         "conviction": "Choose your conviction",
-        "reasoningRequired": "Explain the reasoning",
         "disclaimer": "Confirm that this is not financial advice",
         "rateLimited": "Wait a moment before publishing again",
+        "dailyLimit": "You published 10 theses in the last 24 hours, the limit. You can publish again from {when}.",
+        "dailyLimitLater": "You published 10 theses in the last 24 hours, the limit. Try again later.",
         "general": "Could not publish your thesis. Try again.",
         "samePrice": "The target can't be the current price"
       },

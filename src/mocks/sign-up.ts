@@ -16,16 +16,19 @@ const error = (status: number, code: string): MockResponse => ({
 })
 
 /**
- * P-035 (proposal), GET /usernames/{username}: free unless someone has it, in any case, or it is
- * the e2e's taken one; 422 for one the backend would refuse, 401 without a session.
+ * P-035 (backend 2026-11-25), GET /usernames/{username}: free unless someone else has it, in any
+ * case, or it is the e2e's taken one; the asker's own counts as free. 422 for one the backend would
+ * refuse, 401 without a session.
  */
 export function checkMockUsername({ params, accessToken }: MockContext): MockResponse {
   if (!accessToken) return error(401, 'UNAUTHENTICATED')
   const username = params.username ?? ''
   if (!USERNAME.test(username)) return error(422, 'INVALID_USERNAME')
   const lower = username.toLowerCase()
+  const asker = mockTokenUser(accessToken)
   const taken =
-    lower === MOCK_TAKEN_USERNAME || PROFILES.some((each) => each.username.toLowerCase() === lower)
+    lower === MOCK_TAKEN_USERNAME ||
+    PROFILES.some((each) => each.username.toLowerCase() === lower && each.id !== asker)
   return { status: 200, body: { available: !taken } }
 }
 
@@ -52,12 +55,14 @@ export function createMockProfile({ body, accessToken }: MockContext): MockRespo
   }
   // Already had one: the backend refuses a second (its insert fails on the id).
   if (PROFILES.some((each) => each.id === userId)) return error(409, 'CONFLICT')
+  // P-037 (backend 2026-11-25): up to 50, null when it is the username, as PATCH.
+  const displayName = typeof input.displayName === 'string' ? input.displayName.trim() : ''
+  if (displayName.length > 50) return error(422, 'DISPLAY_NAME_TOO_LONG')
 
   const profile: RawProfile = {
     id: userId,
     username,
-    // As the backend (asinko-app createUserProfile): POST /users does not keep it (P-037).
-    displayName: null,
+    displayName: displayName && displayName !== username ? displayName : null,
     usernameChangedAt: null,
     avatarUrl: null,
     bio: null,

@@ -3,6 +3,8 @@ import { CardLink } from '@/components/molecules/card-link'
 import { FeatureMenu } from '@/components/organisms/featured'
 import { ThesisState } from '@/components/organisms/thesis-summary'
 import { ThesisBadge, ThesisClaim, ThesisTicket } from '@/components/organisms/thesis-ticket'
+import { useThesisTitle } from '@/hooks/use-thesis-title'
+import { betOf } from '@/lib/theses/bet'
 import { thesisPath } from '@/lib/theses/paths'
 import type { ThesisItem } from '../communities.types'
 
@@ -18,6 +20,8 @@ export function ThesisCard({ thesis, menu = false }: { thesis: ThesisItem; menu?
   const format = useFormatter()
   const now = useNow()
   const titleId = `thesis-${thesis.id}`
+  const bet = betOf(thesis)
+  const title = useThesisTitle(thesis.claim, bet)
   return (
     // The whole card opens its page, with the feed's gray on hover (PO, 2026-11-03): its claim stays
     // the link for the keyboard and screen readers.
@@ -38,11 +42,7 @@ export function ThesisCard({ thesis, menu = false }: { thesis: ThesisItem; menu?
         <ThesisBadge />
         {menu && (
           <div className="-my-2">
-            <FeatureMenu
-              kind="thesis"
-              id={thesis.id}
-              label={tf('thesisMenu', { title: thesis.claim })}
-            />
+            <FeatureMenu kind="thesis" id={thesis.id} label={tf('thesisMenu', { title })} />
           </div>
         )}
       </div>
@@ -51,6 +51,7 @@ export function ThesisCard({ thesis, menu = false }: { thesis: ThesisItem; menu?
       {/* Its claim, second, opens its page (TK-09, specs/thesis-detail TD-17). */}
       <ThesisClaim
         claim={thesis.claim}
+        bet={bet}
         titleId={titleId}
         heading="h3"
         href={thesisPath(thesis.id)}

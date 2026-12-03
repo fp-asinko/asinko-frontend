@@ -35,7 +35,7 @@ describe('thesisFormSchema (specs/thesis-create § 4)', () => {
     expect(thesisFormSchema.parse({ ...form, targetPrice: ' 182,40 ' }).targetPrice).toBe(182.4)
   })
 
-  it('says what is missing, each in its field (TC-09)', () => {
+  it('says what is missing of the bet, each in its field; the texts are optional (TC-09, P-042)', () => {
     expect(
       errors(thesisFormSchema, {
         ...form,
@@ -51,12 +51,10 @@ describe('thesisFormSchema (specs/thesis-create § 4)', () => {
     ).toEqual({
       communityId: 'composer.errors.community',
       assetSymbol: 'composer.thesis.errors.asset',
-      claim: 'composer.thesis.errors.claimRequired',
       direction: 'composer.thesis.errors.direction',
       targetPrice: 'composer.thesis.errors.targetPrice',
       deadline: 'composer.thesis.errors.deadline',
       conviction: 'composer.thesis.errors.conviction',
-      reasoning: 'composer.thesis.errors.reasoningRequired',
     })
   })
 
@@ -103,5 +101,10 @@ describe('createThesisSchema (TC-12, TC-13)', () => {
       deadline: 'composer.thesis.errors.deadline',
       disclaimerAccepted: 'composer.thesis.errors.disclaimer',
     })
+  })
+
+  it('takes a thesis without a claim or a reasoning, trimmed to empty (P-042, BB-03b)', () => {
+    const parsed = thesisFormSchema.parse({ ...form, claim: '  ', reasoning: ' ' })
+    expect(parsed).toMatchObject({ claim: '', reasoning: '' })
   })
 })

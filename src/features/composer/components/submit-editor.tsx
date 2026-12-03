@@ -45,7 +45,6 @@ export function SubmitEditor({
   community,
   storageKey,
   thesisStorageKey = null,
-  thesisDrafts = true,
   related = [],
   suggested,
   preview,
@@ -60,8 +59,6 @@ export function SubmitEditor({
   storageKey: string | null
   /** Where the thesis draft is kept (thesisDraftKey). */
   thesisStorageKey?: string | null
-  /** Whether a thesis's draft can be saved (P-038): "Coming soon" when not. */
-  thesisDrafts?: boolean
   /** The related ones of the URL, as handles (specs/related-aside RA-04). */
   related?: string[]
   /** The assets beside the thesis's search: the viewer's interests, then the popular (FS-04). */
@@ -174,7 +171,6 @@ export function SubmitEditor({
           <ThesisEditor
             community={thesisCommunity}
             storageKey={thesisStorageKey}
-            draftsReady={thesisDrafts}
             suggested={suggested}
             author={author}
             draftRef={thesisWritten}

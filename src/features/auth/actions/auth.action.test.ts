@@ -162,7 +162,7 @@ describe('auth actions (specs/auth design.md § 6)', () => {
         data: { username: 'ana_92' },
       })
       // The user is the session's Bearer: no token or id goes from the form.
-      expect(deps.createProfile).toHaveBeenCalledWith('ana_92', 'es')
+      expect(deps.createProfile).toHaveBeenCalledWith('ana_92', 'es', undefined)
       expect(deps.saveDisplayName).not.toHaveBeenCalled()
       expect(deps.writeSession).toHaveBeenCalledWith({
         ...NO_PROFILE,
@@ -184,13 +184,14 @@ describe('auth actions (specs/auth design.md § 6)', () => {
       expect(deps.writeSession).not.toHaveBeenCalled()
     })
 
-    it('saves the display name after creating the profile, for the session’s user (AU-23)', async () => {
+    it('creates the profile with its display name in one request (AU-23, P-037)', async () => {
       deps.session = NO_PROFILE
       deps.createProfile.mockResolvedValue({ ok: true, username: 'ana_92' })
       expect(
         await createProfile({ username: 'ana_92', displayName: ' Ana Pérez ', accepted: true }),
       ).toEqual({ ok: true, data: { username: 'ana_92' } })
-      expect(deps.saveDisplayName).toHaveBeenCalledWith(USER_ID, 'Ana Pérez')
+      expect(deps.createProfile).toHaveBeenCalledWith('ana_92', 'es', 'Ana Pérez')
+      expect(deps.saveDisplayName).not.toHaveBeenCalled()
     })
 
     it('says a too long name next to its field, before or after the backend', async () => {
@@ -199,27 +200,25 @@ describe('auth actions (specs/auth design.md § 6)', () => {
         await createProfile({ username: 'ana_92', displayName: 'x'.repeat(51), accepted: true }),
       ).toMatchObject({ fieldErrors: { displayName: ['auth.fields.displayName.long'] } })
       expect(deps.createProfile).not.toHaveBeenCalled()
-      deps.createProfile.mockResolvedValue({ ok: true, username: 'ana_92' })
-      deps.saveDisplayName.mockResolvedValueOnce('tooLong')
+      // The backend refuses it and creates nothing (P-037).
+      deps.createProfile.mockResolvedValue({ ok: false, reason: 'displayNameTooLong' })
       expect(
         await createProfile({ username: 'ana_92', displayName: 'Ana', accepted: true }),
       ).toMatchObject({ fieldErrors: { displayName: ['auth.fields.displayName.long'] } })
+      expect(deps.writeSession).not.toHaveBeenCalled()
     })
 
-    it('when only the name failed, Continue saves it again over the profile already made', async () => {
-      deps.session = NO_PROFILE
-      deps.createProfile.mockResolvedValue({ ok: true, username: 'ana_92' })
-      deps.saveDisplayName.mockResolvedValueOnce('unavailable')
-      expect(
-        await createProfile({ username: 'ana_92', displayName: 'Ana', accepted: true }),
-      ).toEqual({ ok: false, error: 'auth.errors.nameSave' })
-      // The session has the username now: the profile is not created twice.
+    it('over a profile already made (another tab), saves only the name', async () => {
       deps.session = { ...NO_PROFILE, username: 'ana_92' }
       expect(
         await createProfile({ username: 'ana_92', displayName: 'Ana', accepted: true }),
       ).toEqual({ ok: true, data: { username: 'ana_92' } })
-      expect(deps.createProfile).toHaveBeenCalledOnce()
-      expect(deps.saveDisplayName).toHaveBeenCalledTimes(2)
+      expect(deps.createProfile).not.toHaveBeenCalled()
+      expect(deps.saveDisplayName).toHaveBeenCalledWith(USER_ID, 'Ana')
+      deps.saveDisplayName.mockResolvedValueOnce('unavailable')
+      expect(
+        await createProfile({ username: 'ana_92', displayName: 'Ana', accepted: true }),
+      ).toEqual({ ok: false, error: 'auth.errors.nameSave' })
     })
 
     it('does nothing when the username was already chosen', async () => {

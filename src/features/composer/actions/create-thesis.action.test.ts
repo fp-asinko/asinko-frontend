@@ -7,9 +7,7 @@ const deps = vi.hoisted(() => ({
   getViewer: vi.fn(),
   createThesisAs: vi.fn(),
   assetQuote: vi.fn(),
-  deleteDraftAs: vi.fn(),
 }))
-vi.mock('../lib/drafts-api', () => ({ deleteDraftAs: deps.deleteDraftAs }))
 vi.mock('@/lib/session', () => ({ getViewer: deps.getViewer }))
 vi.mock('../lib/theses-api', () => ({
   createThesisAs: deps.createThesisAs,
@@ -43,11 +41,15 @@ describe('createThesis (specs/thesis-create TC-13 to TC-15)', () => {
   })
 
   it('rejects invalid input with the key of each field, before anything else', async () => {
-    const result = await createThesis({ ...valid(), claim: '', disclaimerAccepted: false })
+    const result = await createThesis({
+      ...valid(),
+      claim: 'a'.repeat(281),
+      disclaimerAccepted: false,
+    })
     expect(result).toMatchObject({
       ok: false,
       fieldErrors: {
-        claim: ['composer.thesis.errors.claimRequired'],
+        claim: ['composer.thesis.errors.claimTooLong'],
         disclaimerAccepted: ['composer.thesis.errors.disclaimer'],
       },
     })
@@ -84,12 +86,12 @@ describe('createThesis (specs/thesis-create TC-13 to TC-15)', () => {
     expect(result).toEqual({ ok: true, data: { username: DEMO_USER.username } })
   })
 
-  it('publishes from a draft with its id, and deletes it (specs/thesis-drafts TD-04)', async () => {
+  it('publishes from a draft with its id: the backend deletes it (TD-04, P-038)', async () => {
     const DRAFT = '00000000-0000-4000-8000-000000042001'
     deps.createThesisAs.mockResolvedValue({ ok: true, data: { id: 'new' } })
     await createThesis(valid(), DRAFT)
     expect(deps.createThesisAs.mock.calls[0]?.[2]).toBe(DRAFT)
-    expect(deps.deleteDraftAs).toHaveBeenCalledWith(DEMO_USER.id, DRAFT)
+    expect(deps.createThesisAs).toHaveBeenCalledOnce()
   })
 
   it('publishes without the draft when it is gone, and ignores an id that is not one', async () => {
@@ -104,7 +106,6 @@ describe('createThesis (specs/thesis-create TC-13 to TC-15)', () => {
     deps.createThesisAs.mockResolvedValue({ ok: true, data: { id: 'new' } })
     await createThesis(valid(), '../x')
     expect(deps.createThesisAs.mock.calls[0]?.[2]).toBeUndefined()
-    expect(deps.deleteDraftAs).not.toHaveBeenCalled()
   })
 
   it.each([
@@ -127,8 +128,21 @@ describe('createThesis (specs/thesis-create TC-13 to TC-15)', () => {
   it('says the rest as the API client does', async () => {
     deps.createThesisAs.mockResolvedValue(failure('VALIDATION_ERROR'))
     expect(await createThesis(valid())).toEqual({ ok: false, error: 'composer.errors.invalid' })
+  })
+
+  it('says the daily cap with when it frees a place (P-042, BB-09)', async () => {
+    const at = '2026-11-27T10:30:00.000Z'
+    deps.createThesisAs.mockResolvedValue({ ...failure('RATE_LIMITED'), retryAfter: at })
+    expect(await createThesis(valid())).toEqual({
+      ok: false,
+      error: 'composer.thesis.errors.dailyLimit',
+      retryAt: at,
+    })
     deps.createThesisAs.mockResolvedValue(failure('RATE_LIMITED'))
-    expect(await createThesis(valid())).toEqual({ ok: false, error: 'api.errors.RATE_LIMITED' })
+    expect(await createThesis(valid())).toEqual({
+      ok: false,
+      error: 'composer.thesis.errors.dailyLimit',
+    })
   })
 })
 

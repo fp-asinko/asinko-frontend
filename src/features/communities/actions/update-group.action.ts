@@ -4,16 +4,9 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import type { ActionResult } from '@/lib/result'
 import { getViewer } from '@/lib/session'
+import { groupFieldError } from '../lib/group-field-errors'
 import { updateGroupAs } from '../lib/update-group'
 import { editGroupChangesSchema, groupSlugSchema } from '../schemas/create-group.schema'
-
-/** A field the backend refused (422 with `field`), with its message (specs/community-edit CE-06). */
-const FIELD_ERRORS: Record<string, string> = {
-  name: 'createGroup.errors.nameLength',
-  description: 'createGroup.errors.descriptionMax',
-  rules: 'createGroup.errors.rulesMax',
-  mainUrl: 'createGroup.errors.url',
-}
 
 /**
  * Saves what changed in a group (specs/community-edit CE-03, CE-06). A public endpoint: checks the
@@ -43,9 +36,7 @@ export async function updateGroup(slug: unknown, raw: unknown): Promise<ActionRe
   if (result.code === 'NOT_MODERATOR') {
     return { ok: false, error: 'communities.editGroup.errors.notModerator' }
   }
-  const field = result.kind === 'expected' ? result.field : undefined
-  const key = field ? FIELD_ERRORS[field] : undefined
-  return field && key
-    ? { ok: false, error: key, fieldErrors: { [field]: [key] } }
-    : { ok: false, error: result.errorKey }
+  // A field the backend refused (P-048), under it (CE-06).
+  const refused = groupFieldError(result)
+  return refused ? { ok: false, ...refused } : { ok: false, error: result.errorKey }
 }

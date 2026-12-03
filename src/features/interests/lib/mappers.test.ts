@@ -4,7 +4,6 @@ import { ASSETS } from '@/mocks/fixtures/assets'
 import { COMMUNITIES } from '@/mocks/fixtures/communities'
 import {
   favoritesFirst,
-  followedChannels,
   memberAssetCommunities,
   SUGGESTION_COUNT,
   toGroups,
@@ -53,11 +52,11 @@ describe('interests mappers', () => {
 
   it('keeps only the asset communities the viewer belongs to', () => {
     const list = [
-      community({ slug: 'BTC', type: 'SYSTEM_ASSET', viewerMembership: 'MEMBER' }),
-      community({ slug: 'ETH', type: 'SYSTEM_ASSET', viewerMembership: null }),
+      community({ slug: 'btc', type: 'SYSTEM_ASSET', viewerMembership: 'MEMBER' }),
+      community({ slug: 'eth', name: '$ETH', type: 'SYSTEM_ASSET', viewerMembership: null }),
       community({ slug: 'defi', type: 'USER_PUBLIC', viewerMembership: 'MEMBER' }),
     ]
-    expect(memberAssetCommunities(list).map((c) => c.slug)).toEqual(['BTC'])
+    expect(memberAssetCommunities(list).map((c) => c.slug)).toEqual(['btc'])
   })
 
   it('lists member groups with the moderated ones first', () => {
@@ -73,17 +72,23 @@ describe('interests mappers', () => {
     ])
   })
 
-  it('suggests the biggest communities the viewer is not in, the biggest first', () => {
-    const list = [10, 50, 30, 40, 20].map((memberCount, index) =>
+  it('suggests in the backend’s order, the biggest first (P-052), none the viewer is in', () => {
+    const list = [50, 40, 30, 20, 10].map((memberCount, index) =>
       community({ slug: `c${index}`, type: 'USER_PUBLIC', viewerMembership: null, memberCount }),
     )
     list.push(community({ slug: 'mine', viewerMembership: 'MEMBER', memberCount: 999 }))
-    expect(toSuggestions(list).map((s) => s.slug)).toEqual(['c1', 'c3', 'c2', 'c4', 'c0'])
+    expect(toSuggestions(list).map((s) => s.slug)).toEqual(['c0', 'c1', 'c2', 'c3', 'c4'])
   })
 
   it('marks suggested asset communities with $ and groups with #', () => {
     const list = [
-      community({ slug: 'ETH', type: 'SYSTEM_ASSET', viewerMembership: null, memberCount: 2 }),
+      community({
+        slug: 'eth',
+        name: '$ETH',
+        type: 'SYSTEM_ASSET',
+        viewerMembership: null,
+        memberCount: 2,
+      }),
       community({ slug: 'macro', type: 'USER_PUBLIC', viewerMembership: null, memberCount: 1 }),
     ]
     expect(toSuggestions(list).map((s) => s.handle)).toEqual(['$ETH', '#macro'])
@@ -161,21 +166,12 @@ describe('what each community is about (specs/interests-refresh IR-01, IR-02)', 
 })
 
 describe('favorites (specs/favorites FV-01)', () => {
-  it('finds whom the viewer follows by their channel, with its favorite', () => {
-    const channels = followedChannels([
-      {
-        ...COMMUNITIES[0]!,
-        slug: 'maria',
-        type: 'PERSONAL_CHANNEL',
-        createdByProfileId: '00000000-0000-4000-8000-000000000001',
-        viewerMembership: 'MEMBER',
-        viewerIsFavorite: true,
-      },
-    ])
-    expect(channels.get('00000000-0000-4000-8000-000000000001')).toEqual({
-      slug: 'maria',
-      favorite: true,
-    })
+  it('takes a person’s favorite from the backend, and their channel from their username (P-051)', () => {
+    const person = (isFavorite?: boolean | null) =>
+      toPerson({ id: 'x', username: 'maria', avatarUrl: null, isFavorite })
+    expect(person(true)).toMatchObject({ favorite: true, channelSlug: 'maria' })
+    expect(person(null).favorite).toBe(false)
+    expect(person().favorite).toBe(false)
   })
 
   it('puts favorites first and keeps the rest in their order', () => {

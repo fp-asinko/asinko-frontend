@@ -171,7 +171,8 @@
       "related": "Relacionadas",
       "thought": "Thought",
       "thoughtBy": "Thought de {author}",
-      "accuracyWords": "{value} de acertos"
+      "accuracyWords": "{value} de acertos",
+      "accuracyNotEnough": "Acertos: insuficiente para calcular"
     },
     "poll": {
       "badge": "Enquete",
@@ -309,6 +310,7 @@
         "yes": "Sim",
         "no": "Não",
         "error": "Não foi possível salvar sua resposta. Tente de novo.",
+        "closed": "Esta tese já fechou: não aceita mais respostas.",
         "invite": {
           "title": "Acha que está errado?",
           "bet": "{author} aposta que {symbol} {direction, select, above {passa de} below {cai abaixo de} other {chega a}} {price} até {date}.",
@@ -343,7 +345,7 @@
         "careers": "Carreiras",
         "press": "Imprensa"
       },
-      "copyright": "Asinko, Inc. © {year}. Todos os direitos reservados.",
+      "copyright": "Asinko Oy © {year}. Todos os direitos reservados.",
       "version": "Versão {version}"
     },
     "recent": {
@@ -473,7 +475,7 @@
     },
     "profileCard": {
       "accuracy": "Precisão",
-      "noResolved": "Sem teses resolvidas",
+      "notEnoughResolved": "Insuficiente para calcular",
       "streak": "Sequência",
       "correct": "Acertadas",
       "incorrect": "Erradas",
@@ -962,6 +964,12 @@
       "equals": "Em {price} em {date}",
       "none": "Até {date}"
     },
+    "bet": {
+      "above": "${symbol} acima de {price} até {date}",
+      "below": "${symbol} abaixo de {price} até {date}",
+      "equals": "${symbol} em {price} em {date}",
+      "none": "Uma tese com prazo em {date}"
+    },
     "resolved": "Resolvida em {price}",
     "cancelledReason": "Cancelada: {reason}",
     "conviction": {
@@ -1209,6 +1217,7 @@
         "example": "ex.: {symbol} > {target} antes do prazo",
         "hint": "A razão principal, em uma frase"
       },
+      "optional": "(opcional)",
       "target": {
         "label": "Alvo",
         "above": "Acima de",
@@ -1245,15 +1254,15 @@
       },
       "errors": {
         "asset": "Escolha um ativo",
-        "claimRequired": "Escreva a previsão",
         "claimTooLong": "Até {max} caracteres",
         "direction": "Escolha acima ou abaixo",
         "targetPrice": "Digite um preço maior que zero",
         "deadline": "Escolha um dia entre amanhã e daqui a 5 anos",
         "conviction": "Escolha sua convicção",
-        "reasoningRequired": "Explique o raciocínio",
         "disclaimer": "Confirme que isto não é aconselhamento financeiro",
         "rateLimited": "Espere um momento antes de publicar de novo",
+        "dailyLimit": "Você publicou 10 teses nas últimas 24 horas, o máximo. Poderá publicar de novo a partir de {when}.",
+        "dailyLimitLater": "Você publicou 10 teses nas últimas 24 horas, o máximo. Tente de novo mais tarde.",
         "general": "Não foi possível publicar sua tese. Tente de novo.",
         "samePrice": "O alvo não pode ser o preço atual"
       },

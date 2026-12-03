@@ -34,8 +34,22 @@ describe('createCommunity (specs/community-create)', () => {
     })
   })
 
+  it('refuses a field out of its limits with 422 and the field (P-048), and trims the name', () => {
+    expect(create({ slug: 'short-name', name: ' ab ' })).toMatchObject({
+      status: 422,
+      body: { error: { code: 'VALIDATION_ERROR', field: 'name' } },
+    })
+    expect(create({ slug: 'long-text', description: 'a'.repeat(501) })).toMatchObject({
+      body: { error: { field: 'description' } },
+    })
+    expect(create({ slug: 'trimmed', name: '  Trimmed  ', mainUrl: '' })).toMatchObject({
+      status: 201,
+      body: { name: 'Trimmed', mainUrl: null },
+    })
+  })
+
   it('refuses a slug out of the backend format with 422 INVALID_SLUG', () => {
-    for (const slug of ['Upper', 'with space', 'a'.repeat(51), 'acentuación']) {
+    for (const slug of ['Upper', 'with space', 'a'.repeat(31), 'ab', 'a--b', 'acentuación']) {
       expect(create({ slug })).toMatchObject({
         status: 422,
         body: { error: { code: 'INVALID_SLUG' } },

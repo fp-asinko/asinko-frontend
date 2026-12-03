@@ -144,7 +144,8 @@ describe('AuthGate', () => {
     expect(dialog.querySelector('[aria-hidden] [role="img"]')).not.toBeNull()
     expect(within(dialog).getByRole('link', { name: 'Continue with Google' })).toHaveAttribute(
       'href',
-      '/auth/google?next=%2Fen%2Fhub%2Fmacro',
+      // A vote is pending: a new account comes back to this page (specs/signup-landing SL-03).
+      '/auth/google?next=%2Fen%2Fhub%2Fmacro&landing=page',
     )
     expect(within(dialog).getByRole('button', { name: 'Continue with Reddit' })).toHaveAttribute(
       'aria-disabled',

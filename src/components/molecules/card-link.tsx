@@ -49,7 +49,13 @@ export function CardLink({
       {...props}
       onClick={open}
       onPointerEnter={() => router.prefetch(href)}
-      className={cn('cursor-pointer', className)}
+      className={cn(
+        'cursor-pointer',
+        // A title hidden from sight (a thesis without a claim, BB-03): the whole card shows the
+        // focus its link has (WCAG 2.4.7).
+        'has-[[data-card-title-hidden]:focus-visible]:ring-3 has-[[data-card-title-hidden]:focus-visible]:ring-ring/50',
+        className,
+      )}
     >
       {children}
     </article>

@@ -7,13 +7,10 @@ import { brandImagePath, shareImage } from '@/lib/share-image/share-metadata'
 import { communityPath, type CommunityKind } from '@/lib/communities/paths'
 import { notFound } from 'next/navigation'
 import { getOrThrow } from '@/lib/api'
-import type { CommunityPage, ProfileDetails } from '../communities.types'
 import { getCommunityPage } from '../lib/community-api'
 import { getAssetSummary } from '../lib/asset-api'
 import { resolveAssetPage, resolveCommunityPage } from '../lib/community-route'
 import { getProfileDetails } from '../lib/profile-api'
-import { CommunityDetails } from './community-details'
-import { CommunityHeader } from './community-header'
 
 /**
  * Title, description, canonical and hreflang of a community page (CP-03). A community that does
@@ -101,7 +98,8 @@ async function assetMetadata(
 export async function resolveAssetRoute(symbol: string, locale: string) {
   const resolved = await resolveAssetPage(symbol, safeLocale(locale))
   return resolved.kind === 'community'
-    ? { ...resolved, path: communityPath('asset', resolved.page.slug) }
+    ? // Its page by its symbol, as the page says it: never by its community's slug (brk-b).
+      { ...resolved, path: resolved.page.path }
     : resolved
 }
 
@@ -122,14 +120,4 @@ export async function resolveProfileRoute(username: string, locale: string) {
   ])
   if (!profile.ok && (profile.code === 'NOT_FOUND' || profile.code === 'INVALID')) notFound()
   return { ...route, profile: getOrThrow(profile) }
-}
-
-/** The top of a community's page: header and details (specs/community-pages). */
-export function CommunityTop({ page, profile }: { page: CommunityPage; profile?: ProfileDetails }) {
-  return (
-    <>
-      <CommunityHeader page={page} profile={profile} />
-      <CommunityDetails page={page} profile={profile} />
-    </>
-  )
 }

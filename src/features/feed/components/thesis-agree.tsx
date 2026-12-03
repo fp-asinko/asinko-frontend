@@ -6,7 +6,7 @@ import { useId, useOptimistic, useState, useTransition } from 'react'
 import { AgreeBar } from '@/components/molecules/agree-bar'
 import { useAuthGate } from '@/components/organisms/auth-gate'
 import { buttonVariants } from '@/components/ui/button'
-import { Link } from '@/i18n/navigation'
+import { Link, useRouter } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { submitPath } from '@/i18n/submit-path'
 import { thesisPrice } from '@/lib/theses/price'
@@ -89,7 +89,9 @@ export function ThesisAgree({
   const [confirmed, setConfirmed] = useState(agreement)
   const [shown, setShown] = useOptimistic(confirmed)
   const [pending, startTransition] = useTransition()
-  const [error, setError] = useState(false)
+  const router = useRouter()
+  // What went wrong: closed meanwhile, or anything else.
+  const [error, setError] = useState<'closed' | 'general' | null>(null)
 
   const { canVote } = confirmed
   const revealed = !canVote || !signedIn || shown.viewerVote !== null
@@ -100,13 +102,18 @@ export function ThesisAgree({
     // aria-disabled, not disabled, while saving: the focused button keeps the focus (WCAG 2.4.3).
     if (pending || !requireAccount('vote-poll')) return
     const next = shown.viewerVote === value ? null : value
-    setError(false)
+    setError(null)
     startTransition(async () => {
       setShown(counted(shown, next))
       const result = await answerThesis({ thesisId, value: next })
       if (result.ok) setConfirmed(result.data)
       else if (result.error === 'api.errors.UNAUTHENTICATED') openGate('vote-poll')
-      else setError(true)
+      else if (result.error === 'feed.thesis.agree.closed') {
+        // Its deadline passed before the backend closed it (BB-10): the page comes back closed,
+        // with its counts frozen and no buttons.
+        setError('closed')
+        router.refresh()
+      } else setError('general')
     })
   }
 
@@ -223,7 +230,7 @@ export function ThesisAgree({
 
       {error && (
         <p role="alert" className="type-meta text-destructive">
-          {t('error')}
+          {t(error === 'closed' ? 'closed' : 'error')}
         </p>
       )}
     </div>

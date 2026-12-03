@@ -10,6 +10,8 @@ No hay `POST`/`PATCH` en este archivo.
 
 Los campos ya viven en el recurso `Profile` (`accuracyRate`, `currentStreak`, `correctCount`, `incorrectCount`, `cancelledCount` — ver `E01-identidad-y-cuenta.md`).
 
+**`accuracyRate` desde 5 resueltas (2026-11-25, P-045):** viene `null` hasta 5 tesis acertadas + erradas, en el perfil, en el `creator` de una tesis y en las listas (lo decidido en E12 y el MasterPlan del 08/07/2026). Cuentan solo las acertadas y las erradas. Cancelar una tesis cuenta en el acierto de su autor: pesa la mitad que una errada.
+
 ### `GET /api/v1/users/{userId}/theses`
 **Público** (sujeto a `isPublic` del perfil, mismo criterio que el resto de E01).
 

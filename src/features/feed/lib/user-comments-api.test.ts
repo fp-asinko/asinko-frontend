@@ -1,7 +1,18 @@
 import { describe, expect, it, vi } from 'vitest'
 import { MOCK_ROUTES } from '@/mocks/handlers'
 import { PROFILES } from '@/mocks/fixtures/users'
-import { getUserComments, toUserReply } from './user-comments-api'
+import { getUserComments, replyTitle, toUserReply } from './user-comments-api'
+
+// The bet of a thesis without a claim, in English, as the request's locale would say it.
+vi.mock('next-intl/server', async () => {
+  const { createFormatter, createTranslator } = await import('next-intl')
+  const { default: messages } = await import('../../../../messages/en.json')
+  return {
+    getTranslations: async (namespace: 'thesisSummary') =>
+      createTranslator({ locale: 'en', messages, namespace }),
+    getFormatter: async () => createFormatter({ locale: 'en', timeZone: 'UTC' }),
+  }
+})
 
 vi.mock('@/lib/api', async () => {
   const { createApiClient } = await import('@/lib/api/create-client')
@@ -54,7 +65,10 @@ describe('user comments (specs/backend-adoption BK-03)', () => {
     }
     const id = '00000000-0000-4000-8000-000000004001'
     expect(
-      toUserReply({ ...COMMENT, content: { kind: 'POST', id, title: 'Rates are up', community } }),
+      toUserReply(
+        { ...COMMENT, content: { kind: 'POST', id, title: 'Rates are up', community } },
+        'Rates are up',
+      ),
     ).toMatchObject({
       where: {
         title: 'Rates are up',
@@ -63,9 +77,47 @@ describe('user comments (specs/backend-adoption BK-03)', () => {
       },
     })
     expect(
-      toUserReply({ ...COMMENT, content: { kind: 'POLL', id, title: 'Cut?', community: null } })
-        .where,
+      toUserReply(
+        { ...COMMENT, content: { kind: 'POLL', id, title: 'Cut?', community: null } },
+        'Cut?',
+      ).where,
     ).toEqual({ title: 'Cut?', path: null, community: null })
+  })
+
+  it('titles a thesis without a claim with its bet (P-042, BB-04), and keeps any other title', async () => {
+    const id = '00000000-0000-4000-8000-000000004002'
+    expect(
+      await replyTitle({
+        kind: 'THESIS',
+        id,
+        title: null,
+        community: null,
+        thesis: {
+          assetSymbol: 'ETH',
+          targetPrice: 3773,
+          targetDirection: 'ABOVE',
+          deadline: '2027-11-04T12:00:00.000Z',
+        },
+      }),
+    ).toBe('$ETH above $3,773 by Nov 4, 2027')
+    expect(
+      await replyTitle({ kind: 'THESIS', id, title: 'ETH flips', community: null, thesis: null }),
+    ).toBe('ETH flips')
+    // A qualitative thesis: no asset nor target, only its deadline.
+    expect(
+      await replyTitle({
+        kind: 'THESIS',
+        id,
+        title: null,
+        community: null,
+        thesis: {
+          assetSymbol: null,
+          targetPrice: null,
+          targetDirection: null,
+          deadline: '2027-11-04T12:00:00.000Z',
+        },
+      }),
+    ).toBe('A thesis due Nov 4, 2027')
   })
 
   it('checks the id and the cursor before asking, and passes a 404 through', async () => {

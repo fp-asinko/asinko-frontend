@@ -5,6 +5,7 @@ import { ShareButton } from '@/components/molecules/share-button'
 import { ThesisState } from '@/components/organisms/thesis-summary'
 import { ThesisBadge, ThesisClaim, ThesisTicket } from '@/components/organisms/thesis-ticket'
 import { Link } from '@/i18n/navigation'
+import { betOf } from '@/lib/theses/bet'
 import { cn } from '@/lib/utils'
 import type { ThesisItem } from '../feed.types'
 import { CARD_ACTION } from './card-action'
@@ -113,6 +114,7 @@ export function ThesisCard({
       {/* The claim, second (TK-09): its page's h1, or the card's title and link. */}
       <ThesisClaim
         claim={thesis.claim}
+        bet={betOf(thesis)}
         titleId={titleId}
         heading={detail ? 'h1' : 'h2'}
         href={detail ? undefined : thesis.path}

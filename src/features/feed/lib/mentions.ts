@@ -1,5 +1,6 @@
 import { mentionSegments } from '@/components/molecules/mention-assist/mention-segments'
 import type { RawEntity } from '@/lib/api/contract'
+import { assetSymbolSchema } from '@/lib/communities/asset-symbol.schema'
 import { SLUG_PATTERN } from '../schemas/feed-params.schema'
 
 /**
@@ -18,8 +19,11 @@ export type MentionLookup = {
 export type Mention =
   /** #defi: link to the group's page (specs/community-pages CP-14). */
   | { type: 'community'; slug: string }
-  /** $BTC with a community: link to the asset's page. */
-  | { type: 'asset'; slug: string }
+  /**
+   * $BTC with a community: link to the asset's page, by its symbol. Never by its community's slug,
+   * which is not the symbol since 2026-11-25 ($BRK.B is brk-b).
+   */
+  | { type: 'asset'; symbol: string }
   /** $XYZ without a community: highlighted, no link. */
   | { type: 'ticker' }
   /** @maria: link to the profile (specs/community-pages CP-21). */
@@ -30,8 +34,12 @@ export type Mention =
 function hrefFor(entity: RawEntity, lookup: MentionLookup): string | null {
   switch (entity.type) {
     case 'TICKER': {
-      const slug = lookup.communityOfAsset(entity.resolvedId)
-      return slug ? `${MENTION_SCHEME}asset/${slug}` : `${MENTION_SCHEME}ticker`
+      // The text was checked against the body at its offsets (markMentions): $BRK.B.
+      const symbol = entity.raw.replace(/^\$/, '')
+      return lookup.communityOfAsset(entity.resolvedId) &&
+        assetSymbolSchema.safeParse(symbol).success
+        ? `${MENTION_SCHEME}asset/${encodeURIComponent(symbol)}`
+        : `${MENTION_SCHEME}ticker`
     }
     case 'COMMUNITY': {
       const slug = lookup.communitySlug(entity.resolvedId)
@@ -106,11 +114,23 @@ export function markMentions(
 }
 
 /** Reads back a link made by markMentions; null for any other link. */
+/** A percent-encoded part, or null when it is not one. */
+function decoded(value: string) {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return null
+  }
+}
+
 export function parseMention(href: string | undefined): Mention | null {
   if (!href?.startsWith(MENTION_SCHEME)) return null
   const [type, slug] = href.slice(MENTION_SCHEME.length).split('/')
   if (type === 'community' && slug && SLUG_PATTERN.test(slug)) return { type: 'community', slug }
-  if (type === 'asset' && slug && SLUG_PATTERN.test(slug)) return { type: 'asset', slug }
+  if (type === 'asset' && slug) {
+    const symbol = decoded(slug)
+    return symbol && assetSymbolSchema.safeParse(symbol).success ? { type: 'asset', symbol } : null
+  }
   if (type === 'ticker') return { type: 'ticker' }
   if (type === 'user' && slug && SLUG_PATTERN.test(slug)) return { type: 'user', username: slug }
   if (type === 'person' || type === 'user') return { type: 'person' }

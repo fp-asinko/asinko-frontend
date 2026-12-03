@@ -100,8 +100,12 @@ test.describe('Home motion', () => {
     await card(page, 'Whales accumulated 48,000 $BTC')
       .getByRole('button', { name: /6 comments/ })
       .click()
+    // The comments in, before scrolling: with a busy server they arrived after the scroll and moved
+    // the whole page below them, the tall thesis cards included (0.13, 2026-11-29). A race of the
+    // test, not of the layout: in order, 0.05.
+    await expect(page.getByRole('link', { name: 'See all comments' })).toBeVisible()
     await page.getByRole('button', { name: 'Load more' }).scrollIntoViewIfNeeded()
-    await expect(articles(page)).toHaveCount(38)
+    await expect(articles(page)).toHaveCount(43)
 
     expect(await cls()).toBeLessThan(0.1)
   })
@@ -133,7 +137,7 @@ test.describe('Home motion with reduced motion (G-01)', () => {
     expect(await longestMotion(panel.locator('..'))).toBeLessThanOrEqual(1)
 
     await page.getByRole('button', { name: 'Load more' }).scrollIntoViewIfNeeded()
-    await expect(articles(page)).toHaveCount(38)
+    await expect(articles(page)).toHaveCount(43)
     expect(await longestMotion(page.locator('.stagger > li').first())).toBeLessThanOrEqual(1)
     expect(
       await longestMotion(

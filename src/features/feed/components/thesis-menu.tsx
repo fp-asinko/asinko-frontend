@@ -16,7 +16,17 @@ const ThesisMenuPopup = dynamic(() => loadPopup().then((mod) => mod.ThesisMenuPo
  * "⋯" on a thesis its author can still cancel (specs/thesis-detail TD-12): the card draws it only
  * when the backend says `canCancel`.
  */
-export function ThesisMenu({ id, claim }: { id: string; claim: string }) {
+export function ThesisMenu({
+  id,
+  title,
+}: {
+  id: string
+  /**
+   * Its name in the button's label: the claim, or the bet without one (BB-03). Already written by
+   * the server: the bet's words would bring their formatter to every feed (JS budget, seo.md).
+   */
+  title: string
+}) {
   const t = useTranslations('feed.thesis.cancel')
   const trigger = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
@@ -29,7 +39,7 @@ export function ThesisMenu({ id, claim }: { id: string; claim: string }) {
       <button
         ref={trigger}
         type="button"
-        aria-label={t('menu', { claim })}
+        aria-label={t('menu', { claim: title })}
         aria-haspopup="menu"
         aria-expanded={open}
         onPointerEnter={loadPopup}

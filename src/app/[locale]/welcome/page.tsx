@@ -20,16 +20,21 @@ export default async function WelcomeRoute({
   searchParams,
 }: PageProps<'/[locale]/welcome'>) {
   const locale = safeLocale((await params).locale)
-  const next = safeNext((await searchParams).next, `/${locale}`)
+  const query = await searchParams
+  const next = safeNext(query.next, `/${locale}`)
+  // Without one asked for, the welcome step ends on the new profile (specs/signup-landing SL-01).
+  const hasNext = safeNext(query.next, '') !== ''
 
   const state = await getAccountState()
   if (state === 'ready') redirect(splitLocale(next))
-  if (state === 'guest') redirect({ href: { pathname: '/login', query: { next } }, locale })
+  if (state === 'guest')
+    redirect({ href: { pathname: '/login', query: hasNext ? { next } : {} }, locale })
 
   const session = await readSession()
   return (
     <WelcomeView
       next={next}
+      hasNext={hasNext}
       suggestion={session?.suggestion ?? null}
       suggestedName={session?.nameSuggestion ?? null}
     />

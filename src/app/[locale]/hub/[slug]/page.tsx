@@ -1,7 +1,13 @@
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import { PageColumns, PageHero } from '@/components/organisms/app-shell'
-import { CommunityHeader, communityMetadata, resolveCommunityRoute } from '@/features/communities'
+// By their paths, not the feature's index: the index also exports the profile's top, whose client
+// parts (editing it, following counts) a group does not need (JS budget, seo.md).
+import { CommunityHeader } from '@/features/communities/components/community-header'
+import {
+  communityMetadata,
+  resolveCommunityRoute,
+} from '@/features/communities/components/community-route-page'
 // By their paths: the profiles' and assets' pages, which use the feature's index, do not need them.
 import { EditWidgetsButton } from '@/features/communities/components/widgets/editor/edit-widgets-button'
 import { GroupAboutFold } from '@/features/communities/components/widgets/group-aside'

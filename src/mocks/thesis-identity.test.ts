@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { thesisSchema } from '@/lib/api/contract'
 import { THESES } from './fixtures/theses'
 import {
-  extendWithIdentity,
+  MIN_RESOLVED_FOR_ACCURACY,
   resolvedCountOf,
   sequenceOf,
   todayPriceOf,
@@ -12,7 +12,7 @@ import {
 
 const OPEN = THESES.find((each) => each.state === 'OPEN' && each.targetPrice !== null)!
 
-describe('thesis identity mock (specs/thesis-identity, P-044, P-045)', () => {
+describe('thesis identity mock (specs/thesis-identity, P-044, P-045, backend 2026-11-25)', () => {
   it('adds today’s price and the author’s count, in the contract’s shape', () => {
     const thesis = withIdentity(OPEN)
     expect(thesisSchema.parse(thesis)).toBeTruthy()
@@ -48,36 +48,33 @@ describe('thesis identity mock (specs/thesis-identity, P-044, P-045)', () => {
     expect(todayPriceOf({ ...OPEN, referencePrice: null })).toBeNull()
   })
 
-  it('counts a fixture’s resolved theses, and some unknown authors under three', () => {
+  it('counts a fixture’s resolved theses, and some unknown authors under five', () => {
     expect(resolvedCountOf(OPEN.creator!)).toBeGreaterThanOrEqual(0)
     const counts = Array.from({ length: 12 }, (_, n) =>
       resolvedCountOf({ ...OPEN.creator!, username: `nobody${n}`, id: `id-${n}` }),
     )
-    expect(counts.some((each) => each < 3)).toBe(true)
-    expect(counts.some((each) => each >= 3)).toBe(true)
+    expect(counts.some((each) => each < MIN_RESOLVED_FOR_ACCURACY)).toBe(true)
+    expect(counts.some((each) => each >= MIN_RESOLVED_FOR_ACCURACY)).toBe(true)
   })
 
-  it('extends a feed’s, a list’s and a page’s theses, and leaves the rest', () => {
-    const feed = extendWithIdentity({
-      status: 200,
-      body: {
-        items: [
-          { kind: 'THESIS', content: OPEN },
-          { kind: 'POST', content: { id: 'x' } },
-        ],
-      },
-    })
-    const [thesis, post] = (feed.body as { items: { content: unknown }[] }).items
-    expect(thesis!.content).toHaveProperty('creator.resolvedCount')
-    expect(post!.content).toEqual({ id: 'x' })
-
-    const list = extendWithIdentity({ status: 200, body: { items: [OPEN], nextCursor: null } })
-    expect((list.body as { items: unknown[] }).items[0]).toHaveProperty('creator.resolvedCount')
-
-    expect(extendWithIdentity({ status: 200, body: OPEN }).body).toHaveProperty(
-      'creator.resolvedCount',
+  it('sends the accuracy null under five resolved theses, as the backend (E12)', () => {
+    const few = {
+      ...OPEN,
+      creator: { ...OPEN.creator!, username: 'nobody', id: 'id-0', accuracyRate: 0.9 },
+    }
+    // Unknown authors: some under five, some over (the test above), each with what it deserves.
+    const unknown = Array.from({ length: 12 }, (_, n) =>
+      withIdentity({ ...few, creator: { ...few.creator, username: `nobody${n}`, id: `id-${n}` } }),
     )
-    const missing = { status: 404, body: { error: { code: 'NOT_FOUND' } } }
-    expect(extendWithIdentity(missing)).toBe(missing)
+    const rates = unknown.map((each) => ({
+      few: each.creator!.resolvedCount < MIN_RESOLVED_FOR_ACCURACY,
+      rate: each.creator!.accuracyRate,
+    }))
+    expect(rates.filter((each) => each.few).every((each) => each.rate === null)).toBe(true)
+    expect(rates.filter((each) => !each.few).every((each) => each.rate === 0.9)).toBe(true)
+  })
+
+  it('has no number in a system thesis (P-047)', () => {
+    expect(withIdentity({ ...OPEN, creatorType: 'SYSTEM' }).authorSequence).toBeNull()
   })
 })

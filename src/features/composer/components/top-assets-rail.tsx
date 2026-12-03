@@ -45,7 +45,12 @@ export function TopAssetsRail({
               key={option.id}
               type="button"
               aria-pressed={active}
-              aria-label={t('item', { handle: option.handle, name: option.name })}
+              // An asset's community is named as its handle ("$BTC", backend 2026-11-25): once.
+              aria-label={
+                option.name === option.handle
+                  ? option.handle
+                  : t('item', { handle: option.handle, name: option.name })
+              }
               onClick={() => onChoose(option)}
               className={cn(
                 'inline-flex h-10 min-w-0 tap items-center justify-center gap-2 rounded-full px-2 type-action font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50',

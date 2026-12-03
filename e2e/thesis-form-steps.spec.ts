@@ -53,7 +53,8 @@ test.describe('The thesis form in steps', () => {
     await page.goto('/en/submit?type=thesis')
     // The demo user's interests: their asset communities, the favorite first.
     const row = main(page).getByRole('region', { name: 'Based on your previous interests' })
-    const btc = row.getByRole('button', { name: '$BTC, Bitcoin' })
+    // An asset's community is named $BTC (backend 2026-11-25): its name is said once.
+    const btc = row.getByRole('button', { name: '$BTC', exact: true })
     // Still: no counts, nothing that moves. Three, whole.
     await expect(row).not.toContainText(/thes[ie]s/)
     await expect(row.getByRole('button')).toHaveCount(3)

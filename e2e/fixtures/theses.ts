@@ -19,7 +19,8 @@ export async function signUp(page: Page, baseURL: string): Promise<string> {
   await expect(page.getByLabel('Username')).toHaveValue(username)
   await page.getByRole('checkbox', { name: /I’m 18 or older/ }).click()
   await main(page).getByRole('button', { name: 'Continue', exact: true }).click()
-  await expect(page).toHaveURL(/\/en$/)
+  // /login without next: the new profile (specs/signup-landing SL-01).
+  await expect(page).toHaveURL(new RegExp(`/en/user/${username}$`))
   return username
 }
 

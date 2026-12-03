@@ -35,7 +35,7 @@ Que cualquiera pueda crear su cuenta o entrar a Asinko, con email o con Google, 
 
 - [x] **AU-01** Los botones "Log in" y "Create account" del modal de cuenta (`guest-experience`), de la barra superior y de la tarjeta "Join Asinko" **dejan de ser "Próximamente"** y abren el formulario correspondiente **dentro del modal**, sin cambiar de página. Se puede pasar de uno al otro ("¿No tenés cuenta? Creá una").
 - [x] **AU-02** **Log in** pide email y contraseña. Con datos correctos, el modal se cierra y la misma página se ve con sesión: la campana, el perfil, la columna con sus intereses y la caja de publicar con su inicial.
-- [x] **AU-03** **`/login`** (con su prefijo de idioma) muestra el mismo formulario como página, para los links directos y para cuando no hay JavaScript. Con `?next=` vuelve a esa ruta al entrar; sin él, al Home. `next` solo acepta rutas internas que empiezan con `/` y no con `//` (`security.md § 5`).
+- [x] **AU-03** **`/login`** (con su prefijo de idioma) muestra el mismo formulario como página, para los links directos y para cuando no hay JavaScript. Con `?next=` vuelve a esa ruta al entrar; sin él, al Home. `next` solo acepta rutas internas que empiezan con `/` y no con `//` (`security.md § 5`). Sin `?next=`, una cuenta nueva termina en su perfil (`specs/signup-landing` SL-01, 2026-11-30).
 - [x] **AU-04** **Errores de log in**, en el formulario, sin el mensaje de Supabase:
   - email o contraseña incorrectos: un mensaje que no dice cuál de los dos falló;
   - demasiados intentos (`429`): que espere y pruebe de nuevo;
@@ -45,13 +45,13 @@ Que cualquiera pueda crear su cuenta o entrar a Asinko, con email o con Google, 
 
 - [x] **AU-05** **Create account** pide solo **email y contraseña** (PO, 2026-10-29).
 - [x] **AU-06** Antes de enviar, cada formulario valida lo que se puede saber sin la red: email con formato válido, contraseña de 8 caracteres o más, username de 3 a 30 letras, números o `_`. Cada error va al lado de su campo.
-- [x] **AU-07** Con datos válidos se crea la cuenta, se entra con sesión y el mismo modal pasa al paso 2, la bienvenida (AU-11; PO, 2026-10-29). Al completarla, se vuelve a la página donde estaba.
+- [x] **AU-07** Con datos válidos se crea la cuenta, se entra con sesión y el mismo modal pasa al paso 2, la bienvenida (AU-11; PO, 2026-10-29). Al completarla, se vuelve a la página donde estaba. Si se abrió sin una acción pendiente (los botones de la barra), termina en el perfil nuevo (`specs/signup-landing` SL-01, 2026-11-30).
 - [x] **AU-08** **Errores**, cada uno en su campo: email ya registrado (al crear la cuenta); username tomado (`409 USERNAME_TAKEN`) o inválido (`422 INVALID_USERNAME`) (en la bienvenida).
 - [x] **AU-09** Nadie queda trabado: una cuenta creada sin perfil (el registro, Google, o una pestaña cerrada a mitad de camino) vuelve a la bienvenida (AU-11).
 
 ### Google
 
-- [x] **AU-10** **"Continuar con Google"** está en el modal y en `/login`, para entrar y para crear la cuenta. Al volver de Google, quien ya tiene perfil entra con sesión y vuelve a la página donde estaba.
+- [x] **AU-10** **"Continuar con Google"** está en el modal y en `/login`, para entrar y para crear la cuenta. Al volver de Google, quien ya tiene perfil entra con sesión y vuelve a la página donde estaba. Una cuenta nueva termina donde diga cómo empezó: el perfil o la página (`specs/signup-landing` SL-05, 2026-11-30).
 - [x] **AU-11** **Bienvenida (paso 2, en el modal):** con sesión pero sin perfil (después de crear la cuenta, Google por primera vez, o AU-09), el modal de cuenta pide, sobre la página donde estaba (al volver de Google se abre solo; `/welcome` queda para links directos y sin JavaScript):
   - el **username**, ya **sugerido** a partir del email (`ana.perez@…` → `ana_perez`), con los errores de AU-06 y AU-08;
   - una **foto, opcional** (AU-21);

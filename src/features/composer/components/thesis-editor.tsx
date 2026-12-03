@@ -8,7 +8,6 @@ import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { ChoiceGroup } from '@/components/molecules/choice-group'
 import { StepTitle } from '@/components/molecules/step-title'
-import { ComingSoon } from '@/components/molecules/coming-soon'
 import { Delta } from '@/components/molecules/delta'
 import { LevelBars } from '@/components/molecules/level-bars'
 import { EmojiButton } from '@/components/molecules/emoji-picker'
@@ -88,13 +87,11 @@ const ERROR_KEYS = [
   'errors.invalidCommunity',
   'errors.ownProfileOnly',
   'thesis.errors.asset',
-  'thesis.errors.claimRequired',
   'thesis.errors.claimTooLong',
   'thesis.errors.direction',
   'thesis.errors.targetPrice',
   'thesis.errors.deadline',
   'thesis.errors.conviction',
-  'thesis.errors.reasoningRequired',
 ] as const
 
 /** A price as typed, or null: a comma works as the decimal point. */
@@ -115,7 +112,6 @@ const STEPS = 6
 export function ThesisEditor({
   community,
   storageKey,
-  draftsReady = true,
   suggested,
   author,
   draftRef,
@@ -129,11 +125,6 @@ export function ThesisEditor({
   community: CommunityOption | null
   /** Where the draft is kept (thesisDraftKey); null keeps nothing. */
   storageKey: string | null
-  /**
-   * Whether "Save draft" saves (specs/thesis-drafts): until the backend has thesis drafts (P-038),
-   * it says "Coming soon" outside the full mocks. What is written is still kept in the browser.
-   */
-  draftsReady?: boolean
   /** The assets beside the search: the viewer's interests, then the popular (FS-04). */
   suggested?: SuggestedAssets
   /** Who publishes: the confirmation's header (TC-11). */
@@ -401,17 +392,21 @@ export function ThesisEditor({
     target: Boolean(direction) && Number(price) > 0,
   }
 
-  // Publish waits until nothing is missing (TC-09), and while sending.
-  const complete = Boolean(
-    chosen &&
-    asset &&
-    claim.trim() &&
-    direction &&
-    price.trim() &&
-    deadline &&
-    conviction &&
-    reasoning.trim(),
-  )
+  // Publish waits until the bet is complete (TC-09), and while sending: the claim and the
+  // reasoning are optional (P-042, BB-03b).
+  const complete = Boolean(chosen && asset && direction && price.trim() && deadline && conviction)
+
+  /** When the daily cap frees a place: the hour today, or the day and hour (BB-09). */
+  function retryWhen(at: string) {
+    const date = new Date(at)
+    // Today in the viewer's zone, as the formatter says it (specs/local-time).
+    const day = (value: Date) => format.dateTime(value, { dateStyle: 'short' })
+    const today = day(date) === day(new Date())
+    return format.dateTime(
+      date,
+      today ? { timeStyle: 'short' } : { dateStyle: 'medium', timeStyle: 'short' },
+    )
+  }
 
   async function publish() {
     if (!confirming) return
@@ -434,6 +429,17 @@ export function ThesisEditor({
     if (result?.error === 'api.errors.UNAUTHENTICATED') {
       setConfirming(null)
       openGate('post')
+      return
+    }
+    if (result?.error === 'composer.thesis.errors.dailyLimit') {
+      // The cap of 10 a day (BB-09): said in the confirmation, with when it frees a place.
+      const retryAt =
+        'retryAt' in result && typeof result.retryAt === 'string' ? result.retryAt : undefined
+      setConfirmError(
+        retryAt
+          ? t('thesis.errors.dailyLimit', { when: retryWhen(retryAt) })
+          : t('thesis.errors.dailyLimitLater'),
+      )
       return
     }
     if (result?.fieldErrors?.disclaimerAccepted) {
@@ -903,7 +909,10 @@ export function ThesisEditor({
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
                 <FieldLabel htmlFor={`${ids}-claim`}>
                   <StepTitle n={5} total={STEPS} done={done.claim}>
-                    {t('thesis.claim.label')}
+                    {t('thesis.claim.label')}{' '}
+                    <span className="font-normal text-muted-foreground">
+                      {t('thesis.optional')}
+                    </span>
                   </StepTitle>
                 </FieldLabel>
                 <span id={`${ids}-claim-hint`} className="type-meta text-muted-foreground italic">
@@ -953,7 +962,8 @@ export function ThesisEditor({
           <Field data-invalid={invalid('reasoning') || undefined} className="gap-2">
             <FieldLabel htmlFor={`${ids}-reasoning`}>
               <StepTitle n={6} total={STEPS} done={Boolean(reasoning.trim())}>
-                {t('thesis.reasoning.label')}
+                {t('thesis.reasoning.label')}{' '}
+                <span className="font-normal text-muted-foreground">{t('thesis.optional')}</span>
               </StepTitle>
             </FieldLabel>
             {/* The box of a post's body, with its format toolbar and emojis (TC-08). */}
@@ -1056,31 +1066,21 @@ export function ThesisEditor({
               >
                 {t('cancel')}
               </button>
-              {draftsReady ? (
-                <button
-                  type="button"
-                  aria-disabled={unsaveable || undefined}
-                  onClick={() => {
-                    if (!unsaveable) saveDraft()
-                  }}
-                  className={cn(PILL, 'bg-muted text-foreground hover:bg-muted-hover')}
-                >
-                  {saved.saving
-                    ? t('drafts.saving')
-                    : savedNow
-                      ? t('drafts.savedShort')
-                      : t('drafts.save')}
-                </button>
-              ) : (
-                // Over the bottom bar in phones: the bubble goes above, clear of the right edge.
-                <ComingSoon
-                  label={t('drafts.save')}
-                  placement="above-end"
-                  className={cn(PILL, 'bg-muted text-foreground')}
-                >
-                  {t('drafts.save')}
-                </ComingSoon>
-              )}
+              {/* The backend keeps thesis drafts (P-038, backend 2026-11-25). */}
+              <button
+                type="button"
+                aria-disabled={unsaveable || undefined}
+                onClick={() => {
+                  if (!unsaveable) saveDraft()
+                }}
+                className={cn(PILL, 'bg-muted text-foreground hover:bg-muted-hover')}
+              >
+                {saved.saving
+                  ? t('drafts.saving')
+                  : savedNow
+                    ? t('drafts.savedShort')
+                    : t('drafts.save')}
+              </button>
               <button
                 type="submit"
                 aria-disabled={!complete || pending || undefined}

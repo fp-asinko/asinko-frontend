@@ -2,8 +2,10 @@
 
 import dynamic from 'next/dynamic'
 import { arriving } from '@/components/molecules/arriving'
+import { useLocale } from 'next-intl'
 import { useState } from 'react'
 import { useRouter } from '@/i18n/navigation'
+import { communityPath } from '@/lib/communities/paths'
 import { FormSkeleton } from './form-skeleton'
 import { rememberedEmail, rememberEmail } from '../lib/recover-email'
 
@@ -47,9 +49,12 @@ function goTo(next: string) {
 export function LoginPageForm({
   mode,
   next,
+  hasNext = true,
 }: {
   mode: 'login' | 'signup' | 'recover'
   next: string
+  /** `next` came in the URL (specs/signup-landing): the welcome step gets it only then. */
+  hasNext?: boolean
 }) {
   const router = useRouter()
   // Once off the mode the page loaded with, each form replaces another one (focus on its first
@@ -58,7 +63,7 @@ export function LoginPageForm({
   const [switched, setSwitched] = useState(false)
   if (!switched && mode !== loaded) setSwitched(true)
   function done({ needsProfile }: { needsProfile: boolean }) {
-    if (needsProfile) router.replace({ pathname: '/welcome', query: { next } })
+    if (needsProfile) router.replace({ pathname: '/welcome', query: hasNext ? { next } : {} })
     else goTo(next)
   }
   if (mode === 'recover') {
@@ -82,17 +87,27 @@ export function ResetPasswordPageForm({ next, hasLink }: { next: string; hasLink
   return <ResetPasswordForm next={next} hasLink={hasLink} />
 }
 
-/** Choosing the username (specs/auth AU-11): back to `next` when done. */
+/**
+ * Choosing the username (specs/auth AU-11): back to `next` when done, or to the new profile when
+ * none was asked for (specs/signup-landing SL-01).
+ */
 export function WelcomePageForm({
   next,
+  hasNext = true,
   suggestion,
   suggestedName = null,
 }: {
   next: string
+  hasNext?: boolean
   suggestion: string | null
   suggestedName?: string | null
 }) {
+  const locale = useLocale()
   return (
-    <ProfileForm suggestion={suggestion} suggestedName={suggestedName} onDone={() => goTo(next)} />
+    <ProfileForm
+      suggestion={suggestion}
+      suggestedName={suggestedName}
+      onDone={(username) => goTo(hasNext ? next : `/${locale}${communityPath('user', username)}`)}
+    />
   )
 }

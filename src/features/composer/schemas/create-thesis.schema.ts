@@ -29,11 +29,12 @@ const thesisFields = {
   assetSymbol: z
     .string()
     .refine((value) => assetSymbolSchema.safeParse(value).success, error('asset')),
-  claim: z.string().trim().min(1, error('claimRequired')).max(CLAIM_MAX, error('claimTooLong')),
+  // Both optional (P-042, specs/backend-answer-1125 BB-03b): empty is sent as none.
+  claim: z.string().trim().max(CLAIM_MAX, error('claimTooLong')),
   direction: z.enum(THESIS_DIRECTIONS, error('direction')),
   targetPrice: priceSchema,
   conviction: z.enum(CONVICTIONS, error('conviction')),
-  reasoning: z.string().trim().min(1, error('reasoningRequired')),
+  reasoning: z.string().trim(),
 }
 
 /** The editor's form: the deadline is the chosen day (YYYY-MM-DD), its range is the field's. */

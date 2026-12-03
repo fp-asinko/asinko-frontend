@@ -27,7 +27,9 @@
 ```
 
 ### `GET /api/v1/communities` — Listado
-**Público.** Paginado por cursor. Query params: `type` (filtra por `CommunityType`), `search` (matchea `name`/`slug`).
+**Público.** Paginado por cursor. Query params: `type` (filtra por `CommunityType`; varios separados por coma desde el 2026-11-25, uno desconocido se ignora — P-051), `search` (matchea `name`/`slug`), `mine=true` (las del viewer, favoritos primero y después por actividad) y `sort=members` (de más miembros a menos, desempate por `id`; se ignora con `mine=true` — P-052).
+
+**Slugs de las comunidades de activo (2026-11-25):** en minúscula, sin `/` y con `-` en lugar de `.` (`btc`, `brk-b`). Los viejos (`BTC`) siguen resolviendo y no vencen. El front toma el slug de `linkedCommunity.slug` y enlaza un activo por su **símbolo**, nunca por su slug.
 
 ### `GET /api/v1/communities/{slug}`
 **Público.** Resuelve también `slug` viejos dentro de la ventana de reserva de 1 año (`SlugHistory`); la respuesta trae el `slug` **actual**.
@@ -43,7 +45,10 @@ Solo produce `type: USER_PUBLIC`.
 **Request body:** `userId` (uuid, quien crea — debe coincidir con la sesión), `slug`, `name`, `description?`, `avatarUrl?`, `bannerUrl?`, `mainUrl?`, `rules?`
 
 `avatarUrl?` · `bannerUrl?`: **solo** una imagen subida con `POST /uploads/community-image` por la misma persona. El backend la re-codifica sin metadatos y la achica, como la foto del perfil: la URL guardada es la de la respuesta (`4a07959`, 2026-10-22).
-**Errores:** `403 USER_MISMATCH` · `409 SLUG_TAKEN` (incluye un `slug` reservado por otra comunidad dentro de su ventana de 1 año) · `422` si `slug` no matchea el formato permitido (minúsculas, guiones, sin espacios)
+
+**Errores:** `403 USER_MISMATCH` · `409 SLUG_TAKEN` (incluye un `slug` reservado por otra comunidad dentro de su ventana de 1 año) · `422 INVALID_SLUG` con `error.field: "slug"` · `422 VALIDATION_ERROR` con `error.field` (`name`, `description`, `rules` o `mainUrl`).
+
+**Límites (P-048, 2026-11-25), también en `PATCH`:** `slug` de 3 a 30, minúsculas y dígitos con guiones simples entre ellos; `name` de 3 a 50, recortado; `description` ≤500; `rules` ≤2000; `mainUrl` `http(s)` ≤300 (`""` o `null` lo borran). Los grupos que ya existen conservan su slug.
 
 ### `PATCH /api/v1/communities/{slug}`
 **Auth:** requerida.

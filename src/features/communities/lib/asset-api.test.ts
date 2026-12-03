@@ -45,7 +45,7 @@ describe('getAssetSummary (specs/backend-answer-1013 BA-09)', () => {
 
   it('says which community an asset has, when it has one', async () => {
     const result = await getAssetSummary('BTC')
-    expect(result).toMatchObject({ ok: true, data: { handle: '$BTC', communitySlug: 'BTC' } })
+    expect(result).toMatchObject({ ok: true, data: { handle: '$BTC', communitySlug: 'btc' } })
   })
 
   it('is not found outside the catalog, and checks the symbol before the network', async () => {

@@ -7,7 +7,7 @@ import { renderWithIntl } from '@/test/render-with-intl'
 import type { ProfileDetails } from '../communities.types'
 import { communityPage } from '../communities.fixture'
 import { CommunityDetails } from './community-details'
-import { CommunityHeader } from './community-header'
+import { ProfileHeader } from './community-top'
 import { profileDetails } from '../profile.fixture'
 
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
@@ -41,7 +41,7 @@ function renderHeader(details: ProfileDetails, membership: 'MEMBER' | null = nul
   renderWithIntl(
     <AuthGateProvider signedIn>
       <JoinedProvider>
-        <CommunityHeader page={{ ...channel, viewerMembership: membership }} profile={details} />
+        <ProfileHeader page={{ ...channel, viewerMembership: membership }} profile={details} />
       </JoinedProvider>
     </AuthGateProvider>,
   )

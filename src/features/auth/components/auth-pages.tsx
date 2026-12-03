@@ -33,21 +33,26 @@ function AuthCard({
 export async function LoginView({
   mode,
   next,
+  hasNext = true,
   googleFailed,
 }: {
   mode: 'login' | 'signup' | 'recover'
   next: string
+  /** `next` came in the URL; without it a new account lands on its profile (specs/signup-landing). */
+  hasNext?: boolean
   googleFailed: boolean
 }) {
   const t = await getTranslations('authGate')
   const other = mode === 'login' ? 'signup' : 'login'
+  // Switching forms keeps `next` only if it was asked for: the default one is not a pending page.
+  const keep = hasNext ? { next } : {}
 
   if (mode === 'recover') {
     return (
       <AuthCard title={t('title.recover')} intro={t('recoverValue')}>
-        <LoginPageForm mode="recover" next={next} />
+        <LoginPageForm mode="recover" next={next} hasNext={hasNext} />
         <Link
-          href={{ pathname: '/login', query: { next } }}
+          href={{ pathname: '/login', query: keep }}
           className="mx-auto inline-flex min-h-6 items-center type-ui font-semibold text-foreground underline underline-offset-2"
         >
           {t('backToLogin')}
@@ -63,12 +68,12 @@ export async function LoginView({
           {(await getTranslations('auth.errors'))('google')}
         </p>
       )}
-      <LoginPageForm mode={mode} next={next} />
+      <LoginPageForm mode={mode} next={next} hasNext={hasNext} />
       <p className="text-center type-ui text-muted-foreground">
         {t.rich(mode === 'login' ? 'switch.toSignup' : 'switch.toLogin', {
           link: (chunks) => (
             <Link
-              href={{ pathname: '/login', query: { mode: other, next } }}
+              href={{ pathname: '/login', query: { mode: other, ...keep } }}
               className="font-semibold text-foreground underline underline-offset-2"
             >
               {chunks}
@@ -81,7 +86,7 @@ export async function LoginView({
         {t('or')}
         <span aria-hidden className="h-px flex-1 bg-border" />
       </div>
-      <SocialLogins next={next} />
+      <SocialLogins next={next} landing={hasNext ? 'page' : 'profile'} />
     </AuthCard>
   )
 }
@@ -89,10 +94,13 @@ export async function LoginView({
 /** The welcome screen (specs/auth AU-11, AU-21), with the way out: logging out. */
 export async function WelcomeView({
   next,
+  hasNext = true,
   suggestion,
   suggestedName = null,
 }: {
   next: string
+  /** `next` came in the URL; without it the step ends on the new profile (specs/signup-landing). */
+  hasNext?: boolean
   suggestion: string | null
   /** Google's name, for the display name (design.md § 16). */
   suggestedName?: string | null
@@ -100,7 +108,12 @@ export async function WelcomeView({
   const t = await getTranslations('auth.welcome')
   return (
     <AuthCard title={t('title')} intro={t('intro')}>
-      <WelcomePageForm next={next} suggestion={suggestion} suggestedName={suggestedName} />
+      <WelcomePageForm
+        next={next}
+        hasNext={hasNext}
+        suggestion={suggestion}
+        suggestedName={suggestedName}
+      />
       <LogOutButton />
     </AuthCard>
   )
