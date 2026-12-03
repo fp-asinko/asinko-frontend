@@ -14,12 +14,14 @@
   - `use-create-group.ts`: subir primero, recordar lo subido, `imageError`; el error en el paso 4 con el foco; fuera `images.failed` (en, es y pt).
   - Tests: `create-group-form.test.tsx`, que usa el hook real: el orden, el reintento sin volver a subir, frenar si falla con el error en el paso 4 y el foco, y sin sesión.
   - Depende de: T2.
-- [ ] **T4 — e2e y cierre (S).** → CI-02, CI-09, CI-10
+- [x] **T4 — e2e y cierre (S).** → CI-02, CI-09, CI-10
   - `community-create.spec.ts`: crear con foto y banner y verlos en la página; una imagen que falla no crea el grupo.
   - `performance.spec.ts`, `ui-reviewer`, y la prueba contra `dev` con `missing`.
   - Depende de: T3.
   - **2026-11-16:** los e2e nuevos en verde en mobile y desktop (con `toasts.spec.ts`, que ahora usa el aviso de listo), `/en/create-group` sigue en 225,0 KB y el `ui-reviewer` sin bloqueantes: quitar o cambiar la imagen que falló borra su error. Suite completa en verde (2381 unitarios). **Falta CI-09**, la prueba contra `dev`: crea un grupo real que el backend no deja borrar.
   - **2026-11-22, contra `dev` con `missing`:** cambiar la foto de un grupo existente (`#test-group`, "Editar grupo") sube y guarda contra el backend real (`uploadGroupImage`, la ruta de T1). En `develop` el mismo cambio falla con "No se pudo guardar la foto": ahí la ruta sigue mockeada (`implemented: false`) y el backend rechaza la dirección del mock; lo arregla esta rama. Falta crear un grupo nuevo con foto y banner (`uploadNewGroupImage`).
+  - **2026-12-03, contra `dev` con `missing` (CI-09):** `#mvp204-test-group` creado con foto, banner, descripción y reglas. Dos `uploadNewGroupImage` y un `createGroup`, sin `PATCH`. El backend guardó los cuatro campos (las imágenes, con su propia URL) y la página los muestra.
+  - **2026-12-03, con `develop` adentro:** el arreglo de la subida del 2026-11-29 (`16855cb`, una ruta aparte en el mock) se reemplazó por el de esta rama (CI-07). Los errores por campo (P-048) siguen. 2414 unitarios y 825 e2e en verde.
 
 ## Criterios → tests
 

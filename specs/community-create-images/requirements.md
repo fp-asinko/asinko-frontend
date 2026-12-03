@@ -47,7 +47,7 @@ Además, el front sigue tratando esa ruta como una propuesta (P-029, `implemente
 
 ### Calidad
 
-- [ ] **CI-09** Probado contra `dev` con `API_MOCKS=missing`: un grupo creado con foto y banner los muestra en su página. El grupo de prueba se borra o se anota.
+- [x] **CI-09** Probado contra `dev` con `API_MOCKS=missing`: un grupo creado con foto y banner los muestra en su página. El grupo de prueba se borra o se anota. **2026-12-03:** `#mvp204-test-group`, de `@signup_check_1130`; queda en `dev`.
 - [x] **CI-10** El presupuesto de JS de `/en/create-group` no sube más de 0,5 KB.
 
 ## Fuera de alcance
