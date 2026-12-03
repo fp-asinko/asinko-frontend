@@ -108,7 +108,13 @@ function ExpiredLink({
   const t = useTranslations('auth.reset')
   const message = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
-    if (takeFocus) message.current?.focus()
+    if (!takeFocus) return
+    // Twice: the button that had the focus left with the form, and the modal (Base UI) then takes
+    // the focus itself, and again on the next frame. Now, before it starts; after that frame, over it.
+    const focus = () => message.current?.focus()
+    focus()
+    const frame = requestAnimationFrame(focus)
+    return () => cancelAnimationFrame(frame)
   }, [takeFocus])
 
   return (
