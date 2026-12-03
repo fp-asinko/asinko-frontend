@@ -22,7 +22,7 @@ Feature nuevo, `features/notifications/`:
 - El esquema de un aviso es una unión discriminada por `type`. Antes de `keepValidItems` se sacan los tipos desconocidos (NC-08).
 - El id y el cursor se validan antes de la red.
 - **Destino (NC-12):**
-  - `postPath` necesita el título para el slug. Sin título, `/post/{id}` redirige (308) al completo. **Por verificar:** que conserve `#comment-{id}`.
+  - `postPath` necesita el título para el slug. Sin título, `/post/{id}` redirige (308) al completo. Conserva `#comment-{id}` (verificado en `e2e/notifications.spec.ts`).
   - Tesis: `thesisPath(id)`. Con un comentario, hace falta el lado: se pide `GET /comments/{id}` **solo para esas filas** y se agrega `?side=contra` si corresponde. Si falla, va a la tesis sin lado. Con P-056 se saca.
   - Los `byUsername` y símbolos se codifican (`communityPath`).
 
@@ -33,11 +33,12 @@ Feature nuevo, `features/notifications/`:
 - Va en `components/organisms/app-shell/`: recibe el número y la URL, no conoce el feature. Hay dos campanas (superior e inferior) y un solo pedido.
 - Marcar como leído avisa con un evento de `window`, que ajusta el número sin otro pedido.
 - El Route Handler responde `{ count }` con `Cache-Control: private, no-store`, y 0 sin sesión.
-- **Si no entra en el presupuesto**, el número queda solo del servidor (al cargar la página) y se le avisa al PO antes de cerrar Q3.
+- Las filas pueden hidratarse antes que la campana: `seedUnread` no pisa lo que la persona ya abrió o marcó.
+- **Presupuesto:** entró. Las marcas de Instagram y X dejaron de viajar en todas las páginas (−1,1 KB); la campana sumó unos 0,65. El perfil quedó en 240,29 KB y un grupo en 240,14.
 
 ## 4. Marcar como leído
 
-- `NotificationLink` es un `Link` normal: funciona con clic del medio y sin JavaScript. Al activarlo llama a la action sin esperarla. **Por verificar:** que la navegación no cancele la action; si lo hace, `sendBeacon` a un Route Handler, como las impresiones (con la misma validación de origen).
+- `NotificationLink` es un `Link` normal: funciona con clic del medio y sin JavaScript. Al activarlo llama a la action sin esperarla. La navegación no la cancela (verificado en el e2e: el servidor lo sabe al volver).
 - No se marca con un `GET`: la precarga de links los marcaría solos.
 - Un aviso sin destino es un botón que solo lo marca.
 
@@ -65,3 +66,8 @@ P-054 y P-055 están reservadas por `specs/thesis-resolution-vote` (sin integrar
 ## 8. Mocks
 
 Las cuatro rutas, con `implemented: true` y fixtures de cada tipo, leídos y sin leer, dos páginas, uno de tipo desconocido y algunos con P-056.
+
+## 9. Límites conocidos
+
+- Tocar un aviso antes de que la página se hidrate navega igual, pero no lo marca: queda sin leer.
+- El Route Handler no pasa por el proxy, que es quien renueva la sesión: con el token vencido responde 503 y la campana conserva su número hasta la siguiente navegación.

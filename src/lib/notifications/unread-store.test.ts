@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   getUnread,
   refreshUnread,
+  seedUnread,
   setOpened,
   setUnread,
   subscribeUnread,
@@ -16,7 +17,7 @@ describe('the unread store (specs/notifications-center § 3)', () => {
     vi.useFakeTimers()
     vi.stubGlobal('fetch', fetched.mockReset())
     leave = subscribeUnread(() => {})
-    setUnread(3, true)
+    seedUnread(3)
   })
   afterEach(() => {
     leave()
@@ -51,6 +52,22 @@ describe('the unread store (specs/notifications-center § 3)', () => {
     expect(wasOpened('n1')).toBe(true)
     setOpened('n1', false)
     expect(getUnread()).toBe(3)
+  })
+
+  it('keeps what was opened or marked before the bells hydrated, and takes a newer number', () => {
+    leave()
+    setOpened('n1', true)
+    leave = subscribeUnread(() => {})
+    seedUnread(3)
+    seedUnread(3)
+    expect(getUnread()).toBe(2)
+    seedUnread(6)
+    expect(getUnread()).toBe(6)
+    leave()
+    setUnread(0)
+    leave = subscribeUnread(() => {})
+    seedUnread(3)
+    expect(getUnread()).toBe(0)
   })
 
   it('forgets everything with the last bell: another account may come', () => {

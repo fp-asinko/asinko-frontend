@@ -6,7 +6,7 @@ import { usePathname } from '@/i18n/navigation'
 import {
   getUnread,
   refreshUnread,
-  setUnread,
+  seedUnread,
   subscribeUnread,
 } from '@/lib/notifications/unread-store'
 
@@ -25,7 +25,7 @@ export function UnreadBadge({ initial }: { initial: number }) {
   )
 
   // Also when the layout is rendered again with another number.
-  useEffect(() => setUnread(initial, true), [initial])
+  useEffect(() => seedUnread(initial), [initial])
   useEffect(() => void refreshUnread(), [pathname])
   useEffect(() => {
     const back = () => void (document.hidden || refreshUnread())

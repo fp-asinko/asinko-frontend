@@ -9,15 +9,28 @@ const EVERY_MS = 60_000
 
 /** null until a bell brings the server's. */
 let count: number | null = null
+/** The last number the server drew on the bells. */
+let drawn: number | null = null
 let askedAt = 0
 const listeners = new Set<() => void>()
 const opened = new Set<string>()
 
-/** The new number, from the server (it counts as asked) or from what the person just did. */
-export function setUnread(next: number, fromServer = false) {
-  if (fromServer) askedAt = Date.now()
+export function setUnread(next: number) {
   count = Math.max(0, next)
   for (const listener of listeners) listener()
+}
+
+/**
+ * The number the server drew, from each bell as it hydrates. The rows can hydrate before: what the
+ * person already opened or marked there is not in it, and must not be undone.
+ */
+export function seedUnread(initial: number) {
+  if (initial === drawn) return
+  const first = drawn === null
+  drawn = initial
+  askedAt = Date.now()
+  if (!first) setUnread(initial)
+  else if (count === null) setUnread(initial - opened.size)
 }
 
 export function subscribeUnread(listener: () => void) {
@@ -27,6 +40,7 @@ export function subscribeUnread(listener: () => void) {
     // No bells: the person logged out. Nothing stays for the next account.
     if (listeners.size === 0) {
       count = null
+      drawn = null
       opened.clear()
     }
   }
