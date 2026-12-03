@@ -153,7 +153,7 @@ test.describe('Recover the password (specs/password-recovery)', () => {
     await resetDialog(page).getByRole('button', { name: 'Save password' }).click()
     // The same modal goes on to its second step, over the same page.
     await expect(page.getByRole('dialog', { name: 'Choose your username' })).toBeVisible()
-    await expect(page.getByLabel('Username')).toBeVisible()
+    await expect(page.getByRole('textbox', { name: 'Username' })).toBeVisible()
     await expect(page).toHaveURL(/\/en\/hub\/defi/)
   })
 
