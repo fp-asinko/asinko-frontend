@@ -15,6 +15,7 @@ function renderHeader(signedIn = true) {
       <AuthGateProvider signedIn={signedIn}>
         <SiteHeader
           menu={<button type="button">menu</button>}
+          unread={<span>, 3 unread</span>}
           profileHref={signedIn ? '/user/maria' : null}
         />
       </AuthGateProvider>
@@ -30,15 +31,19 @@ describe('SiteHeader (H-05)', () => {
     expect(logo.closest('a')).toHaveAttribute('href', '/')
   })
 
-  it('shows search and notifications as unavailable, without tokens (H-26, HR-02)', () => {
+  it('shows search as unavailable, without tokens (H-26, HR-02)', () => {
     renderHeader()
     expect(screen.queryByRole('button', { name: 'Tokens' })).toBeNull()
-    for (const name of ['Search', 'Notifications']) {
-      for (const button of screen.getAllByRole('button', { name })) {
-        expect(button).toHaveAttribute('aria-disabled', 'true')
-      }
+    for (const button of screen.getAllByRole('button', { name: 'Search' })) {
+      expect(button).toHaveAttribute('aria-disabled', 'true')
     }
     expect(screen.getByText('Search tickers, theses, creators…')).toBeInTheDocument()
+  })
+
+  it('takes you to your notifications (specs/notifications-center NC-01)', () => {
+    renderHeader()
+    const bell = screen.getByRole('link', { name: 'Notifications, 3 unread' })
+    expect(bell).toHaveAttribute('href', '/notifications')
   })
 
   it('takes you to your own profile (HR-02, since specs/profile-track-record)', () => {
@@ -61,7 +66,7 @@ describe('SiteHeader (H-05)', () => {
     renderHeader(false)
     expect(screen.queryByRole('button', { name: 'Profile' })).toBeNull()
     // No notifications without an account (Q2).
-    expect(screen.queryByRole('button', { name: 'Notifications' })).toBeNull()
+    expect(screen.queryByRole('link', { name: /Notifications/ })).toBeNull()
     expect(screen.getByRole('button', { name: 'Sign up' })).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Log in' }))

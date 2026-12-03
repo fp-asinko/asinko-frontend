@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { ComingSoon } from '@/components/molecules/coming-soon'
 import { HoverHint } from '@/components/molecules/hover-hint'
+import { NavLink } from '@/components/molecules/nav-link'
 import { AccountButtons, SignedInOnly } from '@/components/organisms/auth-gate'
 import { ComposeTrigger } from '@/components/organisms/compose'
 import { AsinkoLogo } from '@/components/ui/asinko-logo'
@@ -18,18 +19,21 @@ const ICON_BUTTON =
  * search sits right over the feed column at any width (HR-01); the actions stay at the window's
  * right edge, over the right column. Between md and lg (no right column) the row is a plain flex,
  * so the search shrinks instead of running into the actions.
- * Language and dark mode live in "⋯" (HR-03). Search and notifications are not in the MVP: disabled
- * (H-26). Profile takes you to your own page (HR-02, since specs/profile-track-record). Without a session the actions are Sign up and Log in (G-02, HR-02).
+ * Language and dark mode live in "⋯" (HR-03). Search is not in the MVP: disabled (H-26).
+ * Notifications opens their page, with how many are unread (specs/notifications-center NC-01, NC-02). Profile takes you to your own page (HR-02, since specs/profile-track-record). Without a session the actions are Sign up and Log in (G-02, HR-02).
  * "+ Create" stays at hand from md, at every scroll, and opens the editor in a window over the page,
  * as X's "Post" (specs/post-create-detail PC-01); without a session it is not there (PO, 2026-10-21).
  */
 export function SiteHeader({
   menu,
   profileHref = null,
+  unread,
 }: {
   menu: ReactNode
   /** The viewer's own page; the profile icon only shows with a session (AccountButtons). */
   profileHref?: string | null
+  /** The bell's number. */
+  unread?: ReactNode
 }) {
   const t = useTranslations('common')
 
@@ -87,9 +91,13 @@ export function SiteHeader({
             {/* With a session: notifications and profile from md (HR-02, Q2). */}
             <span className="hidden items-center gap-1 md:flex">
               <HoverHint label={t('hints.notifications')} side="bottom">
-                <ComingSoon label={t('header.notifications')} className={ICON_BUTTON}>
-                  <BellIcon aria-hidden className="size-5" />
-                </ComingSoon>
+                <NavLink
+                  href="/notifications"
+                  label={t('header.notifications')}
+                  icon={<BellIcon />}
+                  variant="icon"
+                  badge={unread}
+                />
               </HoverHint>
               {profileHref && (
                 <HoverHint label={t('hints.profile')} side="bottom">

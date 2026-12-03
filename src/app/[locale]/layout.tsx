@@ -15,6 +15,8 @@ import { env } from '@/env'
 // client component reachable from the layout would load on every page (JS budget, seo.md).
 import { MentionPreviews } from '@/features/communities/components/mention-previews'
 import { ComposeProvider } from '@/components/organisms/compose'
+// By its path (JS budget).
+import { UnreadCount } from '@/features/notifications/components/unread-count'
 import { InterestsSidebar, InterestsSkeleton } from '@/features/interests'
 import { OG_LOCALES } from '@/i18n/alternates'
 import { pickClientMessages } from '@/i18n/client-messages'
@@ -135,6 +137,14 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
                     right={right}
                     // Your own page, from the bars' "Profile" (specs/header-refresh HR-02).
                     profileHref={viewer && communityPath('user', viewer.username)}
+                    // The shell and the page never wait for it (specs/notifications-center NC-03).
+                    unread={
+                      viewer && (
+                        <Suspense fallback={null}>
+                          <UnreadCount />
+                        </Suspense>
+                      )
+                    }
                     leftFolded={leftFolded}
                   >
                     {children}

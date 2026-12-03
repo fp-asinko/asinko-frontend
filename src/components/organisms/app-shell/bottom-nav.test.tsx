@@ -24,9 +24,17 @@ describe('BottomNav', () => {
 
   it('shows the future destinations as unavailable (H-26)', () => {
     renderWithIntl(<BottomNav items={ITEMS} />)
-    for (const name of ['Search', 'Notif']) {
-      expect(screen.getByRole('button', { name })).toHaveAttribute('aria-disabled', 'true')
-    }
+    expect(screen.getByRole('button', { name: 'Search' })).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('links Notif to the notifications, with how many are unread (specs/notifications-center NC-01)', () => {
+    renderWithIntl(
+      <BottomNav items={ITEMS} profileHref="/user/maria" unread={<span>, 3 unread</span>} />,
+    )
+    expect(screen.getByRole('link', { name: 'Notif, 3 unread' })).toHaveAttribute(
+      'href',
+      '/notifications',
+    )
   })
 
   it('links Profile to your own page (specs/header-refresh HR-02)', () => {
@@ -34,15 +42,18 @@ describe('BottomNav', () => {
     expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/user/maria')
   })
 
-  it('asks to log in from Profile without a session (HR-02)', async () => {
-    renderWithIntl(
-      <AuthGateProvider signedIn={false}>
-        <BottomNav items={ITEMS} />
-      </AuthGateProvider>,
-    )
-    await userEvent.click(screen.getByRole('button', { name: 'Profile' }))
-    expect(await screen.findByRole('dialog', { name: 'Log in to Asinko' })).toBeVisible()
-  })
+  it.each(['Profile', 'Notif'])(
+    'asks to log in from %s without a session (HR-02, NC-04)',
+    async (name) => {
+      renderWithIntl(
+        <AuthGateProvider signedIn={false}>
+          <BottomNav items={ITEMS} />
+        </AuthGateProvider>,
+      )
+      await userEvent.click(screen.getByRole('button', { name }))
+      expect(await screen.findByRole('dialog', { name: 'Log in to Asinko' })).toBeVisible()
+    },
+  )
 
   it('goes to the page to create a post from Create, between Search and Notif (specs/submit-page SU-02)', () => {
     renderWithIntl(

@@ -31,14 +31,15 @@ test.describe('app shell', () => {
     if (isMobile) {
       const nav = page.getByRole('navigation', { name: 'Main navigation' })
       // Profile goes to your own page since specs/profile-track-record (HR-02).
-      await expect(nav.getByRole('link')).toHaveText(['Home', 'Create', 'Profile'])
+      await expect(nav.getByRole('link')).toHaveText(['Home', 'Create', /^Notif/, 'Profile'])
       await expect(nav.getByRole('link', { name: 'Profile' })).toHaveAttribute(
         'href',
         '/en/user/demo',
       )
-      for (const name of ['Search', 'Notif']) {
-        await expect(nav.getByRole('button', { name })).toHaveAttribute('aria-disabled', 'true')
-      }
+      await expect(nav.getByRole('button', { name: 'Search' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      )
       // Create goes to the page to create a post (specs/submit-page SU-02).
       await expect(nav.getByRole('link', { name: 'Create' })).toHaveAttribute('href', '/en/submit')
     } else {

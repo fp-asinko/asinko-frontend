@@ -19,6 +19,7 @@ export function AppShell({
   sidebar,
   right,
   profileHref = null,
+  unread,
   leftFolded = false,
   children,
 }: {
@@ -29,6 +30,8 @@ export function AppShell({
   right?: ReactNode
   /** The viewer's own page (/user/maria), or null without a session (specs/header-refresh HR-02). */
   profileHref?: string | null
+  /** The bells' number, drawn in each (specs/notifications-center NC-02). */
+  unread?: ReactNode
   children: ReactNode
 }) {
   const t = useTranslations('common')
@@ -42,7 +45,11 @@ export function AppShell({
       >
         {t('nav.skipToContent')}
       </a>
-      <SiteHeader profileHref={profileHref} menu={<MobileSidebar>{sidebar}</MobileSidebar>} />
+      <SiteHeader
+        profileHref={profileHref}
+        unread={unread}
+        menu={<MobileSidebar>{sidebar}</MobileSidebar>}
+      />
       {/* The left column opens and folds, as Reddit's (specs/sidebar-toggle): folded, a 32px
           strip with its line. `left-folded:` (globals.css) reads the toggle's state and a page's
           own choice from the HTML, so the server's first paint is already right. Its width slides,
@@ -97,7 +104,7 @@ export function AppShell({
           )}
         </div>
       </div>
-      <BottomNav items={navItems} profileHref={profileHref} />
+      <BottomNav items={navItems} profileHref={profileHref} unread={unread} />
     </>
   )
 }

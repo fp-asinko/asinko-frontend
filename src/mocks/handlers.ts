@@ -2,6 +2,7 @@ import {
   assetCatalogSchema,
   assetPageSchema,
   commentListSchema,
+  commentSchema,
   createdCommentSchema,
   communityMemberSchema,
   communitySchema,
@@ -11,8 +12,11 @@ import {
   feedPageSchema,
   impressionsRequestSchema,
   joinResponseSchema,
+  notificationPageSchema,
+  notificationSchema,
   pollSchema,
   postImageUploadSchema,
+  readAllSchema,
   profileImageUploadSchema,
   userCommentSchema,
   achievementListSchema,
@@ -31,6 +35,7 @@ import {
   thesisUpdateSchema,
   topThesisAssetsSchema,
   userSchema,
+  unreadCountSchema,
   usernameAvailabilitySchema,
   userSummarySchema,
   voteResultSchema,
@@ -69,6 +74,10 @@ import { createCommunity, updateCommunity } from './community-create'
 const OPEN_THESIS = THESES.find((each) => each.state === 'OPEN')!
 const OPEN_THESIS_TOKEN = `mock-access.${OPEN_THESIS.creator!.id}.example`
 
+/** Who reads notifications in the examples: not the demo, whose own stay unread. */
+const EXAMPLE_READER = OPEN_THESIS.creator!.id
+const EXAMPLE_READER_TOKEN = OPEN_THESIS_TOKEN
+
 /** Another open one and its author: the update example's, apart from the one cancelled above. */
 const OTHER_OPEN_THESIS = THESES.find(
   (each) => each.state === 'OPEN' && each.creator?.id !== OPEN_THESIS.creator!.id,
@@ -81,6 +90,15 @@ import { addFeatured, listFeatured, removeFeatured } from './featured'
 import { listWidgets, saveWidgets, signCommunityImageUpload } from './widgets'
 import { isProposedUserChange, updateUser } from './profile-edit'
 import { signProfileImageUpload } from './profile-image'
+import {
+  COMMENT_ID,
+  countUnread,
+  getComment,
+  listNotifications,
+  NOTIFICATION_ID,
+  readAllNotifications,
+  readNotification,
+} from './notifications'
 import { paginate } from './paginate'
 import { signPostImageUpload } from './post-image'
 import { checkMockUsername, createMockProfile } from './sign-up'
@@ -759,6 +777,57 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     schema: noContentSchema,
     example: { ...noRequest, params: { id: THESES[0]!.id }, query: { userId: DEMO_USER.id } },
     handler: removeMockThesisVote,
+  },
+  // E07 (specs/notifications-center): the backend serves them all; P-056 only adds detail.
+  {
+    method: 'GET',
+    path: '/api/v1/notifications',
+    kind: 'contract',
+    implemented: true,
+    schema: notificationPageSchema,
+    example: noRequest,
+    handler: listNotifications,
+  },
+  {
+    method: 'GET',
+    path: '/api/v1/notifications/unread-count',
+    kind: 'contract',
+    implemented: true,
+    schema: unreadCountSchema,
+    example: noRequest,
+    handler: countUnread,
+  },
+  {
+    method: 'PUT',
+    path: '/api/v1/notifications/read-all',
+    kind: 'contract',
+    implemented: true,
+    schema: readAllSchema,
+    example: { ...noRequest, body: { userId: EXAMPLE_READER }, accessToken: EXAMPLE_READER_TOKEN },
+    handler: readAllNotifications,
+  },
+  {
+    method: 'PUT',
+    path: '/api/v1/notifications/:id/read',
+    kind: 'contract',
+    implemented: true,
+    schema: notificationSchema,
+    example: {
+      ...noRequest,
+      params: { id: NOTIFICATION_ID },
+      body: { userId: EXAMPLE_READER },
+      accessToken: EXAMPLE_READER_TOKEN,
+    },
+    handler: readNotification,
+  },
+  {
+    method: 'GET',
+    path: '/api/v1/comments/:id',
+    kind: 'contract',
+    implemented: true,
+    schema: commentSchema,
+    example: { ...noRequest, params: { id: COMMENT_ID } },
+    handler: getComment,
   },
   // P-046 (proposal): an asset's price history, for a thesis's chart (specs/thesis-chart).
   {

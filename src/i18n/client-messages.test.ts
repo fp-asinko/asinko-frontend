@@ -50,6 +50,8 @@ describe('client messages (i18n.md § Server y Client Components)', () => {
       'feed',
       'join',
       'mentions',
+      // Only its two buttons (specs/notifications-center): the rows are the server's.
+      'notifications',
       'postDetail',
       'preview',
       'rightColumn',

@@ -28,7 +28,8 @@
       "search": "Buscar",
       "create": "Criar",
       "notificationsShort": "Notif",
-      "profile": "Perfil"
+      "profile": "Perfil",
+      "unread": "{count, plural, one {, # não lida} other {, # não lidas}}"
     },
     "logo": "Asinko, ir para o início",
     "loading": "Carregando…",
@@ -54,7 +55,7 @@
     "hints": {
       "home": "Ir para o início",
       "search": "Buscar · Em breve",
-      "notifications": "Notificações · Em breve",
+      "notifications": "Notificações",
       "profile": "Seu perfil",
       "more": "Configurações: idioma e tema",
       "create": "Criar um post",
@@ -1598,6 +1599,44 @@
       "name": "Um nome claro diz do que se trata: \"Dividendos LatAm\", não \"Grupo 1\".",
       "description": "A descrição diz para quem é e do que se fala.",
       "rules": "Poucas regras curtas são lidas; as longas são puladas."
+    }
+  },
+  "notifications": {
+    "title": "Notificações",
+    "unread": "Não lida:",
+    "preferences": "Preferências de notificações",
+    "filter": {
+      "label": "Mostrar",
+      "all": "Todas",
+      "unread": "Não lidas"
+    },
+    "empty": {
+      "all": "Você ainda não tem notificações",
+      "allBody": "Aqui você verá as respostas, as menções e o que acontecer com suas teses.",
+      "unread": "Você está em dia",
+      "unreadBody": "Você não tem notificações não lidas."
+    },
+    "kind": {
+      "reply": "<b>{user}</b> respondeu ao seu comentário",
+      "mention": "<b>{user}</b> mencionou você em um post",
+      "mentionComment": "<b>{user}</b> mencionou você em um comentário",
+      "thesisUpdate": "<b>{user}</b> publicou uma atualização em {hasSymbol, select, yes {sua tese de {symbol}} other {uma tese em que você votou}}",
+      "thesisCorrect": "Sua tese{hasSymbol, select, yes { de {symbol}} other {}} foi resolvida: <b>Certa</b>",
+      "thesisIncorrect": "Sua tese{hasSymbol, select, yes { de {symbol}} other {}} foi resolvida: <b>Errada</b>",
+      "thesisDisputed": "Sua tese{hasSymbol, select, yes { de {symbol}} other {}} está <b>Em disputa</b>",
+      "thesisCancelled": "Sua tese{hasSymbol, select, yes { de {symbol}} other {}} foi <b>Cancelada</b>",
+      "priceAlert": "<b>{symbol}</b> chegou a {price}"
+    },
+    "markAll": {
+      "button": "Marcar todas como lidas",
+      "done": "Todas as notificações foram marcadas como lidas",
+      "error": "Não foi possível marcar. Tente de novo."
+    },
+    "more": {
+      "button": "Carregar mais",
+      "loading": "Carregando…",
+      "loaded": "{count, plural, one {# notificação a mais carregada} other {# notificações a mais carregadas}}",
+      "error": "Não foi possível carregar mais. Tente de novo."
     }
   }
 }

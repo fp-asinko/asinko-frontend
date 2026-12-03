@@ -54,6 +54,8 @@ test.describe('JavaScript budget', () => {
     '/en/thesis/00000000-0000-4000-8000-000000009001',
     // specs/post-create-detail PC-19
     '/en/post/00000000-0000-4000-8000-000000004001/whales-accumulated-48-000-btc-in-two-weeks',
+    // specs/notifications-center NC-20
+    '/en/notifications',
     // specs/auth AU-19
     ['/en/login', GUEST],
     ['/en/login?mode=signup', GUEST],

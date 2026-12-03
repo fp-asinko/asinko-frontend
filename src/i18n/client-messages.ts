@@ -36,6 +36,8 @@ export const CLIENT_NAMESPACES = [
   'feed.vote',
   'join',
   'mentions',
+  'notifications.markAll',
+  'notifications.more',
   'postDetail.search',
   'postDetail.sort',
   'preview',
