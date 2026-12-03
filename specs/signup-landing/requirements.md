@@ -22,6 +22,12 @@ Que quien crea una cuenta sin estar en medio de algo llegue a su perfil, donde "
 - [x] **SL-03** El registro que empezó por una acción (votar un post, una encuesta o una tesis, "¿Se cumple?", comentar, publicar, unirse a un grupo) vuelve a esa página, como hoy (AU-07). La acción no se repite sola (`specs/auth`, fuera de alcance).
 - [x] **SL-04** `/login` y `/welcome` con `?next=` vuelven a esa ruta, como hoy (AU-03). `next` sigue aceptando solo rutas internas (`security.md § 5`).
 
+### Desde el mail de recuperar la contraseña
+
+Decidido por el PO el 2026-12-02: queda como funciona.
+
+- [x] **SL-08** Una cuenta sin username que elige su contraseña nueva desde el mail (`specs/password-recovery` PR-10) pasa por la bienvenida y **vuelve a la página donde pidió el mail**, no al perfil: el link nombra esa página.
+
 ### Con Google
 
 - [x] **SL-05** Al volver de Google sin username, el paso de la bienvenida sabe cómo empezó: sin acción pendiente, termina en el perfil (SL-01); con una, en la página (SL-03). Hoy la vuelta de Google pierde la acción y abre siempre como `signup`.

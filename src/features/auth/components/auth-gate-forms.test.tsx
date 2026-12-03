@@ -180,11 +180,12 @@ describe('the forms in the modal (specs/auth AU-01, AU-02, AU-11)', () => {
     expect(window.location.search).toBe('')
   })
 
-  it('goes on to the username in the same modal for an account without one (PR-10)', async () => {
+  it('goes on to the username for an account without one, then stays on the page (PR-10, signup-landing SL-08)', async () => {
     reset.resetPassword.mockResolvedValue({
       ok: true,
       data: { needsProfile: true, suggestion: 'ana_perez' },
     })
+    profile.createProfile.mockResolvedValue({ ok: true, data: { username: 'ana_perez' } })
     openFromTheEmail()
     await userEvent.type(
       await screen.findByLabelText('New password', {}, { timeout: 5000 }),
@@ -192,6 +193,11 @@ describe('the forms in the modal (specs/auth AU-01, AU-02, AU-11)', () => {
     )
     await userEvent.click(screen.getByRole('button', { name: 'Save password' }))
     expect(await screen.findByLabelText('Username', {}, { timeout: 5000 })).toHaveValue('ana_perez')
+    await userEvent.click(screen.getByRole('checkbox', { name: /I’m 18 or older/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(router.refresh).toHaveBeenCalledOnce()
+    expect(router.push).not.toHaveBeenCalled()
   })
 
   it('says a missing link at once and asks for a new one in the modal, the email empty (PR-08)', async () => {
