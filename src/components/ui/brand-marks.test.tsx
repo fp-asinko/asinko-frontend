@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { GoogleMark, InstagramMark, RedditMark, XMark } from './brand-marks'
+import { GoogleMark, RedditMark } from './brand-marks'
+import { InstagramMark, XMark } from './social-marks'
 
 describe('brand marks (G-13)', () => {
   it.each([

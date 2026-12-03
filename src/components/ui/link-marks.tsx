@@ -1,6 +1,7 @@
 import { GlobeIcon } from 'lucide-react'
 import type { LinkSite } from '@/lib/profile-links'
-import { Brand, InstagramMark, XMark, type BrandProps } from './brand-marks'
+import { Brand, type BrandProps } from './brand-marks'
+import { InstagramMark, XMark } from './social-marks'
 
 /*
  * Marks for the links of a profile (specs/profile-presentation PP-03): YouTube, GitHub, Substack and
