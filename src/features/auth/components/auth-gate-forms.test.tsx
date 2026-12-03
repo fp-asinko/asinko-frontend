@@ -23,7 +23,9 @@ const recovery = vi.hoisted(() => ({ requestRecovery: vi.fn() }))
 vi.mock('../actions/request-recovery.action', () => ({
   requestRecovery: recovery.requestRecovery,
 }))
-vi.mock('../actions/reset-password.action', () => ({ resetPassword: vi.fn() }))
+const reset = vi.hoisted(() => ({ resetPassword: vi.fn() }))
+vi.mock('../actions/reset-password.action', () => ({ resetPassword: reset.resetPassword }))
+vi.mock('@/components/organisms/toaster/notify', () => ({ notify: vi.fn() }))
 
 function OpenLogIn({ action = 'login' }: { action?: GatedAction }) {
   const { openGate } = useAuthGate()
@@ -31,6 +33,16 @@ function OpenLogIn({ action = 'login' }: { action?: GatedAction }) {
     <button type="button" onClick={() => openGate(action)}>
       Open
     </button>
+  )
+}
+
+/** Back from the email's link: the page opens "Choose a new password" in the modal (§ 12). */
+function openFromTheEmail(hasRecoveryLink = true) {
+  window.history.pushState({}, '', '/en/hub/macro?reset=1')
+  renderWithIntl(
+    <AuthGateProvider signedIn={false} forms={<AuthGateForms hasRecoveryLink={hasRecoveryLink} />}>
+      <p>page</p>
+    </AuthGateProvider>,
   )
 }
 
@@ -149,6 +161,51 @@ describe('the forms in the modal (specs/auth AU-01, AU-02, AU-11)', () => {
     expect(await screen.findByRole('dialog', { name: 'Log in to Asinko' })).toBeInTheDocument()
     const loginEmail = await screen.findByLabelText('Email', {}, { timeout: 5000 })
     await vi.waitFor(() => expect(loginEmail).toHaveFocus())
+  })
+
+  it('chooses the new password in the modal and closes over the same page (password-recovery PR-06, PR-07)', async () => {
+    reset.resetPassword.mockResolvedValue({
+      ok: true,
+      data: { needsProfile: false, suggestion: null },
+    })
+    openFromTheEmail()
+    await userEvent.type(
+      await screen.findByLabelText('New password', {}, { timeout: 5000 }),
+      'a-new-password',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Save password' }))
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(reset.resetPassword).toHaveBeenCalledWith({ password: 'a-new-password' })
+    expect(router.replace).not.toHaveBeenCalled()
+    expect(window.location.search).toBe('')
+  })
+
+  it('goes on to the username in the same modal for an account without one (PR-10)', async () => {
+    reset.resetPassword.mockResolvedValue({
+      ok: true,
+      data: { needsProfile: true, suggestion: 'ana_perez' },
+    })
+    openFromTheEmail()
+    await userEvent.type(
+      await screen.findByLabelText('New password', {}, { timeout: 5000 }),
+      'a-new-password',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Save password' }))
+    expect(await screen.findByLabelText('Username', {}, { timeout: 5000 })).toHaveValue('ana_perez')
+  })
+
+  it('says a missing link at once and asks for a new one in the modal, the email empty (PR-08)', async () => {
+    openFromTheEmail(false)
+    expect(
+      await screen.findByText(
+        'This link expired or was already used. Ask for a new one.',
+        {},
+        { timeout: 5000 },
+      ),
+    ).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Get a new link' }))
+    expect(screen.getByRole('dialog', { name: 'Reset your password' })).toBeInTheDocument()
+    expect(await screen.findByLabelText('Email', {}, { timeout: 5000 })).toHaveValue('')
   })
 
   it('is nothing outside the modal', () => {

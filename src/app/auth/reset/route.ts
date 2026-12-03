@@ -6,7 +6,8 @@ import { resetPasswordPath } from '../paths'
 /**
  * The recovery email's link (specs/password-recovery PR-06, PR-13, design.md § 1, § 3). Does not
  * call Supabase: a mail scanner that opens the link first would spend the token. Keeps it in an
- * HttpOnly cookie and goes to the page without it in the URL; the page tells an expired link.
+ * HttpOnly cookie and goes back to the page where it was asked for, without it in the URL, where
+ * the account modal opens on the form (design.md § 12); the form tells an expired link.
  */
 export function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams

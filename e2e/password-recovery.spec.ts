@@ -22,6 +22,11 @@ function freshPassword() {
   return `pw-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
 }
 
+/** "Choose a new password", in the account modal over the page (design.md § 12). */
+function resetDialog(page: Page, name = 'Choose a new password') {
+  return page.getByRole('dialog', { name })
+}
+
 async function signedIn(page: Page) {
   await expect(page.getByRole('banner').getByRole('button', { name: 'Log in' })).toHaveCount(0)
 }
@@ -78,19 +83,21 @@ test.describe('Recover the password (specs/password-recovery)', () => {
     await expect(page.getByRole('heading', { name: 'Log in to Asinko' })).toBeVisible()
   })
 
-  test('chooses a new password from the link, comes back with the session, and logs in with it (PR-06, PR-07, PR-13)', async ({
+  test('chooses a new password from the link in the modal, over the page, with the session after (PR-06, PR-07, PR-13)', async ({
     page,
     context,
     baseURL,
   }) => {
     await page.goto(emailLink('mock-recovery-demo', '/en/hub/defi'))
-    // The token stays on the server: the page's address does not have it.
-    await expect(page).toHaveURL(/\/en\/reset-password\?next=%2Fen%2Fhub%2Fdefi$/)
-    await expect(page.getByRole('heading', { name: 'Choose a new password' })).toBeVisible()
+    // Back on the page where it was asked for; the token stays on the server, not in the address.
+    const dialog = resetDialog(page)
+    await expect(dialog).toBeVisible()
+    await expect(page).toHaveURL(/\/en\/hub\/defi$/)
 
     const password = freshPassword()
-    await page.getByLabel('New password').fill(password)
-    await page.getByRole('button', { name: 'Save password' }).click()
+    await dialog.getByLabel('New password').fill(password)
+    await dialog.getByRole('button', { name: 'Save password' }).click()
+    await expect(dialog).toBeHidden()
     await expect(page).toHaveURL(/\/en\/hub\/defi$/)
     await expect(page.getByText('Your password was changed')).toBeVisible()
     await signedIn(page)
@@ -111,14 +118,14 @@ test.describe('Recover the password (specs/password-recovery)', () => {
     page,
   }) => {
     await page.goto(emailLink('mock-recovery-demo', '/en'))
-    await page.getByLabel('New password').fill('demo-password')
-    await page.getByRole('button', { name: 'Save password' }).click()
+    await resetDialog(page).getByLabel('New password').fill('demo-password')
+    await resetDialog(page).getByRole('button', { name: 'Save password' }).click()
     await expect(page.getByText('Choose a password different from your current one')).toBeVisible()
 
-    // A reload keeps the form: the spent link left its session.
-    await page.reload()
-    await page.getByLabel('New password').fill(freshPassword())
-    await page.getByRole('button', { name: 'Save password' }).click()
+    // Another one, without a new email: the spent link left its session.
+    await resetDialog(page).getByLabel('New password').fill(freshPassword())
+    await resetDialog(page).getByRole('button', { name: 'Save password' }).click()
+    await expect(resetDialog(page)).toBeHidden()
     await expect(page).toHaveURL(/\/en$/)
     await signedIn(page)
   })
@@ -129,21 +136,25 @@ test.describe('Recover the password (specs/password-recovery)', () => {
     await page.goto('/es/reset-password?next=%2Fes')
     await expect(page.getByText('Este link venció o ya se usó. Pide uno nuevo.')).toBeVisible()
 
+    // From the email, in the modal: known when saving, and a new link asked for right there.
     await page.goto(emailLink('mock-expired-link', '/es'))
-    await page.getByLabel('Contraseña nueva').fill(freshPassword())
-    await page.getByRole('button', { name: 'Guardar contraseña' }).click()
+    const dialog = resetDialog(page, 'Elige una contraseña nueva')
+    await dialog.getByLabel('Contraseña nueva').fill(freshPassword())
+    await dialog.getByRole('button', { name: 'Guardar contraseña' }).click()
     await expect(page.getByText('Este link venció o ya se usó. Pide uno nuevo.')).toBeFocused()
-    await page.getByRole('link', { name: 'Pedir un link nuevo' }).click()
-    await expect(page).toHaveURL(/\/es\/login\?mode=recover&next=%2Fes$/)
-    await expect(page.getByRole('main').getByLabel('Correo')).toHaveValue('')
+    await page.getByRole('button', { name: 'Pedir un link nuevo' }).click()
+    await expect(page.getByRole('dialog', { name: 'Recupera tu contraseña' })).toBeVisible()
+    await expect(page.getByRole('dialog').getByLabel('Correo')).toHaveValue('')
   })
 
   test('takes an account without a username to the welcome step (PR-10)', async ({ page }) => {
     await page.goto(emailLink('mock-recovery-new', '/en/hub/defi'))
-    await page.getByLabel('New password').fill(freshPassword())
-    await page.getByRole('button', { name: 'Save password' }).click()
-    await expect(page).toHaveURL(/\/en\/welcome\?next=%2Fen%2Fhub%2Fdefi$/)
+    await resetDialog(page).getByLabel('New password').fill(freshPassword())
+    await resetDialog(page).getByRole('button', { name: 'Save password' }).click()
+    // The same modal goes on to its second step, over the same page.
+    await expect(page.getByRole('dialog', { name: 'Choose your username' })).toBeVisible()
     await expect(page.getByLabel('Username')).toBeVisible()
+    await expect(page).toHaveURL(/\/en\/hub\/defi/)
   })
 
   for (const theme of ['light', 'dark'] as const) {
@@ -153,18 +164,21 @@ test.describe('Recover the password (specs/password-recovery)', () => {
       await page.addInitScript((value) => localStorage.setItem('theme', value), theme)
       await page.setViewportSize({ width: 360, height: 800 })
 
-      for (const path of ['/en/login?mode=recover', emailLink('mock-recovery-demo', '/en')]) {
+      for (const path of ['/en/login?mode=recover', '/en/reset-password?next=%2Fen']) {
         await page.goto(path)
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-        await expect(
-          page.getByRole('main').getByRole('button', { name: /Send link|Save password/ }),
-        ).toBeVisible()
+        await expect(page.getByRole('main').getByText(/^(Send link|Get a new link)$/)).toBeVisible()
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         )
         expect(overflow).toBeLessThanOrEqual(0)
         await expectNoA11yViolations(page)
       }
+
+      // From the email's link, in the modal (design.md § 12).
+      await page.goto(emailLink('mock-recovery-demo', '/en'))
+      await expect(resetDialog(page).getByRole('button', { name: 'Save password' })).toBeVisible()
+      await expectNoA11yViolations(page)
 
       await page.goto('/en')
       await page.getByRole('banner').getByRole('button', { name: 'Log in' }).click()

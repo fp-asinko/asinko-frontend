@@ -16,8 +16,9 @@ const SignUpForm = dynamic(() => import('./sign-up-form').then((mod) => arriving
   ssr: false,
   loading: () => <FormSkeleton fields={2} />,
 })
-const RecoverForm = dynamic(
-  () => import('./recover-form').then((mod) => arriving(mod.RecoverForm)),
+// Asking for the email and choosing the new password, in one deferred chunk (password-recovery § 12).
+const RecoveryStep = dynamic(
+  () => import('./recovery-step').then((mod) => arriving(mod.RecoveryStep)),
   { ssr: false, loading: () => <FormSkeleton fields={1} /> },
 )
 const ProfileForm = dynamic(
@@ -38,10 +39,13 @@ const ProfileForm = dynamic(
 export function AuthGateForms({
   suggestion = null,
   suggestedName = null,
+  hasRecoveryLink = false,
 }: {
   suggestion?: string | null
   /** Google's name, for the display name (design.md § 16). */
   suggestedName?: string | null
+  /** The email's link left its cookie (password-recovery PR-08): without it, the form says so. */
+  hasRecoveryLink?: boolean
 }) {
   const dialog = useGateDialog()
   const router = useRouter()
@@ -84,8 +88,26 @@ export function AuthGateForms({
       />
     )
   }
+  if (dialog.view === 'reset') {
+    // Saved: the page is already rendered with the session, and the modal goes; an account without
+    // a username goes on to its second step here (PR-07, PR-10). A new link starts over (PR-08).
+    return (
+      <RecoveryStep
+        step="reset"
+        next={dialog.next}
+        hasLink={hasRecoveryLink}
+        onDone={done}
+        onRequestNew={() => {
+          setEmail('')
+          dialog.setView('recover')
+        }}
+      />
+    )
+  }
   if (dialog.view === 'recover') {
-    return <RecoverForm defaultEmail={email} next={dialog.next} focusFirst={switched} />
+    return (
+      <RecoveryStep step="recover" defaultEmail={email} next={dialog.next} focusFirst={switched} />
+    )
   }
   if (dialog.view === 'signup') return <SignUpForm onDone={done} focusFirst={switched} />
   return (

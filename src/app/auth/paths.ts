@@ -28,10 +28,12 @@ export function googleErrorPath(next: string): string {
 }
 
 /**
- * The page to choose a new password (specs/password-recovery design.md § 3), in the language of
- * the page where the email was asked for, coming back to it.
+ * Back to the page where the email was asked for, marked so it opens "Choose a new password" in
+ * the account modal (specs/password-recovery design.md § 12, PO 2026-11-21), as Google's way back
+ * opens the welcome step. Its language is that page's.
  */
 export function resetPasswordPath(next: unknown): string {
-  const safe = safeNext(next)
-  return `/${localeOf(safe)}/reset-password?next=${encodeURIComponent(safe)}`
+  const url = new URL(safeNext(next), 'http://site')
+  url.searchParams.set('reset', '1')
+  return `${url.pathname}${url.search}`
 }

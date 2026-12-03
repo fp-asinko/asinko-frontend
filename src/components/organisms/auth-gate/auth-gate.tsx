@@ -20,16 +20,20 @@ export type GateRequest = { action: GatedAction; next: string }
 
 /**
  * What the modal shows: the invitation, one of the forms (specs/auth AU-01), the second step of
- * an account without a username (AU-11): its username, photo and terms, or asking for the email
- * to choose a new password (specs/password-recovery PR-01).
+ * an account without a username (AU-11): its username, photo and terms, asking for the email
+ * to choose a new password (specs/password-recovery PR-01), or choosing it from the email's link
+ * (PR-06, design.md § 12).
  */
-export type GateView = 'invite' | 'login' | 'signup' | 'profile' | 'recover'
+export type GateView = 'invite' | 'login' | 'signup' | 'profile' | 'recover' | 'reset'
 
 /**
  * Back from Google without a username, the page opens the second step (design.md § 12). Its value
  * says where that step ends: `profile`, or anything else for back here (specs/signup-landing SL-05).
  */
 export const WELCOME_PARAM = 'welcome'
+
+/** Back from the email's link, the page opens "Choose a new password" (password-recovery § 12). */
+export const RESET_PARAM = 'reset'
 
 type AuthGate = {
   signedIn: boolean
@@ -134,21 +138,25 @@ export function AuthGateProvider({
     [signedIn, needsProfile, viewerAvatar, openGate, logOut],
   )
 
-  // Back from Google without a username: the second step, over the page the person was on.
+  // Back from Google without a username, the second step; back from the email's link, "Choose a
+  // new password" (password-recovery § 12). Over the page the person was on, after its first
+  // paint; the mark leaves the address at once, before any Server Action renders the page again.
   useEffect(() => {
     const url = new URL(window.location.href)
-    if (!needsProfile || !url.searchParams.has(WELCOME_PARAM)) return
-    // After the page's first paint: the modal comes over it, and the mark leaves the address.
-    // Its mark says where it ends (SL-05): `profile` opens it as Sign up does, anything else as an
-    // action, back here.
-    const action: GatedAction =
-      url.searchParams.get(WELCOME_PARAM) === 'profile' ? 'signup' : 'post'
+    const reset = url.searchParams.has(RESET_PARAM)
+    const welcome = url.searchParams.get(WELCOME_PARAM)
+    if (!reset && !(needsProfile && welcome !== null)) return
+    // Where the welcome step ends (specs/signup-landing SL-05): `profile` opens it as Sign up does,
+    // anything else as an action, back here. The email's link too: it names the page it was asked on.
+    const action: GatedAction = !reset && welcome === 'profile' ? 'signup' : 'post'
     const frame = requestAnimationFrame(() => {
+      url.searchParams.delete(RESET_PARAM)
       url.searchParams.delete(WELCOME_PARAM)
       // null, as Next's guide: its router takes the new address, and a refresh does not bring the
       // mark back (it did with its own state, specs/signup-landing SL-05).
       window.history.replaceState(null, '', url)
       openGate(action)
+      if (reset) setView('reset')
     })
     return () => cancelAnimationFrame(frame)
   }, [needsProfile, openGate])

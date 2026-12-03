@@ -24,6 +24,7 @@ import { routing } from '@/i18n/routing'
 import { isIndexable } from '@/lib/seo/robots'
 import { communityPath } from '@/lib/communities/paths'
 import { LEFT_COLUMN_COOKIE, siteFolded } from '@/lib/left-column'
+import { readRecovery } from '@/lib/auth/recovery-cookie'
 import { readSession } from '@/lib/auth/session'
 import { getAccountState, getViewer } from '@/lib/session'
 // By their paths (JS budget): the modal's forms load when it shows them.
@@ -109,6 +110,8 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
                 <AuthGateForms
                   suggestion={session?.suggestion ?? null}
                   suggestedName={session?.nameSuggestion ?? null}
+                  // The email's link, for "Choose a new password" (password-recovery § 12).
+                  hasRecoveryLink={(await readRecovery()) !== null}
                 />
               }
               logOut={logOut}

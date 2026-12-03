@@ -11,43 +11,43 @@
 
 ### El gráfico
 
-- [ ] **CH-01** Solo en **la página de la tesis**, entre la cabecera de su tarjeta (Atrás y el autor) y el ticket (Q3). En el feed sigue la barra (`specs/thesis-identity`).
-- [ ] **CH-02** Una línea del precio desde **la publicación hasta hoy**. A la derecha, el espacio que falta **hasta el plazo**, con una línea punteada desde el precio de hoy hasta el **objetivo en el plazo**: "a dónde apunta" (Q2).
-- [ ] **CH-03** Dos líneas horizontales con su rótulo: la **entrada** (gris) y el **objetivo** (en el color de la apuesta, con su toro o su oso, `specs/thesis-agree` AG-19). El precio de hoy, como un punto al final de la línea, con su valor.
-- [ ] **CH-04** La línea va en el color de la apuesta si el precio está del lado del objetivo respecto de la entrada, y en gris si va en contra. El área bajo la línea, con un degradé suave del mismo color.
-- [ ] **CH-05** **Cerrada:** la línea llega hasta el plazo (o hasta la cancelación) y termina en el precio de la resolución, sin línea punteada. El sello de `specs/thesis-identity` sigue en el ticket.
-- [ ] **CH-06** **Sin historial** (el backend no lo tiene, o el activo no tiene datos de mercado): no hay gráfico, y la página queda como hoy. Con pocos puntos (menos de 2), lo mismo.
-- [ ] **CH-07** Sin activo, o con un objetivo "a un precio" (`equals`): sin la punteada al objetivo; solo la línea y la entrada. Sin activo, sin gráfico.
+- [x] **CH-01** Solo en **la página de la tesis**, entre la cabecera de su tarjeta (Atrás y el autor) y el ticket (Q3). En el feed sigue la barra (`specs/thesis-identity`).
+- [x] **CH-02** Una línea del precio desde **la publicación hasta hoy**. A la derecha, el espacio que falta **hasta el plazo**, con una línea punteada desde el precio de hoy hasta el **objetivo en el plazo**: "a dónde apunta" (Q2).
+- [x] **CH-03** Dos líneas horizontales con su rótulo: la **entrada** (gris) y el **objetivo** (en el color de la apuesta, con su toro o su oso, `specs/thesis-agree` AG-19). El precio de hoy, como un punto al final de la línea, con su valor.
+- [x] **CH-04** La línea va en el color de la apuesta si el precio está del lado del objetivo respecto de la entrada, y en gris si va en contra. El área bajo la línea, con un degradé suave del mismo color.
+- [x] **CH-05** **Cerrada:** la línea llega hasta el plazo (o hasta la cancelación) y termina en el precio de la resolución, sin línea punteada. El sello de `specs/thesis-identity` sigue en el ticket.
+- [x] **CH-06** **Sin historial** (el backend no lo tiene, o el activo no tiene datos de mercado): no hay gráfico, y la página queda como hoy. Con pocos puntos (menos de 2), lo mismo.
+- [x] **CH-07** Sin activo, o con un objetivo "a un precio" (`equals`): sin la punteada al objetivo; solo la línea y la entrada. Sin activo, sin gráfico.
 
 ### La animación (Q1)
 
-- [ ] **CH-08** Al entrar a la página, la línea **se dibuja de izquierda a derecha**, como un gráfico en vivo. Después aparecen el punto de hoy (con un pulso que se repite una vez) y la punteada al objetivo.
-- [ ] **CH-09** Solo `transform`, `opacity` y `clip-path` (`design-system.md § Movimiento`, skill `animate`): la línea se destapa con un `clip-path`, no animando el trazo ni con una máscara de SVG (2026-11-06: se trababa).
-- [ ] **CH-10** Con `prefers-reduced-motion`, el gráfico aparece entero, sin dibujarse.
+- [x] **CH-08** Al entrar a la página, la línea **se dibuja de izquierda a derecha**, como un gráfico en vivo. Después aparecen el punto de hoy (con un pulso que se repite una vez) y la punteada al objetivo.
+- [x] **CH-09** Solo `transform`, `opacity` y `clip-path` (`design-system.md § Movimiento`, skill `animate`): la línea se destapa con un `clip-path`, no animando el trazo ni con una máscara de SVG (2026-11-06: se trababa).
+- [x] **CH-10** Con `prefers-reduced-motion`, el gráfico aparece entero, sin dibujarse.
 
 ### Calidad
 
-- [ ] **CH-11** Accesible: el gráfico es una imagen con su descripción (`role="img"` y un nombre como "Precio de BTC desde el 13 oct: de $83.584 a $91.000 hoy; el objetivo, $150.000 al 1 dic"). Contraste de 3:1 para las líneas y los rótulos grandes, 4,5:1 para el texto chico.
-- [ ] **CH-12** Mobile first: a 360 px, el gráfico va a todo el ancho y mide unos 160 px de alto; en desktop, unos 220 px. Sin scroll horizontal.
+- [x] **CH-11** Accesible: el gráfico es una imagen con su descripción (`role="img"` y un nombre como "Precio de BTC desde el 13 oct: de $83.584 a $91.000 hoy; el objetivo, $150.000 al 1 dic"). Contraste de 3:1 para las líneas y los rótulos grandes, 4,5:1 para el texto chico.
+- [x] **CH-12** Mobile first: a 360 px, el gráfico va a todo el ancho y mide unos 160 px de alto; en desktop, unos 220 px. Sin scroll horizontal.
 
 ### Recorrerlo (Q4)
 
-- [ ] **CH-16** Con el mouse o el dedo sobre el gráfico, una línea vertical y un punto siguen al día más cercano, con un globo que dice **la fecha y el precio** de ese día, y cuánto estaba de la entrada ("13 oct · $86.200 · +3,1 % desde la entrada"). Al salir, vuelve a mostrar hoy.
-- [ ] **CH-17** **Con teclado:** el gráfico se enfoca con Tab y se recorre con ← → (un día), Inicio y Fin. El lector de pantalla lee la fecha y el precio de cada día (`role="slider"` con `aria-valuetext`).
-- [ ] **CH-18** En pantallas táctiles, arrastrar de costado recorre el gráfico y arrastrar hacia arriba o abajo sigue haciendo scroll de la página.
-- [ ] **CH-19** Lo interactivo es una hoja cliente chica, encima del SVG de servidor: sin ella (antes de cargar), el gráfico se ve igual.
+- [x] **CH-16** Con el mouse o el dedo sobre el gráfico, una línea vertical y un punto siguen al día más cercano, con un globo que dice **la fecha y el precio** de ese día, y cuánto estaba de la entrada ("13 oct · $86.200 · +3,1 % desde la entrada"). Al salir, vuelve a mostrar hoy.
+- [x] **CH-17** **Con teclado:** el gráfico se enfoca con Tab y se recorre con ← → (un día), Inicio y Fin. El lector de pantalla lee la fecha y el precio de cada día (`role="slider"` con `aria-valuetext`).
+- [x] **CH-18** En pantallas táctiles, arrastrar de costado recorre el gráfico y arrastrar hacia arriba o abajo sigue haciendo scroll de la página.
+- [x] **CH-19** Lo interactivo es una hoja cliente chica, encima del SVG de servidor: sin ella (antes de cargar), el gráfico se ve igual.
 
 ### Como un broker (PO, 2026-11-06)
 
-- [ ] **CH-20** **Eje de precios a la derecha**, fuera del dibujo: tres o cuatro precios redondos con una grilla tenue, y como etiquetas el precio de **hoy** (rellena, en el color de la línea), el del **objetivo** (con borde, en el color de la apuesta) y el de la **entrada** (con borde gris). Nada se dice dos veces ni se pisa: un precio redondo cerca de una etiqueta no se muestra, y la de hoy gana sobre las otras. Sobre las líneas quedan solo las palabras ("Entrada", "🐂 Objetivo"), sin precio.
-- [ ] **CH-21** **Cabecera**, como en Robinhood: el precio grande (24 px) y su cambio desde la entrada en verde o rojo ("+56,7 % desde la entrada · Hoy"). Al recorrer el gráfico, muestra el punto que se toca, con su fecha. Reemplaza a la lectura chica de arriba a la izquierda.
-- [ ] **CH-22** Mientras la tesis está abierta, el punto de hoy **pulsa** todo el tiempo, "en vivo". Cerrada, no.
+- [x] **CH-20** **Eje de precios a la derecha**, fuera del dibujo: tres o cuatro precios redondos con una grilla tenue, y como etiquetas el precio de **hoy** (rellena, en el color de la línea), el del **objetivo** (con borde, en el color de la apuesta) y el de la **entrada** (con borde gris). Nada se dice dos veces ni se pisa: un precio redondo cerca de una etiqueta no se muestra, y la de hoy gana sobre las otras. Sobre las líneas quedan solo las palabras ("Entrada", "🐂 Objetivo"), sin precio.
+- [x] **CH-21** **Cabecera**, como en Robinhood: el precio grande (24 px) y su cambio desde la entrada en verde o rojo ("+56,7 % desde la entrada · Hoy"). Al recorrer el gráfico, muestra el punto que se toca, con su fecha. Reemplaza a la lectura chica de arriba a la izquierda.
+- [x] **CH-22** Mientras la tesis está abierta, el punto de hoy **pulsa** todo el tiempo, "en vivo". Cerrada, no.
 
 ### Calidad (cont.)
 
-- [ ] **CH-13** Sin librerías de gráficos: un SVG propio, dibujado en el servidor (como el pie de las encuestas), y la hoja cliente de CH-19. Presupuesto de 240 KB (`seo.md`): la página de la tesis tenía 231,4 KB.
-- [ ] **CH-14** Textos en en, es y pt.
-- [ ] **CH-15** Propuesta al backend en `proposals.md` (P-046) y mock. Con `API_MOCKS=false` y sin el endpoint, no hay gráfico.
+- [x] **CH-13** Sin librerías de gráficos: un SVG propio, dibujado en el servidor (como el pie de las encuestas), y la hoja cliente de CH-19. Presupuesto de 240 KB (`seo.md`): la página de la tesis tenía 231,4 KB.
+- [x] **CH-14** Textos en en, es y pt.
+- [x] **CH-15** Propuesta al backend en `proposals.md` (P-046) y mock. Con `API_MOCKS=false` y sin el endpoint, no hay gráfico.
 
 ## Fuera de alcance
 

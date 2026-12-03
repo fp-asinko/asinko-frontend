@@ -2,6 +2,8 @@
 
 Rama: `feature/thesis-agree-yes-no`. Aprobado por el PO el 2026-11-05. Depende del ticket (`specs/thesis-ticket`), que todavía no está en `develop`.
 
+> **Cierre de criterios (2026-11-21):** cada criterio de `requirements.md` tiene su test y queda tildado. Los de calidad: AG-14 en `thesis-agree.test.tsx` y `e2e/thesis-agree.spec.ts` (axe), AG-15 a 360 px en `e2e/thesis-detail.spec.ts`, AG-16 con el test de claves de `messages/`, AG-17 en `performance.spec.ts` y AG-18 en `thesis-card.test.tsx` (sin `agreement`, sin la fila).
+
 - [x] **T-01 (S)** P-043 en `proposals.md`; esquemas crudos en el contrato (`agreement` opcional mientras sea propuesta); mapper a `ThesisAgreement` con su test. → AG-18
 - [x] **T-02 (M)** Mocks: rutas `PUT` / `DELETE` con errores (`401`, `403 OWN_THESIS`, `409 THESIS_CLOSED`), `MockExtension` para `missing`, fixtures; `fixtures.test.ts` en verde. → AG-18
 - [x] **T-03 (S)** `votes-api` + `answerThesis` con su test: input inválido, sin sesión, `userId` de la sesión, cambiar y quitar. → AG-04, AG-05, AG-08

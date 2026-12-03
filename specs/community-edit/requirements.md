@@ -18,8 +18,8 @@ Que quien modera un grupo pueda mantener su presentación (foto, banner, nombre,
 
 ### Editar
 
-- [ ] **CE-01** En la página de un grupo que moderás (`MODERATOR` o `PRINCIPAL_MODERATOR`), un botón **"Edit group"** en la cabecera, junto a "Edit widgets" (Q1). Quien no modera no lo ve. El backend igual es quien decide.
-- [ ] **CE-02** Abre una ventana **"Edit group"**, como "Editar perfil", a pantalla completa en el teléfono. Tiene lo que el grupo ya tiene, con los mismos campos y límites que crear un grupo (`specs/community-create` CG-03):
+- [x] **CE-01** En la página de un grupo que moderás (`MODERATOR` o `PRINCIPAL_MODERATOR`), un botón **"Edit group"** en la cabecera, junto a "Edit widgets" (Q1). Quien no modera no lo ve. El backend igual es quien decide.
+- [x] **CE-02** Abre una ventana **"Edit group"**, como "Editar perfil", a pantalla completa en el teléfono. Tiene lo que el grupo ya tiene, con los mismos campos y límites que crear un grupo (`specs/community-create` CG-03):
   - foto y banner, con el mismo recorte;
   - nombre;
   - descripción;
@@ -28,14 +28,14 @@ Que quien modera un grupo pueda mantener su presentación (foto, banner, nombre,
 
   El handle se ve pero no se edita (Q2).
 
-- [ ] **CE-03** **Guardar** manda solo lo que cambió y cierra. La página muestra los cambios sin recargar, y un toast dice "Changes saved". Mientras guarda, el botón dice "Saving…" y no se puede tocar dos veces. Las imágenes se suben al guardar, no al recortar.
-- [ ] **CE-04** **Cancelar**, Esc o cerrar con cambios piden confirmación. Si el backend falla, el error se muestra en la ventana y lo escrito queda.
-- [ ] **CE-05** Un campo vacío borra lo que había (descripción, reglas, sitio web). La foto y el banner se pueden quitar: el grupo vuelve al color de su handle.
-- [ ] **CE-06** La Server Action valida con el mismo esquema que crear un grupo, toma el `userId` de la sesión y devuelve los errores del backend en su campo: `403 NOT_MODERATOR` como "Only its moderators can edit this group", y `422` en el campo que corresponda.
+- [x] **CE-03** **Guardar** manda solo lo que cambió y cierra. La página muestra los cambios sin recargar, y un toast dice "Changes saved". Mientras guarda, el botón dice "Saving…" y no se puede tocar dos veces. Las imágenes se suben al guardar, no al recortar.
+- [x] **CE-04** **Cancelar**, Esc o cerrar con cambios piden confirmación. Si el backend falla, el error se muestra en la ventana y lo escrito queda.
+- [x] **CE-05** Un campo vacío borra lo que había (descripción, reglas, sitio web). La foto y el banner se pueden quitar: el grupo vuelve al color de su handle.
+- [x] **CE-06** La Server Action valida con el mismo esquema que crear un grupo, toma el `userId` de la sesión y devuelve los errores del backend en su campo: `403 NOT_MODERATOR` como "Only its moderators can edit this group", y `422` en el campo que corresponda.
 
 ### Primeros pasos
 
-- [ ] **CE-07** En la página de un grupo que moderás, mientras le falte algo, una tarjeta **"Get your group started"** con sus pasos (Q3):
+- [x] **CE-07** En la página de un grupo que moderás, mientras le falte algo, una tarjeta **"Get your group started"** con sus pasos (Q3):
   1. foto y banner;
   2. descripción;
   3. reglas;
@@ -43,13 +43,13 @@ Que quien modera un grupo pueda mantener su presentación (foto, banner, nombre,
 
   Cada paso hecho va con ✓, y uno sin hacer lleva a donde se hace: la ventana "Edit group", en el campo del paso, o crear post en el grupo.
 
-- [ ] **CE-08** Se puede **ocultar** con ✕, como "Complete your profile" (`specs/profile-showcase` PS-13), y queda oculta para ese grupo en ese navegador. Con todo hecho, no aparece.
+- [x] **CE-08** Se puede **ocultar** con ✕, como "Complete your profile" (`specs/profile-showcase` PS-13), y queda oculta para ese grupo en ese navegador. Con todo hecho, no aparece.
 
 ### Calidad
 
-- [ ] **CE-09** Mobile first a 360 px. Todo con teclado. Axe sin violaciones en claro y oscuro.
-- [ ] **CE-10** Presupuesto de JS (`seo.md`, 241 KB): la página del grupo mide hoy 239,6 KB. La ventana va diferida, y la tarjeta se dibuja en el servidor (solo su ✕ es cliente). La primera carga de la página del grupo no puede pasar el tope.
-- [ ] **CE-11** El mock de `PATCH /communities/:slug` (hoy solo imágenes, `specs/community-create`) acepta todos los campos editables con la validación del backend. Textos en en, es y pt.
+- [x] **CE-09** Mobile first a 360 px. Todo con teclado. Axe sin violaciones en claro y oscuro.
+- [x] **CE-10** Presupuesto de JS (`seo.md`, 241 KB): la página del grupo mide hoy 239,6 KB. La ventana va diferida, y la tarjeta se dibuja en el servidor (solo su ✕ es cliente). La primera carga de la página del grupo no puede pasar el tope.
+- [x] **CE-11** El mock de `PATCH /communities/:slug` (hoy solo imágenes, `specs/community-create`) acepta todos los campos editables con la validación del backend. Textos en en, es y pt.
 
 ## Fuera de alcance
 

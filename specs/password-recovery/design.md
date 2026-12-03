@@ -148,8 +148,21 @@ Sin variables de entorno nuevas.
 | --------------------------- | ---------------------------------------- |
 | PR-01, PR-02                | § 6 `LogInForm`, § 7                     |
 | PR-03 a PR-05, PR-12        | § 5 `requestRecovery`, § 6 `RecoverForm` |
-| PR-06 a PR-09, PR-11, PR-18 | § 1, § 3, § 5 `resetPassword`            |
+| PR-06 a PR-09, PR-11, PR-18 | § 1, § 3, § 5 `resetPassword`, § 12      |
 | PR-10                       | § 5 paso 7                               |
 | PR-13, PR-14                | § 3, § 4                                 |
 | PR-15                       | § 9                                      |
 | PR-16, PR-17                | § 6, § 8, § 9                            |
+
+## 12. Revisión: el formulario en el modal (PO, 2026-11-21)
+
+Al probarlo contra `dev`, el PO pidió que "Choose a new password" siga la lógica de los modales del login, en vez de una página aparte.
+
+- **`/auth/reset`** guarda el token como antes (§ 3) y redirige a `next` con `?reset=1` (`resetPasswordPath`, `src/app/auth/paths.ts`): la página donde se pidió el mail, en su idioma. Sin `next` válido, al Home.
+- **`AuthGateProvider`** ve la marca y abre el modal en la vista `'reset'` sobre la página, después de su primer pintado, como la bienvenida (`?welcome=1`, `specs/auth` design.md § 12). La marca sale de la dirección al abrir, con `history.replaceState(null, …)`: con el estado de Next, el router no se enteraba y la volvía a poner al refrescar la página después de guardar.
+- **La vista `'reset'`:** título `authGate.title.reset` y la línea `authGate.resetValue` (los textos de `auth.reset`). Solo el formulario: sin Google, sin "¿No tenés cuenta?" y sin "Volver a log in".
+- **`AuthGateForms`** recibe del layout `hasRecoveryLink` (si está la cookie `asinko-recovery`, que es `HttpOnly`). Sin ella, el modal dice al abrir que el link no sirve (PR-08).
+- **Al guardar**, `ResetPasswordForm` llama a `onDone`: el toast, y el modal se cierra sobre la página ya renderizada con la sesión (PR-07); una cuenta sin username sigue al paso de la bienvenida en el mismo modal (PR-10). **"Pedir un link nuevo"** (PR-08) pasa a la vista `'recover'` del mismo modal, con el email vacío.
+- **Reintentar sin otro mail (PR-09)** se hace en el mismo modal. Recargar la página ya no lo vuelve a abrir: la marca salió de la dirección.
+- **`/reset-password`** sigue como página, para un link viejo o abierto sin JavaScript. Usa el mismo módulo diferido.
+- **Presupuesto de JS (PR-17):** los dos formularios de recuperación van en un solo módulo diferido (`recovery-step.tsx`), que cargan el modal y las páginas. Cada carga diferida suma una entrada al manifiesto de todas las rutas (`seo.md`). Medido el 2026-11-21: la página de un grupo, 241,0 KB, justo en el tope; con dos módulos diferidos medía 241,08.

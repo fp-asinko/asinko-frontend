@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { expectNoA11yViolations } from './fixtures/axe'
-import { main, publishThesis, signUp } from './fixtures/theses'
+import { fillThesis, main, publishThesis, signUp } from './fixtures/theses'
 
 // specs/thesis-detail against the production build with API_MOCKS=true. The mocks carry theses of
 // each state in the feeds (src/mocks/fixtures/theses.ts); cancelling uses one written by an account
@@ -17,6 +17,8 @@ test.describe('A thesis in the feed and on its page', () => {
     await expect(card.getByText('Thesis', { exact: true })).toBeVisible()
     await expect(card.getByText('Open', { exact: true })).toBeVisible()
     await expect(card.getByRole('link', { name: /arguments/ })).toBeVisible()
+    // The price chart is only on its page; the feed keeps the bar (specs/thesis-chart CH-01).
+    await expect(card.getByRole('img', { name: /^Price of BTC since / })).toHaveCount(0)
 
     await card.getByRole('link', { name: MARIA_OPEN }).click()
     await expect(page).toHaveURL(MARIA_PAGE)
@@ -60,6 +62,39 @@ test.describe('A thesis in the feed and on its page', () => {
       await expectNoA11yViolations(page)
     })
   }
+
+  test('fits a seven-digit target in its ticket at 360px (specs/thesis-ticket T-07)', async ({
+    page,
+    baseURL,
+  }, testInfo) => {
+    const username = await signUp(page, baseURL!)
+    const claim = `BTC above 1.25M (${testInfo.project.name} ${Date.now()})`
+    await page.goto('/en/submit?community=BTC&type=thesis')
+    await fillThesis(page, claim)
+    await main(page).getByRole('textbox', { name: 'Target price' }).fill('1250000')
+    await main(page).getByRole('button', { name: 'Publish' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Publish thesis' })
+    await dialog
+      .getByRole('checkbox', { name: 'I understand this is not financial advice' })
+      .click()
+    await dialog.getByRole('button', { name: 'Publish thesis' }).click()
+    await expect(page).toHaveURL(`/en/user/${username}?tab=theses`)
+
+    await page.setViewportSize({ width: 360, height: 800 })
+    await main(page).getByRole('article').first().getByRole('link', { name: claim }).click()
+    const bet = main(page).getByRole('region', { name: 'The bet' })
+    const target = bet.getByText(/^Above \$1,250,000$/)
+    await expect(target).toBeVisible()
+    // The whole number on one line, never "$1,250,0 / 00", and inside the ticket.
+    expect(await target.evaluate((el) => el.getClientRects().length)).toBe(1)
+    const ticket = (await bet.boundingBox())!
+    const number = (await target.boundingBox())!
+    expect(number.x + number.width).toBeLessThanOrEqual(ticket.x + ticket.width)
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(overflow).toBeLessThanOrEqual(0)
+  })
 
   test('puts the conviction between the asset and the target (PO, 2026-11-05)', async ({
     page,
@@ -141,6 +176,23 @@ test.describe('A thesis in the feed and on its page', () => {
     await expect(walk).toHaveAttribute('aria-valuenow', '0')
     // Walked, with its reading open: still accessible.
     await expectNoA11yViolations(page)
+  })
+
+  test('shows the whole chart at once when motion is reduced (specs/thesis-chart CH-10)', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto(MARIA_PAGE)
+    const chart = main(page).getByRole('img', { name: /^Price of BTC since / })
+    await expect(chart).toBeVisible()
+    // Every part that draws itself in (the line, the area, the dots) takes no time at all.
+    const durations = await chart.evaluate((el) =>
+      [...el.closest('[data-chart]')!.querySelectorAll('[class*="animate-chart"]')].map((part) =>
+        parseFloat(getComputedStyle(part).animationDuration),
+      ),
+    )
+    expect(durations.length).toBeGreaterThan(0)
+    for (const seconds of durations) expect(seconds).toBeLessThan(0.001)
   })
 
   for (const theme of ['light', 'dark'] as const) {

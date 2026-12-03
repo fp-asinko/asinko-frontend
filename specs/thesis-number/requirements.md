@@ -9,13 +9,13 @@
 
 ## Criterios de aceptación
 
-- [ ] **TN-01** Cada tesis muestra su número entre las del autor: **"#12"** (la duodécima que publicó). Cuentan todas las publicadas, también las canceladas: el número no cambia nunca.
-- [ ] **TN-02** Va **impreso grande y tenue** ("#12") a la derecha del talón de abajo, como la serie de un boleto de lotería (Q1). Por detrás del texto: el plazo y, cerrada, el sello del estado van por encima.
-- [ ] **TN-03** En el feed, en la página de la tesis y en la pestaña "Tesis" del perfil.
-- [ ] **TN-04** Accesible: el lector de pantalla lee "Tesis número 12 de maria", no "numeral 12".
-- [ ] **TN-05** Sin el dato (el backend no lo manda) o en una tesis del sistema: no se muestra, y el ticket queda como hoy.
-- [ ] **TN-06** Textos en en, es y pt.
-- [ ] **TN-07** Propuesta al backend (P-047) y mock, con `API_MOCKS=true` y `missing`.
+- [x] **TN-01** Cada tesis muestra su número entre las del autor: **"#12"** (la duodécima que publicó). Cuentan todas las publicadas, también las canceladas: el número no cambia nunca.
+- [x] **TN-02** Va **impreso grande y tenue** ("#12") a la derecha del talón de abajo, como la serie de un boleto de lotería (Q1). Por detrás del texto: el plazo y, cerrada, el sello del estado van por encima.
+- [x] **TN-03** En el feed, en la página de la tesis y en la pestaña "Tesis" del perfil.
+- [x] **TN-04** Accesible: el lector de pantalla lee "Tesis número 12 de maria", no "numeral 12".
+- [x] **TN-05** Sin el dato (el backend no lo manda) o en una tesis del sistema: no se muestra, y el ticket queda como hoy.
+- [x] **TN-06** Textos en en, es y pt.
+- [x] **TN-07** Propuesta al backend (P-047) y mock, con `API_MOCKS=true` y `missing`.
 
 ## Fuera de alcance
 

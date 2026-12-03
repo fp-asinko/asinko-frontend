@@ -35,6 +35,8 @@
 
 ## Criterios → tests
 
+> **Cierre (2026-11-21):** cada criterio tiene su test en la tabla; los once quedan tildados en `requirements.md`.
+
 | Criterio      | Test                                                   |
 | ------------- | ------------------------------------------------------ |
 | CE-01         | `community-header.test.tsx`; e2e: quien no modera      |

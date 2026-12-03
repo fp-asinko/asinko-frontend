@@ -2,6 +2,8 @@
 
 > Rama: `feature/thesis-identity-ticket`. Cada tarea lleva sus tests (`testing.md`).
 
+> **Cierre de criterios (2026-11-21):** cada criterio de `requirements.md` tiene su test y queda tildado. Sumado: TI-10 en `card-byline.test.tsx` (la píldora no es un link). TI-17 y TI-18 en `e2e/thesis-detail.spec.ts` (360 px) y `performance.spec.ts`, TI-19 con el test de claves y TI-20 en `thesis-progress.test.tsx` y `thesis-ticket.test.tsx` (sin los campos, como antes).
+
 - [x] **T-01 (S)** Propuestas P-044 (precio de hoy en `thesis.asset`) y P-045 (`creator.resolvedCount`) en `docs/references/api/proposals.md`. → TI-20
 - [x] **T-02 (S)** Contrato: los campos opcionales en `thesisSchema` y tests del esquema (con y sin ellos). → TI-06, TI-20
 - [x] **T-03 (M)** `thesisProgress` en `src/lib/theses/progress.ts` con tests: va hacia el objetivo, lo pasó, en contra, `below`, `equals`, sin entrada, sin precio, cerrada con precio de resolución, cancelada. → TI-02 a TI-07

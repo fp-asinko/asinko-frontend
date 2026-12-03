@@ -174,6 +174,24 @@ describe('AuthGate', () => {
     expect(window.location.search).toBe('?sort=new')
   })
 
+  it('opens "Choose a new password" back from the email, alone, and clears the mark (password-recovery § 12)', async () => {
+    window.history.pushState({}, '', '/en/hub/macro?sort=new&reset=1')
+    renderGate(false)
+    const dialog = await screen.findByRole('dialog', { name: 'Choose a new password' })
+    expect(dialog).toHaveAttribute('data-view', 'reset')
+    // Back to the same page, without the mark (PR-07).
+    expect(dialog).toHaveAttribute('data-next', '/en/hub/macro?sort=new')
+    expect(dialog).toHaveAccessibleDescription(
+      'You’ll stay logged in here, and we’ll log you out on your other devices.',
+    )
+    expect(screen.getByText('form:reset')).toBeInTheDocument()
+    // Only its form: no other provider, no switching, no way back to log in.
+    expect(within(dialog).queryByRole('link', { name: /Google/ })).toBeNull()
+    expect(within(dialog).queryByRole('button', { name: 'Back to log in' })).toBeNull()
+    // The mark leaves at once, before a Server Action renders the page again.
+    expect(window.location.search).toBe('?sort=new')
+  })
+
   it('shares the viewer avatar only with a session (FC-24)', () => {
     function Name() {
       return <p>{useAuthGate().viewerAvatar ?? 'nobody'}</p>

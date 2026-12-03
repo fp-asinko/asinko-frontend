@@ -37,7 +37,7 @@ describe('CardByline (specs/community-first)', () => {
     expect(asset.querySelector('span span')).toHaveClass('text-muted-foreground')
   })
 
-  it('says a thesis author’s accuracy in words (specs/thesis-identity TI-08)', () => {
+  it('says a thesis author’s accuracy in words, without a link (specs/thesis-identity TI-08, TI-10)', () => {
     renderWithIntl(
       <CardByline
         author={MARIA}
@@ -48,6 +48,8 @@ describe('CardByline (specs/community-first)', () => {
       />,
     )
     expect(screen.getByText('74% accuracy rate')).toBeInTheDocument()
+    // Not a link of its own: the author’s name already leads to their track record (TI-10).
+    expect(screen.getByText('74% accuracy rate').closest('a')).toBeNull()
     // The tier still for screen readers (FC-03).
     expect(screen.getByText('74% accuracy, high')).toBeInTheDocument()
   })

@@ -10,7 +10,7 @@ Rama: `feature/thesis-ticket-card`, desde `feature/thesis-form-steps` (los azule
 - [x] **T-06 (S)** Q5: la tarjeta de la pestaña Tesis del perfil. → TK-03 a TK-09
 - [x] **T-07 (S)** e2e: `thesis-detail.spec.ts` a 360 px y con axe, presupuesto de JS, `ui-reviewer`. Actualizar `design-system.md` (identidad de la tesis, Q2) y `thesis-detail` TD-03, TD-07. → TK-12 a TK-15
   - **2026-11-16:** `ui-reviewer` sin bloqueantes de código; se sumaron los tests de `ThesisBadge` y `ThesisClaim`. En la página, el ticket se nombra con `aria-label` (su h2 quedaba antes del h1), y el chip "Open" va en su propia `dd`, no dentro del término. `design-system.md` describe la identidad de la tesis y `thesis-detail` TD-03 y TD-07 apuntan al ticket. La página de la tesis, 236,8 KB. Suite completa en verde (2370 unitarios, 817 e2e).
-  - Queda sin probar en el navegador un objetivo de 7 cifras a 360 px (el e2e cubre el del fixture).
+  - **Objetivo de 7 cifras a 360 px (2026-11-21):** el e2e nuevo (`thesis-detail.spec.ts`, una tesis publicada con $1,250,000) encontró el número partido en dos líneas ("$1,250,0" / "00"). Arreglo aprobado por el PO: el precio nunca se parte (`whitespace-nowrap`) y, desde 10 caracteres, va a 18 px en vez de 24. Lo verifican ese e2e y `thesis-ticket.test.tsx`.
 
 ## Criterios → tests
 
