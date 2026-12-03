@@ -1,0 +1,67 @@
+# Centro de notificaciones — Design
+
+> **Estado:** borrador (2026-12-03). Supone las recomendaciones de `requirements.md`.
+
+## 1. Dónde vive
+
+Feature nuevo, `features/notifications/`:
+
+| Archivo                    | Qué                                                                                                                              |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `lib/notifications-api.ts` | `server-only`. `getNotifications({ cursor, unreadOnly })`, `getUnreadCount()`, `markRead(id, userId)`, `markAllRead(userId)`     |
+| `lib/to-notification.ts`   | Esquema crudo a dominio: tipo, partes del texto y `href` (o `null`)                                                              |
+| `actions/`                 | `mark-read`, `mark-all-read`, `load-more-notifications`                                                                          |
+| `components/`              | `notifications-view`, `notification-row` (servidor), `notification-link`, `mark-all-button`, `load-more-notifications` (cliente) |
+
+- Ruta: `app/[locale]/notifications/page.tsx`, **fuera de `(main)` y sin `loading.tsx`**, porque redirige sin sesión. La lista entra por su `Suspense`.
+- La columna derecha es la de siempre, `@right/default` (solo el pie). Se verifica al navegar desde una página con columna propia.
+- No se suma a `sitemap.ts`; `robots: noindex`.
+
+## 2. Datos
+
+- El esquema de un aviso es una unión discriminada por `type`. Antes de `keepValidItems` se sacan los tipos desconocidos (NC-08).
+- El id y el cursor se validan antes de la red.
+- **Destino (NC-12):**
+  - `postPath` necesita el título para el slug. Sin título, `/post/{id}` redirige (308) al completo. **Por verificar:** que conserve `#comment-{id}`.
+  - Tesis: `thesisPath(id)`. Con un comentario, hace falta el lado: se pide `GET /comments/{id}` **solo para esas filas** y se agrega `?side=contra` si corresponde. Si falla, va a la tesis sin lado. Con P-056 se saca.
+  - Los `byUsername` y símbolos se codifican (`communityPath`).
+
+## 3. La campana
+
+- El layout pide `getUnreadCount()` dentro de un `Suspense` cuyo `fallback` es la campana sin número. Solo con sesión.
+- El layout no se vuelve a dibujar en una navegación del cliente. Por eso `UnreadBadge` (cliente, mínimo) recibe el número inicial y pide `GET /api/notifications/unread` (Route Handler propio: el navegador sigue sin hablar con el backend) al cambiar la ruta o volver a la pestaña, una vez por minuto como máximo.
+- Va en `components/organisms/app-shell/`: recibe el número y la URL, no conoce el feature. Hay dos campanas (superior e inferior) y un solo pedido.
+- Marcar como leído avisa con un evento de `window`, que ajusta el número sin otro pedido.
+- El Route Handler responde `{ count }` con `Cache-Control: private, no-store`, y 0 sin sesión.
+- **Si no entra en el presupuesto**, el número queda solo del servidor (al cargar la página) y se le avisa al PO antes de cerrar Q3.
+
+## 4. Marcar como leído
+
+- `NotificationLink` es un `Link` normal: funciona con clic del medio y sin JavaScript. Al activarlo llama a la action sin esperarla. **Por verificar:** que la navegación no cancele la action; si lo hace, `sendBeacon` a un Route Handler, como las impresiones (con la misma validación de origen).
+- No se marca con un `GET`: la precarga de links los marcaría solos.
+- Un aviso sin destino es un botón que solo lo marca.
+
+## 5. Interfaz
+
+- Fila del prototipo: punto, círculo con el ícono (o la foto, con P-056), texto, detalle opcional y hora. Mínimo 44 px de alto.
+- Colores, solo tokens que existen. El prototipo usa un azul tenue para lo no leído; acá va `bg-surface` con el punto `--brand-dot`, porque el design system reserva el azul para el punto del logo, las menciones y la convicción. **El punto suma un uso más del azul:** si el PO no lo quiere, va en `foreground`.
+- Globo del número: `bg-primary` con `text-primary-foreground`, no el rojo del prototipo, que acá significa error.
+- Entrada con `stagger`, como el feed.
+- Textos en el namespace `notifications`, con `t.rich` para el username. Del lado del cliente, solo lo que usan los componentes cliente.
+
+## 6. Propuestas al backend
+
+P-054 y P-055 están reservadas por `specs/thesis-resolution-vote` (sin integrar).
+
+- **P-056, qué muestra un aviso:** en cada ítem, `actor: { username, displayName, avatarUrl } | null` y `target: { kind, id, title, assetSymbol, side, excerpt } | null`. Opcionales.
+- **P-057, `THESIS_UPDATE` también a quienes respondieron "¿Se cumple?"**, una vez por persona.
+
+## 7. Seguridad y privacidad
+
+- Las actions validan el id, exigen sesión y toman el `userId` de ahí. Un aviso ajeno da 403 en el backend.
+- Al cliente le llega la fila ya dibujada, no el `payload`.
+- Nada de usernames ni textos en Sentry.
+
+## 8. Mocks
+
+Las cuatro rutas, con `implemented: true` y fixtures de cada tipo, leídos y sin leer, dos páginas, uno de tipo desconocido y algunos con P-056.

@@ -1,0 +1,103 @@
+# Centro de notificaciones — Requirements
+
+> **Estado:** borrador (2026-12-03), con preguntas abiertas para el PO. Sin código hasta que se apruebe.
+>
+> Fuente: MVP-146 (sprint 3), el prototipo (`NotificationsScreen`) y `E07`. Los mails son MVP-147, las preferencias MVP-211 y MVP-212, y los avisos de seguidores, votos y mensajes MVP-213: no entran acá.
+
+## Objetivo
+
+Que cada persona se entere, dentro de Asinko, de que le respondieron, la mencionaron o se movió una tesis que le importa, y llegue ahí con un toque. Hoy la campana dice "Próximamente".
+
+## Lo que hace el backend (leído en `asinko-app`, `origin/dev` `19a4644`, 2026-12-02)
+
+- **Los endpoints ya existen:** la lista (20 por página, `?unreadOnly=true`), `unread-count`, `PUT /{id}/read` y `PUT /read-all`.
+- **Cuatro avisos se generan hoy:**
+
+  | Tipo              | Quién lo recibe                                     | Qué trae                                 |
+  | ----------------- | --------------------------------------------------- | ---------------------------------------- |
+  | `COMMENT_REPLY`   | El autor del comentario respondido                  | El comentario, dónde está y `byUsername` |
+  | `MENTION`         | La persona mencionada en un post o en un comentario | El contenido y `byUsername`              |
+  | `THESIS_RESOLVED` | El autor de la tesis                                | La tesis y el resultado                  |
+  | `THESIS_UPDATE`   | Quienes votaron la tesis **con las flechas**        | La tesis y su autor                      |
+
+- `PRICE_ALERT_TRIGGERED` está definido, pero nadie lo genera todavía. Van a sumarse tipos: uno desconocido se ignora.
+- **Cada aviso trae ids y un username.** No trae foto, título ni texto.
+
+Tres cosas que no se ven en el contrato:
+
+1. **Una encuesta no tiene página propia:** un aviso de un comentario en una encuesta no tiene a dónde llevar.
+2. **Los argumentos de una tesis están en dos pestañas** (a favor y en contra) y el aviso no dice en cuál.
+3. **Responder "¿Se cumple?" no cuenta como voto:** quien respondió Sí o No no se entera de las actualizaciones de esa tesis.
+
+## Preguntas abiertas
+
+| #   | Pregunta                                                                                 | Recomendación                                                                                                                                                                                                      |
+| --- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Q1  | ¿La campana abre una página o un panel?                                                  | **Una página, `/notifications`, en todos los tamaños**, como el prototipo. Un panel suma JavaScript a todas las páginas y casi no queda margen.                                                                    |
+| Q2  | ¿Cuándo queda leído un aviso?                                                            | **Al abrirlo, o con "Marcar todas como leídas".** Entrar a la página no marca nada. En el prototipo, entrar pone el número en 0, pero el backend no distingue "visto" de "leído": se perdería cuáles faltan abrir. |
+| Q3  | ¿Cuándo se actualiza el número de la campana?                                            | **Al cambiar de página y al volver a la pestaña**, una vez por minuto como máximo. No en tiempo real (fase 3).                                                                                                     |
+| Q4  | El aviso no trae foto, título ni texto. ¿Esperamos?                                      | **No.** Sale con lo que hay ("@wolfy respondió tu comentario") y se le propone al backend sumar el resto (P-056). Cuando llegue, la fila lo muestra. Pedirlo aparte serían hasta 20 pedidos por página.            |
+| Q5  | ¿Qué hace un aviso de una encuesta?                                                      | **Se lee y se marca como leído, sin link.** La página de una encuesta sería otro spec.                                                                                                                             |
+| Q6  | MVP-146 pide "nueva tesis en una comunidad que seguís", y el backend no tiene ese aviso. | **Dejarlo afuera.** Esas tesis ya salen en "Siguiendo", y en un grupo grande sería mucho ruido. Si lo querés, hay que pedírselo al backend.                                                                        |
+| Q7  | ¿Le pedimos al backend que "¿Se cumple?" también avise de las actualizaciones?           | **Sí** (P-057). Quien respondió Sí o No es el más interesado en lo que pase con esa tesis.                                                                                                                         |
+| Q8  | ¿Se agrupan ("3 personas te respondieron")?                                              | **No por ahora.** Con páginas de 20, agrupar en el front daría números equivocados. Se ve con MVP-213, que agrupa en el backend.                                                                                   |
+
+## User stories
+
+- Como usuario, quiero ver que me respondieron o me mencionaron, para seguir la conversación.
+- Como autor de una tesis, quiero enterarme de cómo se resolvió.
+- Como usuario, quiero saber cuántos avisos me faltan leer sin entrar a la lista.
+
+## Criterios de aceptación
+
+### La campana
+
+- [ ] **NC-01** Con sesión, la campana de la barra superior (desde `md`) y "Notif" de la barra inferior (mobile) llevan a `/notifications`, marcadas como activas ahí. Dejan de decir "Próximamente".
+- [ ] **NC-02** Con avisos sin leer, un globo con el número: hasta 9, y "9+" de ahí en más. Sin avisos, o si el pedido falla, la campana sola. El lector de pantalla lee "Notificaciones, 3 sin leer".
+- [ ] **NC-03** El número se actualiza según Q3 y al marcar avisos como leídos. La página nunca espera ese pedido.
+- [ ] **NC-04** Sin sesión, "Notif" abre el modal de cuenta, como "Perfil". Una cuenta sin username va a elegirlo.
+
+### La lista
+
+- [ ] **NC-05** `/notifications` (igual en los tres idiomas): título, "Marcar todas como leídas" y los avisos, del más nuevo al más viejo, con su hora relativa. Los siguientes se cargan al llegar al final, con un botón como alternativa.
+- [ ] **NC-06** Cada tipo tiene su ícono y su texto, en los tres idiomas. El resultado de una tesis dice Acertada, Errada o Disputada, nunca solo con color. `PRICE_ALERT_TRIGGERED` ya tiene el suyo.
+- [ ] **NC-07** Un aviso sin leer se distingue por el punto, el fondo y un texto para el lector de pantalla.
+- [ ] **NC-08** Un tipo desconocido se ignora **sin reportarlo** a Sentry. Uno conocido pero mal formado se descarta y se reporta (`keepValidItems`). Si una página queda vacía por eso y hay más, se puede seguir cargando.
+- [ ] **NC-09** Filtro **Todas / Sin leer**, en la URL.
+- [ ] **NC-10** Vacío: "Todavía no tenés notificaciones" o "Estás al día" (en Sin leer). Si falla la carga, `error.tsx` con reintento.
+- [ ] **NC-11** Sin sesión, `/notifications` lleva a `/login` y vuelve al entrar. Nunca se indexa.
+
+### Abrir y marcar
+
+- [ ] **NC-12** Tocar un aviso lleva a su lugar y lo marca como leído:
+  - respuesta o mención en un comentario: al comentario, en su post o en su tesis, en la pestaña correcta (a favor o en contra);
+  - mención en un post: al post;
+  - tesis resuelta o actualizada: a la tesis;
+  - alerta de precio: a la página del activo;
+  - en una encuesta: según Q5.
+- [ ] **NC-13** Si marcar como leído falla, la navegación sigue igual y el aviso queda sin leer.
+- [ ] **NC-14** "Marcar todas como leídas" responde al instante. Si falla, vuelve atrás y lo dice. No se ofrece sin avisos sin leer.
+- [ ] **NC-15** El `userId` de las dos escrituras sale de la sesión.
+- [ ] **NC-16** Un acceso a las preferencias en la cabecera, "Próximamente" hasta MVP-212 (lo pide MVP-146).
+
+### Backend
+
+- [ ] **NC-17** P-056 y P-057 en `proposals.md` (según Q4 y Q7). Los datos de P-056 son opcionales: con y sin ellos la fila se ve bien.
+- [ ] **NC-18** El snapshot de `E07` al día con lo que manda `dev`.
+
+### Calidad
+
+- [ ] **NC-19** 360 px, teclado, axe sin errores y los tres idiomas, en los dos temas.
+- [ ] **NC-20** Todas las rutas dentro de **241 KB**. El perfil está en 240,77 (medido en Windows; el CI mide unos 0,04 más), así que se aliviana antes de sumar la campana (tarea 1).
+- [ ] **NC-21** Probado contra `dev` con dos cuentas: una respuesta y una mención llegan, se abren en su lugar y bajan el número.
+
+## Fuera de alcance
+
+- Mails, push, sonidos y tiempo real.
+- Preferencias (MVP-211, MVP-212); seguidores, votos y mensajes (MVP-213).
+- Borrar avisos o volver a marcarlos como no leídos (no hay endpoint).
+- La página de una encuesta.
+
+## Dependencias
+
+- Ninguna bloquea: el backend está en `dev`. P-056 y P-057 mejoran el resultado.
