@@ -30,7 +30,7 @@ src/
 ├── components/           # UI compartida, organizada con Atomic Design
 │   ├── ui/               # Átomos: shadcn (lo escribe el CLI) + átomos de marca (asinko-logo)
 │   ├── molecules/
-│   └── organisms/        # app-shell/ (layout de 3 columnas), status-message, empty-state, …
+│   └── organisms/        # app-shell/ (layout de 3 columnas), status-message, empty-state, load-more ("Cargar más" de toda lista), …
 ├── features/             # Un directorio por dominio de negocio (feed, interests, auth…)
 │   └── <feature>/
 ├── hooks/                # Hooks transversales (use-mobile.ts, etc.)

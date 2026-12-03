@@ -29,7 +29,8 @@
       "create": "Criar",
       "notificationsShort": "Notif",
       "profile": "Perfil",
-      "unread": "{count, plural, one {, # não lida} other {, # não lidas}}"
+      "unread": "{count, plural, one {# não lida} other {# não lidas}}",
+      "notifications": "Notificações"
     },
     "logo": "Asinko, ir para o início",
     "loading": "Carregando…",

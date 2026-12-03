@@ -31,7 +31,7 @@ describe('BottomNav', () => {
     renderWithIntl(
       <BottomNav items={ITEMS} profileHref="/user/maria" unread={<span>, 3 unread</span>} />,
     )
-    expect(screen.getByRole('link', { name: 'Notif, 3 unread' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Notifications, 3 unread' })).toHaveAttribute(
       'href',
       '/notifications',
     )

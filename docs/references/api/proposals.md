@@ -4,6 +4,7 @@
 
 **Actualizado el 2026-11-26**, después de la respuesta del backend del 2026-11-25 ([`responses/2026-11-25-backend.md`](responses/2026-11-25-backend.md)). Lo implementado se adoptó (`specs/backend-answer-1125`) y salió de acá. Queda:
 
+- **Nuevas, sin responder (2026-12-03):** el detalle de cada notificación (P-056) y avisar las actualizaciones de una tesis a quien respondió "¿Se cumple?" (P-057).
 - **Lo que hace el backend más adelante:** anuncios (P-031, con MVP-208 en el sprint MVP-7, ahora también entre los argumentos de una tesis) e historial de precios (P-046, con el plan pago de Twelve Data). Mockeados.
 - **Espera una decisión de producto:** glosario (P-032, en backlog), "Abierto a" (P-026), las marcas por comunidad (P-023), la fórmula de `best` (P-014), cuánto dura el bloqueo del username de una cuenta borrada (hoy no vence) y el texto de los Términos para "18 años o más" (P-033).
 - **Configuración de Supabase, avisa el backend:** la contraseña de 8 o más (P-033) y la recuperación de la contraseña con SMTP propio (P-050).
@@ -289,6 +290,37 @@ Decisión del 2026-10-21: estas propuestas se implementan en el backend en una f
 **Motivo:** el widget de Imágenes (P-028). También sirve para el banner y el avatar del grupo cuando exista "Editar comunidad".
 
 **Cambio:** el mismo flujo de URL firmada que `POST /uploads/post-image` (P-013): JPEG, PNG, WebP o GIF (nunca SVG), hasta 5 MB. Solo moderadores de esa comunidad (`403 NOT_MODERATOR`).
+
+### P-056: Qué muestra una notificación
+
+**Estado:** propuesta (2026-12-03), mockeada en algunas. (P-054 y P-055 están reservadas por `specs/thesis-resolution-vote`.)
+
+**Endpoint:** `GET /api/v1/notifications` (y `GET /{id}`, `PUT /{id}/read`).
+
+**Motivo:** el centro de notificaciones (`specs/notifications-center`). Hoy cada aviso trae ids y un username: la fila dice "@wolfy respondió a tu comentario", sin foto ni qué escribió. Además, un comentario en una tesis no dice su lado, y el front lo pide aparte con `GET /comments/{id}` para abrir la pestaña correcta.
+
+**Cambio:** dos campos nuevos en cada ítem. El front ya los acepta, y funciona sin ellos:
+
+```
+"actor": { "username", "displayName": string|null, "avatarUrl": string|null } | null,   // quién lo hizo; null si nadie
+"target": {
+  "kind": "post"|"poll"|"thesis", "id": uuid,
+  "title": string|null,          // del post, la encuesta o la tesis
+  "assetSymbol": string|null,    // de la tesis
+  "side": "PRO"|"CONTRA"|null,   // del comentario, si es un argumento
+  "excerpt": string|null         // el comienzo del comentario, sin Markdown (~140)
+} | null                          // null si se borró
+```
+
+### P-057: `THESIS_UPDATE` también a quien respondió "¿Se cumple?"
+
+**Estado:** propuesta (2026-12-03).
+
+**Endpoint:** `POST /api/v1/theses/{id}/updates` (el aviso que genera).
+
+**Motivo:** hoy lo reciben quienes votaron la tesis con las flechas. Quien respondió Sí o No (P-043) es el más interesado en lo que pase y no se entera.
+
+**Cambio:** avisar a la unión de los dos grupos, una vez por persona y nunca al autor. Con las mismas exclusiones que `COMMENT_REPLY` (cuentas borradas y bloqueos), que hoy este aviso no aplica.
 
 ## Por verificar con datos reales
 

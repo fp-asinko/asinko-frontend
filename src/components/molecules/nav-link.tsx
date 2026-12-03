@@ -6,13 +6,13 @@ import { Link, usePathname } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
 
 const navLinkVariants = cva(
-  'flex items-center rounded-lg transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+  'flex items-center rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
   {
     variants: {
       /** `bar`: icon over label (mobile bottom bar). `list`: icon beside label (sidebar). */
       variant: {
-        bar: 'min-h-12 min-w-16 flex-col justify-center gap-0.5 px-3 type-meta',
-        list: 'min-h-11 gap-3 px-3 type-ui hover:bg-accent',
+        bar: 'min-h-12 transition-colors min-w-16 flex-col justify-center gap-0.5 px-3 type-meta',
+        list: 'min-h-11 transition-colors gap-3 px-3 type-ui hover:bg-accent',
         // The top bar's round buttons: the label is only read.
         icon: 'size-10 tap justify-center rounded-full hover:bg-surface [&_svg]:size-5',
       },
@@ -30,11 +30,13 @@ export type NavLinkProps = {
   label: string
   icon: ReactNode
   variant: NonNullable<VariantProps<typeof navLinkVariants>['variant']>
+  /** What is read when the visible label is short for it ("Notif"). */
+  name?: string
   /** Over the icon and read after the label: the unread notifications. */
   badge?: ReactNode
 }
 
-export function NavLink({ href, label, icon, variant, badge }: NavLinkProps) {
+export function NavLink({ href, label, icon, variant, name, badge }: NavLinkProps) {
   const isActive = usePathname() === href
 
   return (
@@ -46,7 +48,13 @@ export function NavLink({ href, label, icon, variant, badge }: NavLinkProps) {
       <span aria-hidden className={variant === 'icon' ? undefined : '[&_svg]:size-6'}>
         {icon}
       </span>
-      <span className={variant === 'icon' ? 'sr-only' : undefined}>{label}</span>
+      <span
+        aria-hidden={name ? true : undefined}
+        className={variant === 'icon' ? 'sr-only' : undefined}
+      >
+        {label}
+      </span>
+      {name && <span className="sr-only">{name}</span>}
       {badge}
     </Link>
   )

@@ -55,8 +55,9 @@ export function LoadMorePages<Page extends MorePage>({
     setAnnouncement('')
     focusNewPage.current = byHand
     startTransition(async () => {
-      const result = await fetchPage(next, locale)
-      if (!result.ok) {
+      // Without a connection it rejects: said here, not by the page's error.
+      const result = await fetchPage(next, locale).catch(() => null)
+      if (!result?.ok) {
         setFailed(true)
         return
       }
@@ -74,9 +75,12 @@ export function LoadMorePages<Page extends MorePage>({
   useEffect(() => {
     if (!focusNewPage.current) return
     focusNewPage.current = false
-    const first = lastPage.current?.querySelector<HTMLElement>('article, a, button')
+    const list = lastPage.current
+    // The item itself when nothing in it takes the focus; the list when the page came empty.
+    const item = list?.querySelector<HTMLElement>('li') ?? list
+    const first = item?.querySelector<HTMLElement>('article, a, button') ?? item
     if (!first) return
-    // A card is focusable only from here; a link or a button already is.
+    // Focusable only from here; a link or a button already is.
     if (first.tabIndex < 0) first.tabIndex = -1
     first.focus()
   }, [pages])
@@ -102,7 +106,7 @@ export function LoadMorePages<Page extends MorePage>({
             <ul
               ref={index === pages.length - 1 ? lastPage : undefined}
               className={cn(
-                'divide-y border-t [&_article]:outline-none [&_article:focus-visible]:ring-3 [&_article:focus-visible]:ring-ring/50 [&_article:focus-visible]:ring-inset',
+                'divide-y border-t outline-none [&_article]:outline-none [&_article:focus-visible]:ring-3 [&_article:focus-visible]:ring-ring/50 [&_article:focus-visible]:ring-inset [&_li]:outline-none [&_li:focus-visible]:ring-3 [&_li:focus-visible]:ring-ring/50 [&_li:focus-visible]:ring-inset',
                 className,
               )}
             >

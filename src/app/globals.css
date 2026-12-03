@@ -62,7 +62,7 @@
      beside its target (specs/thesis-ticket, PO 2026-11-09). */
   --bullish-text: #168239;
   --interesting: #8b5cf6;
-  --brand-dot: #155de9; /* only the logo dot */
+  --brand-dot: #155de9; /* the logo dot and an unread notification (PO 2026-12-03) */
   --mention: #155de9; /* mentions while writing (specs/mention-autocomplete MA-12) */
   /* The one shadow: a card floating over the page on hover (specs/mention-preview, PO 2026-10-08). */
   --float-shadow: 0 8px 28px rgb(23 24 26 / 0.14), 0 2px 6px rgb(23 24 26 / 0.06);

@@ -50,39 +50,39 @@ export async function NotificationsPage({
   return (
     <PageColumns>
       <ReadScope>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-4 sm:pt-0">
+        <div className="flex items-center justify-between gap-3 px-4 pt-4 sm:pt-0">
           <h1 className="type-page-title">{t('title')}</h1>
-          <div className="ml-auto flex items-center gap-1">
-            <Suspense fallback={null}>
-              <MarkAll />
-            </Suspense>
-            {/* The preferences, in a later sprint (MVP-212, NC-16). */}
-            <ComingSoon
-              label={t('preferences')}
-              placement="below-end"
-              className="inline-flex size-10 items-center justify-center rounded-full text-muted-foreground hover:bg-surface"
-            >
-              <SettingsIcon aria-hidden className="size-5" />
-            </ComingSoon>
-          </div>
+          {/* The preferences, in a later sprint (MVP-212, NC-16). */}
+          <ComingSoon
+            label={t('preferences')}
+            placement="below-end"
+            className="inline-flex size-10 items-center justify-center rounded-full text-muted-foreground hover:bg-surface"
+          >
+            <SettingsIcon aria-hidden className="size-5" />
+          </ComingSoon>
         </div>
-        <nav aria-label={t('filter.label')} className="flex gap-2 px-4 py-3">
-          {(['all', 'unread'] as const).map((each) => (
-            <Link
-              key={each}
-              href={each === 'all' ? '/notifications' : '/notifications?filter=unread'}
-              aria-current={filter === each ? 'page' : undefined}
-              className={cn(
-                'inline-flex h-7.5 tap items-center rounded-full border px-3.5 type-meta font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                filter === each
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border-strong bg-background text-muted-foreground hover:border-foreground/40 hover:text-foreground',
-              )}
-            >
-              {t(`filter.${each}`)}
-            </Link>
-          ))}
-        </nav>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+          <nav aria-label={t('filter.label')} className="flex gap-2">
+            {(['all', 'unread'] as const).map((each) => (
+              <Link
+                key={each}
+                href={each === 'all' ? '/notifications' : '/notifications?filter=unread'}
+                aria-current={filter === each ? 'page' : undefined}
+                className={cn(
+                  'inline-flex h-7.5 tap items-center rounded-full border px-3.5 type-meta font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                  filter === each
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border-strong bg-background text-muted-foreground hover:border-foreground/40 hover:text-foreground',
+                )}
+              >
+                {t(`filter.${each}`)}
+              </Link>
+            ))}
+          </nav>
+          <Suspense fallback={null}>
+            <MarkAll />
+          </Suspense>
+        </div>
         <Suspense key={filter} fallback={<RowsSkeleton />}>
           <NotificationList filter={filter} />
         </Suspense>

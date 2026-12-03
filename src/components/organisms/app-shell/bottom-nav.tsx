@@ -70,6 +70,7 @@ export function BottomNav({
             <NavLink
               href="/notifications"
               label={t('notificationsShort')}
+              name={t('notifications')}
               icon={<BellIcon />}
               variant="bar"
               badge={unread}

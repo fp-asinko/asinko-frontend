@@ -42,7 +42,7 @@ export function UnreadBadge({ initial }: { initial: number }) {
       >
         {count > 9 ? '9+' : count}
       </span>
-      <span className="sr-only">{t('unread', { count })}</span>
+      <span className="sr-only">{`, ${t('unread', { count })}`}</span>
     </>
   )
 }

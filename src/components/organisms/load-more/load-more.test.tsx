@@ -61,13 +61,23 @@ describe('LoadMorePages', () => {
     expect(link).not.toHaveAttribute('tabindex')
   })
 
-  it('says a failure and loads again from the same cursor', async () => {
+  it('moves it to the item when nothing in it takes the focus', async () => {
+    const load = vi.fn().mockResolvedValue(page('Plain', null))
+    renderWithIntl(<LoadMorePages cursor="c1" load={load} t={t} />)
+    await userEvent.click(screen.getByRole('button'))
+    expect(await screen.findByRole('listitem')).toHaveFocus()
+  })
+
+  it('says a failure, also without a connection, and loads again from the same cursor', async () => {
     const load = vi
       .fn()
       .mockResolvedValueOnce({ ok: false, error: 'api.errors.UNAVAILABLE' })
+      .mockRejectedValueOnce(new Error('offline'))
       .mockResolvedValueOnce(page('Two', null))
     renderWithIntl(<LoadMorePages cursor="c1" load={load} t={t} />)
 
+    await userEvent.click(screen.getByRole('button'))
+    expect(await screen.findByRole('alert')).toHaveTextContent('error')
     await userEvent.click(screen.getByRole('button'))
     expect(await screen.findByRole('alert')).toHaveTextContent('error')
     await userEvent.click(screen.getByRole('button'))

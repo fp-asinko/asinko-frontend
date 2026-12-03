@@ -29,7 +29,8 @@
       "create": "Create",
       "notificationsShort": "Notif",
       "profile": "Profile",
-      "unread": ", {count} unread"
+      "unread": "{count} unread",
+      "notifications": "Notifications"
     },
     "logo": "Asinko, go to home",
     "loading": "Loading…",

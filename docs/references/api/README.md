@@ -24,7 +24,7 @@ El `README.md` del contrato vive en el repo de docs del backend (`financeshowoff
 | [E03-posts-contenido-abierto.md](E03-posts-contenido-abierto.md) | Posts y encuestas | Sí | ❌ |
 | [E04-feed-y-descubrimiento.md](E04-feed-y-descubrimiento.md) | Feed y búsqueda | Sí | ❌ |
 | [E05-interaccion-social.md](E05-interaccion-social.md) | Votos y comentarios | Sí | ❌ |
-| [E07-notificaciones-y-mensajeria.md](E07-notificaciones-y-mensajeria.md) | Notificaciones | No (fase 3) | ❌ |
+| [E07-notificaciones-y-mensajeria.md](E07-notificaciones-y-mensajeria.md) | Notificaciones | Sí (`specs/notifications-center`) | ✅ |
 | [E11-contenido-finanzas.md](E11-contenido-finanzas.md) | Tesis | No (fase 2) | ❌ (el motor de resolución existe en `apps/worker`) |
 | [E12-track-record-y-reputacion.md](E12-track-record-y-reputacion.md) | Track record | No (fase 2) | ❌ |
 | [E14-primitivas-financieras.md](E14-primitivas-financieras.md) | Activos, sentiment, alertas de precio | Parcial: autocompletar `$` (`GET /assets?q=`) | ❌ |

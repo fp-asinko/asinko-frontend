@@ -125,6 +125,7 @@ describe('MarkAllButton (NC-14)', () => {
     expect(getUnread()).toBe(0)
     expect(screen.getByRole('status')).toHaveTextContent('All notifications marked as read')
     expect(screen.queryByRole('button', { name: 'Mark all as read' })).toBeNull()
+    expect(screen.getByRole('status')).toHaveFocus()
   })
 
   it('goes back and says it when it fails', async () => {
@@ -132,6 +133,7 @@ describe('MarkAllButton (NC-14)', () => {
     renderWithIntl(rows(item()))
     await press()
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not mark them. Try again.')
+    expect(screen.getByRole('button', { name: 'Mark all as read' })).toHaveFocus()
     expect(screen.getByRole('link')).toHaveAttribute('data-unread')
     expect(getUnread()).toBe(2)
   })

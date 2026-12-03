@@ -23,8 +23,18 @@ Forma de `payload` por `type`:
 | `THESIS_UPDATE` | `{ "thesisId", "authorUsername" }` |
 | `THESIS_RESOLVED` | `{ "thesisId", "state": "CORRECT"\|"INCORRECT"\|"DISPUTED"\|"CANCELLED" }` |
 | `PRICE_ALERT_TRIGGERED` | `{ "priceAlertId", "assetSymbol", "triggeredPrice" }` |
-| `MENTION` | `{ "contentType": "post"\|"thesis"\|"comment", "contentId", "byUsername" }` |
+| `MENTION` | Desde un post: `{ "contentType": "post", "contentId", "byUsername" }`. Desde un comentario: `{ "contentType": "comment", "contentId", "parentContentType", "parentContentId", "byUsername" }` |
 | `COMMENT_REPLY` | `{ "commentId", "parentContentType", "parentContentId", "byUsername" }` |
+
+Al día con `asinko-app` `dev` (`19a4644`, 2026-12-02):
+
+- **Quién lo recibe:** `COMMENT_REPLY`, el autor del comentario respondido; `MENTION`, cada persona mencionada; `THESIS_UPDATE`, quienes votaron la tesis con las flechas (no quienes respondieron "¿Se cumple?", P-057); `THESIS_RESOLVED`, el autor (`CANCELLED` no se envía).
+- `parentContentType` es `post`, `poll` o `thesis`. `PRICE_ALERT_TRIGGERED` todavía no se genera.
+- **Un `type` desconocido se ignora:** se van a sumar tipos (MVP-213).
+- El payload trae ids y un username; el detalle se propone en P-056.
+
+### `GET /api/v1/notifications/{id}`
+**Auth:** requerida. Una notificación propia; `403` si es de otra persona. El front no lo usa.
 
 ### `GET /api/v1/notifications`
 **Auth:** requerida.
