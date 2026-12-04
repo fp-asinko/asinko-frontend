@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CommentAnchor } from './comment-anchor'
 import { REVEAL_EVENT } from './comment-fold'
@@ -24,6 +25,42 @@ describe('CommentAnchor (specs/comment-threads CT-12)', () => {
     const comment = screen.getByText('Shared')
     await waitFor(() => expect(comment).toHaveFocus())
     expect(scrollIntoView).toHaveBeenCalled()
+    expect(comment).toHaveAttribute('data-flash')
+  })
+
+  it('reveals a comment of the same page opened from a link, without a hashchange', async () => {
+    window.history.replaceState(null, '', '/en/post/1/hello')
+    Element.prototype.scrollIntoView = vi.fn()
+    render(
+      <ul>
+        <li id="comment-c8" tabIndex={-1}>
+          Other
+        </li>
+        <a
+          href="#comment-c8"
+          onClick={(event) => {
+            // As the router does: the hash is written with pushState.
+            event.preventDefault()
+            window.history.pushState(null, '', '/en/post/1/hello#comment-c8')
+          }}
+        >
+          Notification
+        </a>
+        <a
+          href="https://example.com/en/post/1/hello#comment-c8"
+          onClick={(event) => event.preventDefault()}
+        >
+          Elsewhere
+        </a>
+        <CommentAnchor />
+      </ul>,
+    )
+    const comment = screen.getByText('Other')
+    await userEvent.click(screen.getByRole('link', { name: 'Elsewhere' }))
+    expect(comment).not.toHaveAttribute('data-flash')
+
+    await userEvent.click(screen.getByRole('link', { name: 'Notification' }))
+    await waitFor(() => expect(comment).toHaveFocus())
     expect(comment).toHaveAttribute('data-flash')
   })
 
