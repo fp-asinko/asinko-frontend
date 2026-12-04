@@ -61,11 +61,12 @@ describe('CommentReply (specs/post-create-detail PC-15)', () => {
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
   })
 
-  it('closes once the reply is in, which shows under its comment meanwhile', async () => {
+  it('hides the box at once while the reply is sent, which shows under its comment meanwhile (PO 2026-12-04)', async () => {
     let answer!: (value: unknown) => void
     actions.createComment.mockReturnValue(new Promise((done) => (answer = done)))
     renderReply()
-    await userEvent.click(screen.getByRole('button', { name: 'Reply' }))
+    const reply = screen.getByRole('button', { name: 'Reply' })
+    await userEvent.click(reply)
     await userEvent.type(screen.getByRole('textbox', { name: 'Your reply' }), 'My reply')
     await userEvent.click(screen.getByRole('button', { name: 'Send reply' }))
 
@@ -75,10 +76,31 @@ describe('CommentReply (specs/post-create-detail PC-15)', () => {
       body: 'My reply',
     })
     expect(within(screen.getByText('My reply').closest('li')!).getByText('Sending…')).toBeVisible()
+    // No empty box left to close later with a jump; the focus is not lost with it.
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(reply).toHaveFocus()
+    expect(screen.getByRole('status')).toHaveTextContent('Sending…')
 
     await act(async () => answer({ ok: true, data: { id: 'new' } }))
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Reply' })).toHaveFocus()
+    expect(screen.queryByRole('textbox', { hidden: true })).not.toBeInTheDocument()
+    expect(reply).toHaveFocus()
+  })
+
+  it('brings the box back with the text and the focus if the reply fails', async () => {
+    let answer!: (value: unknown) => void
+    actions.createComment.mockReturnValue(new Promise((done) => (answer = done)))
+    renderReply()
+    await userEvent.click(screen.getByRole('button', { name: 'Reply' }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'Your reply' }), 'My reply')
+    await userEvent.click(screen.getByRole('button', { name: 'Send reply' }))
+
+    await act(async () => answer({ ok: false, error: 'api.errors.UNAVAILABLE' }))
+    const field = screen.getByRole('textbox', { name: 'Your reply' })
+    expect(field).toHaveValue('My reply')
+    expect(field).toHaveFocus()
+    expect(screen.getByRole('alert')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Reply' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.queryByText('Sending…')).not.toBeInTheDocument()
   })
 
   it('without a session, opens the account modal instead of a box', async () => {

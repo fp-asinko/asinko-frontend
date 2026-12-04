@@ -192,22 +192,23 @@ describe('AuthGate', () => {
     expect(window.location.search).toBe('?sort=new')
   })
 
-  it('shares the viewer avatar only with a session (FC-24)', () => {
+  it('shares the viewer avatar and username only with a session (FC-24)', () => {
     function Name() {
-      return <p>{useAuthGate().viewerAvatar ?? 'nobody'}</p>
+      const { viewerAvatar, viewerName } = useAuthGate()
+      return <p>{`${viewerAvatar ?? 'nobody'} ${viewerName ?? 'unnamed'}`}</p>
     }
     const { unmount } = renderWithIntl(
-      <AuthGateProvider signedIn viewerAvatar="maria">
+      <AuthGateProvider signedIn viewerAvatar="maria" viewerName="maria_r">
         <Name />
       </AuthGateProvider>,
     )
-    expect(screen.getByText('maria')).toBeInTheDocument()
+    expect(screen.getByText('maria maria_r')).toBeInTheDocument()
     unmount()
     renderWithIntl(
-      <AuthGateProvider signedIn={false} viewerAvatar="maria">
+      <AuthGateProvider signedIn={false} viewerAvatar="maria" viewerName="maria_r">
         <Name />
       </AuthGateProvider>,
     )
-    expect(screen.getByText('nobody')).toBeInTheDocument()
+    expect(screen.getByText('nobody unnamed')).toBeInTheDocument()
   })
 })
