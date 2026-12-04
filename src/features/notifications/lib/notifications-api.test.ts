@@ -83,6 +83,43 @@ describe('getNotifications (specs/notifications-center)', () => {
     })
   })
 
+  it('asks a post’s title once, so the link keeps its comment through no redirect (NC-12)', async () => {
+    const reply = (n: number) => ({
+      ...argument,
+      id: id(n),
+      payload: { ...argument.payload, commentId: id(n + 10), parentContentType: 'post' },
+    })
+    api.apiRequest.mockResolvedValueOnce(pageOf(reply(6), reply(7))).mockResolvedValueOnce({
+      ok: true,
+      data: { type: 'TEXT', title: 'NVIDIA: ¿cara?', body: '' },
+    })
+    expect(await getNotifications('all')).toMatchObject({
+      data: {
+        items: [
+          { href: `/post/${id(3)}/nvidia-cara#comment-${id(16)}` },
+          { href: `/post/${id(3)}/nvidia-cara#comment-${id(17)}` },
+        ],
+      },
+    })
+    expect(api.apiRequest).toHaveBeenCalledTimes(2)
+    expect(api.apiRequest.mock.lastCall![0]).toMatchObject({
+      path: '/api/v1/posts/:id',
+      params: { id: id(3) },
+    })
+
+    // A Thought's address comes from its text; without the post, /post/{id} still opens it.
+    api.apiRequest
+      .mockResolvedValueOnce(pageOf(reply(6)))
+      .mockResolvedValueOnce({ ok: true, data: { type: 'THOUGHT', title: '', body: 'Fed pivots' } })
+    expect(await getNotifications('all')).toMatchObject({
+      data: { items: [{ href: `/post/${id(3)}/fed-pivots#comment-${id(16)}` }] },
+    })
+    api.apiRequest.mockResolvedValueOnce(pageOf(reply(6))).mockResolvedValueOnce(failure)
+    expect(await getNotifications('all')).toMatchObject({
+      data: { items: [{ href: `/post/${id(3)}#comment-${id(16)}` }] },
+    })
+  })
+
   it('does not ask for the side when it comes with the notification (P-056)', async () => {
     const target = {
       kind: 'thesis',

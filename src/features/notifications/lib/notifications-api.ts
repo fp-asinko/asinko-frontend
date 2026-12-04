@@ -7,6 +7,7 @@ import {
   NOTIFICATION_TYPES,
   notificationPageSchema,
   notificationSchema,
+  postSchema,
   readAllSchema,
   unreadCountSchema,
   type RawNotification,
@@ -41,6 +42,32 @@ async function sideOf(raw: RawNotification): Promise<Side | null> {
   return result.ok ? result.data.side : null
 }
 
+const postTitleSchema = postSchema.pick({ type: true, title: true, body: true })
+
+/** The post a notification leads to, when it does not bring its title (P-056). */
+function postIdOf(raw: RawNotification): string | null {
+  if (raw.target?.title) return null
+  const comment = commentOf(raw)
+  if (comment) return comment.parent.kind === 'post' ? comment.parent.id : null
+  return raw.type === 'MENTION' && raw.payload.contentType === 'post' ? raw.payload.contentId : null
+}
+
+/**
+ * The post's title, for its whole address (NC-12): /post/{id} alone redirects there, and a client
+ * navigation loses the #comment on the way. Once per post; if it fails, /post/{id} still opens it.
+ * A Thought has no title: its address comes from its text, as everywhere else.
+ */
+async function titleOf(id: string): Promise<string | null> {
+  const result = await apiRequest({
+    method: 'GET',
+    path: '/api/v1/posts/:id',
+    params: { id },
+    schema: postTitleSchema,
+  })
+  if (!result.ok) return null
+  return result.data.type === 'THOUGHT' ? result.data.body : result.data.title
+}
+
 /** The viewer's notifications, newest first, 20 at a time (E07). */
 export async function getNotifications(
   filter: NotificationFilter,
@@ -58,7 +85,21 @@ export async function getNotifications(
   })
   if (!result.ok) return result
   const valid = keepValidItems(result.data.items.filter(isKnown), notificationSchema, ENDPOINT)
-  const items = await Promise.all(valid.map(async (raw) => toNotification(raw, await sideOf(raw))))
+  const titles = new Map<string, Promise<string | null>>()
+  const titleFor = (postId: string) => {
+    if (!titles.has(postId)) titles.set(postId, titleOf(postId))
+    return titles.get(postId)!
+  }
+  const items = await Promise.all(
+    valid.map(async (raw) => {
+      const postId = postIdOf(raw)
+      const [side, title] = await Promise.all([
+        sideOf(raw),
+        postId === null ? null : titleFor(postId),
+      ])
+      return toNotification(raw, side, title)
+    }),
+  )
   return { ok: true, data: { items, nextCursor: result.data.nextCursor } }
 }
 

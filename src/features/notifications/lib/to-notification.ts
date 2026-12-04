@@ -24,16 +24,22 @@ export function commentOf(
   return null
 }
 
-/** A poll has no page (Q5). Without its title, /post/{id} redirects to the post's whole address. */
+/**
+ * A poll has no page (Q5). Without its title, /post/{id} redirects to the post's whole address: on
+ * a hard load only, since a client navigation loses the #comment on the way (hence the title).
+ */
 function contentPath(kind: ContentKind, id: string, title: string | null): string | null {
   if (kind === 'poll') return null
   if (kind === 'thesis') return thesisPath(id)
   return title === null ? `/post/${id}` : postPath(id, title)
 }
 
-/** Where it leads (NC-12). `side`: the tab of a thesis's argument. */
-function hrefOf(raw: RawNotification, side: Side | null): string | null {
-  const title = raw.target?.title ?? null
+/**
+ * Where it leads (NC-12). `side`: the tab of a thesis's argument. `postTitle`: the post's, asked
+ * apart while the notification does not bring it (P-056).
+ */
+function hrefOf(raw: RawNotification, side: Side | null, postTitle: string | null): string | null {
+  const title = raw.target?.title ?? postTitle
   const comment = commentOf(raw)
   if (comment) {
     const path = contentPath(comment.parent.kind, comment.parent.id, title)
@@ -84,7 +90,11 @@ function usernameOf(raw: RawNotification): string | null {
 }
 
 /** A backend notification as its row shows it. What P-056 adds is optional: without it, less detail. */
-export function toNotification(raw: RawNotification, side: Side | null): NotificationItem {
+export function toNotification(
+  raw: RawNotification,
+  side: Side | null,
+  postTitle: string | null = null,
+): NotificationItem {
   const username = raw.actor?.username ?? usernameOf(raw)
   const alert = raw.type === 'PRICE_ALERT_TRIGGERED' ? raw.payload : null
   return {
@@ -97,7 +107,7 @@ export function toNotification(raw: RawNotification, side: Side | null): Notific
     symbol: alert?.assetSymbol ?? raw.target?.assetSymbol ?? null,
     price: alert?.triggeredPrice ?? null,
     detail: raw.target?.excerpt ?? raw.target?.title ?? null,
-    href: hrefOf(raw, side),
+    href: hrefOf(raw, side, postTitle),
     read: raw.readAt !== null,
     createdAt: raw.createdAt,
   }

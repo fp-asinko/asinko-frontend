@@ -26,7 +26,7 @@ Feature nuevo, `features/notifications/`:
 - El esquema de un aviso es una unión discriminada por `type`. Antes de `keepValidItems` se sacan los tipos desconocidos (NC-08).
 - El id y el cursor se validan antes de la red.
 - **Destino (NC-12):**
-  - `postPath` necesita el título para el slug. Sin título, `/post/{id}` redirige (308) al completo. Conserva `#comment-{id}` (verificado en `e2e/notifications.spec.ts`).
+  - `postPath` necesita el título para el slug. Sin título, `/post/{id}` redirige (308) al completo. Esa redirección conserva `#comment-{id}` solo en una carga completa (verificado en `e2e/notifications.spec.ts`). Con el clic del panel, que navega del lado del cliente, el `#` se pierde: lo vio el PO contra `dev` el 2026-12-04. Por eso, mientras el aviso no traiga `target.title` (P-056), `getNotifications` pide `GET /posts/:id` una vez por post. Si ese pedido falla, el link queda como `/post/{id}`: abre el post, pero sin el comentario.
   - Tesis: `thesisPath(id)`. Con un comentario, hace falta el lado: se pide `GET /comments/{id}` **solo para esas filas** y se agrega `?side=contra` si corresponde. Si falla, va a la tesis sin lado. Con P-056 se saca.
   - Los `byUsername` y símbolos se codifican (`communityPath`).
 
