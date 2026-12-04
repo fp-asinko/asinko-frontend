@@ -1,9 +1,10 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/render-with-intl'
 import { commentNode as node } from '../feed-items.fixture'
 import type { CommentNode } from '../feed.types'
+import { createComment } from '../actions/create-comment.action'
 import { CommentThread } from './comment-thread'
 import { CommentTree } from './comment-tree'
 
@@ -27,6 +28,26 @@ function renderTree(comments: CommentNode[]) {
 }
 
 describe('CommentTree (specs/post-create-detail PC-14)', () => {
+  it('shows a reply on its way with the real row, greyed and with nothing to press (PC-15, PO 2026-12-04)', async () => {
+    vi.mocked(createComment).mockReturnValue(new Promise(() => {}))
+    renderTree([node({ body: 'Top' })])
+    const reply = screen.getByRole('button', { name: 'Reply' })
+    await userEvent.click(reply)
+    await userEvent.type(screen.getByRole('textbox', { name: 'Your reply' }), 'On its way')
+    await userEvent.click(screen.getByRole('button', { name: 'Send reply' }))
+
+    const item = screen.getByText('On its way').closest('li')!
+    expect(within(item).getByText('Sending…')).toBeVisible()
+    expect(within(item).getByText('Reply')).toBeInTheDocument()
+    expect(within(item).getByText('Share')).toBeInTheDocument()
+    expect(within(item).queryAllByRole('button')).toHaveLength(0)
+    // The box is hidden meanwhile: Reply says so, and pressing it does not drop the reply.
+    expect(reply).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(reply)
+    expect(screen.getByText('On its way')).toBeInTheDocument()
+    expect(reply).toHaveAttribute('aria-expanded', 'false')
+  })
+
   it('shows each comment with its author linked to the profile, its votes and Reply', () => {
     renderTree([node({ body: 'Top', edited: true }, [node({ body: 'Nested' })])])
     expect(screen.getByText('Top')).toBeInTheDocument()

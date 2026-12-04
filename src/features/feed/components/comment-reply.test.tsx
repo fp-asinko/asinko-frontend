@@ -99,6 +99,7 @@ describe('CommentReply (specs/post-create-detail PC-15)', () => {
     expect(field).toHaveValue('My reply')
     expect(field).toHaveFocus()
     expect(screen.getByRole('alert')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Reply' })).toHaveAttribute('aria-expanded', 'true')
     expect(screen.queryByText('Sending…')).not.toBeInTheDocument()
   })
 

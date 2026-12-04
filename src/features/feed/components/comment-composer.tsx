@@ -44,6 +44,7 @@ export function CommentComposer({
   onCancel,
   onSent,
   onSending,
+  onFailed,
   send = createComment,
   boxId = COMMENT_BOX,
 }: {
@@ -58,6 +59,8 @@ export function CommentComposer({
   onSent?: (comment: { id: string; body: string }) => void
   /** Replies only: the box hides while it is sent, so the focus goes elsewhere (WCAG 2.4.3). */
   onSending?: () => void
+  /** Replies only: it did not go, and the box is back with the text. */
+  onFailed?: () => void
   /** Where it goes: the post page's action by default; a card's, from it (specs/card-comment). */
   send?: (input: {
     target: CommentTarget
@@ -115,6 +118,7 @@ export function CommentComposer({
       }
       setAnnouncement('')
       setText(body)
+      if (reply) onFailed?.()
       if (result.error === 'api.errors.UNAUTHENTICATED') openGate('comment')
       else setError(t('error'))
     })

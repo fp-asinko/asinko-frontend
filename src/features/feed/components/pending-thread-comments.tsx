@@ -35,7 +35,8 @@ export function PendingThreadComments({
           {viewerAvatar}
         </span>
         <p className="flex min-w-0 flex-wrap items-center gap-x-1 type-meta text-muted-foreground">
-          <span className="font-bold text-foreground">
+          {/* Cut as the real comment's handle: a long username never widens the page. */}
+          <span className="inline-block max-w-full min-w-0 truncate font-bold text-foreground">
             {viewerName ? `@${viewerName}` : t('you')}
           </span>
           <span aria-hidden>•</span>

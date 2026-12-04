@@ -10,7 +10,8 @@ import { FOLD_DEPTH } from '../lib/comment-fold'
 import { CommentAnchor } from './comment-anchor'
 import { CommentAd } from './comment-ad'
 import { CollapseButton, CommentFold, RepliesFold } from './comment-fold'
-import { COMMENT_ACTION, CommentReply } from './comment-reply'
+import { COMMENT_ACTION } from './comment-action'
+import { CommentReply } from './comment-reply'
 import { PendingThreadComments } from './pending-thread-comments'
 import { PostMarkdown } from './post-markdown'
 import { VoteControl } from './vote-control'
@@ -36,17 +37,14 @@ const REPLY = 'thread-item thread-child thread-elbow'
  */
 function PendingActions() {
   const t = useTranslations('comments')
-  // COMMENT_ACTION's sizes, written here: a value from a 'use client' module does not reach a
-  // Server Component as itself.
-  const action =
-    'inline-flex h-8 items-center gap-1.5 px-2 type-meta font-semibold text-muted-foreground [&_svg]:size-4'
+  const action = cn(COMMENT_ACTION, 'pointer-events-none')
   return (
     <div aria-hidden className="flex items-center gap-1 opacity-50">
       <span className="inline-flex h-8 items-center type-meta text-muted-foreground">
         <span className="flex size-8 items-center justify-center">
           <ArrowBigUpIcon className="size-4" />
         </span>
-        <span className="font-bold">0</span>
+        <span className="min-w-6 px-1 text-center font-bold tabular-nums">0</span>
         <span className="flex size-8 items-center justify-center">
           <ArrowBigDownIcon className="size-4" />
         </span>
