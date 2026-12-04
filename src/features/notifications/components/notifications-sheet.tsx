@@ -2,7 +2,7 @@
 
 import { SettingsIcon, XIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import type { RefObject } from 'react'
+import { useRef, type RefObject } from 'react'
 import { ComingSoon } from '@/components/molecules/coming-soon'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet'
@@ -22,6 +22,14 @@ export function NotificationsSheet({
   returnFocusTo: RefObject<HTMLButtonElement | null>
 }) {
   const t = useTranslations('notifications')
+  // Left for a notification's place: focus stays there (its comment takes it), not on the bell.
+  const leaving = useRef(false)
+
+  function finalFocus() {
+    if (!leaving.current) return returnFocusTo.current
+    leaving.current = false
+    return false
+  }
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -29,7 +37,7 @@ export function NotificationsSheet({
         side="right"
         showCloseButton={false}
         // The trigger lives outside the Dialog, so focus is returned to it explicitly.
-        finalFocus={returnFocusTo}
+        finalFocus={finalFocus}
         className="gap-0 pt-[env(safe-area-inset-top)] data-[side=right]:w-full motion-reduce:transition-none data-[side=right]:sm:max-w-md"
       >
         <div className="flex shrink-0 items-center gap-1 py-2 pr-2 pl-4">
@@ -50,7 +58,14 @@ export function NotificationsSheet({
             <XIcon aria-hidden />
           </SheetClose>
         </div>
-        {open && <NotificationsPanel onLeave={() => onOpenChange(false)} />}
+        {open && (
+          <NotificationsPanel
+            onLeave={() => {
+              leaving.current = true
+              onOpenChange(false)
+            }}
+          />
+        )}
       </SheetContent>
     </Sheet>
   )

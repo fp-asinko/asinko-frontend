@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { useState, type MouseEvent, type ReactNode } from 'react'
 import { Link } from '@/i18n/navigation'
 import { setOpened, wasOpened } from '@/lib/notifications/unread-store'
 import { markRead } from '../actions/mark-read.action'
@@ -52,9 +52,11 @@ export function NotificationLink({
   const row = {
     'data-unread': unread ? '' : undefined,
     className: ROW,
-    onClick: () => {
+    onClick: (event: MouseEvent) => {
       void open()
-      if (href !== null) onLeave?.()
+      // Ctrl/Cmd-click opens it in another tab: the panel stays.
+      const newTab = event.ctrlKey || event.metaKey || event.shiftKey
+      if (href !== null && !newTab) onLeave?.()
     },
     children: (
       <>

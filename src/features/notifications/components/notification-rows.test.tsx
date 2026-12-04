@@ -87,6 +87,20 @@ describe('opening one (NC-12, NC-13)', () => {
     expect(getUnread()).toBe(1)
   })
 
+  it('marks it but keeps the panel with Ctrl-click, which opens another tab', async () => {
+    actions.markRead.mockResolvedValue(done)
+    onLeave.mockClear()
+    renderWithIntl(rows(item()))
+    const link = screen.getByRole('link')
+    link.addEventListener('click', (event) => event.preventDefault())
+    const user = userEvent.setup()
+    await user.keyboard('{Control>}')
+    await user.click(link)
+    await user.keyboard('{/Control}')
+    expect(actions.markRead).toHaveBeenCalledExactlyOnceWith('n1')
+    expect(onLeave).not.toHaveBeenCalled()
+  })
+
   it.each([
     ['an error', () => Promise.resolve(failed)],
     ['no connection', () => Promise.reject(new Error('offline'))],

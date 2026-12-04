@@ -54,6 +54,8 @@ test.describe('notifications (specs/notifications-center)', () => {
     await expect(panel(page)).toBeHidden()
     await expect(page).toHaveURL(/\/en\/post\/[\w-]+\/[\w-]+#comment-[\w-]+$/)
     await expect(page.locator(new URL(page.url()).hash)).toBeInViewport()
+    // The panel does not take focus back to the bell: the comment keeps it.
+    await expect(page.locator(new URL(page.url()).hash)).toBeFocused()
     await expect(bell(page)).toHaveAccessibleName(/, 2 unread$/)
     expect((await saved).ok()).toBe(true)
 
@@ -74,6 +76,7 @@ test.describe('notifications (specs/notifications-center)', () => {
       .click()
     await expect(page).toHaveURL(/\/en\/thesis\/[\w-]+\?side=contra#comment-[\w-]+$/)
     await expect(page.locator(new URL(page.url()).hash)).toBeInViewport()
+    await expect(page.locator(new URL(page.url()).hash)).toBeFocused()
 
     await bell(page).click()
     await rows(page)
