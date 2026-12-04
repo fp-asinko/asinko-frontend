@@ -44,6 +44,8 @@ type AuthGate = {
    * the avatar code never reaches the browser (JS budget, seo.md).
    */
   viewerAvatar: ReactNode
+  /** The viewer's username: a reply on its way already shows it (null without one). */
+  viewerName: string | null
   /** true when there is a session; otherwise opens the modal for `action` and returns false. */
   requireAccount: (action: GatedAction) => boolean
   /** Opens the modal directly: the Log in and Sign up buttons. */
@@ -57,6 +59,7 @@ const AuthGateContext = createContext<AuthGate>({
   signedIn: true,
   needsProfile: false,
   viewerAvatar: null,
+  viewerName: null,
   requireAccount: () => true,
   openGate: () => {},
   logOut: async () => {},
@@ -94,6 +97,7 @@ export function AuthGateProvider({
   signedIn,
   needsProfile = false,
   viewerAvatar = null,
+  viewerName = null,
   forms = null,
   logOut = async () => {},
   children,
@@ -101,6 +105,7 @@ export function AuthGateProvider({
   signedIn: boolean
   needsProfile?: boolean
   viewerAvatar?: ReactNode
+  viewerName?: string | null
   /** The log in and sign up forms, from the auth feature: the modal shows them (AU-01). */
   forms?: ReactNode
   logOut?: () => Promise<unknown>
@@ -127,6 +132,7 @@ export function AuthGateProvider({
       signedIn,
       needsProfile,
       viewerAvatar: signedIn ? viewerAvatar : null,
+      viewerName: signedIn ? viewerName : null,
       openGate,
       logOut,
       requireAccount: (action) => {
@@ -135,7 +141,7 @@ export function AuthGateProvider({
         return false
       },
     }),
-    [signedIn, needsProfile, viewerAvatar, openGate, logOut],
+    [signedIn, needsProfile, viewerAvatar, viewerName, openGate, logOut],
   )
 
   // Back from Google without a username, the second step; back from the email's link, "Choose a

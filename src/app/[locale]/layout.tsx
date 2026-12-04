@@ -105,6 +105,7 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
                   <UserAvatar name={viewer.username} imageUrl={viewer.avatarUrl} size="xs" />
                 )
               }
+              viewerName={viewer?.username ?? null}
               // Log in and sign up inside the modal, and log out (specs/auth AU-01, AU-14).
               forms={
                 <AuthGateForms

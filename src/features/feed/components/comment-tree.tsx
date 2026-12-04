@@ -1,4 +1,4 @@
-import { ForwardIcon } from 'lucide-react'
+import { ArrowBigDownIcon, ArrowBigUpIcon, ForwardIcon, MessageCircleIcon } from 'lucide-react'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
 import { ShareButton } from '@/components/molecules/share-button'
 import { UserAvatar } from '@/components/molecules/user-avatar'
@@ -11,7 +11,7 @@ import { CommentAnchor } from './comment-anchor'
 import { CommentAd } from './comment-ad'
 import { CollapseButton, CommentFold, RepliesFold } from './comment-fold'
 import { COMMENT_ACTION, CommentReply } from './comment-reply'
-import { PendingComments } from './comment-thread'
+import { PendingThreadComments } from './pending-thread-comments'
 import { PostMarkdown } from './post-markdown'
 import { VoteControl } from './vote-control'
 
@@ -29,6 +29,39 @@ function replyIds(comment: CommentNode): string[] {
 
 /** A reply hangs from its parent's line, with an elbow into its avatar (CT-05). */
 const REPLY = 'thread-item thread-child thread-elbow'
+
+/**
+ * The actions row of a comment on its way, greyed out and with the real one's sizes (CommentReply,
+ * VoteControl's plain): when it is in, nothing moves. Nothing to press yet.
+ */
+function PendingActions() {
+  const t = useTranslations('comments')
+  // COMMENT_ACTION's sizes, written here: a value from a 'use client' module does not reach a
+  // Server Component as itself.
+  const action =
+    'inline-flex h-8 items-center gap-1.5 px-2 type-meta font-semibold text-muted-foreground [&_svg]:size-4'
+  return (
+    <div aria-hidden className="flex items-center gap-1 opacity-50">
+      <span className="inline-flex h-8 items-center type-meta text-muted-foreground">
+        <span className="flex size-8 items-center justify-center">
+          <ArrowBigUpIcon className="size-4" />
+        </span>
+        <span className="font-bold">0</span>
+        <span className="flex size-8 items-center justify-center">
+          <ArrowBigDownIcon className="size-4" />
+        </span>
+      </span>
+      <span className={action}>
+        <MessageCircleIcon />
+        {t('reply')}
+      </span>
+      <span className={action}>
+        <ForwardIcon />
+        {t('share')}
+      </span>
+    </div>
+  )
+}
 
 /**
  * The comments of a post's page, wired as Reddit's (specs/comment-threads): each reply joins its
@@ -50,7 +83,11 @@ export function CommentTree({
         {comments.map((comment) => (
           <CommentItem key={comment.id} target={target} comment={comment} depth={0} />
         ))}
-        <PendingComments parentId={null} itemClassName="thread-item" />
+        <PendingThreadComments
+          parentId={null}
+          itemClassName="thread-item"
+          actions={<PendingActions />}
+        />
       </ul>
       {/* The room a closed thread leaves at the bottom of the page (CommentFold, CT-16). */}
       <div aria-hidden className="h-(--thread-slack,0px)" />
@@ -185,7 +222,11 @@ function CommentItem({
             ) : (
               replies
             )}
-            <PendingComments parentId={comment.id} itemClassName={REPLY} />
+            <PendingThreadComments
+              parentId={comment.id}
+              itemClassName={REPLY}
+              actions={<PendingActions />}
+            />
           </>
         }
       />

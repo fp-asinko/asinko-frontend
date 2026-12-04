@@ -78,6 +78,7 @@ Que una persona con cuenta publique un post (texto o link) desde cualquier parte
   - Una caja para comentar el post, y "Responder" en cada comentario (`parentCommentId`).
   - Sin sesión, el modal de cuenta.
   - El comentario nuevo aparece al instante en su lugar.
+  - En el detalle, mientras se envía, ya tiene la forma final (PO, 2026-12-04, `fix/comment-reply-sending`): tu avatar y tu @usuario del tamaño del hilo, "Enviando…" en lugar de la hora y la fila de votos, Responder y Compartir en gris. Así, cuando llega, nada se mueve. La caja de una respuesta se oculta al enviar (el foco vuelve a "Responder") y, si falla, reaparece con el texto y el error.
 - [ ] **PC-16** **Votar comentarios** (`PUT/DELETE /comments/{id}/vote`) con el mismo control de votos de los posts, reducido.
 - [ ] **PC-17** **Desde el feed:** el título de cada tarjeta y "Ver todos los comentarios" llevan al detalle.
 

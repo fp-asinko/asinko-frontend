@@ -14,8 +14,9 @@ export const COMMENT_ACTION =
 /**
  * The actions row of a comment, as Reddit's (specs/comment-threads CT-03): its votes
  * (`children`), "Reply", which opens a box right under it (PC-15), and the rest (`actions`:
- * Share). `lead` sits on the thread's line (⊖). Closing the box, by Cancel, Esc or sending, gives
- * the focus back to "Reply". Without a session, the account modal opens instead.
+ * Share). `lead` sits on the thread's line (⊖). Closing the box, by Cancel or Esc, gives the focus
+ * back to "Reply"; sending too, at once, as the box hides then. Without a session, the account
+ * modal opens instead.
  */
 export function CommentReply({
   target,
@@ -62,8 +63,15 @@ export function CommentReply({
         {actions}
       </div>
       {open && (
-        <div className="mt-2">
-          <CommentComposer target={target} parentId={commentId} onCancel={close} onSent={close} />
+        // Without room while the box hides, the reply being sent already shown below it.
+        <div className="mt-2 has-[form[hidden]]:mt-0">
+          <CommentComposer
+            target={target}
+            parentId={commentId}
+            onCancel={close}
+            onSent={close}
+            onSending={() => button.current?.focus()}
+          />
         </div>
       )}
     </>
