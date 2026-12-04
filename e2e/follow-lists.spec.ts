@@ -25,7 +25,10 @@ test.describe('Followers and following', () => {
     )
     const followers = dialog.getByRole('list', { name: 'Followers of @maria' })
     await expect(followers.getByRole('listitem')).toHaveCount(20)
-    await dialog.getByRole('button', { name: 'Load more' }).click()
+    // Scrolled to, it loads by itself (the button is its fallback, clicked in follow-list.test).
+    // A click races that load: under load the button turns to "Loading more…" and goes away
+    // between Playwright's scroll and its click, which then waits for it forever (MVP-216).
+    await dialog.getByRole('button', { name: 'Load more' }).scrollIntoViewIfNeeded()
     await expect(followers.getByRole('listitem')).toHaveCount(25)
 
     await dialog.getByRole('tab', { name: 'Following' }).click()

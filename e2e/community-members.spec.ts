@@ -28,7 +28,8 @@ test.describe('Community members', () => {
     const first = list.getByRole('listitem').first()
     await expect(first.getByRole('link', { name: /@demo/ })).toBeVisible()
     await expect(first.getByRole('button')).toHaveCount(0)
-    await members(page).getByRole('button', { name: 'Load more' }).click()
+    // Scrolled to, it loads by itself; a click would race that load (MVP-216, follow-lists).
+    await members(page).getByRole('button', { name: 'Load more' }).scrollIntoViewIfNeeded()
     await expect.poll(() => list.getByRole('listitem').count()).toBeGreaterThan(20)
   })
 
