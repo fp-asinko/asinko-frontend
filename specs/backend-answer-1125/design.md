@@ -62,7 +62,7 @@ En el dominio (`feed.types.ts`), `claim: string | null` y `reasoning: string | n
 
 - Se borra `MIN_RESOLVED_FOR_ACCURACY` y `toThesisAuthor` pasa a ser `toAuthor`: el umbral lo aplica el backend. `specs/thesis-identity` TI-09 se actualiza: "desde 5, lo decide el backend".
 - **Perfil** (`profile-card.tsx`): con `null`, "—" y debajo `communities.profile.notEnoughResolved` ("Insuficiente para calcular" / "Not enough to calculate" / "Insuficiente para calcular") en lugar de `noResolved`. La clave vieja se borra si no queda en uso.
-- **Tesis** (`card-byline.tsx`, solo con `accuracy="words"`): con `null`, un `<span>` `type-meta text-muted-foreground` con `feed.byline.accuracyNotEnough`, en el lugar del chip. Sin `data-tier` ni color. En el modo `chip` (posts) no cambia: sin acierto, nada.
+- **Tesis** (`card-byline.tsx`, solo con `accuracy="words"`): con `null`, una píldora gris (`rounded-full bg-muted`, la forma del chip de tramo) con `feed.card.accuracyNew` ("Analista nuevo" / "New analyst" / "Analista novo"; PO, 2026-12-06: antes decía "Aciertos: insuficiente para calcular" en texto suelto y se leía raro), en el lugar del chip. Sin `data-tier` ni color. En el modo `chip` (posts) no cambia: sin acierto, nada.
 - La vista previa al pasar el mouse y las listas no cambian.
 
 ## 5. Cuenta (BB-07)
@@ -140,4 +140,4 @@ Los cambios sin commitear de `proposals.md` (la actualización del 2026-11-16) s
   - **El reloj de los fixtures:** `feedTheses()` comparaba contra `Date.now()` fechas que cuentan desde `MOCK_NOW`; con el paso de los días las tesis salían de los feeds (una de cinco el 29/11). Ahora cuenta desde `MOCK_NOW`: entran las nueve sembradas de dos meses, una de cada estado, y un cuarto término del glosario.
   - **Presupuesto de JS:** el menú "⋯" de una tesis (cliente) armaba su título con `useThesisTitle` y traía las palabras de la apuesta a todo feed: un grupo pasó a 241,05 KB. El título llega escrito del servidor.
   - **La comunidad de un activo se llama `$BTC`:** las píldoras del formulario de tesis decían "$BTC, $BTC" al lector de pantalla; con el nombre igual al handle, lo dicen una vez.
-- **La línea del autor de una tesis** dice "Aciertos: insuficiente para calcular" (con el rótulo, para que no quede suelto junto al nombre); el perfil, "Insuficiente para calcular" bajo el "—".
+- **La línea del autor de una tesis** decía "Aciertos: insuficiente para calcular" (con el rótulo, para que no quede suelto junto al nombre). Se leía raro junto al nombre: desde el 2026-12-06 es la píldora gris "Analista nuevo" (§ 4). El perfil, "Insuficiente para calcular" bajo el "—".

@@ -63,10 +63,12 @@ export function CardByline({
       : null
 
   // A thesis's author with too few resolved theses for a rate (the backend sends null under 5,
-  // P-045): said in gray, without a tier's color (specs/backend-answer-1125 BB-06, PO 2026-11-26).
-  // A post's chip says nothing then, as before.
+  // P-045): a gray pill that says they are new, the shape of the tier's, without its color
+  // (specs/backend-answer-1125 BB-06, PO 2026-12-06). A post's chip says nothing then, as before.
   const notEnough = !accuracy && author && accuracyDisplay === 'words' && (
-    <span className="min-w-0 truncate type-caption">{t('accuracyNotEnough')}</span>
+    <span className="shrink-0 rounded-full bg-muted px-1.5 type-caption font-bold">
+      {t('accuracyNew')}
+    </span>
   )
 
   const chip = accuracy ? (

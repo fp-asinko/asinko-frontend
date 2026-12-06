@@ -42,7 +42,7 @@ Que lo que el backend ya implementó deje de mockearse o de esquivarse, que el f
 - [x] **BB-05** **El acierto desde 5 resueltas** (P-045). El backend manda `accuracyRate: null` hasta 5 acertadas + erradas. El front deja de aplicar su propio umbral (`MIN_RESOLVED_FOR_ACCURACY = 3`, `specs/thesis-identity` TI-09) y muestra lo que mande el backend.
 - [x] **BB-06** (Q1) Con `accuracyRate: null`:
   - en el **perfil**, el dato de acierto muestra "—" y debajo "Insuficiente para calcular" (en vez de "Todavía sin tesis resueltas", que ya no es cierto con 1 a 4 resueltas);
-  - en la **tarjeta y el detalle de una tesis**, junto al autor, donde iría "68 % de aciertos", va "Insuficiente para calcular", en gris y sin color de tramo;
+  - en la **tarjeta y el detalle de una tesis**, junto al autor, donde iría "68 % de aciertos", va una píldora gris "Analista nuevo", sin color de tramo (PO, 2026-12-06; antes, "Insuficiente para calcular" en texto suelto);
   - en las tarjetas de posts, las listas de personas y la vista previa al pasar el mouse, no se muestra nada, como hoy.
 
 ## Cuenta

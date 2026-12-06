@@ -174,7 +174,7 @@
       "thought": "Thought",
       "thoughtBy": "Thought de {author}",
       "accuracyWords": "{value} de acertos",
-      "accuracyNotEnough": "Acertos: insuficiente para calcular"
+      "accuracyNew": "Analista novo"
     },
     "poll": {
       "badge": "Enquete",

@@ -67,10 +67,10 @@ describe('CardByline (specs/community-first)', () => {
         />,
       )
     const { unmount } = byline('words')
-    expect(screen.getByText('Accuracy: not enough to calculate')).not.toHaveAttribute('data-tier')
+    expect(screen.getByText('New analyst')).not.toHaveAttribute('data-tier')
     unmount()
     byline()
-    expect(screen.queryByText(/accuracy/i)).toBeNull()
+    expect(screen.queryByText(/accuracy|analyst/i)).toBeNull()
   })
 
   it('puts the group first and the author second, without a photo (CF-01, CF-02)', () => {
