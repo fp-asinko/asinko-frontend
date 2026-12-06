@@ -1,0 +1,91 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderWithIntl } from '@/test/render-with-intl'
+import { NotificationSettings } from './notification-settings'
+
+const deps = vi.hoisted(() => ({
+  loadPreferences: vi.fn(),
+  setPreference: vi.fn(),
+  notify: vi.fn(),
+}))
+vi.mock('../actions/load-preferences.action', () => ({ loadPreferences: deps.loadPreferences }))
+vi.mock('../actions/set-preference.action', () => ({ setPreference: deps.setPreference }))
+vi.mock('@/components/organisms/toaster/notify', () => ({ notify: deps.notify }))
+
+const ON = {
+  reply: true,
+  mention: true,
+  thesisUpdate: true,
+  thesisResolved: true,
+  priceAlert: true,
+}
+const FAILED = { ok: false, error: 'api.errors.UNAVAILABLE' }
+const mentions = () => screen.getByRole('switch', { name: 'Mentions' })
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  deps.loadPreferences.mockResolvedValue({ ok: true, data: { ...ON, priceAlert: false } })
+})
+
+describe('NotificationSettings (specs/notification-settings)', () => {
+  it('shows each type in its group, with what it tells and whether it is on (NS-02 to NS-04)', async () => {
+    renderWithIntl(<NotificationSettings />)
+    const activity = await screen.findByRole('region', { name: 'Activity' })
+    expect(within(activity).getAllByRole('switch')).toHaveLength(2)
+    expect(screen.getByRole('region', { name: 'Theses' })).toBeInTheDocument()
+    expect(mentions()).toHaveAccessibleDescription(
+      'When someone mentions you in a post, a thesis or a comment.',
+    )
+    expect(mentions()).toBeChecked()
+    expect(screen.getByRole('switch', { name: 'Price alerts' })).not.toBeChecked()
+  })
+
+  it('says it when it cannot load them, and tries again (NS-06)', async () => {
+    deps.loadPreferences.mockResolvedValueOnce(FAILED)
+    renderWithIntl(<NotificationSettings />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+    expect(await screen.findByRole('switch', { name: 'Replies' })).toBeInTheDocument()
+    expect(deps.loadPreferences).toHaveBeenCalledTimes(2)
+  })
+
+  it('saves a switch when touched, at once, and says so (NS-07, NS-09)', async () => {
+    let answer!: (value: unknown) => void
+    deps.setPreference.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    renderWithIntl(<NotificationSettings />)
+    await userEvent.click(await screen.findByText('Mentions'))
+    expect(deps.setPreference).toHaveBeenCalledExactlyOnceWith({ type: 'mention', inApp: false })
+    expect(mentions()).not.toBeChecked()
+    expect(mentions()).toHaveAttribute('aria-disabled', 'true')
+    answer({ ok: true, data: { ...ON, mention: false } })
+    await vi.waitFor(() => expect(mentions()).not.toHaveAttribute('aria-disabled', 'true'))
+    expect(mentions()).not.toBeChecked()
+    expect(deps.notify).toHaveBeenCalledWith({ message: 'Settings saved', kind: 'success' })
+  })
+
+  it.each([
+    ['an error', () => Promise.resolve(FAILED)],
+    ['no connection', () => Promise.reject(new Error('offline'))],
+  ])('goes back and says it with %s (NS-08)', async (_name, answer) => {
+    deps.setPreference.mockImplementation(answer)
+    renderWithIntl(<NotificationSettings />)
+    await userEvent.click(await screen.findByRole('switch', { name: 'Price alerts' }))
+    await vi.waitFor(() =>
+      expect(deps.notify).toHaveBeenCalledWith({
+        message: 'Could not save. Try again.',
+        kind: 'error',
+      }),
+    )
+    expect(screen.getByRole('switch', { name: 'Price alerts' })).not.toBeChecked()
+  })
+
+  it('works from the keyboard', async () => {
+    deps.setPreference.mockResolvedValue({ ok: true, data: { ...ON, reply: false } })
+    renderWithIntl(<NotificationSettings />)
+    await screen.findByRole('switch', { name: 'Replies' })
+    await userEvent.tab()
+    expect(screen.getByRole('switch', { name: 'Replies' })).toHaveFocus()
+    await userEvent.keyboard(' ')
+    expect(deps.setPreference).toHaveBeenCalledWith({ type: 'reply', inApp: false })
+  })
+})

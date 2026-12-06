@@ -13,6 +13,9 @@ vi.mock('../actions/load-notifications.action', () => ({
 }))
 vi.mock('../actions/mark-all-read.action', () => ({ markAllRead: actions.markAllRead }))
 vi.mock('../actions/mark-read.action', () => ({ markRead: vi.fn(async () => ({ ok: true })) }))
+// The preferences travel with the panel (specs/notification-settings): their actions too.
+vi.mock('../actions/load-preferences.action', () => ({ loadPreferences: vi.fn() }))
+vi.mock('../actions/set-preference.action', () => ({ setPreference: vi.fn() }))
 
 const item = (id: string, username: string) => ({
   id,

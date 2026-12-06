@@ -1642,6 +1642,41 @@
     },
     "close": "Fechar as notificações",
     "failed": "Não foi possível carregar suas notificações",
-    "retry": "Tentar de novo"
+    "retry": "Tentar de novo",
+    "settings": {
+      "title": "Preferências de notificações",
+      "back": "Voltar às notificações",
+      "groups": {
+        "activity": "Atividade",
+        "theses": "Teses",
+        "market": "Mercado"
+      },
+      "types": {
+        "reply": {
+          "name": "Respostas",
+          "description": "Quando alguém responde ao seu comentário."
+        },
+        "mention": {
+          "name": "Menções",
+          "description": "Quando alguém menciona você em um post, uma tese ou um comentário."
+        },
+        "thesisUpdate": {
+          "name": "Atualizações",
+          "description": "Quando o autor de uma tese em que você votou publica uma atualização."
+        },
+        "thesisResolved": {
+          "name": "Resultado das suas teses",
+          "description": "Quando uma tese sua é resolvida: é o seu histórico."
+        },
+        "priceAlert": {
+          "name": "Alertas de preço",
+          "description": "Quando um ativo atinge o preço de um alerta seu."
+        }
+      },
+      "saved": "Preferências salvas",
+      "saveFailed": "Não foi possível salvar. Tente de novo.",
+      "failed": "Não foi possível carregar suas preferências",
+      "retry": "Tentar de novo"
+    }
   }
 }

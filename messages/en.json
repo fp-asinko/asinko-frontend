@@ -1642,6 +1642,41 @@
     },
     "close": "Close notifications",
     "failed": "Could not load your notifications",
-    "retry": "Try again"
+    "retry": "Try again",
+    "settings": {
+      "title": "Notification settings",
+      "back": "Back to notifications",
+      "groups": {
+        "activity": "Activity",
+        "theses": "Theses",
+        "market": "Market"
+      },
+      "types": {
+        "reply": {
+          "name": "Replies",
+          "description": "When someone replies to your comment."
+        },
+        "mention": {
+          "name": "Mentions",
+          "description": "When someone mentions you in a post, a thesis or a comment."
+        },
+        "thesisUpdate": {
+          "name": "Updates",
+          "description": "When the author of a thesis you voted on posts an update."
+        },
+        "thesisResolved": {
+          "name": "Your theses’ results",
+          "description": "When a thesis of yours is resolved: it’s your track record."
+        },
+        "priceAlert": {
+          "name": "Price alerts",
+          "description": "When an asset reaches the price of one of your alerts."
+        }
+      },
+      "saved": "Settings saved",
+      "saveFailed": "Could not save. Try again.",
+      "failed": "Could not load your settings",
+      "retry": "Try again"
+    }
   }
 }

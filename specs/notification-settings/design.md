@@ -92,14 +92,14 @@ Mercado
 - Cada grupo es una `<section>` con su `<h3>` (`type-section`); cada fila, nombre (`type-ui` `font-semibold`), descripción (`type-meta text-muted-foreground`) y el `Switch` a la derecha. El `Switch` se nombra con `aria-labelledby` (el nombre) y `aria-describedby` (la descripción) (NS-03).
 - Área de toque: toda la fila es el `<label>` del interruptor, de 44 px de alto o más.
 - **Cargando:** cinco filas de `Skeleton` con la misma altura (sin CLS). **Error:** `StatusMessage` con "Reintentar" (NS-06).
-- **Guardar (NS-07 a NS-09):** al tocar, el valor cambia al instante y ese `Switch` queda `disabled` hasta la respuesta. OK → `notify('Preferencias guardadas')` y se toma el valor que devolvió el backend. Error → vuelve al valor anterior y `notify` con el `errorKey` traducido (variante de error).
+- **Guardar (NS-07 a NS-09):** al tocar, el valor cambia al instante y ese `Switch` queda `disabled` hasta la respuesta. OK → `notify('Preferencias guardadas')` y se toma el valor que devolvió el backend. Error → vuelve al valor anterior y `notify` con "No se pudo guardar. Probá de nuevo." (variante de error): un solo texto para todo error, como "Marcar todas" (implementación, 2026-12-06). Con dos interruptores guardando a la vez, cada respuesta toca solo el suyo.
 - El estado vive en el componente (`useState`); nada en la URL (el panel no tiene dirección).
 
 ### `Switch`
 
 `pnpm dlx shadcn@latest add switch` (Base UI). Sin cambios propios: el CLI lo escribe y queda fuera del umbral de cobertura (`testing.md`).
 
-## 7. Textos (`notifications.preferences.*`, en los tres idiomas)
+## 7. Textos (`notifications.settings.*`, en los tres idiomas)
 
 | Clave                                   | en                                        | es                                  | pt                                          |
 | --------------------------------------- | ----------------------------------------- | ----------------------------------- | ------------------------------------------- |
@@ -110,7 +110,7 @@ Mercado
 | `saved`                                 | Settings saved                            | Preferencias guardadas              | Preferências salvas                         |
 | `failed` / `retry`                      | Could not load your settings. / Try again | No se pudieron cargar. / Reintentar | Não foi possível carregar. / Tentar de novo |
 
-`notifications.preferences` (la etiqueta del engranaje) ya existe y pasa a nombrar un botón. `notifications` ya está en `CLIENT_NAMESPACES`.
+`notifications.preferences` (la etiqueta del engranaje) ya existe como texto suelto y pasa a nombrar un botón: por eso el bloque nuevo es `notifications.settings` (implementación, 2026-12-06). Suma `saveFailed`. `notifications` ya está en `CLIENT_NAMESPACES`.
 
 ## 8. Errores
 
@@ -118,8 +118,8 @@ Mercado
 | -------------------------- | --------------------------------------------------------------- |
 | Carga: `5xx`, red, timeout | Error local con "Reintentar"; lo reporta el cliente de la API.  |
 | Carga: un ítem mal formado | Se descarta y se reporta (`keepValidItems`); su fila, prendida. |
-| Guardar: cualquier error   | El interruptor vuelve atrás y un toast con el `errorKey`.       |
-| `401` (sesión vencida)     | Igual que un error; el toast dice que hay que volver a entrar.  |
+| Guardar: cualquier error   | El interruptor vuelve atrás y el toast "No se pudo guardar".    |
+| `401` (sesión vencida)     | Igual que un error.                                             |
 
 ## 9. Tests
 
