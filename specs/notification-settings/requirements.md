@@ -39,31 +39,31 @@ Todavía **no tiene preferencias**: no hay endpoint ni tabla (MVP-211, sprint MV
 
 ### La vista
 
-- [ ] **NS-01** El engranaje del panel de notificaciones deja de decir "Próximamente": dentro del mismo panel, cambia la lista por las preferencias (Q3). Arriba, una flecha "Volver" lleva de nuevo a la lista, y el foco queda en el título de cada vista al cambiar. Escape o la X cierran el panel, como siempre; al reabrirlo, empieza por la lista.
-- [ ] **NS-02** La vista tiene un título ("Preferencias de notificaciones") y los tipos en tres grupos, cada uno con un interruptor "En la app":
+- [x] **NS-01** El engranaje del panel de notificaciones deja de decir "Próximamente": dentro del mismo panel, cambia la lista por las preferencias (Q3). Arriba, una flecha "Volver" lleva de nuevo a la lista, y el foco queda en el título de cada vista al cambiar. Escape o la X cierran el panel, como siempre; al reabrirlo, empieza por la lista.
+- [x] **NS-02** La vista tiene un título ("Preferencias de notificaciones") y los tipos en tres grupos, cada uno con un interruptor "En la app":
   - **Actividad:** respuestas a tus comentarios; menciones (en un post, una tesis o un comentario).
   - **Tesis:** actualizaciones de tesis que votaste; el resultado de tus tesis.
   - **Mercado:** alertas de precio.
-- [ ] **NS-03** Cada fila tiene su nombre y una línea que explica qué avisa, en los tres idiomas. El interruptor tiene como nombre accesible el del tipo.
-- [ ] **NS-04** Los valores salen del backend. Un tipo que el backend no manda se muestra prendido (por defecto, todo prendido). Un tipo que el front no conoce se ignora.
-- [ ] **NS-05** Solo con sesión: sin sesión no hay panel (`specs/notifications-center` NC-04). Si la sesión vence, la action devuelve el error y la vista lo dice.
-- [ ] **NS-06** Mientras carga, un esqueleto con la forma de las filas. Si la carga falla, la vista lo dice, con "Reintentar".
+- [x] **NS-03** Cada fila tiene su nombre y una línea que explica qué avisa, en los tres idiomas. El interruptor tiene como nombre accesible el del tipo.
+- [x] **NS-04** Los valores salen del backend. Un tipo que el backend no manda se muestra prendido (por defecto, todo prendido). Un tipo que el front no conoce se ignora.
+- [x] **NS-05** Solo con sesión: sin sesión no hay panel (`specs/notifications-center` NC-04). Si la sesión vence, la action devuelve el error y la vista lo dice.
+- [x] **NS-06** Mientras carga, un esqueleto con la forma de las filas. Si la carga falla, la vista lo dice, con "Reintentar".
 
 ### Cambiar
 
-- [ ] **NS-07** Un interruptor se guarda **al tocarlo**, sin botón de guardar. Cambia al instante y avisa con un toast "Preferencias guardadas".
-- [ ] **NS-08** Si guardar falla, el interruptor vuelve a como estaba y un toast lo dice. Nunca queda mostrando algo que no se guardó.
-- [ ] **NS-09** Mientras un cambio se guarda, ese interruptor no se puede volver a tocar (evita el doble envío).
-- [ ] **NS-10** El `userId` sale de la sesión, nunca del cliente. La action valida el tipo y el valor con zod.
+- [x] **NS-07** Un interruptor se guarda **al tocarlo**, sin botón de guardar. Cambia al instante y avisa con un toast "Preferencias guardadas".
+- [x] **NS-08** Si guardar falla, el interruptor vuelve a como estaba y un toast lo dice. Nunca queda mostrando algo que no se guardó.
+- [x] **NS-09** Mientras un cambio se guarda, ese interruptor no se puede volver a tocar (evita el doble envío).
+- [x] **NS-10** El `userId` sale de la sesión, nunca del cliente. La action valida el tipo y el valor con zod.
 
 ### Backend
 
-- [ ] **NS-11** P-058 en `proposals.md`, con la forma de MVP-211, y mockeada (`implemented: false`). Pasada al backend en Jira (MVP-211).
+- [x] **NS-11** P-058 en `proposals.md`, con la forma de MVP-211, y mockeada (`implemented: false`). Pasada al backend en Jira (MVP-211).
 
 ### Calidad
 
-- [ ] **NS-12** 360 px sin scroll horizontal; teclado (Tab y Espacio en cada interruptor); WCAG 2.2 AA con axe, en claro y oscuro y en los tres idiomas.
-- [ ] **NS-13** No suma peso a ninguna página (`seo.md`, `e2e/performance.spec.ts`): las preferencias se cargan al tocar el engranaje.
+- [x] **NS-12** 360 px sin scroll horizontal; teclado (Tab y Espacio en cada interruptor); WCAG 2.2 AA con axe, en claro y oscuro y en los tres idiomas.
+- [x] **NS-13** No suma peso a ninguna página (`seo.md`, `e2e/performance.spec.ts`): las preferencias se cargan al tocar el engranaje.
 
 ## Fuera de alcance
 

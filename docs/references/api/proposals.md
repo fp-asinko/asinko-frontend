@@ -325,7 +325,7 @@ Decisión del 2026-10-21: estas propuestas se implementan en el backend en una f
 
 ### P-058: Preferencias de notificaciones
 
-**Estado:** propuesta (2026-12-06), mockeada. Es la forma de MVP-211 (backend, sprint MVP-6), con las decisiones de producto del 2026-10-23.
+**Estado:** propuesta (2026-12-06), mockeada y comentada en Jira MVP-211. Es la forma de MVP-211 (backend, sprint MVP-6), con las decisiones de producto del 2026-10-23.
 
 **Endpoint:** `GET` y `PATCH /api/v1/users/{userId}/notification-preferences` (nuevos). Solo el dueño: otro `userId` → `403 USER_MISMATCH`.
 
