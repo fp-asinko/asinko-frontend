@@ -19,6 +19,7 @@ const ICONS: Record<NotificationKind, LucideIcon> = {
   reply: ReplyIcon,
   mention: AtSignIcon,
   mentionComment: AtSignIcon,
+  mentionThesis: AtSignIcon,
   thesisUpdate: MegaphoneIcon,
   thesisCorrect: CircleCheckIcon,
   thesisIncorrect: CircleXIcon,

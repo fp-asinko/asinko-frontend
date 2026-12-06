@@ -74,7 +74,8 @@ function kindOf(raw: RawNotification): NotificationKind {
     case 'COMMENT_REPLY':
       return 'reply'
     case 'MENTION':
-      return raw.payload.contentType === 'comment' ? 'mentionComment' : 'mention'
+      if (raw.payload.contentType === 'comment') return 'mentionComment'
+      return raw.payload.contentType === 'thesis' ? 'mentionThesis' : 'mention'
     case 'THESIS_UPDATE':
       return 'thesisUpdate'
     case 'THESIS_RESOLVED':

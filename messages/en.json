@@ -1621,6 +1621,7 @@
       "reply": "<b>{user}</b> replied to your comment",
       "mention": "<b>{user}</b> mentioned you in a post",
       "mentionComment": "<b>{user}</b> mentioned you in a comment",
+      "mentionThesis": "<b>{user}</b> mentioned you in a thesis",
       "thesisUpdate": "<b>{user}</b> posted an update on {hasSymbol, select, yes {their {symbol} thesis} other {a thesis you voted on}}",
       "thesisCorrect": "Your {hasSymbol, select, yes {{symbol} } other {}}thesis was resolved: <b>Correct</b>",
       "thesisIncorrect": "Your {hasSymbol, select, yes {{symbol} } other {}}thesis was resolved: <b>Incorrect</b>",

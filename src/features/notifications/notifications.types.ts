@@ -3,6 +3,7 @@ export type NotificationKind =
   | 'reply'
   | 'mention'
   | 'mentionComment'
+  | 'mentionThesis'
   | 'thesisUpdate'
   | 'thesisCorrect'
   | 'thesisIncorrect'

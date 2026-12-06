@@ -48,11 +48,16 @@ describe('toNotification (specs/notifications-center NC-06, NC-12)', () => {
     expect(map(reply('poll')).href).toBeNull()
   })
 
-  it('tells a mention in a post from one in a comment', () => {
+  it('tells a mention in a post from one in a thesis or a comment', () => {
     const inPost = { contentType: 'post', contentId: id(3), byUsername: 'maria' }
     expect(map({ type: 'MENTION', payload: inPost })).toMatchObject({
       kind: 'mention',
       href: `/post/${id(3)}`,
+    })
+    const inThesis = { contentType: 'thesis', contentId: id(3), byUsername: 'maria' }
+    expect(map({ type: 'MENTION', payload: inThesis })).toMatchObject({
+      kind: 'mentionThesis',
+      href: `/thesis/${id(3)}`,
     })
     const inComment = {
       contentType: 'comment',

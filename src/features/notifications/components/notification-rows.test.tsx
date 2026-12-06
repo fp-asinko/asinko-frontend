@@ -53,6 +53,7 @@ describe('NotificationRows (NC-05 to NC-07)', () => {
     ['reply', {}, '@maria replied to your comment'],
     ['mention', {}, '@maria mentioned you in a post'],
     ['mentionComment', {}, '@maria mentioned you in a comment'],
+    ['mentionThesis', {}, '@maria mentioned you in a thesis'],
     ['thesisUpdate', {}, '@maria posted an update on a thesis you voted on'],
     ['thesisUpdate', { symbol: 'BTC' }, '@maria posted an update on their $BTC thesis'],
     ['thesisCorrect', { actor: null, symbol: 'BTC' }, 'Your $BTC thesis was resolved: Correct'],

@@ -15,12 +15,12 @@ Que cada persona se entere, dentro de Asinko, de que le respondieron, la mencion
 - **Los endpoints ya existen:** la lista (20 por página, `?unreadOnly=true`), `unread-count`, `PUT /{id}/read` y `PUT /read-all`.
 - **Cuatro avisos se generan hoy:**
 
-  | Tipo              | Quién lo recibe                                     | Qué trae                                 |
-  | ----------------- | --------------------------------------------------- | ---------------------------------------- |
-  | `COMMENT_REPLY`   | El autor del comentario respondido                  | El comentario, dónde está y `byUsername` |
-  | `MENTION`         | La persona mencionada en un post o en un comentario | El contenido y `byUsername`              |
-  | `THESIS_RESOLVED` | El autor de la tesis                                | La tesis y el resultado                  |
-  | `THESIS_UPDATE`   | Quienes votaron la tesis **con las flechas**        | La tesis y su autor                      |
+  | Tipo              | Quién lo recibe                                             | Qué trae                                 |
+  | ----------------- | ----------------------------------------------------------- | ---------------------------------------- |
+  | `COMMENT_REPLY`   | El autor del comentario respondido                          | El comentario, dónde está y `byUsername` |
+  | `MENTION`         | La persona mencionada en un post, una tesis o un comentario | El contenido y `byUsername`              |
+  | `THESIS_RESOLVED` | El autor de la tesis                                        | La tesis y el resultado                  |
+  | `THESIS_UPDATE`   | Quienes votaron la tesis **con las flechas**                | La tesis y su autor                      |
 
 - `PRICE_ALERT_TRIGGERED` está definido, pero nadie lo genera todavía. Van a sumarse tipos: uno desconocido se ignora.
 - **Cada aviso trae ids y un username.** No trae foto, título ni texto.
