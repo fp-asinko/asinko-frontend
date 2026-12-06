@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { ComingSoon } from '@/components/molecules/coming-soon'
 import { HoverHint } from '@/components/molecules/hover-hint'
+import { UserAvatar } from '@/components/molecules/user-avatar'
 import { AccountButtons, SignedInOnly } from '@/components/organisms/auth-gate'
 import { ComposeTrigger } from '@/components/organisms/compose'
 import { AsinkoLogo } from '@/components/ui/asinko-logo'
@@ -26,11 +27,14 @@ const ICON_BUTTON =
 export function SiteHeader({
   menu,
   profileHref = null,
+  profileAvatarUrl = null,
   bell,
 }: {
   menu: ReactNode
   /** The viewer's own page; the profile icon only shows with a session (AccountButtons). */
   profileHref?: string | null
+  /** The viewer's photo, in place of the profile icon when they have one (HR-02). */
+  profileAvatarUrl?: string | null
   /** The notifications' bell, which opens their panel (specs/notifications-center). */
   bell?: ReactNode
 }) {
@@ -99,7 +103,11 @@ export function SiteHeader({
                     aria-label={t('header.profile')}
                     className={`${ICON_BUTTON} tap outline-none focus-visible:ring-3 focus-visible:ring-ring/50`}
                   >
-                    <UserIcon aria-hidden className="size-5" />
+                    {profileAvatarUrl ? (
+                      <UserAvatar name="" imageUrl={profileAvatarUrl} size="sm" />
+                    ) : (
+                      <UserIcon aria-hidden className="size-5" />
+                    )}
                   </Link>
                 </HoverHint>
               )}

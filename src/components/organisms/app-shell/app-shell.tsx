@@ -19,6 +19,7 @@ export function AppShell({
   sidebar,
   right,
   profileHref = null,
+  profileAvatarUrl = null,
   bells,
   leftFolded = false,
   children,
@@ -30,6 +31,8 @@ export function AppShell({
   right?: ReactNode
   /** The viewer's own page (/user/maria), or null without a session (specs/header-refresh HR-02). */
   profileHref?: string | null
+  /** The viewer's photo, for the bars' profile (specs/header-refresh HR-02). */
+  profileAvatarUrl?: string | null
   /** The notifications' bells, of the top bar and the bottom one (specs/notifications-center). */
   bells?: { top: ReactNode; bar: ReactNode }
   children: ReactNode
@@ -47,6 +50,7 @@ export function AppShell({
       </a>
       <SiteHeader
         profileHref={profileHref}
+        profileAvatarUrl={profileAvatarUrl}
         bell={bells?.top}
         menu={<MobileSidebar>{sidebar}</MobileSidebar>}
       />
@@ -104,7 +108,12 @@ export function AppShell({
           )}
         </div>
       </div>
-      <BottomNav items={navItems} profileHref={profileHref} bell={bells?.bar} />
+      <BottomNav
+        items={navItems}
+        profileHref={profileHref}
+        profileAvatarUrl={profileAvatarUrl}
+        bell={bells?.bar}
+      />
     </>
   )
 }

@@ -152,6 +152,8 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
                     right={right}
                     // Your own page, from the bars' "Profile" (specs/header-refresh HR-02).
                     profileHref={viewer && communityPath('user', viewer.username)}
+                    // Their photo in place of the icon, when they have one (HR-02).
+                    profileAvatarUrl={viewer?.avatarUrl ?? null}
                     // The shell and the page never wait for it (specs/notifications-center NC-03).
                     bells={
                       viewer ? bellsOf(t('notifications'), t('notificationsShort')) : undefined

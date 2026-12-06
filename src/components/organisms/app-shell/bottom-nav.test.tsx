@@ -45,6 +45,17 @@ describe('BottomNav', () => {
     expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/user/maria')
   })
 
+  it('shows your photo in place of the icon when you have one (HR-02)', () => {
+    renderWithIntl(
+      <BottomNav items={ITEMS} profileHref="/user/maria" profileAvatarUrl="/avatars/maria.png" />,
+    )
+    const link = screen.getByRole('link', { name: 'Profile' })
+    expect(within(link).getByTestId('user-avatar').querySelector('img')).toHaveAttribute(
+      'src',
+      expect.stringContaining('maria.png'),
+    )
+  })
+
   it.each(['Profile', 'Notif'])(
     'asks to log in from %s without a session (HR-02, NC-04)',
     async (name) => {

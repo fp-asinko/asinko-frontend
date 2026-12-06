@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ThemeProvider } from 'next-themes'
 import { describe, expect, it, vi } from 'vitest'
@@ -48,6 +48,30 @@ describe('SiteHeader (H-05)', () => {
   it('takes you to your own profile (HR-02, since specs/profile-track-record)', () => {
     renderHeader()
     expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/user/maria')
+  })
+
+  it('shows your photo in place of the icon when you have one (HR-02)', () => {
+    const { unmount } = renderHeader()
+    expect(screen.getByRole('link', { name: 'Profile' })).not.toContainElement(
+      screen.queryByTestId('user-avatar'),
+    )
+    unmount()
+    renderWithIntl(
+      <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+        <AuthGateProvider signedIn>
+          <SiteHeader
+            menu={<button type="button">menu</button>}
+            profileHref="/user/maria"
+            profileAvatarUrl="/avatars/maria.png"
+          />
+        </AuthGateProvider>
+      </ThemeProvider>,
+    )
+    const link = screen.getByRole('link', { name: 'Profile' })
+    expect(within(link).getByTestId('user-avatar').querySelector('img')).toHaveAttribute(
+      'src',
+      expect.stringContaining('maria.png'),
+    )
   })
 
   it('groups language and dark mode in "⋯", and keeps the menu slot (HR-03)', () => {

@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { ComingSoon } from '@/components/molecules/coming-soon'
 import { NavLink } from '@/components/molecules/nav-link'
+import { UserAvatar } from '@/components/molecules/user-avatar'
 import { GatedComingSoon, SignedInOnly } from '@/components/organisms/auth-gate'
 import { ComposeTrigger } from '@/components/organisms/compose'
 import { cn } from '@/lib/utils'
@@ -24,10 +25,13 @@ const SOON_ITEM =
 export function BottomNav({
   items,
   profileHref = null,
+  profileAvatarUrl = null,
   bell,
 }: {
   items: NavItem[]
   profileHref?: string | null
+  /** The viewer's photo, in place of the profile icon when they have one (HR-02). */
+  profileAvatarUrl?: string | null
   /** The notifications' bell, which opens their panel. */
   bell?: ReactNode
 }) {
@@ -81,7 +85,18 @@ export function BottomNav({
         </li>
         <li>
           {profileHref ? (
-            <NavLink href={profileHref} label={t('profile')} icon={<UserIcon />} variant="bar" />
+            <NavLink
+              href={profileHref}
+              label={t('profile')}
+              icon={
+                profileAvatarUrl ? (
+                  <UserAvatar name="" imageUrl={profileAvatarUrl} className="size-6" />
+                ) : (
+                  <UserIcon />
+                )
+              }
+              variant="bar"
+            />
           ) : (
             <GatedComingSoon action="login" label={t('profile')} className={cn(CREATE_ITEM, 'tap')}>
               <UserIcon aria-hidden className="size-6" />
