@@ -4,7 +4,7 @@
 
 **Actualizado el 2026-11-26**, después de la respuesta del backend del 2026-11-25 ([`responses/2026-11-25-backend.md`](responses/2026-11-25-backend.md)). Lo implementado se adoptó (`specs/backend-answer-1125`) y salió de acá. Queda:
 
-- **Nuevas, sin responder (2026-12-03):** el detalle de cada notificación (P-056) y avisar las actualizaciones de una tesis a quien respondió "¿Se cumple?" (P-057).
+- **Nuevas, sin responder (2026-12-03):** el detalle de cada notificación (P-056) y avisar las actualizaciones de una tesis a quien respondió "¿Se cumple?" (P-057). Pasadas al backend en Jira MVP-350 (2026-12-06).
 - **Lo que hace el backend más adelante:** anuncios (P-031, con MVP-208 en el sprint MVP-7, ahora también entre los argumentos de una tesis) e historial de precios (P-046, con el plan pago de Twelve Data). Mockeados.
 - **Espera una decisión de producto:** glosario (P-032, en backlog), "Abierto a" (P-026), las marcas por comunidad (P-023), la fórmula de `best` (P-014), cuánto dura el bloqueo del username de una cuenta borrada (hoy no vence) y el texto de los Términos para "18 años o más" (P-033).
 - **Configuración de Supabase, avisa el backend:** la contraseña de 8 o más (P-033) y la recuperación de la contraseña con SMTP propio (P-050).
@@ -293,7 +293,7 @@ Decisión del 2026-10-21: estas propuestas se implementan en el backend en una f
 
 ### P-056: Qué muestra una notificación
 
-**Estado:** propuesta (2026-12-03), mockeada en algunas. (P-054 y P-055 están reservadas por `specs/thesis-resolution-vote`.)
+**Estado:** propuesta (2026-12-03), mockeada en algunas. En Jira MVP-350. Contra `dev` (2026-12-06), las notificaciones llegan sin `actor` ni `target`: la fila muestra las iniciales en vez de la foto y una actualización dice "una tesis que votaste" en vez de "su tesis de $BTC". (P-054 y P-055 están reservadas por `specs/thesis-resolution-vote`.)
 
 **Endpoint:** `GET /api/v1/notifications` (y `GET /{id}`, `PUT /{id}/read`).
 
@@ -314,7 +314,7 @@ Decisión del 2026-10-21: estas propuestas se implementan en el backend en una f
 
 ### P-057: `THESIS_UPDATE` también a quien respondió "¿Se cumple?"
 
-**Estado:** propuesta (2026-12-03).
+**Estado:** propuesta (2026-12-03). En Jira MVP-350.
 
 **Endpoint:** `POST /api/v1/theses/{id}/updates` (el aviso que genera).
 
@@ -331,6 +331,7 @@ Lo que necesita sesión, contra `dev` con una cuenta de prueba (la lista del bac
 - [x] publicar una tesis sin claim ni razonamiento: se ve en el perfil, el feed, su página y la actividad (`title: null`) (2026-11-29). La 11ª del día se probó solo contra el mock, para no dejar 11 tesis en `dev`;
 - [x] responder, cambiar y quitar "¿Se cumple?": `PUT` y `DELETE /agreement`, con los conteos al recargar (2026-11-29);
 - [x] registrarse con nombre visible en un solo `POST /users`: `@signup_check_1130` quedó titulado "Signup Check" (2026-11-30);
+- [x] notificaciones con dos cuentas: una mención en un comentario y la actualización de una tesis votada con las flechas llegan a la campana y abren su lugar (2026-12-06; la respuesta a un comentario, el 2026-12-03);
 - [x] `following` propio con favoritos primero, `onboarding/suggestions?users=0` (8 grupos) y `GET /assets?symbols=` con los precios de la columna (2026-11-29).
 
 ## Formato de una propuesta
