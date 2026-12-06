@@ -135,7 +135,7 @@ function PreferenceRow({
   return (
     <li>
       {/* eslint-disable-next-line jsx-a11y/label-has-associated-control -- the control is Base UI's Switch inside it, which the rule does not know as one */}
-      <label className="flex min-h-11 cursor-pointer items-center gap-4 px-4 py-3 transition-colors duration-150 hover:bg-surface">
+      <label className="flex min-h-11 tap cursor-pointer items-center gap-4 px-4 py-3 hover:bg-surface has-data-disabled:cursor-not-allowed">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span id={`${id}-name`} className="type-ui font-semibold">
             {name}
@@ -158,14 +158,20 @@ function PreferenceRow({
 
 function SettingsSkeleton() {
   return (
+    // The groups and rows of the view, so nothing moves when it arrives.
     <div aria-hidden className="pb-4">
-      {[0, 1, 2, 3, 4].map((row) => (
-        <div key={row} className="flex items-center gap-4 px-4 py-3">
-          <div className="flex flex-1 flex-col gap-1.5">
-            <Skeleton className="h-4 w-1/3" />
-            <Skeleton className="h-3 w-3/4" />
-          </div>
-          <Skeleton className="h-[18.4px] w-8 rounded-full" />
+      {GROUPS.map((group) => (
+        <div key={group.id}>
+          <Skeleton className="mx-4 mt-6 mb-2 h-3 w-16" />
+          {group.types.map((type) => (
+            <div key={type} className="flex items-center gap-4 px-4 py-3">
+              <div className="flex flex-1 flex-col gap-1.5">
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-3 w-3/4" />
+              </div>
+              <Skeleton className="h-[18.4px] w-8 rounded-full" />
+            </div>
+          ))}
         </div>
       ))}
     </div>

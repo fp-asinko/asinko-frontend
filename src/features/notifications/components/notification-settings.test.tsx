@@ -60,7 +60,7 @@ describe('NotificationSettings (specs/notification-settings)', () => {
     answer({ ok: true, data: { ...ON, mention: false } })
     await vi.waitFor(() => expect(mentions()).not.toHaveAttribute('aria-disabled', 'true'))
     expect(mentions()).not.toBeChecked()
-    expect(deps.notify).toHaveBeenCalledWith({ message: 'Settings saved', kind: 'success' })
+    expect(deps.notify).toHaveBeenCalledWith({ message: 'Preferences saved', kind: 'success' })
   })
 
   it.each([

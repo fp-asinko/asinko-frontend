@@ -138,6 +138,89 @@ test.describe('notifications (specs/notifications-center)', () => {
     await expect(bell(page)).toHaveAttribute('aria-expanded', 'false')
   })
 
+  test('turns a type off from the gear, and it stays off (specs/notification-settings NS-01, NS-07)', async ({
+    page,
+  }) => {
+    const errors = collectConsoleErrors(page)
+    await openPanel(page)
+    await panel(page).getByRole('button', { name: 'Notification preferences' }).click()
+    const settings = page.getByRole('dialog', { name: 'Notification preferences' })
+    await expect(settings.getByRole('heading', { name: 'Notification preferences' })).toBeFocused()
+    const mentions = settings.getByRole('switch', { name: 'Mentions' })
+    await expect(mentions).toBeChecked()
+    await settings.getByText('Mentions', { exact: true }).click()
+    await expect(mentions).not.toBeChecked()
+    await expect(page.getByText('Preferences saved')).toBeVisible()
+
+    // Back to the list, the focus on the gear it left from.
+    await settings.getByRole('button', { name: 'Back to notifications' }).click()
+    await expect(rows(page).first()).toBeVisible()
+    await expect(
+      panel(page).getByRole('button', { name: 'Notification preferences' }),
+    ).toBeFocused()
+
+    // Closed and opened again: the list first, and the switch as it was saved.
+    await page.keyboard.press('Escape')
+    await bell(page).click()
+    await expect(rows(page).first()).toBeVisible()
+    await panel(page).getByRole('button', { name: 'Notification preferences' }).click()
+    await expect(settings.getByRole('switch', { name: 'Mentions' })).not.toBeChecked()
+    await expect(settings.getByRole('switch', { name: 'Replies' })).toBeChecked()
+    expect(errors).toEqual([])
+  })
+
+  test('the preferences work from the keyboard (NS-12)', async ({ page }) => {
+    await openPanel(page)
+    await panel(page).getByRole('button', { name: 'Notification preferences' }).focus()
+    await page.keyboard.press('Enter')
+    const settings = page.getByRole('dialog', { name: 'Notification preferences' })
+    const replies = settings.getByRole('switch', { name: 'Replies' })
+    await expect(replies).toBeChecked()
+    // Tab by Tab from the title, past the header's buttons, to the first switch.
+    for (
+      let step = 0;
+      step < 6 && !(await replies.evaluate((el) => el === document.activeElement));
+      step++
+    ) {
+      await page.keyboard.press('Tab')
+    }
+    await expect(replies).toBeFocused()
+    await page.keyboard.press('Space')
+    await expect(replies).not.toBeChecked()
+  })
+
+  for (const locale of ['en', 'es', 'pt']) {
+    for (const theme of ['light', 'dark']) {
+      test(`the preferences are accessible and fit 360px in ${locale}, ${theme} (NS-12)`, async ({
+        page,
+      }) => {
+        await page.addInitScript((value) => localStorage.setItem('theme', value), theme)
+        await page.setViewportSize({ width: 360, height: 800 })
+        await page.goto(`/${locale}`)
+        await page
+          .getByRole('navigation')
+          .last()
+          .getByRole('button', { name: /^Notif/ })
+          .click()
+        await page
+          .getByRole('dialog')
+          .getByRole('button', {
+            name: /^(Notification preferences|Preferencias de notificaciones|Preferências de notificações)$/,
+          })
+          .click()
+        await expect(page.getByRole('dialog').getByRole('switch')).toHaveCount(5)
+        const box = (await page.getByRole('dialog').boundingBox())!
+        expect(box.width).toBe(360)
+        expect(
+          await page
+            .getByRole('dialog')
+            .evaluate((dialog) => dialog.scrollWidth - dialog.clientWidth),
+        ).toBeLessThanOrEqual(0)
+        await expectNoA11yViolations(page)
+      })
+    }
+  }
+
   for (const locale of ['en', 'es', 'pt']) {
     for (const theme of ['light', 'dark']) {
       test(`is accessible and fits 360px in ${locale}, ${theme} (NC-19)`, async ({ page }) => {

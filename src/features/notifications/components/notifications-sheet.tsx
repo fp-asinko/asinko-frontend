@@ -3,8 +3,10 @@
 import { ArrowLeftIcon, SettingsIcon, XIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState, type RefObject } from 'react'
+import { HoverHint } from '@/components/molecules/hover-hint'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet'
+import { cn } from '@/lib/utils'
 import { NotificationSettings } from './notification-settings'
 import { NotificationsPanel } from './notifications-panel'
 
@@ -65,33 +67,41 @@ export function NotificationsSheet({
         className="gap-0 pt-[env(safe-area-inset-top)] data-[side=right]:w-full motion-reduce:transition-none data-[side=right]:sm:max-w-md"
       >
         <div
-          className={`flex shrink-0 items-center gap-1 py-2 pr-2 ${view === 'list' ? 'pl-4' : 'pl-2'}`}
+          className={cn(
+            'flex shrink-0 items-center gap-1 py-2 pr-2',
+            view === 'list' ? 'pl-4' : 'pl-2',
+          )}
         >
+          {/* Icon-only controls say what they do on hover (design-system.md § Globos de ayuda). */}
           {view === 'settings' && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-11"
-              aria-label={t('settings.back')}
-              onClick={() => go('list')}
-            >
-              <ArrowLeftIcon aria-hidden />
-            </Button>
+            <HoverHint label={t('settings.back')} side="bottom" align="start">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-11"
+                aria-label={t('settings.back')}
+                onClick={() => go('list')}
+              >
+                <ArrowLeftIcon aria-hidden />
+              </Button>
+            </HoverHint>
           )}
           <SheetTitle id={titleId} tabIndex={-1} className="flex-1 type-page-title outline-none">
             {view === 'list' ? t('title') : t('settings.title')}
           </SheetTitle>
           {view === 'list' && (
-            <Button
-              ref={gear}
-              variant="ghost"
-              size="icon"
-              className="size-11 text-muted-foreground"
-              aria-label={t('preferences')}
-              onClick={() => go('settings')}
-            >
-              <SettingsIcon aria-hidden className="size-5" />
-            </Button>
+            <HoverHint label={t('preferences')} side="bottom" align="end">
+              <Button
+                ref={gear}
+                variant="ghost"
+                size="icon"
+                className="size-11 text-muted-foreground"
+                aria-label={t('preferences')}
+                onClick={() => go('settings')}
+              >
+                <SettingsIcon aria-hidden className="size-5" />
+              </Button>
+            </HoverHint>
           )}
           <SheetClose
             render={

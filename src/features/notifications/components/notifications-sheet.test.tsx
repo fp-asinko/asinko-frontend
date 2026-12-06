@@ -24,10 +24,10 @@ describe('NotificationsSheet: the list and the preferences (specs/notification-s
     expect(screen.getByText('the list')).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Notification preferences' }))
-    expect(screen.getByRole('dialog', { name: 'Notification settings' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Notification preferences' })).toBeInTheDocument()
     expect(screen.getByText('the preferences')).toBeInTheDocument()
     expect(screen.queryByText('the list')).toBeNull()
-    expect(screen.getByRole('heading', { name: 'Notification settings' })).toHaveFocus()
+    expect(screen.getByRole('heading', { name: 'Notification preferences' })).toHaveFocus()
 
     await userEvent.click(screen.getByRole('button', { name: 'Back to notifications' }))
     expect(screen.getByText('the list')).toBeInTheDocument()

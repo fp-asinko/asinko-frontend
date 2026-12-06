@@ -1644,7 +1644,7 @@
     "failed": "Could not load your notifications",
     "retry": "Try again",
     "settings": {
-      "title": "Notification settings",
+      "title": "Notification preferences",
       "back": "Back to notifications",
       "groups": {
         "activity": "Activity",
@@ -1673,9 +1673,9 @@
           "description": "When an asset reaches the price of one of your alerts."
         }
       },
-      "saved": "Settings saved",
+      "saved": "Preferences saved",
       "saveFailed": "Could not save. Try again.",
-      "failed": "Could not load your settings",
+      "failed": "Could not load your preferences",
       "retry": "Try again"
     }
   }

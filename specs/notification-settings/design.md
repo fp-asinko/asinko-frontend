@@ -103,11 +103,11 @@ Mercado
 
 | Clave                                   | en                                        | es                                  | pt                                          |
 | --------------------------------------- | ----------------------------------------- | ----------------------------------- | ------------------------------------------- |
-| `title`                                 | Notification settings                     | Preferencias de notificaciones      | Preferências de notificações                |
+| `title`                                 | Notification preferences                  | Preferencias de notificaciones      | Preferências de notificações                |
 | `back`                                  | Back to notifications                     | Volver a las notificaciones         | Voltar às notificações                      |
 | `groups.activity` / `theses` / `market` | Activity / Theses / Market                | Actividad / Tesis / Mercado         | Atividade / Teses / Mercado                 |
 | `types.<tipo>.name` y `.description`    | (los de la § 6)                           | (los de la § 6)                     | (los de la § 6)                             |
-| `saved`                                 | Settings saved                            | Preferencias guardadas              | Preferências salvas                         |
+| `saved`                                 | Preferences saved                         | Preferencias guardadas              | Preferências salvas                         |
 | `failed` / `retry`                      | Could not load your settings. / Try again | No se pudieron cargar. / Reintentar | Não foi possível carregar. / Tentar de novo |
 
 `notifications.preferences` (la etiqueta del engranaje) ya existe como texto suelto y pasa a nombrar un botón: por eso el bloque nuevo es `notifications.settings` (implementación, 2026-12-06). Suma `saveFailed`. `notifications` ya está en `CLIENT_NAMESPACES`.

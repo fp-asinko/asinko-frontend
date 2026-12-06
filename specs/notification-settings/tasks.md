@@ -10,5 +10,5 @@
 | 4   | Guardar al tocar: al instante, `disabled`, toast, volver atrás si falla  | NS-07 a NS-09       | `notification-settings.test.tsx`                       | S      | 3       | Hecho  |
 | 5   | Las dos vistas del panel: engranaje, Volver, títulos y foco              | NS-01, NS-05        | `notifications-sheet.test.tsx`                         | S      | 3       | Hecho  |
 | 6   | Textos en los tres idiomas                                               | NS-03               | El test de claves de `messages/`                       | S      | 3       | Hecho  |
-| 7   | e2e mobile y desktop, tres idiomas, axe, 360 px, presupuesto             | NS-12, NS-13        | `e2e/notifications.spec.ts`, `e2e/performance.spec.ts` | M      | 4, 5, 6 |        |
+| 7   | e2e mobile y desktop, tres idiomas, axe, 360 px, presupuesto             | NS-12, NS-13        | `e2e/notifications.spec.ts`, `e2e/performance.spec.ts` | M      | 4, 5, 6 | Hecho  |
 | 8   | Pasar P-058 a MVP-211; `ui-reviewer` y guías                             | NS-11               | Manual                                                 | S      | 7       |        |
