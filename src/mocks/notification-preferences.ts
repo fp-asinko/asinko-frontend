@@ -3,7 +3,7 @@ import {
   type NotificationPreferenceType,
   type RawNotificationPreference,
 } from '@/lib/api/contract'
-import { mockCaller } from './auth'
+import { sessionCaller } from './auth'
 import type { MockContext, MockResponse } from './types'
 
 // P-058 (specs/notification-settings): each account's choices in this process's memory, so a test
@@ -33,7 +33,7 @@ function preferencesOf(userId: string): RawNotificationPreference[] {
 /** GET /users/{userId}/notification-preferences: only the account itself. */
 export function getNotificationPreferences({ params, accessToken }: MockContext): MockResponse {
   const userId = params.userId ?? ''
-  if (mockCaller(accessToken) !== userId) return error(403, 'USER_MISMATCH')
+  if (sessionCaller(accessToken) !== userId) return error(403, 'USER_MISMATCH')
   return { status: 200, body: { preferences: preferencesOf(userId) } }
 }
 
@@ -44,7 +44,7 @@ export function patchNotificationPreferences({
   accessToken,
 }: MockContext): MockResponse {
   const userId = params.userId ?? ''
-  if (mockCaller(accessToken) !== userId) return error(403, 'USER_MISMATCH')
+  if (sessionCaller(accessToken) !== userId) return error(403, 'USER_MISMATCH')
   const input = (body ?? {}) as Record<string, unknown>
   const { inApp, email } = input
   const isFlag = (value: unknown) => value === undefined || typeof value === 'boolean'

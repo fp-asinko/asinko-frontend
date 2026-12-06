@@ -64,6 +64,23 @@ export function mockCaller(accessToken: string | null | undefined): string {
   return mockTokenUser(accessToken) ?? DEMO_USER.id
 }
 
+/**
+ * Who calls a proposal mocked on top of the real backend (API_MOCKS=missing): a mocked token's
+ * account, else the `sub` of a real Supabase token (development only: not verified), else the
+ * demo user. "Do you agree?" (P-043) and the notification preferences (P-058) keep each account's.
+ */
+export function sessionCaller(accessToken: string | null | undefined): string {
+  const mocked = mockCaller(accessToken)
+  if (!accessToken || accessToken.startsWith(ACCESS_PREFIX)) return mocked
+  try {
+    const part = (accessToken.split('.')[1] ?? '').replace(/-/g, '+').replace(/_/g, '/')
+    const payload = JSON.parse(atob(part)) as { sub?: unknown }
+    return typeof payload.sub === 'string' ? payload.sub : mocked
+  } catch {
+    return mocked
+  }
+}
+
 function session(
   userId: string,
   email: string | null = emailOf(userId),

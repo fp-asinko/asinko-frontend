@@ -47,6 +47,12 @@ describe('notification preferences mock (P-058)', () => {
     expect(inApp(theirs, 'MENTION')).toBe(true)
   })
 
+  it('knows the account of a real session too, on top of the real backend (API_MOCKS=missing)', () => {
+    const payload = btoa(JSON.stringify({ sub: userId })).replace(/=+$/, '')
+    const real = `eyJhbGciOiJIUzI1NiJ9.${payload}.signature`
+    expect(getNotificationPreferences(context(undefined, real)).status).toBe(200)
+  })
+
   it('answers only the account itself', () => {
     const stranger = `mock-access.${crypto.randomUUID()}.test`
     expect(getNotificationPreferences(context(undefined, stranger)).status).toBe(403)

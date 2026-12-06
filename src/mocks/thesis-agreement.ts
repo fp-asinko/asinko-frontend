@@ -1,5 +1,5 @@
 import type { RawThesis, RawThesisAgreement } from '@/lib/api/contract'
-import { mockCaller } from './auth'
+import { sessionCaller } from './auth'
 import { THESES } from './fixtures/theses'
 import type { MockContext, MockResponse } from './types'
 
@@ -28,21 +28,6 @@ function baseOf(thesisId: string): { yes: number; no: number } {
   return { yes: 3 + (hash % 61), no: 1 + ((hash >>> 8) % 43) }
 }
 
-/**
- * Who writes: a mocked token's account, else the `sub` of a real Supabase token (API_MOCKS=missing,
- * development only: not verified), else the demo user.
- */
-function callerOf(accessToken: string | null | undefined): string {
-  const mocked = mockCaller(accessToken)
-  if (!accessToken || accessToken.startsWith('mock-access.')) return mocked
-  try {
-    const payload = JSON.parse(atob(accessToken.split('.')[1] ?? '')) as { sub?: unknown }
-    return typeof payload.sub === 'string' ? payload.sub : mocked
-  } catch {
-    return mocked
-  }
-}
-
 /** A thesis's answers as `caller` sees them. Without the thesis (a real one), it can vote. */
 export function agreementOf(
   thesisId: string,
@@ -64,7 +49,7 @@ export function withAgreement(
   thesis: RawThesis,
   accessToken: string | null | undefined,
 ): RawThesis {
-  return { ...thesis, agreement: agreementOf(thesis.id, callerOf(accessToken), thesis) }
+  return { ...thesis, agreement: agreementOf(thesis.id, sessionCaller(accessToken), thesis) }
 }
 
 /**
@@ -82,7 +67,7 @@ function check(thesisId: string, userId: unknown, caller: string): MockResponse 
 /** PUT /api/v1/theses/{id}/agreement: answers or changes the answer. */
 export function answerMockThesis({ params, body, accessToken }: MockContext): MockResponse {
   const thesisId = params.id ?? ''
-  const caller = callerOf(accessToken)
+  const caller = sessionCaller(accessToken)
   const { userId, value } = (body ?? {}) as { userId?: unknown; value?: unknown }
   const refused = check(thesisId, userId, caller)
   if (refused) return refused
@@ -95,7 +80,7 @@ export function answerMockThesis({ params, body, accessToken }: MockContext): Mo
 /** DELETE /api/v1/theses/{id}/agreement?userId=: takes the answer back. */
 export function unanswerMockThesis({ params, query, accessToken }: MockContext): MockResponse {
   const thesisId = params.id ?? ''
-  const caller = callerOf(accessToken)
+  const caller = sessionCaller(accessToken)
   const refused = check(thesisId, query.userId, caller)
   if (refused) return refused
   ANSWERS.get(thesisId)?.delete(caller)
