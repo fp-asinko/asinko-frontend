@@ -5,7 +5,7 @@
 | #   | Tarea                                                                    | Criterios           | Test                                                   | Tamaño | Depende | Estado |
 | --- | ------------------------------------------------------------------------ | ------------------- | ------------------------------------------------------ | ------ | ------- | ------ |
 | 1   | P-058 en `proposals.md`, esquemas del contrato, mock y fixtures          | NS-04, NS-11        | `fixtures.test.ts`                                     | M      | —       | Hecho  |
-| 2   | `preferences-api` y las dos actions                                      | NS-04, NS-10        | `preferences-api.test.ts`, tests de las actions        | M      | 1       |        |
+| 2   | `preferences-api` y las dos actions                                      | NS-04, NS-10        | `preferences-api.test.ts`, tests de las actions        | M      | 1       | Hecho  |
 | 3   | `Switch` de shadcn y `NotificationSettings`: grupos, filas, carga, error | NS-02, NS-03, NS-06 | `notification-settings.test.tsx`                       | M      | 2       |        |
 | 4   | Guardar al tocar: al instante, `disabled`, toast, volver atrás si falla  | NS-07 a NS-09       | `notification-settings.test.tsx`                       | S      | 3       |        |
 | 5   | Las dos vistas del panel: engranaje, Volver, títulos y foco              | NS-01, NS-05        | `notifications-sheet.test.tsx`                         | S      | 3       |        |

@@ -31,3 +31,17 @@ export type NotificationItem = {
 export type NotificationPage = { items: NotificationItem[]; nextCursor: string | null }
 
 export type NotificationFilter = 'all' | 'unread'
+
+/** The types one can turn off, in the panel's order (specs/notification-settings NS-02). */
+export const PREFERENCE_TYPES = [
+  'reply',
+  'mention',
+  'thesisUpdate',
+  'thesisResolved',
+  'priceAlert',
+] as const
+
+export type PreferenceType = (typeof PREFERENCE_TYPES)[number]
+
+/** Whether each type shows in the app: only that channel for now (Q1, email with MVP-147). */
+export type Preferences = Record<PreferenceType, boolean>
