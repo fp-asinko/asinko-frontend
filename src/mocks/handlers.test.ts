@@ -226,6 +226,9 @@ describe('mock handlers behave like the contract', () => {
         '/api/v1/users/:userId/achievements',
         // P-046 (specs/thesis-chart): an asset's price history, until Twelve Data's paid plan.
         '/api/v1/assets/:symbol/prices',
+        // P-058 (specs/notification-settings): notification preferences, MVP-211.
+        '/api/v1/users/:userId/notification-preferences',
+        '/api/v1/users/:userId/notification-preferences',
       ].toSorted(),
     )
   })

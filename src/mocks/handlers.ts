@@ -13,6 +13,7 @@ import {
   impressionsRequestSchema,
   joinResponseSchema,
   notificationPageSchema,
+  notificationPreferencesSchema,
   notificationSchema,
   pollSchema,
   postImageUploadSchema,
@@ -99,6 +100,10 @@ import {
   readAllNotifications,
   readNotification,
 } from './notifications'
+import {
+  getNotificationPreferences,
+  patchNotificationPreferences,
+} from './notification-preferences'
 import { paginate } from './paginate'
 import { signPostImageUpload } from './post-image'
 import { checkMockUsername, createMockProfile } from './sign-up'
@@ -819,6 +824,34 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
       accessToken: EXAMPLE_READER_TOKEN,
     },
     handler: readNotification,
+  },
+  // P-058 (proposal, MVP-211, specs/notification-settings): what each account wants to be told.
+  {
+    method: 'GET',
+    path: '/api/v1/users/:userId/notification-preferences',
+    kind: 'proposal',
+    implemented: false,
+    schema: notificationPreferencesSchema,
+    example: {
+      ...noRequest,
+      params: { userId: EXAMPLE_READER },
+      accessToken: EXAMPLE_READER_TOKEN,
+    },
+    handler: getNotificationPreferences,
+  },
+  {
+    method: 'PATCH',
+    path: '/api/v1/users/:userId/notification-preferences',
+    kind: 'proposal',
+    implemented: false,
+    schema: notificationPreferencesSchema,
+    example: {
+      ...noRequest,
+      params: { userId: EXAMPLE_READER },
+      body: { type: 'MENTION', inApp: true },
+      accessToken: EXAMPLE_READER_TOKEN,
+    },
+    handler: patchNotificationPreferences,
   },
   {
     method: 'GET',

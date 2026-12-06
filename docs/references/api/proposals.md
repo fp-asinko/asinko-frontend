@@ -5,6 +5,7 @@
 **Actualizado el 2026-11-26**, después de la respuesta del backend del 2026-11-25 ([`responses/2026-11-25-backend.md`](responses/2026-11-25-backend.md)). Lo implementado se adoptó (`specs/backend-answer-1125`) y salió de acá. Queda:
 
 - **Nuevas, sin responder (2026-12-03):** el detalle de cada notificación (P-056) y avisar las actualizaciones de una tesis a quien respondió "¿Se cumple?" (P-057). Pasadas al backend en Jira MVP-350 (2026-12-06).
+- **Nueva, sin responder (2026-12-06):** las preferencias de notificaciones (P-058), con la forma de MVP-211.
 - **Lo que hace el backend más adelante:** anuncios (P-031, con MVP-208 en el sprint MVP-7, ahora también entre los argumentos de una tesis) e historial de precios (P-046, con el plan pago de Twelve Data). Mockeados.
 - **Espera una decisión de producto:** glosario (P-032, en backlog), "Abierto a" (P-026), las marcas por comunidad (P-023), la fórmula de `best` (P-014), cuánto dura el bloqueo del username de una cuenta borrada (hoy no vence) y el texto de los Términos para "18 años o más" (P-033).
 - **Configuración de Supabase, avisa el backend:** la contraseña de 8 o más (P-033) y la recuperación de la contraseña con SMTP propio (P-050).
@@ -321,6 +322,30 @@ Decisión del 2026-10-21: estas propuestas se implementan en el backend en una f
 **Motivo:** hoy lo reciben quienes votaron la tesis con las flechas. Quien respondió Sí o No (P-043) es el más interesado en lo que pase y no se entera.
 
 **Cambio:** avisar a la unión de los dos grupos, una vez por persona y nunca al autor. Con las mismas exclusiones que `COMMENT_REPLY` (cuentas borradas y bloqueos), que hoy este aviso no aplica.
+
+### P-058: Preferencias de notificaciones
+
+**Estado:** propuesta (2026-12-06), mockeada. Es la forma de MVP-211 (backend, sprint MVP-6), con las decisiones de producto del 2026-10-23.
+
+**Endpoint:** `GET` y `PATCH /api/v1/users/{userId}/notification-preferences` (nuevos). Solo el dueño: otro `userId` → `403 USER_MISMATCH`.
+
+**Motivo:** las preferencias en el panel de notificaciones (`specs/notification-settings`, MVP-212). Cada persona apaga un tipo de aviso en la app o por email, por separado.
+
+**Cambio:**
+
+```
+GET   → 200 { "preferences": [ { "type": "COMMENT_REPLY", "inApp": true, "email": true }, … ] }
+
+PATCH  body { "type": "MENTION", "inApp": false }     // un tipo; "inApp", "email" o los dos
+      → 200 { "preferences": [ … ] }                   // todas, ya guardadas
+      → 422 VALIDATION_ERROR si el tipo no existe o no trae ningún canal
+```
+
+- `type` con los nombres de los avisos: `COMMENT_REPLY`, `MENTION`, `THESIS_UPDATE`, `THESIS_RESOLVED`, `PRICE_ALERT_TRIGGERED`. Los que se sumen (MVP-213) entran en la lista; el front ignora los que no conoce.
+- Un tipo que nunca se tocó vuelve con los dos canales en `true` (todo prendido por defecto, MVP-211). La lista trae siempre todos.
+- Con `inApp: false` el aviso de ese tipo **no se crea**; con `email: false`, no se manda el mail (MVP-147).
+- Un tipo por `PATCH`: el front guarda cada interruptor al tocarlo, y dos cambios seguidos no se pisan.
+- Por ahora el front muestra solo "En la app"; `email` ya va en la forma para que MVP-147 no cambie el contrato.
 
 ## Por verificar con datos reales
 
