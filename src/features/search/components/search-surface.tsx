@@ -1,8 +1,7 @@
 'use client'
 
-import { ArrowLeftIcon } from 'lucide-react'
-import { useTranslations } from 'next-intl'
 import type { RefObject } from 'react'
+import { SearchDialog } from './search-dialog'
 import { SearchPanel } from './search-panel'
 
 type SurfaceProps = {
@@ -47,35 +46,15 @@ function BarPanel({ initialText, onOpenChange, returnFocusTo }: Omit<SurfaceProp
 }
 
 function FullScreen({ initialText, onOpenChange, returnFocusTo }: Omit<SurfaceProps, 'open'>) {
-  const t = useTranslations('search')
-  const close = () => {
-    onOpenChange(false)
-    returnFocusTo.current?.focus()
-  }
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('label')}
-      className="fixed inset-0 z-50 flex animate-fade-in flex-col bg-background px-2 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-[env(safe-area-inset-bottom)]"
-    >
-      <SearchPanel
-        initialText={initialText}
-        onDone={() => onOpenChange(false)}
-        onEscape={close}
-        className="flex-1"
-        listClassName="flex-1"
-        leading={
-          <button
-            type="button"
-            aria-label={t('back')}
-            onClick={close}
-            className="inline-flex size-11 shrink-0 tap items-center justify-center rounded-full text-foreground outline-none hover:bg-surface focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:size-5"
-          >
-            <ArrowLeftIcon aria-hidden />
-          </button>
-        }
-      />
-    </div>
+    <SearchDialog
+      initialText={initialText}
+      onClose={() => {
+        onOpenChange(false)
+        // Unmounted at once: the focus goes back to the magnifier by hand (SR-05).
+        returnFocusTo.current?.focus()
+      }}
+      returnFocusTo={returnFocusTo}
+    />
   )
 }

@@ -67,6 +67,7 @@ export function SearchPanel({
   className,
   listClassName,
   leading,
+  navigate = 'push',
 }: {
   initialText?: string
   /** A row was chosen: whoever opened the panel closes it (SR-13). */
@@ -77,6 +78,8 @@ export function SearchPanel({
   listClassName?: string
   /** Before the field: the full screen's "Back". */
   leading?: React.ReactNode
+  /** `replace` over the full screen's own history entry (SR-05): Back never lands on it again. */
+  navigate?: 'push' | 'replace'
 }) {
   const t = useTranslations('search')
   const locale = useLocale() as Locale
@@ -167,7 +170,7 @@ export function SearchPanel({
   function go(href: string, recent: Recent) {
     setRecents(saveRecent(recent))
     onDone()
-    router.push(href)
+    router[navigate](href)
   }
 
   function choose(row: Row) {
