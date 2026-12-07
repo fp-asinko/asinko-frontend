@@ -306,3 +306,23 @@ describe('the simulated Supabase (API_MOCKS=true, design.md § 9)', () => {
     expect(await auth.refresh('forged')).toEqual({ ok: false, reason: 'expired' })
   })
 })
+
+describe('email (specs/profile-menu PM-09)', () => {
+  it("asks for the account's email with its token", async () => {
+    const fetchImpl = answer(200, { id: USER_ID, email: 'a@b.co' })
+    expect(await withFetch(fetchImpl).email('access')).toBe('a@b.co')
+    const [url, init] = vi.mocked(fetchImpl).mock.calls[0]!
+    expect(String(url)).toBe('https://project.supabase.co/auth/v1/user')
+    expect(init?.method).toBe('GET')
+    expect(init?.body).toBeUndefined()
+    expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer access')
+  })
+
+  it('answers null for an expired token or an outage', async () => {
+    expect(await withFetch(answer(401, { error_code: 'bad_jwt' })).email('old')).toBeNull()
+    const offline = vi.fn(async () => {
+      throw new Error('offline')
+    }) as unknown as typeof fetch
+    expect(await withFetch(offline).email('access')).toBeNull()
+  })
+})

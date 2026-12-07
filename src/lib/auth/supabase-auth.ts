@@ -88,6 +88,9 @@ export type SupabaseAuthOptions = {
   authorizeUrl?: (input: { redirectTo: string; codeChallenge: string }) => string
 }
 
+/** GET /auth/v1/user: only the email is read. */
+const emailSchema = z.object({ email: z.email() })
+
 export function createSupabaseAuth({
   url,
   anonKey,
@@ -99,7 +102,7 @@ export function createSupabaseAuth({
     path: string,
     body: unknown,
     accessToken?: string,
-    method: 'POST' | 'PUT' = 'POST',
+    method: 'GET' | 'POST' | 'PUT' = 'POST',
   ): Promise<{ status: number; json: unknown } | null> {
     try {
       const response = await fetchImpl(new URL(`/auth/v1/${path}`, url), {
@@ -109,7 +112,7 @@ export function createSupabaseAuth({
           'Content-Type': 'application/json',
           ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
         },
-        body: JSON.stringify(body),
+        body: method === 'GET' ? undefined : JSON.stringify(body),
         cache: 'no-store',
         signal: AbortSignal.timeout(timeoutMs),
       })
@@ -216,6 +219,16 @@ export function createSupabaseAuth({
 
     /** Closes every other session of the account (PR-18). Best effort, as signOut. */
     signOutOthers: (accessToken: string) => done('logout?scope=others', {}, 'expired', accessToken),
+
+    /**
+     * The account's email (specs/profile-menu PM-09): it is not in the session cookie. null when
+     * Supabase does not answer or the token is no longer valid.
+     */
+    email: async (accessToken: string): Promise<string | null> => {
+      const result = await call('user', null, accessToken, 'GET')
+      if (!result || result.status !== 200) return null
+      return emailSchema.safeParse(result.json).data?.email ?? null
+    },
 
     /** Where to send the person to sign in with Google. */
     googleUrl: (redirectTo: string, codeChallenge: string): string => {

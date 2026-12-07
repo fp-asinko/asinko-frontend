@@ -179,6 +179,12 @@ export async function mockSupabaseFetch(
     }
     return refused(403, 'otp_expired')
   }
+  if (route === '/auth/v1/user' && init?.method === 'GET') {
+    const bearer = new Headers(init.headers).get('Authorization')?.replace(/^Bearer /, '')
+    const userId = mockTokenUser(bearer) ?? ''
+    const email = accountOf(userId) ? emailOf(userId) : null
+    return email ? json(200, { id: userId, email }) : refused(401, 'bad_jwt')
+  }
   if (route === '/auth/v1/user' && init?.method === 'PUT') {
     const bearer = new Headers(init.headers).get('Authorization')?.replace(/^Bearer /, '')
     const account = accountOf(mockTokenUser(bearer) ?? '')
