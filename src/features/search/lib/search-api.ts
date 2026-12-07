@@ -32,6 +32,8 @@ const SEARCH = 'GET /api/v1/search'
 /** The preview without a prefix shows three of each; with one, eight of that kind (Q6). */
 export const PREVIEW_EACH = 3
 export const PREVIEW_SCOPED = 8
+/** The results' right column: five groups and five people, as Reddit's. */
+export const ASIDE_EACH = 5
 
 const TAB_TYPES = {
   assets: 'asset',
@@ -130,6 +132,20 @@ export async function searchAll(q: string): Promise<ApiResult<SearchAll>> {
       users: hits.users.slice(0, PREVIEW_EACH),
       content: result.data.content,
     },
+  }
+}
+
+/** The results' right column (specs/search SR-18): groups and people, five of each. */
+export async function searchAside(
+  q: string,
+): Promise<ApiResult<Pick<SearchHits, 'groups' | 'users'>>> {
+  if (!searchTextSchema.safeParse(q).success) return invalidInput(SEARCH)
+  const result = await request({ q })
+  if (!result.ok) return result
+  const hits = hitsOf(result.data)
+  return {
+    ok: true,
+    data: { groups: hits.groups.slice(0, ASIDE_EACH), users: hits.users.slice(0, ASIDE_EACH) },
   }
 }
 

@@ -1752,6 +1752,10 @@
       "ambiguous": "{symbol} é negociado em mais de um mercado. Escolha um:",
       "noMarket": "Sem mercado",
       "noContent": "Ainda não publicaram nada sobre {symbol}"
+    },
+    "aside": {
+      "groups": "Ver mais grupos",
+      "users": "Ver mais pessoas"
     }
   }
 }

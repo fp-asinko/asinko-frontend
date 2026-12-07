@@ -1752,6 +1752,10 @@
       "ambiguous": "{symbol} trades in more than one market. Choose one:",
       "noMarket": "No market",
       "noContent": "Nothing published about {symbol} yet"
+    },
+    "aside": {
+      "groups": "See more groups",
+      "users": "See more people"
     }
   }
 }

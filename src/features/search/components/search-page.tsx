@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Link, permanentRedirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { getViewer } from '@/lib/session'
+import { cn } from '@/lib/utils'
 import { searchAll, searchHits } from '../lib/search-api'
 import { SEARCH_SEGMENT, searchPath, type SearchSegment, type SearchTab } from '../lib/search-path'
 import { searchParamsSchema, type SearchParams } from '../schemas/search-params.schema'
@@ -147,9 +148,12 @@ async function AllResults({
     )
   }
 
-  const section = (tab: Exclude<SearchTab, 'posts'>, hits: Hit[]) =>
+  // Groups and people go to the right column from lg, as Reddit's (PO, 2026-12-07); below it
+  // there is no right column and they stay here (the same content in every size, seo.md).
+  const section = (tab: Exclude<SearchTab, 'posts'>, hits: Hit[], className?: string) =>
     hits.length > 0 && (
       <Section
+        className={className}
         title={t(`sections.${tab}`)}
         seeAll={searchPath(locale, { q, type: tab })}
         seeAllLabel={t('page.seeAllLabel', { section: t(`sections.${tab}`) })}
@@ -164,8 +168,8 @@ async function AllResults({
   return (
     <div className="flex flex-col gap-6">
       {section('assets', assets)}
-      {section('groups', groups)}
-      {section('users', users)}
+      {section('groups', groups, 'lg:hidden')}
+      {section('users', users, 'lg:hidden')}
       {content.length > 0 && (
         <Section
           title={t('sections.posts')}
@@ -209,12 +213,14 @@ async function TabResults({ tab, q }: { tab: Exclude<SearchTab, 'posts'>; q: str
 }
 
 function Section({
+  className,
   title,
   seeAll,
   seeAllLabel,
   seeAllText,
   children,
 }: {
+  className?: string
   title: string
   seeAll: string
   seeAllLabel: string
@@ -222,8 +228,8 @@ function Section({
   children: ReactNode
 }) {
   return (
-    <section className="flex flex-col gap-1">
-      <div className="flex items-center justify-between px-4 sm:px-2">
+    <section className={cn('flex flex-col gap-1', className)}>
+      <div className="flex items-center justify-between px-4 sm:px-0">
         <h2 className="type-section text-muted-foreground">{title}</h2>
         <Link
           href={seeAll}
@@ -259,7 +265,7 @@ async function Failed({ locale, q }: { locale: Locale; q: string }) {
 
 function ResultsSkeleton() {
   return (
-    <div aria-hidden className="flex flex-col gap-3 px-4 sm:px-2">
+    <div aria-hidden className="flex flex-col gap-3 px-4 sm:px-0">
       {[0, 1, 2, 3].map((each) => (
         <div key={each} className="flex items-center gap-3">
           <Skeleton className="size-9 rounded-md" />

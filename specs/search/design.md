@@ -41,7 +41,8 @@ src/app/[locale]/{search,buscar,busca}/page.tsx   # tres carpetas, como submit/p
 - **`searchPath(locale, { q, type, asset, exchange })`:** arma la URL sin el idioma, y la agrega el `Link` localizado.
 - **`type`:** acepta `assets`, `groups`, `users` y `posts`, y se mapea a `asset`, `community`, `user` y `content` del backend. Sin `type`, la pestaña es Todo.
 - **Fuera de `(main)` y sin `loading.tsx`:** así la redirección es un 308 real (`i18n.md § 404`). La página transmite las listas con `Suspense` y un esqueleto.
-- **Columna derecha:** la de siempre (`@right/[...rest]`). Lo que propone Reddit a la derecha ya está en Todo.
+- **Columna derecha (PO, 2026-12-07, como Reddit):** `@right/{search,buscar,busca}` muestra los grupos y las personas que coinciden, cinco de cada uno, con "Unirse" y "Ver más" a su pestaña. Desde `lg`, en Todo esas dos secciones salen del centro y quedan a la derecha; debajo de `lg` no hay columna derecha y siguen en Todo. Sin texto o en los resultados de un activo, solo el pie.
+- **Alineación (PO, 2026-12-07):** los títulos de sección y las filas van al ras del H1; el hover se extiende un poco hacia los costados.
 
 ## 3. Datos
 

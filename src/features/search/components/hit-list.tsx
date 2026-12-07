@@ -16,10 +16,11 @@ export function HitItems({ hits, signedIn }: { hits: Hit[]; signedIn: boolean })
       hit.viewerMembership !== undefined &&
       (!signedIn || hit.viewerMembership === null)
     return (
-      <li key={`${hit.kind}:${hitHandle(hit)}`} className="flex items-center gap-2 px-4 sm:px-2">
+      <li key={`${hit.kind}:${hitHandle(hit)}`} className="flex items-center gap-2 px-4 sm:px-0">
         <Link
           href={hit.href}
-          className="flex min-h-14 min-w-0 flex-1 items-center rounded-lg py-2 outline-none hover:bg-surface focus-visible:ring-3 focus-visible:ring-ring/50 sm:px-2"
+          // Flush with the heading, its hover a little wider (the page's line, PO 2026-12-07).
+          className="-mx-2 flex min-h-14 min-w-0 flex-1 items-center rounded-lg px-2 py-2 outline-none hover:bg-surface focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <HitRow hit={hit} size="lg" />
         </Link>
