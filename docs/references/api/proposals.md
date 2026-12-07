@@ -2,10 +2,11 @@
 
 > Lo que el front necesita y el contrato de la API no tiene. Cada propuesta se mockea en `src/mocks/` con esta forma exacta (ver [`api-integration.md`](../../ai-guidelines/api-integration.md)) y se le pasa al backend para implementarla. Cuando el backend la implementa y el front la adopta, sale de este archivo (queda en el historial de git) y pasa al snapshot del contrato.
 
-**Actualizado el 2026-11-26**, después de la respuesta del backend del 2026-11-25 ([`responses/2026-11-25-backend.md`](responses/2026-11-25-backend.md)). Lo implementado se adoptó (`specs/backend-answer-1125`) y salió de acá. Queda:
+**Actualizado el 2026-12-07** (P-061). La última respuesta del backend es la del 2026-11-25 ([`responses/2026-11-25-backend.md`](responses/2026-11-25-backend.md)). Lo implementado se adoptó (`specs/backend-answer-1125`) y salió de acá. Queda:
 
 - **Nuevas, sin responder (2026-12-03):** el detalle de cada notificación (P-056) y avisar las actualizaciones de una tesis a quien respondió "¿Se cumple?" (P-057). Pasadas al backend en Jira MVP-350 (2026-12-06).
 - **Nueva, sin responder (2026-12-06):** las preferencias de notificaciones (P-058), con la forma de MVP-211.
+- **Nueva, sin responder (2026-12-07):** la arquitectura de las notificaciones (P-061): el catálogo de tipos, un solo punto para crearlos, agrupación, la cola de entregas para mails y push, y REST con polling hasta que lleguen los lives. Detalle en [`notifications.md`](notifications.md). P-059 y P-060 están reservadas (anuncios de AdSense y búsqueda).
 - **Lo que hace el backend más adelante:** anuncios (P-031, con MVP-208 en el sprint MVP-7, ahora también entre los argumentos de una tesis) e historial de precios (P-046, con el plan pago de Twelve Data). Mockeados.
 - **Espera una decisión de producto:** glosario (P-032, en backlog), "Abierto a" (P-026), las marcas por comunidad (P-023), la fórmula de `best` (P-014), cuánto dura el bloqueo del username de una cuenta borrada (hoy no vence) y el texto de los Términos para "18 años o más" (P-033).
 - **Configuración de Supabase, avisa el backend:** la contraseña de 8 o más (P-033) y la recuperación de la contraseña con SMTP propio (P-050).
@@ -358,6 +359,23 @@ PATCH  body { "type": "MENTION", "inApp": false }     // un tipo; "inApp", "emai
 - Con `inApp: false` el aviso de ese tipo **no se crea**; con `email: false`, no se manda el mail (MVP-147).
 - Un tipo por `PATCH`: el front guarda cada interruptor al tocarlo, y dos cambios seguidos no se pisan.
 - Por ahora el front muestra solo "En la app"; `email` ya va en la forma para que MVP-147 no cambie el contrato.
+
+### P-061: Arquitectura de las notificaciones
+
+**Estado:** propuesta (2026-12-07). Documento completo en [`notifications.md`](notifications.md).
+
+**Endpoint:** `GET /api/v1/notifications` y `GET /api/v1/notifications/unread-count` (cambios chicos). El resto es interno del backend: cómo se crean y cómo se entregan.
+
+**Motivo:** vienen tres tipos de aviso nuevos (MVP-213), los mails (MVP-147), las preferencias (MVP-211) y el push de mobile (MVP-262). Hoy cada productor escribe en `notifications` a su manera (`THESIS_UPDATE` no aplica las exclusiones de bloqueos y cuentas borradas), y no hay agrupación ni cola de envíos.
+
+**Cambio:**
+
+- **Un solo `notify()`** para la API y el worker: exclusiones, preferencias (`inApp: false` no crea el aviso), agrupación y entregas, en la misma transacción que la acción.
+- **Modelo:** `actorId`, `targetType` y `targetId` (la base de P-056), `groupKey`, `count`, `lastActorIds` y `updatedAt`.
+- **Agrupación:** mientras un aviso no se lee, los iguales suman a ese (`count`), no crean otro.
+- **Cola de entregas** (`notification_deliveries`) que procesa el worker: mails, push web y push mobile, con reintentos y fuera de la request.
+- **Comunicación con los clientes:** se sigue con REST. Para el MVP, polling con `ETag` en `unread-count` (`304` si no cambió). El tiempo real (SSE desde un servicio propio) se decide con los lives (fase 3), para lives y avisos juntos.
+- **Catálogo de tipos** con quién recibe cada uno, qué lo crea, si agrupa, a dónde lleva y su grupo en las preferencias, incluidos los nombres propuestos para MVP-213: `NEW_FOLLOWER`, `CONTENT_MILESTONE` y `DIRECT_MESSAGE`.
 
 ## Por verificar con datos reales
 

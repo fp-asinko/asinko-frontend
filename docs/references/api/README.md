@@ -31,7 +31,7 @@ El `README.md` del contrato vive en el repo de docs del backend (`financeshowoff
 
 ## Pendiente del backend
 
-Los cambios de forma del contrato van en [`proposals.md`](proposals.md). Acá, lo que no es una forma nueva:
+Los cambios de forma del contrato van en [`proposals.md`](proposals.md). La arquitectura de las notificaciones (tipos, cómo se crean y cómo llegan a cada cliente) está en [`notifications.md`](notifications.md) (P-061). Acá, lo que no es una forma nueva:
 
 - [ ] Implementar E02, E03, E04, E05 y `GET /assets?q=` (E14). Mientras tanto, el front los mockea.
 - [ ] URL base de la API por ambiente (dev/staging y prod).
