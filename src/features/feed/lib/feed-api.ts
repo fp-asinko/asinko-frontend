@@ -162,3 +162,54 @@ export async function getFeed(
     },
   }
 }
+
+const SEARCH = '/api/v1/search'
+/** An asset's id, as the search's `asset=` asks for it (docs/references/api/E04 § Búsqueda). */
+const uuidSchema = z.uuid()
+/** The backend's cursors are standard base64: they can carry + and /. */
+const searchCursorSchema = z.string().regex(/^[A-Za-z0-9_\-=.:+/]{1,512}$/)
+
+/**
+ * Search results drawn as the feed draws them (specs/search SR-18): known kinds, each item checked
+ * on its own, its mentions resolved. Also for the All tab, whose content came with the entities.
+ */
+export async function toSearchItems(raw: readonly unknown[], signedIn = false) {
+  const valid = keepValidItems(knownKinds(raw), feedItemSchema, `GET ${SEARCH}`)
+  const mentions = await lookupMentions(mentionEntities(valid))
+  return valid.flatMap((item) => toFeedItem(item, mentions, signedIn, false) ?? [])
+}
+
+/**
+ * A page of 20 posts, theses and polls of a search (SR-18), or of an asset's results with its id
+ * (SR-19). Never throws.
+ */
+export async function searchContent(
+  { q = '', asset, cursor }: { q?: string; asset?: string; cursor?: string },
+  { signedIn = false }: { signedIn?: boolean } = {},
+): Promise<ApiResult<{ items: FeedPage['items']; nextCursor: string | null }>> {
+  const endpoint = `GET ${SEARCH}`
+  if (q.length > 100) return invalidInput(endpoint)
+  if (asset !== undefined && !uuidSchema.safeParse(asset).success) return invalidInput(endpoint)
+  if (cursor !== undefined && !searchCursorSchema.safeParse(cursor).success) {
+    return invalidInput(endpoint)
+  }
+
+  const query: Record<string, string> = { type: 'content', kind: KINDS.all }
+  if (q) query.q = q
+  if (asset) query.asset = asset
+  if (cursor) query.cursor = cursor
+  const result = await apiRequest({
+    method: 'GET',
+    path: SEARCH,
+    query,
+    schema: z.object({ content: z.array(z.unknown()), nextCursor: z.string().nullable() }),
+  })
+  if (!result.ok) return result
+  return {
+    ok: true,
+    data: {
+      items: await toSearchItems(result.data.content, signedIn),
+      nextCursor: result.data.nextCursor,
+    },
+  }
+}
