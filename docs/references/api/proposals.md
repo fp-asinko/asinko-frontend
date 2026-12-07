@@ -362,7 +362,7 @@ PATCH  body { "type": "MENTION", "inApp": false }     // un tipo; "inApp", "emai
 
 ### P-060: `viewerMembership` en los grupos de la búsqueda
 
-**Estado:** propuesta (2026-12-07), mockeada. Para pasar al backend en Jira MVP-193.
+**Estado:** propuesta (2026-12-07), mockeada. Pasada al backend en Jira MVP-193 (2026-12-07).
 
 **Endpoint:** `GET /api/v1/search` (MVP-193), arreglo `communities`.
 
