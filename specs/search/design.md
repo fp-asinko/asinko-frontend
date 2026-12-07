@@ -119,6 +119,7 @@ Imita el orden del backend (exacto, empieza con, contiene), las dos ventanas (10
 - **Presupuesto:** el lanzador mide unas 40 líneas, sin dependencias nuevas, y suma dos entradas diferidas al manifiesto (~0,3 KB, `seo.md`). Como el perfil tiene 0,3 KB de margen:
   1. Un solo módulo diferido: `search-dialog` no es otro chunk, sino que importa `search-panel` y es el mismo `import()` con un `mode` (`seo.md`: cada carga diferida cuesta en todas las rutas).
   2. Se mide con `e2e/performance.spec.ts` antes de seguir con la tarea 4. **Si el perfil pasa los 241 KB, se frena y se le pregunta al PO** si sube el tope, como con `community-create`. No se esconde con otra cosa.
+     - **Medido el 2026-12-07:** +0,5 KB; el perfil quedó en 241,2 y el grupo en 241,0. **El PO subió el tope a 242 KB** ("si subamos el tope").
 
 ## 5. El panel (SR-02 a SR-16)
 

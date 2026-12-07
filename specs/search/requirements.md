@@ -148,7 +148,7 @@ Encontrar activos, grupos, personas y contenido desde la barra de arriba. Hoy el
 ### Calidad
 
 - [ ] **SR-27** 360 px sin scroll horizontal; todo con teclado (combobox según el patrón de WAI-ARIA); WCAG 2.2 AA con axe, en claro y oscuro y en los tres idiomas.
-- [ ] **SR-28** Presupuesto de JS (`seo.md`): la barra solo dibuja el campo, que es HTML con poco JavaScript. El panel, la vista previa y las recientes se cargan recién la primera vez que se enfoca el campo o se toca la lupa. Ninguna ruta existente puede pasar los 241 KB, y hoy al perfil le quedan 0,3 KB. La página de resultados se suma a `e2e/performance.spec.ts`.
+- [ ] **SR-28** Presupuesto de JS (`seo.md`): la barra solo dibuja el campo, que es HTML con poco JavaScript. El panel, la vista previa y las recientes se cargan recién la primera vez que se enfoca el campo o se toca la lupa. Ninguna ruta existente puede pasar el tope (241 KB, que el PO subió a 242 el 2026-12-07 por el buscador; `seo.md`). La página de resultados se suma a `e2e/performance.spec.ts`.
 - [ ] **SR-29** e2e en mobile y desktop, en los tres idiomas:
   - de la barra a un activo, un grupo y una persona;
   - Enter a los resultados y cambio de pestañas;
