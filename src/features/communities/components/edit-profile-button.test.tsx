@@ -41,6 +41,15 @@ describe('EditProfileButton (specs/profile-edit PE-01)', () => {
     ).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'About' })).toHaveValue('On-chain analyst.')
   })
+
+  it('opens on arrival from the profile menu, once (specs/profile-menu § 4)', async () => {
+    window.history.replaceState(null, '', '/en/user/maria?edit=1')
+    renderOwn()
+    expect(
+      await screen.findByRole('dialog', { name: 'Edit profile' }, { timeout: 8000 }),
+    ).toBeInTheDocument()
+    expect(window.location.search).toBe('')
+  })
 })
 
 describe('EditProfilePrompt (specs/profile-presentation PP-04)', () => {

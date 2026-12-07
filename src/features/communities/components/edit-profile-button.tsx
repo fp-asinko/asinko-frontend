@@ -3,9 +3,10 @@
 import dynamic from 'next/dynamic'
 import { PencilIcon, PlusIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { createContext, use, useRef, useState, type ReactNode } from 'react'
+import { createContext, use, useEffect, useRef, useState, type ReactNode } from 'react'
 import { cva } from 'class-variance-authority'
 import { useRouter } from '@/i18n/navigation'
+import { takeArrivalFlag } from '@/lib/arrival-flag'
 import type { EditableProfile, EditProfileField } from '../communities.types'
 
 /** The window comes on first use: nobody else's profile pays for it (seo.md). */
@@ -51,6 +52,12 @@ export function EditProfileProvider({
     setOpening((count) => count + 1)
     setOpen(true)
   }
+
+  // The profile menu's "Edit profile" (specs/profile-menu § 4): /user/you?edit=1 opens it on arrival.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the URL is only read in the browser
+    if (takeArrivalFlag('edit')) openOn()
+  }, [])
 
   return (
     <OpenContext value={openOn}>

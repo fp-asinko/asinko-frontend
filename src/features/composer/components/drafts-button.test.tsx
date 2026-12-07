@@ -50,6 +50,13 @@ describe('DraftsButton (specs/drafts-tags DT-02, DT-03)', () => {
     actions.listDrafts.mockResolvedValue({ ok: true, data: [DRAFT] })
   })
 
+  it('opens on arrival from the profile menu, once (specs/profile-menu § 4)', async () => {
+    window.history.replaceState(null, '', '/en/submit?drafts=1')
+    renderButton(false)
+    expect(await screen.findByRole('dialog', { name: 'Drafts' })).toBeInTheDocument()
+    expect(window.location.search).toBe('')
+  })
+
   it('opens the drafts, and gives the focus back on closing', async () => {
     renderButton(false)
     await userEvent.click(screen.getByRole('button', { name: 'Drafts' }))

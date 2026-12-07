@@ -14,7 +14,6 @@ src/components/organisms/app-shell/
 └── bottom-nav.tsx              # con sesión: "Perfil" abre el panel
 
 src/features/settings/          # feature nuevo
-├── lib/settings-path.ts        # SETTINGS_SEGMENT por idioma y settingsPath() (como search-path)
 ├── lib/account-api.ts          # server-only: el email de la cuenta (GET /auth/v1/user de Supabase)
 ├── actions/send-password-email.action.ts   # "Cambiar contraseña": el mail de recuperación
 ├── schemas/settings-params.schema.ts       # ?tab=
@@ -23,6 +22,9 @@ src/features/settings/          # feature nuevo
     ├── settings-tabs.tsx
     ├── account-section.tsx     # email, cambiar contraseña, cerrar sesión
     └── preferences-section.tsx # idioma y modo oscuro
+
+src/i18n/settings-path.ts      # SETTINGS_SEGMENT y settingsPath(): en i18n, como submit-path, porque el menú (un organismo) lo usa
+src/lib/arrival-flag.ts        # ?edit=1 / ?drafts=1: los lee una vez y los saca de la URL (§ 4)
 
 src/app/[locale]/{settings,ajustes,configuracoes}/page.tsx   # tres carpetas, como search/buscar/busca
 ```
