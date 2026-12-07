@@ -80,8 +80,8 @@ export async function AssetResults({
     <div className="flex flex-col gap-5">
       <h1 className="type-page-title">{t('heading', { symbol: handle })}</h1>
       <AssetCard asset={found.asset} />
-      <section className="flex flex-col gap-2 sm:-mx-4">
-        <h2 className="px-4 type-section text-muted-foreground">
+      <section className="-mx-4 flex flex-col gap-2 md:-mx-3">
+        <h2 className="px-4 type-section text-muted-foreground md:px-3">
           {t('related', { symbol: handle })}
         </h2>
         {content(found.id, t('noContent', { symbol: handle }))}

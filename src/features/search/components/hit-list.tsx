@@ -16,7 +16,7 @@ export function HitItems({ hits, signedIn }: { hits: Hit[]; signedIn: boolean })
       hit.viewerMembership !== undefined &&
       (!signedIn || hit.viewerMembership === null)
     return (
-      <li key={`${hit.kind}:${hitHandle(hit)}`} className="flex items-center gap-2 px-4 sm:px-0">
+      <li key={`${hit.kind}:${hitHandle(hit)}`} className="flex items-center gap-2 px-4 md:px-3">
         <Link
           href={hit.href}
           // Flush with the heading, its hover a little wider (the page's line, PO 2026-12-07).

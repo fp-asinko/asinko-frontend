@@ -86,11 +86,11 @@ export function SearchPage({
   const t = useTranslations('search.page')
   const q = query.q ?? ''
 
-  if (query.asset && asset) return <div className="px-4 pt-4 sm:px-0 sm:pt-0">{asset}</div>
+  if (query.asset && asset) return <div className="px-4 pt-4 sm:pt-0 md:px-3">{asset}</div>
 
   if (!q) {
     return (
-      <div className="flex flex-col gap-4 px-4 pt-4 sm:px-0 sm:pt-0">
+      <div className="flex flex-col gap-4 px-4 pt-4 sm:pt-0 md:px-3">
         <h1 className="type-page-title">{t('headingEmpty')}</h1>
         <SearchStart />
       </div>
@@ -100,7 +100,7 @@ export function SearchPage({
   const tab = query.type ?? null
   return (
     <div className="flex flex-col gap-4 pt-4 sm:pt-0">
-      <div className="flex flex-col gap-3 px-4 sm:px-0">
+      <div className="flex flex-col gap-3 px-4 md:px-3">
         <h1 className="type-page-title break-words">{t('heading', { q })}</h1>
         <SearchTabs locale={locale} q={q} active={tab} />
       </div>
@@ -229,7 +229,7 @@ function Section({
 }) {
   return (
     <section className={cn('flex flex-col gap-1', className)}>
-      <div className="flex items-center justify-between px-4 sm:px-0">
+      <div className="flex items-center justify-between px-4 md:px-3">
         <h2 className="type-section text-muted-foreground">{title}</h2>
         <Link
           href={seeAll}
@@ -265,7 +265,7 @@ async function Failed({ locale, q }: { locale: Locale; q: string }) {
 
 function ResultsSkeleton() {
   return (
-    <div aria-hidden className="flex flex-col gap-3 px-4 sm:px-0">
+    <div aria-hidden className="flex flex-col gap-3 px-4 md:px-3">
       {[0, 1, 2, 3].map((each) => (
         <div key={each} className="flex items-center gap-3">
           <Skeleton className="size-9 rounded-md" />

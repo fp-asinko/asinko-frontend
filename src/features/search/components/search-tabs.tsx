@@ -24,7 +24,7 @@ export function SearchTabs({
   return (
     <nav
       aria-label={t('label')}
-      className="-mx-4 [scrollbar-width:none] overflow-x-auto px-4 sm:mx-0 sm:px-0"
+      className="-mx-4 [scrollbar-width:none] overflow-x-auto px-4 md:-mx-3 md:px-3"
     >
       <ul className="flex w-max gap-2 py-1">
         {tabs.map((tab) => {
