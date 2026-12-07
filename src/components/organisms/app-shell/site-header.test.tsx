@@ -47,7 +47,7 @@ describe('SiteHeader (H-05)', () => {
 
   it('opens your account\'s menu from your photo, without the "⋯" (specs/profile-menu PM-01, PM-05)', () => {
     renderHeader()
-    const account = screen.getByRole('button', { name: 'Your account menu' })
+    const account = screen.getByRole('button', { name: 'Profile: your account menu' })
     expect(account).toHaveAttribute('aria-haspopup', 'menu')
     expect(account).not.toContainElement(screen.queryByTestId('user-avatar'))
     expect(screen.queryByRole('button', { name: 'More options' })).toBeNull()
@@ -66,7 +66,7 @@ describe('SiteHeader (H-05)', () => {
         </AuthGateProvider>
       </ThemeProvider>,
     )
-    const account = screen.getByRole('button', { name: 'Your account menu' })
+    const account = screen.getByRole('button', { name: 'Profile: your account menu' })
     expect(within(account).getByTestId('user-avatar').querySelector('img')).toHaveAttribute(
       'src',
       expect.stringContaining('maria.png'),

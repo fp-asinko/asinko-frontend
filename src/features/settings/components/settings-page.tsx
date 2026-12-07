@@ -86,7 +86,15 @@ export async function SettingsPage({
           <SettingsTabs locale={locale} active={tab} />
           {tab === 'account' && <AccountSection />}
           {tab === 'preferences' && <PreferencesSection />}
-          {tab === 'notifications' && <div className="rounded-xl border p-2">{notifications}</div>}
+          {tab === 'notifications' && (
+            // Its title for the outline: the panel's sections are h3 (WCAG 1.3.1).
+            <section aria-labelledby="settings-notifications" className="rounded-xl border p-2">
+              <h2 id="settings-notifications" className="sr-only">
+                {t('tabs.notifications')}
+              </h2>
+              {notifications}
+            </section>
+          )}
         </>
       )}
     </div>

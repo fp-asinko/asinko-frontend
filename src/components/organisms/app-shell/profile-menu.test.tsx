@@ -17,7 +17,7 @@ function renderMenu(logOut = vi.fn(async () => {})) {
       </AuthGateProvider>
     </ThemeProvider>,
   )
-  return { logOut, trigger: screen.getByRole('button', { name: 'Your account menu' }) }
+  return { logOut, trigger: screen.getByRole('button', { name: 'Profile: your account menu' }) }
 }
 
 async function openMenu() {
@@ -65,7 +65,7 @@ describe('ProfileMenu (specs/profile-menu PM-01 to PM-04)', () => {
   it('logs out', async () => {
     const logOut = vi.fn(async () => {})
     renderMenu(logOut)
-    await userEvent.click(screen.getByRole('button', { name: 'Your account menu' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Profile: your account menu' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Log out' }))
     expect(logOut).toHaveBeenCalled()
   })
@@ -87,7 +87,7 @@ describe('ProfileMenu on a phone (specs/profile-menu PM-06)', () => {
         </AuthGateProvider>
       </ThemeProvider>,
     )
-    return screen.getByRole('button', { name: 'Your account menu' })
+    return screen.getByRole('button', { name: 'Profile: your account menu' })
   }
 
   afterEach(() => vi.restoreAllMocks())
@@ -97,7 +97,7 @@ describe('ProfileMenu on a phone (specs/profile-menu PM-06)', () => {
     const trigger = renderPanel()
     expect(trigger).toHaveTextContent('Profile')
     await userEvent.click(trigger)
-    const panel = await screen.findByRole('dialog', { name: 'Your account menu' })
+    const panel = await screen.findByRole('dialog', { name: 'Profile: your account menu' })
     expect(within(panel).getByRole('link', { name: 'View profile @maria' })).toHaveAttribute(
       'href',
       '/user/maria',
@@ -114,7 +114,7 @@ describe('ProfileMenu on a phone (specs/profile-menu PM-06)', () => {
   it("closes with the system's Back", async () => {
     vi.spyOn(window.history, 'pushState').mockImplementation(() => {})
     await userEvent.click(renderPanel())
-    await screen.findByRole('dialog', { name: 'Your account menu' })
+    await screen.findByRole('dialog', { name: 'Profile: your account menu' })
     window.dispatchEvent(new PopStateEvent('popstate'))
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })

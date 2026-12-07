@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { settings } from './fixtures/settings'
+import { asGuest, settings } from './fixtures/settings'
 
 // F-19, F-20, F-21 (the toggle is in the "⋯" menu since specs/header-refresh)
 test.describe('theme', () => {
   test.use({ colorScheme: 'dark' })
+  // The "⋯" is a guest's: with a session, the account menu has it (specs/profile-menu).
+  test.beforeEach(({ context, baseURL }) => asGuest(context, baseURL))
 
   test('starts light even when the OS is dark', async ({ page }) => {
     await page.goto('/en')

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { settings } from './fixtures/settings'
+import { asGuest, settings } from './fixtures/settings'
 
 // F-11, F-13 and H-27 (English first: replaces F-12's browser-language redirect)
 test.describe('locale routing', () => {
@@ -14,7 +14,12 @@ test.describe('locale routing', () => {
     })
   }
 
-  test('the "⋯" menu switches language and keeps the filters (H-27, HR-03)', async ({ page }) => {
+  test('the "⋯" menu switches language and keeps the filters (H-27, HR-03)', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await asGuest(context, baseURL)
     await page.goto('/en?community=BTC')
     await (await settings(page)).getByRole('menuitemradio', { name: 'Español' }).click()
     await expect(page).toHaveURL(/\/es\?community=BTC$/)

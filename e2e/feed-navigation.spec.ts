@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { expectNoA11yViolations } from './fixtures/axe'
 import { chooseType } from './fixtures/feed-type'
+import { accountMenu } from './fixtures/settings'
 
 // specs/feed-navigation against the production build with API_MOCKS=true. The x-mock-delay header
 // makes the mocked feed answer slowly, like the real backend today (src/lib/api/mock-delay.ts).
@@ -82,8 +83,12 @@ test.describe('Feed navigation with a slow backend', () => {
     await page.setExtraHTTPHeaders({ 'x-mock-delay': String(DELAY_MS) })
 
     const started = Date.now()
-    await page.getByRole('button', { name: 'More options' }).click()
-    await page.getByRole('menuitemradio', { name: 'Español' }).click()
+    // With the demo session, the language is in the account menu (specs/profile-menu).
+    const menu = await accountMenu(page)
+    await menu
+      .getByRole('menuitemradio', { name: 'Español' })
+      .or(menu.getByRole('radio', { name: 'Español' }))
+      .click()
     await expect(page.locator('html')).toHaveAttribute('lang', 'es', { timeout: 2000 })
     await expect(page.getByTestId('feed-skeleton')).toBeVisible({ timeout: 2000 })
     expect(Date.now() - started).toBeLessThan(DELAY_MS)

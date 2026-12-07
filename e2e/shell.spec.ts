@@ -30,13 +30,13 @@ test.describe('app shell', () => {
     await page.goto('/en')
     if (isMobile) {
       const nav = page.getByRole('navigation', { name: 'Main navigation' })
-      // Profile goes to your own page since specs/profile-track-record (HR-02).
-      await expect(nav.getByRole('link')).toHaveText(['Home', 'Create', 'Profile'])
+      await expect(nav.getByRole('link')).toHaveText(['Home', 'Create'])
       // Notif opens the notifications' panel (specs/notifications-center).
       await expect(nav.getByRole('button', { name: /^Notifications/ })).toBeVisible()
-      await expect(nav.getByRole('link', { name: 'Profile' })).toHaveAttribute(
-        'href',
-        '/en/user/demo',
+      // Profile opens your account's menu, a panel from the right (specs/profile-menu PM-06).
+      await expect(nav.getByRole('button', { name: 'Profile: your account menu' })).toHaveAttribute(
+        'aria-haspopup',
+        'dialog',
       )
       // Search opens its full screen (specs/search SR-05).
       await expect(nav.getByRole('button', { name: 'Search' })).toHaveAttribute(

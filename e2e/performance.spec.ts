@@ -59,6 +59,10 @@ test.describe('JavaScript budget', () => {
     '/en/search?q=de&type=groups',
     '/en/search?asset=BTC',
     '/en/search',
+    // specs/profile-menu PM-14: Settings, each tab
+    '/en/settings',
+    '/en/settings?tab=preferences',
+    '/en/settings?tab=notifications',
     // specs/auth AU-19
     ['/en/login', GUEST],
     ['/en/login?mode=signup', GUEST],

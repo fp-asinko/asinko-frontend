@@ -10,7 +10,7 @@
 | 4   | `account-email` (email) y `sendPasswordEmail`                                                                    | PM-09               | `account-api.test.ts`, `send-password-email.action.test.ts`                 | S      | —       | Hecho     |
 | 5   | Ajustes: tres carpetas, pestañas, Cuenta, Preferencias y Notificaciones (slot), metadata                         | PM-08 a PM-12       | `settings-page`, `account-section`, `preferences-section` tests             | L      | 1, 4    | Hecho     |
 | 6   | Textos en los tres idiomas y `CLIENT_NAMESPACES`                                                                 | PM-03, PM-08        | El test de claves y el de namespaces de cliente                             | S      | 2, 5    | Hecho     |
-| 7   | e2e mobile y desktop, tres idiomas, axe, 360 px, presupuesto con Ajustes                                         | PM-13 a PM-15       | `e2e/profile-menu.spec.ts`, `e2e/performance.spec.ts`                       | M      | 3, 5, 6 | Pendiente |
+| 7   | e2e mobile y desktop, tres idiomas, axe, 360 px, presupuesto con Ajustes                                         | PM-13 a PM-15       | `e2e/profile-menu.spec.ts`, `e2e/performance.spec.ts`                       | M      | 3, 5, 6 | Hecho     |
 | 8   | `ui-reviewer`, guías y cierre                                                                                    | —                   | Manual                                                                      | S      | 7       | Pendiente |
 
 ## Notas

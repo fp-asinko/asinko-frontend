@@ -47,7 +47,7 @@ describe('BottomNav', () => {
 
   it("opens your account's menu from Profile (specs/profile-menu PM-06)", () => {
     renderWithIntl(<BottomNav items={ITEMS} search={SEARCH} profileName="maria" />)
-    const profile = screen.getByRole('button', { name: 'Your account menu' })
+    const profile = screen.getByRole('button', { name: 'Profile: your account menu' })
     expect(profile).toHaveAttribute('aria-haspopup', 'dialog')
     expect(screen.getAllByRole('listitem').at(-1)).toContainElement(profile)
   })
@@ -61,7 +61,7 @@ describe('BottomNav', () => {
         profileAvatarUrl="/avatars/maria.png"
       />,
     )
-    const link = screen.getByRole('button', { name: 'Your account menu' })
+    const link = screen.getByRole('button', { name: 'Profile: your account menu' })
     expect(within(link).getByTestId('user-avatar').querySelector('img')).toHaveAttribute(
       'src',
       expect.stringContaining('maria.png'),

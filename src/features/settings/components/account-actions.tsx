@@ -7,7 +7,7 @@ import { useAuthGate } from '@/components/organisms/auth-gate'
 import { sendPasswordEmail } from '../actions/send-password-email.action'
 
 const PILL =
-  'inline-flex h-10 tap items-center gap-2 self-start rounded-full bg-muted px-4 type-action text-foreground outline-none hover:bg-muted-hover focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:cursor-wait aria-disabled:opacity-60'
+  'inline-flex h-10 tap items-center gap-2 self-start rounded-full bg-muted px-4 type-action text-foreground outline-none hover:bg-muted-hover focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:cursor-wait aria-disabled:opacity-60 aria-disabled:active:scale-100'
 
 /**
  * "Change password" (specs/profile-menu PM-09): the recovery email to the account's address.
@@ -67,11 +67,13 @@ export function LogOutButton() {
     <button
       type="button"
       aria-disabled={pending || undefined}
-      onClick={() =>
+      onClick={() => {
+        // Once: no second log out while the first goes (security.md § 7).
+        if (pending) return
         startTransition(async () => {
           await logOut()
         })
-      }
+      }}
       className={PILL}
     >
       <LogOutIcon aria-hidden className="size-4" />

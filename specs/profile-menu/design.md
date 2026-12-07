@@ -12,15 +12,16 @@ src/components/organisms/app-shell/
 └── bottom-nav.tsx              # con sesión: "Perfil" abre el panel
 
 src/features/settings/          # feature nuevo
-├── lib/account-api.ts          # server-only: el email de la cuenta (GET /auth/v1/user de Supabase)
 ├── actions/send-password-email.action.ts   # "Cambiar contraseña": el mail de recuperación
 ├── schemas/settings-params.schema.ts       # ?tab=
 └── components/
-    ├── settings-page.tsx       # H1, pestañas (links) y la pestaña activa
+    ├── settings-page.tsx       # H1, pestañas, la pestaña activa y la sección Cuenta
     ├── settings-tabs.tsx
-    ├── account-section.tsx     # email, cambiar contraseña, cerrar sesión
+    ├── account-actions.tsx     # cambiar contraseña y cerrar sesión (cliente)
     └── preferences-section.tsx # idioma y modo oscuro
 
+src/lib/auth/account-email.ts  # server-only: el email de la cuenta (GET /auth/v1/user); en lib porque con mocks usa el email demo, y un feature no importa de mocks
+src/features/notifications/components/notification-settings-loader.tsx   # las preferencias, diferidas para Ajustes (traen sonner)
 src/i18n/settings-path.ts      # SETTINGS_SEGMENT y settingsPath(): en i18n, como submit-path, porque el menú (un organismo) lo usa
 src/lib/arrival-flag.ts        # ?edit=1 / ?drafts=1: los lee una vez y los saca de la URL (§ 4)
 
@@ -29,13 +30,13 @@ src/app/[locale]/{settings,ajustes,configuracoes}/page.tsx   # tres carpetas, co
 
 - **El menú es un organismo:** no conoce el negocio. El layout le pasa `profileHref`, `username` y la foto, como hoy a la barra. Cerrar sesión, el idioma y el tema ya son del shell (`useAuthGate`, next-intl, next-themes).
 - **La pestaña Notificaciones:** `NotificationSettings` es del feature `notifications`, y los features no se importan entre sí. La página (`app/`) lo pasa como slot a `SettingsPage`, como la búsqueda hace con los posts del feed.
-- **Lo que comparten el "⋯" y el menú:** cambiar de idioma conservando la página y los filtros pasa de `more-menu-popup.tsx` a `use-switch-locale.ts`. El "⋯" queda solo sin sesión.
+- **Cambiar de idioma** (conservando la página y los filtros) queda escrito en el "⋯", en el menú y en Preferencias, tres líneas cada uno. Un módulo compartido entre cargas diferidas suma una entrada al manifiesto de todas las rutas (`seo.md`); se probó y se volvió atrás. El "⋯" queda solo sin sesión.
 
 ## 2. El menú
 
 ### Desktop (PM-01 a PM-05)
 
-- **El botón:** la foto (o el ícono de persona) dentro de un `<button>` con `aria-haspopup="menu"` y el nombre "Menú de tu cuenta". Su `HoverHint` dice "Perfil", como hoy.
+- **El botón:** la foto (o el ícono de persona) dentro de un `<button>` con `aria-haspopup="menu"` y el nombre "Perfil: menú de tu cuenta", que empieza con lo que dice la barra de abajo (WCAG 2.5.3). Su `HoverHint` dice "Tu perfil", como hoy.
 - **El desplegable:** el `DropdownMenu` de shadcn (Base UI), alineado a la derecha, de 260 px. Lo mismo que el "⋯": se carga al primer toque y se precarga al pasar el mouse o con el foco (`seo.md`).
 - **Encabezado (PM-02):** tu foto, "Ver perfil" y `@usuario`, como Reddit. El nombre visible no está en la sesión: mostrarlo pediría el perfil en cada página, y Reddit tampoco lo muestra ahí.
 - **Opciones (PM-03):**
@@ -55,7 +56,7 @@ src/app/[locale]/{settings,ajustes,configuracoes}/page.tsx   # tres carpetas, co
 
 ### Mobile (PM-06, PM-07)
 
-- **El panel:** el `Sheet` de shadcn con `side="right"`, de alto completo (`h-dvh`) y ancho `min(320px, 85vw)`, con las áreas seguras. Arriba, la X ("Cerrar"). Las mismas opciones de `profile-menu-items.tsx`, como lista de links y botones de 48 px de alto. Idioma y modo oscuro van como un grupo de opciones (`role="radiogroup"`) y un `Switch` de shadcn.
+- **El panel:** el `Sheet` de shadcn con `side="right"`, de alto completo (`h-dvh`) y ancho `min(320px, 85vw)`, con las áreas seguras. Arriba, la X ("Cerrar"). Las mismas opciones (en el mismo módulo que el desplegable), como lista de links y botones de 48 px de alto. Idioma y modo oscuro van como un grupo de opciones (`role="radiogroup"`) y un `Switch` de shadcn.
 - **El botón Atrás del sistema:** el mismo mecanismo que la pantalla completa de búsqueda: `history.pushState(null, …)` al abrir y `popstate` para cerrar (`specs/search` § 6).
 - **Un solo módulo diferido** para el desplegable y el panel (`profile-menu-popup.tsx`, con un `mode`), como el buscador. Cada carga diferida suma al manifiesto de todas las rutas.
 - **Sin sesión**, "Perfil" sigue abriendo el modal de cuenta (`GatedComingSoon`), y el "⋯" sigue en la barra de arriba.
@@ -66,10 +67,10 @@ src/app/[locale]/{settings,ajustes,configuracoes}/page.tsx   # tres carpetas, co
 - **Sin sesión:** `redirect` al modal de cuenta con `?next=` relativo a la misma pestaña, como las otras páginas privadas (`specs/auth`).
 - **Pestañas:** links con `aria-current`, como las de la búsqueda (`?tab=account|preferences|notifications`). Lo que no se reconoce cae en Cuenta.
 - **Cuenta:**
-  - **Email:** `account-api.ts` pide `GET /auth/v1/user` a Supabase con el access token de la sesión, desde el servidor. Si falla, la fila dice que no se pudo cargar y lo demás sigue andando. Con mocks responde el Supabase simulado (`src/mocks/auth.ts`).
+  - **Email:** `account-email.ts` (`src/lib/auth`) pide `GET /auth/v1/user` a Supabase con el access token de la sesión, desde el servidor. Si falla, la fila dice que no se pudo cargar y lo demás sigue andando. Con mocks responde el Supabase simulado (`src/mocks/auth.ts`).
   - **Cambiar contraseña:** `sendPasswordEmail()` (Server Action) busca el email de la sesión en el servidor, nunca uno que mande el cliente, y llama a `supabaseAuth.recover()` con la vuelta a `/reset-password` (`specs/password-recovery`). Lo confirma con un mensaje debajo del botón (`role="status"`), no con un toast: sonner no puede viajar con lo que una página carga de entrada (`seo.md`) y el botón queda deshabilitado mientras sale. Hasta P-050, el mail sale del SMTP de Supabase, con su límite por hora.
   - **Cerrar sesión:** un botón con `logOut()`.
-- **Preferencias:** idioma como `RadioGroup` de shadcn (cambia de idioma en la misma pestaña, con `use-switch-locale`) y modo oscuro como `Switch`.
+- **Preferencias:** idioma como `RadioGroup` de shadcn (cambia de idioma en la misma pestaña) y modo oscuro como `Switch`.
 - **Notificaciones:** el slot con `NotificationSettings`, tal cual (`specs/notification-settings`).
 - **Metadata:** "Ajustes", `noindex`, canonical y `hreflang` a las tres carpetas.
 - **Columna derecha:** la de siempre, solo el pie (`@right/[...rest]`).
@@ -101,7 +102,7 @@ Namespace `profileMenu` (cliente: se suma a `CLIENT_NAMESPACES`) y `settings` (s
 | `settings.account.passwordSent` | We sent you an email to choose a new password |
 | `settings.account.unavailable`  | We couldn’t load your email                   |
 
-"Cerrar sesión", los idiomas y "Modo oscuro" reusan las claves que ya existen.
+"Cerrar sesión", "Idioma", los idiomas y "Modo oscuro" reusan las claves que ya existen (`authGate.menu`, `common`).
 
 ## 6. Presupuesto de JS
 

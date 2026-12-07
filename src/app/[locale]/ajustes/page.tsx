@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 // By their paths, not the features' index: the index also brings what other pages use (seo.md).
-import { NotificationSettings } from '@/features/notifications/components/notification-settings'
+import { NotificationSettingsLoader } from '@/features/notifications/components/notification-settings-loader'
 import {
   checkSettingsSegment,
   parseSettingsTab,
@@ -31,7 +31,7 @@ export default async function SettingsRoute({
     <SettingsPage
       locale={locale}
       tab={parseSettingsTab(raw)}
-      notifications={<NotificationSettings />}
+      notifications={<NotificationSettingsLoader />}
     />
   )
 }

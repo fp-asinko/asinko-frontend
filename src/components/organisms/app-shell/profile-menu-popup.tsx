@@ -12,7 +12,15 @@ import {
 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useTheme } from 'next-themes'
-import { useEffect, useEffectEvent, useId, useRef, useTransition, type RefObject } from 'react'
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useTransition,
+  type MouseEvent,
+  type RefObject,
+} from 'react'
 import { UserAvatar } from '@/components/molecules/user-avatar'
 import { useAuthGate } from '@/components/organisms/auth-gate'
 import {
@@ -216,6 +224,7 @@ function ProfilePanel({
   const locale = useLocale() as Locale
   const { resolvedTheme, setTheme } = useTheme()
   const { logOut } = useAuthGate()
+  const router = useRouter()
   const switchLocale = useSwitchLocale()
   const [, startTransition] = useTransition()
   const languageId = useId()
@@ -246,6 +255,19 @@ function ProfilePanel({
     else onOpenChange(false)
   }
   /** A link replaces our entry: Back from the new page goes to where the panel opened. */
+  /**
+   * A link replaces our entry with its page: Back from there goes to where the panel opened. A
+   * history.back() here would race the link's navigation and undo it.
+   */
+  const go = (event: MouseEvent, href: string) => {
+    event.preventDefault()
+    const replace = pushed.current
+    pushed.current = false
+    onOpenChange(false)
+    if (replace) router.replace(href)
+    else router.push(href)
+  }
+  /** Log out: our entry goes first, then the session. */
   const leave = () => {
     if (pushed.current) {
       pushed.current = false
@@ -264,7 +286,11 @@ function ProfilePanel({
       >
         <SheetTitle className="sr-only">{t('label')}</SheetTitle>
         <nav aria-label={t('label')} className="flex flex-col gap-0.5 pt-10">
-          <Link href={profile} onClick={leave} className={`${ROW} min-h-16`}>
+          <Link
+            href={profile}
+            onClick={(event) => go(event, profile)}
+            className={`${ROW} min-h-16`}
+          >
             <UserAvatar name={handle} colorKey={username} imageUrl={avatarUrl} size="lg" />
             <span className="flex min-w-0 flex-col">
               <span className="font-semibold">{t('viewProfile')}</span>{' '}
@@ -274,7 +300,7 @@ function ProfilePanel({
           {links
             .filter((link) => link.key !== 'settings')
             .map(({ key, href, icon: Icon }) => (
-              <Link key={key} href={href} onClick={leave} className={ROW}>
+              <Link key={key} href={href} onClick={(event) => go(event, href)} className={ROW}>
                 <Icon aria-hidden />
                 {t(key)}
               </Link>
@@ -321,7 +347,7 @@ function ProfilePanel({
         {links
           .filter((link) => link.key === 'settings')
           .map(({ key, href, icon: Icon }) => (
-            <Link key={key} href={href} onClick={leave} className={ROW}>
+            <Link key={key} href={href} onClick={(event) => go(event, href)} className={ROW}>
               <Icon aria-hidden />
               {t(key)}
             </Link>

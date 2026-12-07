@@ -1769,8 +1769,7 @@
     }
   },
   "profileMenu": {
-    "label": "Menú de tu cuenta",
-    "hint": "Perfil",
+    "label": "Perfil: menú de tu cuenta",
     "viewProfile": "Ver perfil",
     "editProfile": "Editar perfil",
     "drafts": "Borradores",

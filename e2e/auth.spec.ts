@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { expectNoA11yViolations } from './fixtures/axe'
-import { settings } from './fixtures/settings'
+import { accountMenu } from './fixtures/settings'
 
 // specs/auth against the production build with API_MOCKS=true: a simulated Supabase answers
 // (src/mocks/auth.ts), demo@asinko.dev / demo-password is the demo user, `taken@asinko.dev` and the
@@ -109,8 +109,12 @@ test.describe('Log in and sign up (specs/auth)', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await signedIn(page)
 
-    const menu = await settings(page)
-    await menu.getByRole('menuitem', { name: 'Log out' }).click()
+    // Signed in, Log out is in the account menu (specs/profile-menu).
+    const menu = await accountMenu(page)
+    await menu
+      .getByRole('menuitem', { name: 'Log out' })
+      .or(menu.getByRole('button', { name: 'Log out' }))
+      .click()
     await expect(page.getByRole('banner').getByRole('button', { name: 'Log in' })).toBeVisible()
   })
 

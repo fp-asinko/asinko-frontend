@@ -1769,8 +1769,7 @@
     }
   },
   "profileMenu": {
-    "label": "Your account menu",
-    "hint": "Profile",
+    "label": "Profile: your account menu",
     "viewProfile": "View profile",
     "editProfile": "Edit profile",
     "drafts": "Drafts",

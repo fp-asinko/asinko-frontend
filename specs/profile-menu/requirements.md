@@ -35,7 +35,7 @@ Que tu foto en la barra abra un menú con todo lo tuyo, como en Reddit, y que ha
 
 ### El menú (desktop)
 
-- [ ] **PM-01** Con sesión, la foto de la barra de arriba (o el ícono, sin foto) es un botón que abre un desplegable alineado a la derecha, como Reddit. Su nombre accesible es "Menú de tu cuenta".
+- [ ] **PM-01** Con sesión, la foto de la barra de arriba (o el ícono, sin foto) es un botón que abre un desplegable alineado a la derecha, como Reddit. Su nombre accesible es "Perfil: menú de tu cuenta" (empieza con lo que dice la barra de abajo, WCAG 2.5.3).
 - [ ] **PM-02** Arriba, tu foto, tu nombre visible y `@usuario`, todo como un solo link "Ver perfil" a `/user/{username}`.
 - [ ] **PM-03** Debajo, en este orden y con su ícono: Editar perfil (abre la ventana de edición de tu página), Borradores (Q9), Logros (`/user/{username}/achievements`); separador; Idioma (los tres, con el actual marcado), Modo oscuro (un interruptor); separador; Ajustes; Cerrar sesión.
 - [ ] **PM-04** Con teclado: Enter o flecha abajo lo abre, las flechas recorren, Esc lo cierra y el foco vuelve a la foto. Elegir un link cierra el menú.
@@ -49,7 +49,7 @@ Que tu foto en la barra abra un menú con todo lo tuyo, como en Reddit, y que ha
 ### Ajustes
 
 - [ ] **PM-08** `/{locale}/settings` (traducida, Q8) con el H1 "Ajustes" y tres pestañas: Cuenta, Preferencias y Notificaciones. La pestaña va en la URL. Sin sesión, pide entrar y vuelve a la misma pestaña.
-- [ ] **PM-09** **Cuenta:** tu email (solo lectura), "Cambiar contraseña" (Q6: manda el mail de recuperación y lo confirma con un toast) y "Cerrar sesión".
+- [ ] **PM-09** **Cuenta:** tu email (solo lectura), "Cambiar contraseña" (Q6: manda el mail de recuperación y lo confirma debajo del botón) y "Cerrar sesión".
 - [ ] **PM-10** **Preferencias:** idioma (los tres) y modo oscuro. Cambiar el idioma lleva a la misma pestaña en el idioma nuevo.
 - [ ] **PM-11** **Notificaciones:** los mismos interruptores del panel de la campana (Q7), guardando al tocar como allá.
 - [ ] **PM-12** Metadata traducida, `noindex`. Ajustes no tiene columna derecha propia (solo el pie).
@@ -57,7 +57,7 @@ Que tu foto en la barra abra un menú con todo lo tuyo, como en Reddit, y que ha
 ### Calidad
 
 - [ ] **PM-13** 360 px sin scroll horizontal; teclado en todo; WCAG 2.2 AA con axe, en claro y oscuro, en los tres idiomas.
-- [ ] **PM-14** Presupuesto de JS (`seo.md`): el menú se carga recién al tocar la foto, como el "⋯" hoy. Ninguna ruta pasa los 242 KB.
+- [ ] **PM-14** Presupuesto de JS (`seo.md`): el menú se carga recién al tocar la foto, como el "⋯" hoy. Ninguna ruta pasa el tope (242 KB; el PO lo subió a 243 el 2026-12-07 por este menú, `seo.md`).
 - [ ] **PM-15** e2e en mobile y desktop: abrir el menú y llegar a perfil, logros, borradores y Ajustes; cambiar idioma y tema desde el menú; Ajustes en sus tres pestañas; cerrar sesión.
 
 ## Fuera de alcance

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { settings } from './fixtures/settings'
+import { asGuest, settings } from './fixtures/settings'
 
 /**
  * Everything you click shows the hand, as the PO asked (2026-10-08): buttons, menu items, the
@@ -10,7 +10,9 @@ test.describe('cursor', () => {
     test.skip(isMobile, 'Phones have no mouse cursor')
   })
 
-  test('buttons and menu items show the hand', async ({ page }) => {
+  test('buttons and menu items show the hand', async ({ page, context, baseURL }) => {
+    // The "⋯" is a guest's (specs/profile-menu PM-05).
+    await asGuest(context, baseURL)
     await page.goto('/en')
     const upvote = page.getByRole('article').first().getByRole('button', { name: 'Upvote' })
     await expect(upvote).toHaveCSS('cursor', 'pointer')
