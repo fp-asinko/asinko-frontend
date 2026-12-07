@@ -136,7 +136,11 @@ describe('SearchPanel (specs/search)', () => {
     action.previewSearchAction.mockResolvedValue({ ok: false, error: 'api.errors.UNAVAILABLE' })
     const { field } = renderPanel()
     await userEvent.type(field, 'btc')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Search isn’t responding')
+    // Said once, by the status (no alert as well).
+    expect(
+      await screen.findByText('Search isn’t responding. Try again in a moment.', { selector: 'p' }),
+    ).toBeVisible()
+    expect(screen.queryByRole('alert')).toBeNull()
     expect(screen.getByRole('option', { name: /in posts/ })).toBeInTheDocument()
   })
 

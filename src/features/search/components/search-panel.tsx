@@ -4,6 +4,7 @@ import { ClockIcon, SearchIcon, XIcon } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { UserAvatar } from '@/components/molecules/user-avatar'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   Combobox,
   ComboboxCollection,
@@ -14,7 +15,7 @@ import {
   ComboboxList,
   ComboboxStatus,
 } from '@/components/ui/combobox'
-import { useRouter } from '@/i18n/navigation'
+import { getPathname, useRouter } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { cn } from '@/lib/utils'
 import { previewSearchAction } from '../actions/preview-search.action'
@@ -304,11 +305,18 @@ export function SearchPanel({
             <p className="px-3 py-3 type-meta text-muted-foreground">{t(`prefix.${scope}`)}</p>
           )}
           {q && preview?.failed && preview.text === text && (
-            <p role="alert" className="px-3 pt-3 type-meta text-muted-foreground">
-              {t('failed')}
-            </p>
+            // Said once: the status announces it (no role="alert" too).
+            <p className="px-3 pt-3 type-meta text-muted-foreground">{t('failed')}</p>
           )}
           {loading && preview === null && <PreviewSkeleton />}
+          {q &&
+            hits &&
+            preview?.text === text &&
+            !hits.assets.length &&
+            !hits.groups.length &&
+            !hits.users.length && (
+              <p className="px-3 pt-3 type-meta text-muted-foreground">{t('noMatches')}</p>
+            )}
           <ComboboxList className="max-h-none p-1">
             {(section: Section) => (
               <ComboboxGroup key={section.value} items={section.items} className="py-1">
@@ -324,7 +332,7 @@ export function SearchPanel({
                       value={row}
                       // A real link: ctrl or ⌘ opens it in a tab. Base UI gives it its content.
                       // eslint-disable-next-line jsx-a11y/anchor-has-content -- filled by render
-                      render={<a href={`/${locale}${row.href}`} />}
+                      render={<a href={getPathname({ href: row.href, locale })} />}
                       onClick={(event) => {
                         // With ctrl or ⌘ the link opens a tab and the panel stays (design § 5);
                         // otherwise the panel navigates and keeps the recent. Enter: onKeyDown.
@@ -418,8 +426,8 @@ function PreviewSkeleton() {
     <div aria-hidden className="flex flex-col gap-3 px-3 py-3">
       {[0, 1, 2].map((each) => (
         <div key={each} className="flex items-center gap-3">
-          <span className="size-7 animate-pulse rounded-md bg-muted" />
-          <span className="h-3 w-1/2 animate-pulse rounded bg-muted" />
+          <Skeleton className="size-7 rounded-md" />
+          <Skeleton className="h-3 w-1/2" />
         </div>
       ))}
     </div>

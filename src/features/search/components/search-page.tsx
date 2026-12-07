@@ -146,7 +146,7 @@ async function AllResults({
       className={className}
       title={t(`sections.${tab}`)}
       seeAll={hits.length ? searchPath(locale, { q, type: tab }) : null}
-      seeAllLabel={t('page.seeAllLabel', { section: t(`sections.${tab}`) })}
+      seeAllLabel={t(`page.seeAllOf.${tab}`)}
       seeAllText={t('page.seeAll')}
     >
       {hits.length ? (
@@ -167,7 +167,7 @@ async function AllResults({
       <Section
         title={t('sections.posts')}
         seeAll={content.length ? searchPath(locale, { q, type: 'posts' }) : null}
-        seeAllLabel={t('page.seeAllLabel', { section: t('sections.posts') })}
+        seeAllLabel={t('page.seeAllOf.posts')}
         seeAllText={t('page.seeAll')}
       >
         {content.length ? (
@@ -236,7 +236,7 @@ function Section({
             aria-label={seeAllLabel}
             className="inline-flex min-h-11 items-center rounded-full px-2 type-action text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            {seeAllText} →
+            {seeAllText} <span aria-hidden>→</span>
           </Link>
         )}
       </div>
@@ -247,7 +247,9 @@ function Section({
 
 /** What a section did not find (PO, 2026-12-07). */
 function None({ children }: { children: ReactNode }) {
-  return <p className="px-4 py-3 type-small text-muted-foreground md:px-3">{children}</p>
+  return (
+    <p className="px-4 py-3 type-small wrap-anywhere text-muted-foreground md:px-3">{children}</p>
+  )
 }
 
 async function Failed({ locale, q }: { locale: Locale; q: string }) {

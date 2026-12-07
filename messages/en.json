@@ -1721,7 +1721,6 @@
       "heading": "Results for “{q}”",
       "headingEmpty": "Search",
       "seeAll": "See all",
-      "seeAllLabel": "See all {section}",
       "noResults": "Nothing for “{q}” in {tab}",
       "tryOther": "Try another word, or look in All.",
       "twoLetters": "Type at least two letters to search posts",
@@ -1745,6 +1744,12 @@
         "groups": "No groups match “{q}”",
         "users": "No people match “{q}”",
         "posts": "No posts match “{q}”"
+      },
+      "seeAllOf": {
+        "assets": "See all assets",
+        "groups": "See all groups",
+        "users": "See all people",
+        "posts": "See all posts"
       }
     },
     "asset": {

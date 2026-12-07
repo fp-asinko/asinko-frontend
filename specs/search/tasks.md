@@ -14,7 +14,7 @@
 | 8   | Página de resultados: tres carpetas, H1, pestañas, Todo, listas, "Cargar más", vacíos, errores, metadata                  | SR-17, SR-18, SR-20 a SR-22  | `search-page`, `search-tabs`, `hit-rows`, `load-more-*` tests                       | L      | 2, 3        | Hecho     |
 | 9   | Resultados de un activo: tarjeta, mercados si es ambiguo, contenido relacionado                                           | SR-19                        | `asset-results.test.tsx`                                                            | M      | 8           | Hecho     |
 | 10  | Textos en los tres idiomas y `CLIENT_NAMESPACES`                                                                          | SR-03, SR-15, SR-22          | El test de claves de `messages/` y el de namespaces de cliente                      | S      | 5, 8        | Hecho     |
-| 11  | e2e mobile y desktop, tres idiomas, axe, 360 px, presupuesto con la página nueva                                          | SR-27 a SR-29                | `e2e/search.spec.ts`, `e2e/performance.spec.ts`                                     | M      | 6, 7, 9, 10 | Pendiente |
+| 11  | e2e mobile y desktop, tres idiomas, axe, 360 px, presupuesto con la página nueva                                          | SR-27 a SR-29                | `e2e/search.spec.ts`, `e2e/performance.spec.ts`                                     | M      | 6, 7, 9, 10 | Hecho     |
 | 12  | `ui-reviewer`, guías (`seo.md` con la medición, `api-integration.md` si cambia algo) y cerrar MVP-145                     | —                            | Manual                                                                              | S      | 11          | Pendiente |
 
 ## Notas

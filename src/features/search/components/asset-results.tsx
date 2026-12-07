@@ -1,8 +1,9 @@
 import { getFormatter, getTranslations } from 'next-intl/server'
-import type { ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
 import { Delta } from '@/components/molecules/delta'
 import { UserAvatar } from '@/components/molecules/user-avatar'
 import { EmptyState } from '@/components/organisms/empty-state'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { lookupAsset } from '../lib/search-api'
@@ -84,7 +85,10 @@ export async function AssetResults({
         <h2 className="px-4 type-section text-muted-foreground md:px-3">
           {t('related', { symbol: handle })}
         </h2>
-        {content(found.id, t('noContent', { symbol: handle }))}
+        {/* The posts stream in on their own: the card does not wait for them. */}
+        <Suspense fallback={<Skeleton className="mx-4 h-40 rounded-xl md:mx-3" />}>
+          {content(found.id, t('noContent', { symbol: handle }))}
+        </Suspense>
       </section>
     </div>
   )
@@ -125,9 +129,9 @@ async function AssetCard({ asset }: { asset: AssetHit }) {
       </div>
       <Link
         href={asset.href}
-        className="self-start rounded-full type-action text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="inline-flex min-h-11 items-center self-start rounded-full type-action text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        {t('seePage')} →
+        {t('seePage')} <span aria-hidden>→</span>
       </Link>
     </div>
   )

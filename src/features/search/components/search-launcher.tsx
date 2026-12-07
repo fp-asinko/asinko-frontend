@@ -36,7 +36,8 @@ export function SearchLauncher({ variant }: { variant: 'bar' | 'icon' | 'nav' })
   const name = t('nav.search')
 
   const openWith = (text = '') => {
-    setTyped(text)
+    // Keys typed while the panel is on its way add up (fast typists, a slow network).
+    setTyped((before) => (open && text ? before + text : text))
     setRequested(true)
     setOpen(true)
   }
@@ -46,7 +47,8 @@ export function SearchLauncher({ variant }: { variant: 'bar' | 'icon' | 'nav' })
       <button
         ref={trigger}
         type="button"
-        aria-haspopup="dialog"
+        // The pill opens a non-modal panel with its combobox; the magnifiers, a dialog.
+        aria-haspopup={variant === 'bar' ? undefined : 'dialog'}
         aria-expanded={open}
         onFocus={() => setRequested(true)}
         onPointerEnter={() => setRequested(true)}
@@ -58,7 +60,8 @@ export function SearchLauncher({ variant }: { variant: 'bar' | 'icon' | 'nav' })
         }}
         className={
           variant === 'bar'
-            ? cn(PILL, open && 'invisible')
+            ? // Hidden but focusable while the panel arrives: 'invisible' would drop the focus and the keys.
+              cn(PILL, open && 'opacity-0')
             : cn(navLinkVariants({ variant: variant === 'nav' ? 'bar' : 'icon', active: open }))
         }
       >

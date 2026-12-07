@@ -33,7 +33,9 @@ export async function SearchAside({ locale, q }: { locale: Locale; q: string }) 
     <section className="flex flex-col gap-1">
       <h2 className="type-section text-muted-foreground">{t(`sections.${tab}`)}</h2>
       {!hits.length && (
-        <p className="py-2 type-small text-muted-foreground">{t(`page.none.${tab}`, { q })}</p>
+        <p className="py-2 type-small wrap-anywhere text-muted-foreground">
+          {t(`page.none.${tab}`, { q })}
+        </p>
       )}
       {hits.length > 0 && (
         <ul className="flex flex-col">

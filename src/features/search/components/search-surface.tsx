@@ -5,7 +5,8 @@ import { SearchDialog } from './search-dialog'
 import { SearchPanel } from './search-panel'
 
 type SurfaceProps = {
-  mode: 'panel' | 'dialog'
+  /** `page`: the results page without a text (SR-21), which loads the panel the same way. */
+  mode: 'panel' | 'dialog' | 'page'
   open: boolean
   initialText: string
   onOpenChange: (open: boolean) => void
@@ -18,6 +19,13 @@ type SurfaceProps = {
  */
 export function SearchSurface({ open, ...props }: SurfaceProps) {
   if (!open) return null
+  if (props.mode === 'page') {
+    return (
+      <div className="rounded-2xl border bg-background">
+        <SearchPanel onDone={() => props.onOpenChange(false)} />
+      </div>
+    )
+  }
   return props.mode === 'panel' ? <BarPanel {...props} /> : <FullScreen {...props} />
 }
 
@@ -29,7 +37,7 @@ function BarPanel({ initialText, onOpenChange, returnFocusTo }: Omit<SurfaceProp
   return (
     <div
       // Its own layer over the bar: the pill's place, the list right under the field (SR-01).
-      className="absolute inset-x-0 top-0 z-50 animate-fade-in rounded-[1.25rem] border bg-background"
+      className="absolute inset-x-0 top-0 z-50 animate-fade-in rounded-2xl border bg-background"
       onBlur={(event) => {
         // Focus out of the panel (a click outside, Tab past it): it closes (SR-04).
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) close(false)

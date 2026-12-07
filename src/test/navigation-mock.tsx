@@ -64,3 +64,8 @@ export function Link({
     </a>
   )
 }
+
+/** The localized path, as next-intl's (every locale carries its prefix). */
+export function getPathname({ href, locale }: { href: Href; locale: string }) {
+  return `/${locale}${toUrl(href)}`
+}
