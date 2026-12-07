@@ -67,7 +67,7 @@ src/app/[locale]/{settings,ajustes,configuracoes}/page.tsx   # tres carpetas, co
 - **Pestañas:** links con `aria-current`, como las de la búsqueda (`?tab=account|preferences|notifications`). Lo que no se reconoce cae en Cuenta.
 - **Cuenta:**
   - **Email:** `account-api.ts` pide `GET /auth/v1/user` a Supabase con el access token de la sesión, desde el servidor. Si falla, la fila dice que no se pudo cargar y lo demás sigue andando. Con mocks responde el Supabase simulado (`src/mocks/auth.ts`).
-  - **Cambiar contraseña:** `sendPasswordEmail()` (Server Action) busca el email de la sesión en el servidor, nunca uno que mande el cliente, y llama a `supabaseAuth.recover()` con la vuelta a `/reset-password` (`specs/password-recovery`). Avisa con un toast ("Te mandamos un mail para elegir una contraseña nueva") y el botón queda deshabilitado mientras sale. Hasta P-050, el mail sale del SMTP de Supabase, con su límite por hora.
+  - **Cambiar contraseña:** `sendPasswordEmail()` (Server Action) busca el email de la sesión en el servidor, nunca uno que mande el cliente, y llama a `supabaseAuth.recover()` con la vuelta a `/reset-password` (`specs/password-recovery`). Lo confirma con un mensaje debajo del botón (`role="status"`), no con un toast: sonner no puede viajar con lo que una página carga de entrada (`seo.md`) y el botón queda deshabilitado mientras sale. Hasta P-050, el mail sale del SMTP de Supabase, con su límite por hora.
   - **Cerrar sesión:** un botón con `logOut()`.
 - **Preferencias:** idioma como `RadioGroup` de shadcn (cambia de idioma en la misma pestaña, con `use-switch-locale`) y modo oscuro como `Switch`.
 - **Notificaciones:** el slot con `NotificationSettings`, tal cual (`specs/notification-settings`).

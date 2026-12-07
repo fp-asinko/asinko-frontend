@@ -1777,5 +1777,33 @@
     "achievements": "Achievements",
     "settings": "Settings",
     "close": "Close"
+  },
+  "settings": {
+    "title": "Settings",
+    "gateTitle": "Log in to see your settings",
+    "gateBody": "Your account, your preferences and your notifications, in one place.",
+    "tabs": {
+      "label": "Settings sections",
+      "account": "Account",
+      "preferences": "Preferences",
+      "notifications": "Notifications"
+    },
+    "account": {
+      "email": "Email",
+      "emailUnavailable": "We couldn’t load your email. Try again in a moment.",
+      "password": "Password",
+      "passwordHint": "We’ll email you a link to choose a new one.",
+      "changePassword": "Change password",
+      "sending": "Sending…",
+      "passwordSent": "We sent you an email to choose a new password.",
+      "session": "Session",
+      "sendFailed": "We couldn’t send the email. Try again in a moment.",
+      "rateLimited": "Too many attempts. Wait a few minutes and try again."
+    },
+    "preferences": {
+      "language": "Language",
+      "theme": "Dark mode",
+      "themeHint": "Also from your account menu."
+    }
   }
 }

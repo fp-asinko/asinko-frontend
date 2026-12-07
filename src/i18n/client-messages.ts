@@ -43,6 +43,7 @@ export const CLIENT_NAMESPACES = [
   'rightColumn.recent',
   'profileMenu',
   'search',
+  'settings',
   'share',
   // The ticket in the thesis's confirmation (specs/thesis-create TC-11).
   'thesisSummary',

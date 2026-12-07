@@ -1777,5 +1777,33 @@
     "achievements": "Logros",
     "settings": "Ajustes",
     "close": "Cerrar"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "gateTitle": "Entrá para ver tus ajustes",
+    "gateBody": "Tu cuenta, tus preferencias y tus avisos, en un solo lugar.",
+    "tabs": {
+      "label": "Secciones de ajustes",
+      "account": "Cuenta",
+      "preferences": "Preferencias",
+      "notifications": "Notificaciones"
+    },
+    "account": {
+      "email": "Email",
+      "emailUnavailable": "No pudimos cargar tu email. Probá de nuevo en un momento.",
+      "password": "Contraseña",
+      "passwordHint": "Te mandamos un link por mail para elegir una nueva.",
+      "changePassword": "Cambiar contraseña",
+      "sending": "Enviando…",
+      "passwordSent": "Te mandamos un mail para elegir una contraseña nueva.",
+      "session": "Sesión",
+      "sendFailed": "No pudimos mandar el mail. Probá de nuevo en un momento.",
+      "rateLimited": "Demasiados intentos. Esperá unos minutos y probá de nuevo."
+    },
+    "preferences": {
+      "language": "Idioma",
+      "theme": "Modo oscuro",
+      "themeHint": "También desde el menú de tu cuenta."
+    }
   }
 }

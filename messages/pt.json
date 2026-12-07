@@ -1777,5 +1777,33 @@
     "achievements": "Conquistas",
     "settings": "Configurações",
     "close": "Fechar"
+  },
+  "settings": {
+    "title": "Configurações",
+    "gateTitle": "Entre para ver suas configurações",
+    "gateBody": "Sua conta, suas preferências e seus avisos, em um só lugar.",
+    "tabs": {
+      "label": "Seções das configurações",
+      "account": "Conta",
+      "preferences": "Preferências",
+      "notifications": "Notificações"
+    },
+    "account": {
+      "email": "E-mail",
+      "emailUnavailable": "Não conseguimos carregar seu e-mail. Tente de novo em instantes.",
+      "password": "Senha",
+      "passwordHint": "Vamos te enviar um link por e-mail para escolher uma nova.",
+      "changePassword": "Alterar senha",
+      "sending": "Enviando…",
+      "passwordSent": "Enviamos um e-mail para você escolher uma nova senha.",
+      "session": "Sessão",
+      "sendFailed": "Não conseguimos enviar o e-mail. Tente de novo em instantes.",
+      "rateLimited": "Muitas tentativas. Espere alguns minutos e tente de novo."
+    },
+    "preferences": {
+      "language": "Idioma",
+      "theme": "Modo escuro",
+      "themeHint": "Também pelo menu da sua conta."
+    }
   }
 }
