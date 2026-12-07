@@ -1,6 +1,6 @@
 # Búsqueda — Requirements
 
-> **Estado:** aprobado por el PO el 2026-12-06 ("si"), con Q2–Q7 como se proponen. Pedido el 2026-12-06: una sola spec, con el estilo del buscador de Reddit en la web, y en mobile también como Reddit.
+> **Estado:** aprobado por el PO el 2026-12-06 ("si"), con Q2–Q7 como se proponen. **Cerrado el 2026-12-07** (MVP-145), con los cambios del PO anotados en `design.md` (columna derecha, alineación y secciones vacías). Pedido el 2026-12-06: una sola spec, con el estilo del buscador de Reddit en la web, y en mobile también como Reddit.
 >
 > Fuente: MVP-145 (front, con el diseño decidido el 2026-10-15) y MVP-193 (backend, hecho). Referencia de interacción: el buscador de reddit.com en desktop y en mobile web. Referencia visual: la pantalla de búsqueda del prototipo (`SearchScreen` en `docs/references/prototype.html`), con los tokens de siempre.
 
@@ -63,34 +63,34 @@ Encontrar activos, grupos, personas y contenido desde la barra de arriba. Hoy el
 
 ### El buscador en desktop (desde `md`)
 
-- [ ] **SR-01** La píldora de la barra de arriba deja de decir "Próximamente": es un campo de búsqueda (`role="combobox"`, con un rótulo accesible). Al tocarlo o enfocarlo, se abre un panel pegado debajo, del mismo ancho, como en Reddit.
-- [ ] **SR-02** Vacío, el panel muestra las recientes (SR-14). Sin recientes, muestra una línea que dice qué se puede buscar y los prefijos `$` `#` `@` (Q4).
-- [ ] **SR-03** Al escribir, el panel muestra la vista previa (SR-06). Una X dentro del campo borra lo escrito y deja el foco en el campo.
-- [ ] **SR-04** Esc cierra el panel y deja el foco en el campo; un segundo Esc saca el foco. Tocar fuera del panel lo cierra.
+- [x] **SR-01** La píldora de la barra de arriba deja de decir "Próximamente": es un campo de búsqueda (`role="combobox"`, con un rótulo accesible). Al tocarlo o enfocarlo, se abre un panel pegado debajo, del mismo ancho, como en Reddit.
+- [x] **SR-02** Vacío, el panel muestra las recientes (SR-14). Sin recientes, muestra una línea que dice qué se puede buscar y los prefijos `$` `#` `@` (Q4).
+- [x] **SR-03** Al escribir, el panel muestra la vista previa (SR-06). Una X dentro del campo borra lo escrito y deja el foco en el campo.
+- [x] **SR-04** Esc cierra el panel y deja el foco en el campo; un segundo Esc saca el foco. Tocar fuera del panel lo cierra.
 
 ### El buscador en mobile (< `md`)
 
-- [ ] **SR-05** La lupa de la barra de arriba y la de la barra inferior abren una pantalla completa, como Reddit en mobile:
+- [x] **SR-05** La lupa de la barra de arriba y la de la barra inferior abren una pantalla completa, como Reddit en mobile:
   - arriba, una flecha para volver y el campo, con el foco puesto y el teclado abierto;
   - abajo, lo mismo que el panel de desktop.
   - La flecha, o el botón Atrás del sistema, cierra la pantalla y deja el foco en la lupa que la abrió.
 
 ### La vista previa
 
-- [ ] **SR-06** Mientras se escribe, después de ~200 ms sin teclear, la vista previa muestra tres secciones en este orden: activos, grupos y usuarios (Q6). Cada fila es un link a su página:
+- [x] **SR-06** Mientras se escribe, después de ~200 ms sin teclear, la vista previa muestra tres secciones en este orden: activos, grupos y usuarios (Q6). Cada fila es un link a su página:
   - **activo:** logo, `$SÍMBOLO` y nombre;
   - **grupo:** avatar, `#slug` y miembros;
   - **usuario:** foto, nombre visible y `@usuario`, y si tiene, su accuracy.
 
   Una sección sin coincidencias no se muestra.
 
-- [ ] **SR-07** La última fila siempre es "Buscar «q» en posts", con la lupa, y lleva a la pestaña Posts de los resultados.
-- [ ] **SR-08** Un pedido viejo nunca pisa a uno nuevo. Si el usuario sigue escribiendo, la respuesta anterior se descarta y se muestra solo la de lo último escrito.
-- [ ] **SR-09** Un prefijo al principio limita la vista previa a un tipo:
+- [x] **SR-07** La última fila siempre es "Buscar «q» en posts", con la lupa, y lleva a la pestaña Posts de los resultados.
+- [x] **SR-08** Un pedido viejo nunca pisa a uno nuevo. Si el usuario sigue escribiendo, la respuesta anterior se descarta y se muestra solo la de lo último escrito.
+- [x] **SR-09** Un prefijo al principio limita la vista previa a un tipo:
   - `$` a activos, `#` a grupos y `@` a usuarios, con hasta 8 filas.
   - El prefijo se saca de `q` antes de pedir.
   - Un prefijo solo, sin texto, muestra una línea que dice qué busca.
-- [ ] **SR-10** Con las flechas se recorren las filas y la búsqueda sigue en el campo (`aria-activedescendant`). Enter abre la fila marcada.
+- [x] **SR-10** Con las flechas se recorren las filas y la búsqueda sigue en el campo (`aria-activedescendant`). Enter abre la fila marcada.
 
   Sin fila marcada, Enter:
   - `$` + un símbolo que coincide exacto abre los resultados de ese activo (SR-19);
@@ -99,57 +99,57 @@ Encontrar activos, grupos, personas y contenido desde la barra de arriba. Hoy el
 
   Con el campo vacío, Enter no hace nada.
 
-- [ ] **SR-11** Mientras carga la primera respuesta, las filas muestran un esqueleto. Si la búsqueda falla, el panel lo dice y la fila "Buscar «q» en posts" sigue andando.
-- [ ] **SR-12** El número de resultados se anuncia al lector de pantalla con una región `aria-live` educada, sin robar el foco.
-- [ ] **SR-13** Elegir una fila cierra el panel o la pantalla completa.
+- [x] **SR-11** Mientras carga la primera respuesta, las filas muestran un esqueleto. Si la búsqueda falla, el panel lo dice y la fila "Buscar «q» en posts" sigue andando.
+- [x] **SR-12** El número de resultados se anuncia al lector de pantalla con una región `aria-live` educada, sin robar el foco.
+- [x] **SR-13** Elegir una fila cierra el panel o la pantalla completa.
 
 ### Recientes
 
-- [ ] **SR-14** Las recientes guardan dos cosas (Q3), y lo más nuevo va primero:
+- [x] **SR-14** Las recientes guardan dos cosas (Q3), y lo más nuevo va primero:
   - las búsquedas hechas con Enter o desde "Buscar «q» en posts", con la lupa;
   - los activos, grupos y personas abiertos desde la vista previa, con su avatar.
 
   Hay hasta 8, sin repetidas.
 
-- [ ] **SR-15** Cada reciente tiene una X para borrarla (con nombre accesible: "Borrar «q» de las recientes"), y abajo de todo va "Borrar historial".
-- [ ] **SR-16** Las recientes viven solo en este navegador, guardadas en el almacenamiento local, sin pasar por el servidor. Si el navegador no deja guardar (modo privado), el buscador anda igual, sin recientes. Lo guardado se valida al leerlo: si está roto, se descarta.
+- [x] **SR-15** Cada reciente tiene una X para borrarla (con nombre accesible: "Borrar «q» de las recientes"), y abajo de todo va "Borrar historial".
+- [x] **SR-16** Las recientes viven solo en este navegador, guardadas en el almacenamiento local, sin pasar por el servidor. Si el navegador no deja guardar (modo privado), el buscador anda igual, sin recientes. Lo guardado se valida al leerlo: si está roto, se descarta.
 
 ### La página de resultados
 
-- [ ] **SR-17** La página de resultados está en `/{locale}/search` (traducida, Q7).
+- [x] **SR-17** La página de resultados está en `/{locale}/search` (traducida, Q7).
   - Tiene el H1 "Resultados de «q»" y la búsqueda escrita en el campo de la barra.
   - Arriba van las pestañas Todo, Activos, Grupos, Usuarios y Posts, como píldoras (las de mobile se deslizan, como Reddit).
   - La pestaña va en la URL (`?type=`), así que se comparte y vuelve con "atrás".
-- [ ] **SR-18** Cada pestaña:
+- [x] **SR-18** Cada pestaña:
   - **Todo:** una sección por tipo con lo que trajo la vista previa del backend (hasta 3 activos, 3 grupos y 3 usuarios, y hasta 10 posts). Cada sección tiene "Ver todo →" a su pestaña, y la que no tiene resultados no se muestra.
   - **Activos, Grupos y Usuarios:** listas de filas como las de la vista previa, más grandes. Un grupo puede unirse ahí mismo con `JoinButton`.
   - **Posts:** posts, tesis y encuestas con las tarjetas del feed, según su tipo.
 
   Las pestañas que no son Todo cargan de a 20 con "Cargar más" (`load-more`).
 
-- [ ] **SR-19** La página de resultados de un activo está en `/{locale}/search?asset=AAPL` (y `&exchange=` si el símbolo es ambiguo).
+- [x] **SR-19** La página de resultados de un activo está en `/{locale}/search?asset=AAPL` (y `&exchange=` si el símbolo es ambiguo).
   - Arriba va la tarjeta del activo, con su precio, su variación y un link a la página del activo.
   - Abajo va el contenido relacionado, de a 20.
   - Un símbolo que no existe muestra el estado vacío. Uno ambiguo sin `exchange` muestra los mercados para elegir, igual que el formulario de tesis.
-- [ ] **SR-20** Sin resultados, cada pestaña muestra un estado vacío que dice qué se buscó y sugiere otra pestaña (`EmptyState`). Si la búsqueda falla, la página muestra un error con "Reintentar" y el resto del sitio sigue andando.
-- [ ] **SR-21** Sin `q` (y sin `asset`), la página muestra las recientes y el campo enfocado, como el panel vacío. Una sola letra busca activos, grupos y usuarios por prefijo; Posts dice que escribas al menos dos letras.
-- [ ] **SR-22** Metadata traducida: título "«q» — Búsqueda en Asinko". Va con `noindex`, porque una página de resultados no se indexa. Canonical y `hreflang` como toda ruta (`seo.md`).
+- [x] **SR-20** Sin resultados, cada pestaña muestra un estado vacío que dice qué se buscó y sugiere otra pestaña (`EmptyState`). Si la búsqueda falla, la página muestra un error con "Reintentar" y el resto del sitio sigue andando.
+- [x] **SR-21** Sin `q` (y sin `asset`), la página muestra las recientes y el campo enfocado, como el panel vacío. Una sola letra busca activos, grupos y usuarios por prefijo; Posts dice que escribas al menos dos letras.
+- [x] **SR-22** Metadata traducida: título "«q» — Búsqueda en Asinko". Va con `noindex`, porque una página de resultados no se indexa. Canonical y `hreflang` como toda ruta (`seo.md`).
 
 ### Seguridad y datos
 
-- [ ] **SR-23** El navegador no llama a la API: la vista previa va por una Server Action y la página la arma el servidor. `q` se valida con zod (hasta 100 caracteres, sin caracteres de control); lo demás se recorta o se ignora. `type`, `cursor`, `asset` y `exchange` también se validan.
-- [ ] **SR-24** Lo buscado no va a los logs ni a Sentry: un error de búsqueda se reporta por el patrón del endpoint, como todos.
-- [ ] **SR-25** Funciona sin sesión, porque la búsqueda es pública. Con sesión, el backend excluye a los bloqueados.
+- [x] **SR-23** El navegador no llama a la API: la vista previa va por una Server Action y la página la arma el servidor. `q` se valida con zod (hasta 100 caracteres, sin caracteres de control); lo demás se recorta o se ignora. `type`, `cursor`, `asset` y `exchange` también se validan.
+- [x] **SR-24** Lo buscado no va a los logs ni a Sentry: un error de búsqueda se reporta por el patrón del endpoint, como todos.
+- [x] **SR-25** Funciona sin sesión, porque la búsqueda es pública. Con sesión, el backend excluye a los bloqueados.
 
 ### Backend
 
-- [ ] **SR-26** `docs/references/api/E04-feed-y-descubrimiento.md` se actualiza al contrato de MVP-193. Se suman los esquemas de la búsqueda al contrato del front, con mocks de la forma real para `API_MOCKS=true`, contra los mismos datos de los fixtures. El smoke test (`pnpm api:smoke`) suma `GET /search`.
+- [x] **SR-26** `docs/references/api/E04-feed-y-descubrimiento.md` se actualiza al contrato de MVP-193. Se suman los esquemas de la búsqueda al contrato del front, con mocks de la forma real para `API_MOCKS=true`, contra los mismos datos de los fixtures. El smoke test (`pnpm api:smoke`) suma `GET /search`.
 
 ### Calidad
 
-- [ ] **SR-27** 360 px sin scroll horizontal; todo con teclado (combobox según el patrón de WAI-ARIA); WCAG 2.2 AA con axe, en claro y oscuro y en los tres idiomas.
-- [ ] **SR-28** Presupuesto de JS (`seo.md`): la barra solo dibuja el campo, que es HTML con poco JavaScript. El panel, la vista previa y las recientes se cargan recién la primera vez que se enfoca el campo o se toca la lupa. Ninguna ruta existente puede pasar el tope (241 KB, que el PO subió a 242 el 2026-12-07 por el buscador; `seo.md`). La página de resultados se suma a `e2e/performance.spec.ts`.
-- [ ] **SR-29** e2e en mobile y desktop, en los tres idiomas:
+- [x] **SR-27** 360 px sin scroll horizontal; todo con teclado (combobox según el patrón de WAI-ARIA); WCAG 2.2 AA con axe, en claro y oscuro y en los tres idiomas.
+- [x] **SR-28** Presupuesto de JS (`seo.md`): la barra solo dibuja el campo, que es HTML con poco JavaScript. El panel, la vista previa y las recientes se cargan recién la primera vez que se enfoca el campo o se toca la lupa. Ninguna ruta existente puede pasar el tope (241 KB, que el PO subió a 242 el 2026-12-07 por el buscador; `seo.md`). La página de resultados se suma a `e2e/performance.spec.ts`.
+- [x] **SR-29** e2e en mobile y desktop, en los tres idiomas:
   - de la barra a un activo, un grupo y una persona;
   - Enter a los resultados y cambio de pestañas;
   - `$TICKER`;
