@@ -25,7 +25,7 @@ describe('SearchLauncher (specs/search SR-01, SR-05, SR-28)', () => {
   it('draws the pill with its text, named Search, and opens the panel', async () => {
     renderWithIntl(<SearchLauncher variant="bar" />)
     const pill = screen.getByRole('button', { name: 'Search' })
-    expect(pill).toHaveTextContent('Search tickers, theses, creators…')
+    expect(pill).toHaveTextContent('Search assets, groups, people or posts…')
     expect(pill).toHaveAttribute('aria-expanded', 'false')
     await userEvent.click(pill)
     expect(screen.getByRole('dialog', { name: 'panel:' })).toBeInTheDocument()
