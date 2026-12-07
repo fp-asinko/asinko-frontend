@@ -48,13 +48,15 @@ function communities(m: Matcher) {
     .sort(
       (a, b) => m.rank(a.slug, a.name) - m.rank(b.slug, b.name) || b.memberCount - a.memberCount,
     )
-    .map(({ id, slug, name, type, avatarUrl, memberCount }) => ({
+    .map(({ id, slug, name, type, avatarUrl, memberCount, viewerMembership }) => ({
       id,
       slug,
       name,
       type,
       avatarUrl,
       memberCount,
+      // P-060 (proposal): the demo viewer's; the front ignores it without a session, as the feed's.
+      viewerMembership: viewerMembership ?? null,
     }))
 }
 

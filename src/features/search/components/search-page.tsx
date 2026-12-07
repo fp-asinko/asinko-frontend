@@ -1,0 +1,271 @@
+import type { Metadata } from 'next'
+import { useTranslations } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
+import { Suspense, type ReactNode } from 'react'
+import { EmptyState } from '@/components/organisms/empty-state'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Link, permanentRedirect } from '@/i18n/navigation'
+import type { Locale } from '@/i18n/routing'
+import { getViewer } from '@/lib/session'
+import { searchAll, searchHits } from '../lib/search-api'
+import { SEARCH_SEGMENT, searchPath, type SearchSegment, type SearchTab } from '../lib/search-path'
+import { searchParamsSchema, type SearchParams } from '../schemas/search-params.schema'
+import type { Hit } from '../search.types'
+import { HitItems } from './hit-list'
+import { HitsLoadMore } from './hits-load-more'
+import { SearchStart } from './search-start'
+import { SearchTabs } from './search-tabs'
+
+type RawSearchParams = Record<string, string | string[] | undefined>
+
+/** The feed draws the posts: the page (app/) hands these in, as features never import each other. */
+export type SearchPostsSlots = {
+  /** All's posts: what the search already brought, raw. */
+  all: (raw: readonly unknown[]) => ReactNode
+  /** The Posts tab, or an asset's content by its id, 20 at a time. */
+  list: (args: { q?: string; asset?: string; emptyTitle: string }) => ReactNode
+}
+
+export function parseSearchQuery(raw: RawSearchParams): SearchParams {
+  return searchParamsSchema.parse(raw)
+}
+
+/**
+ * The locale's word passes; the other one redirects to it with its query, as submit/publicar
+ * (specs/search Q7): /es/search goes to /es/buscar with a 308.
+ */
+export function checkSearchSegment(segment: SearchSegment, locale: Locale, raw: RawSearchParams) {
+  if (SEARCH_SEGMENT[locale] === segment) return
+  const query = new URLSearchParams()
+  for (const [key, value] of Object.entries(raw)) {
+    if (typeof value === 'string') query.set(key, value)
+  }
+  const search = query.toString()
+  permanentRedirect({ href: `/${SEARCH_SEGMENT[locale]}${search ? `?${search}` : ''}`, locale })
+}
+
+/** "“btc” — Search on Asinko", never indexed, with its URL in each locale (SR-22). */
+export async function searchMetadata(locale: Locale, raw: RawSearchParams): Promise<Metadata> {
+  const t = await getTranslations({ locale, namespace: 'search.page' })
+  const { q, type, asset } = parseSearchQuery(raw)
+  const pathOf = (each: Locale) => `/${each}${searchPath(each, { q, type, asset })}`
+  const title = q ? t('title', { q }) : asset ? t('title', { q: `$${asset}` }) : t('titleEmpty')
+  return {
+    title,
+    robots: { index: false, follow: true },
+    alternates: {
+      canonical: pathOf(locale),
+      languages: {
+        en: pathOf('en'),
+        es: pathOf('es'),
+        pt: pathOf('pt'),
+        'x-default': pathOf('en'),
+      },
+    },
+  }
+}
+
+/**
+ * The results page (specs/search SR-17 to SR-22): the heading, the tabs and the results, which
+ * stream in on their own. Without a text, the field and the recents, as the empty panel (SR-21).
+ * A failure is said in its place: the heading and the tabs still work (SR-20).
+ */
+export function SearchPage({
+  locale,
+  query,
+  posts,
+  asset,
+}: {
+  locale: Locale
+  query: SearchParams
+  posts: SearchPostsSlots
+  /** An asset's results (SR-19), drawn by the page. */
+  asset?: ReactNode
+}) {
+  const t = useTranslations('search.page')
+  const q = query.q ?? ''
+
+  if (query.asset && asset) return <div className="px-4 pt-4 sm:px-0 sm:pt-0">{asset}</div>
+
+  if (!q) {
+    return (
+      <div className="flex flex-col gap-4 px-4 pt-4 sm:px-0 sm:pt-0">
+        <h1 className="type-page-title">{t('headingEmpty')}</h1>
+        <SearchStart />
+      </div>
+    )
+  }
+
+  const tab = query.type ?? null
+  return (
+    <div className="flex flex-col gap-4 pt-4 sm:pt-0">
+      <div className="flex flex-col gap-3 px-4 sm:px-0">
+        <h1 className="type-page-title break-words">{t('heading', { q })}</h1>
+        <SearchTabs locale={locale} q={q} active={tab} />
+      </div>
+      {/* A key per tab: changing it shows the skeleton again instead of the old list. */}
+      <Suspense key={`${tab}:${q}`} fallback={<ResultsSkeleton />}>
+        {tab === null ? (
+          <AllResults locale={locale} q={q} posts={posts} />
+        ) : tab === 'posts' ? (
+          q.length < 2 ? (
+            <EmptyState size="section" title={t('twoLetters')} />
+          ) : (
+            posts.list({ q, emptyTitle: t('noResults', { q, tab: t('tabNames.posts') }) })
+          )
+        ) : (
+          <TabResults tab={tab} q={q} />
+        )}
+      </Suspense>
+    </div>
+  )
+}
+
+/** All (SR-18): three of each kind, each with "See all", and the posts the search brought. */
+async function AllResults({
+  locale,
+  q,
+  posts,
+}: {
+  locale: Locale
+  q: string
+  posts: SearchPostsSlots
+}) {
+  const t = await getTranslations('search')
+  const result = await searchAll(q)
+  if (!result.ok) return <Failed locale={locale} q={q} />
+  const signedIn = (await getViewer()) !== null
+  const { assets, groups, users, content } = result.data
+
+  if (!assets.length && !groups.length && !users.length && !content.length) {
+    return (
+      <EmptyState
+        size="section"
+        title={t('page.noResultsAll', { q })}
+        description={q.length < 2 ? t('page.twoLetters') : undefined}
+      />
+    )
+  }
+
+  const section = (tab: Exclude<SearchTab, 'posts'>, hits: Hit[]) =>
+    hits.length > 0 && (
+      <Section
+        title={t(`sections.${tab}`)}
+        seeAll={searchPath(locale, { q, type: tab })}
+        seeAllLabel={t('page.seeAllLabel', { section: t(`sections.${tab}`) })}
+        seeAllText={t('page.seeAll')}
+      >
+        <ul>
+          <HitItems hits={hits} signedIn={signedIn} />
+        </ul>
+      </Section>
+    )
+
+  return (
+    <div className="flex flex-col gap-6">
+      {section('assets', assets)}
+      {section('groups', groups)}
+      {section('users', users)}
+      {content.length > 0 && (
+        <Section
+          title={t('sections.posts')}
+          seeAll={searchPath(locale, { q, type: 'posts' })}
+          seeAllLabel={t('page.seeAllLabel', { section: t('sections.posts') })}
+          seeAllText={t('page.seeAll')}
+        >
+          {posts.all(content)}
+        </Section>
+      )}
+    </div>
+  )
+}
+
+/** Assets, Groups or People (SR-18): 20 rows at a time. */
+async function TabResults({ tab, q }: { tab: Exclude<SearchTab, 'posts'>; q: string }) {
+  const t = await getTranslations('search.page')
+  const result = await searchHits(tab, q)
+  if (!result.ok) {
+    return <EmptyState size="section" title={t('failed')} description={t('failedHint')} />
+  }
+  const signedIn = (await getViewer()) !== null
+  const hits = [...result.data.assets, ...result.data.groups, ...result.data.users]
+  if (!hits.length) {
+    return (
+      <EmptyState
+        size="section"
+        title={t('noResults', { q, tab: t(`tabNames.${tab}`) })}
+        description={t('tryOther')}
+      />
+    )
+  }
+  return (
+    <>
+      <ul>
+        <HitItems hits={hits} signedIn={signedIn} />
+      </ul>
+      {result.data.nextCursor && <HitsLoadMore tab={tab} q={q} cursor={result.data.nextCursor} />}
+    </>
+  )
+}
+
+function Section({
+  title,
+  seeAll,
+  seeAllLabel,
+  seeAllText,
+  children,
+}: {
+  title: string
+  seeAll: string
+  seeAllLabel: string
+  seeAllText: string
+  children: ReactNode
+}) {
+  return (
+    <section className="flex flex-col gap-1">
+      <div className="flex items-center justify-between px-4 sm:px-2">
+        <h2 className="type-section text-muted-foreground">{title}</h2>
+        <Link
+          href={seeAll}
+          aria-label={seeAllLabel}
+          className="inline-flex min-h-11 items-center rounded-full px-2 type-action text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          {seeAllText} →
+        </Link>
+      </div>
+      {children}
+    </section>
+  )
+}
+
+async function Failed({ locale, q }: { locale: Locale; q: string }) {
+  const t = await getTranslations('search.page')
+  return (
+    <EmptyState
+      size="section"
+      title={t('failed')}
+      description={t('failedHint')}
+      action={
+        <Link
+          href={searchPath(locale, { q })}
+          className="inline-flex h-10 tap items-center rounded-full bg-muted px-4 type-action outline-none hover:bg-muted-hover focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          {t('retry')}
+        </Link>
+      }
+    />
+  )
+}
+
+function ResultsSkeleton() {
+  return (
+    <div aria-hidden className="flex flex-col gap-3 px-4 sm:px-2">
+      {[0, 1, 2, 3].map((each) => (
+        <div key={each} className="flex items-center gap-3">
+          <Skeleton className="size-9 rounded-md" />
+          <Skeleton className="h-4 w-1/2" />
+        </div>
+      ))}
+    </div>
+  )
+}

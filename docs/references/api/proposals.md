@@ -6,6 +6,7 @@
 
 - **Nuevas, sin responder (2026-12-03):** el detalle de cada notificación (P-056) y avisar las actualizaciones de una tesis a quien respondió "¿Se cumple?" (P-057). Pasadas al backend en Jira MVP-350 (2026-12-06).
 - **Nueva, sin responder (2026-12-06):** las preferencias de notificaciones (P-058), con la forma de MVP-211.
+- **Nueva, sin responder (2026-12-07):** si sos miembro de cada grupo de la búsqueda (P-060), para "Unirse" en los resultados (`specs/search`). P-059 queda reservada para los anuncios de AdSense (`specs/adsense`, en pausa).
 - **Lo que hace el backend más adelante:** anuncios (P-031, con MVP-208 en el sprint MVP-7, ahora también entre los argumentos de una tesis) e historial de precios (P-046, con el plan pago de Twelve Data). Mockeados.
 - **Espera una decisión de producto:** glosario (P-032, en backlog), "Abierto a" (P-026), las marcas por comunidad (P-023), la fórmula de `best` (P-014), cuánto dura el bloqueo del username de una cuenta borrada (hoy no vence) y el texto de los Términos para "18 años o más" (P-033).
 - **Configuración de Supabase, avisa el backend:** la contraseña de 8 o más (P-033) y la recuperación de la contraseña con SMTP propio (P-050).
@@ -358,6 +359,24 @@ PATCH  body { "type": "MENTION", "inApp": false }     // un tipo; "inApp", "emai
 - Con `inApp: false` el aviso de ese tipo **no se crea**; con `email: false`, no se manda el mail (MVP-147).
 - Un tipo por `PATCH`: el front guarda cada interruptor al tocarlo, y dos cambios seguidos no se pisan.
 - Por ahora el front muestra solo "En la app"; `email` ya va en la forma para que MVP-147 no cambie el contrato.
+
+### P-060: `viewerMembership` en los grupos de la búsqueda
+
+**Estado:** propuesta (2026-12-07), mockeada. Pasada al backend en Jira MVP-193.
+
+**Endpoint:** `GET /api/v1/search` (MVP-193), arreglo `communities`.
+
+**Motivo:** en los resultados, un grupo se puede unir ahí mismo con "Unirse" (`specs/search` SR-18), como en las tarjetas del feed. Sin saber si ya sos miembro, a un miembro le saldría "Unirse".
+
+**Cambio:** cada grupo suma `viewerMembership`, como en `GET /communities/{slug}`:
+
+```
+"communities": [{ "id", "slug", "name", "type", "avatarUrl", "memberCount",
+                  "viewerMembership": "MEMBER" | "MODERATOR" | "PRINCIPAL_MODERATOR" | null }]
+```
+
+- `null` sin sesión o si no sos miembro.
+- Mientras el backend no lo mande, el front no muestra "Unirse" en esas filas: no sabe si sos miembro.
 
 ## Por verificar con datos reales
 

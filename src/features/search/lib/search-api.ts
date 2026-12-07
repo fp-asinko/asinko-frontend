@@ -55,6 +55,7 @@ export function toAssetHit(raw: RawAsset): AssetHit {
 
 export function toGroupHit(raw: RawSearchCommunity): GroupHit {
   return {
+    ...(raw.viewerMembership !== undefined && { viewerMembership: raw.viewerMembership }),
     kind: 'group',
     slug: raw.slug,
     name: raw.name,

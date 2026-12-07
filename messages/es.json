@@ -1706,6 +1706,52 @@
     "announce": "{assets, plural, one {# activo} other {# activos}}, {groups, plural, one {# grupo} other {# grupos}}, {users, plural, one {# persona} other {# personas}}",
     "removeRecent": "Borrar «{label}» de las recientes",
     "clearRecent": "Borrar historial",
-    "removeHint": "Suprimir la borra"
+    "removeHint": "Suprimir la borra",
+    "tabs": {
+      "label": "Tipos de resultado",
+      "all": "Todo",
+      "assets": "Activos",
+      "groups": "Grupos",
+      "users": "Personas",
+      "posts": "Posts"
+    },
+    "page": {
+      "title": "«{q}» — Búsqueda",
+      "titleEmpty": "Búsqueda",
+      "heading": "Resultados de «{q}»",
+      "headingEmpty": "Buscar",
+      "seeAll": "Ver todo",
+      "seeAllLabel": "Ver todos los {section}",
+      "noResults": "No hay {tab} para «{q}»",
+      "noResultsAll": "No hay resultados para «{q}»",
+      "tryOther": "Probá con otra palabra, o mirá en Todo.",
+      "twoLetters": "Escribí al menos dos letras para buscar en los posts",
+      "failed": "La búsqueda no responde",
+      "failedHint": "Probá de nuevo en un momento.",
+      "retry": "Reintentar",
+      "loadMore": {
+        "button": "Cargar más",
+        "loading": "Cargando…",
+        "loaded": "{count, plural, one {# resultado más} other {# resultados más}}",
+        "error": "No se pudo cargar más. Probá de nuevo."
+      },
+      "tabNames": {
+        "assets": "activos",
+        "groups": "grupos",
+        "users": "personas",
+        "posts": "posts"
+      }
+    },
+    "asset": {
+      "heading": "Resultados de {symbol}",
+      "price": "Precio",
+      "seePage": "Ver la página del activo",
+      "related": "Posts sobre {symbol}",
+      "missing": "No hay ningún activo {symbol}",
+      "missingHint": "Revisá el símbolo, o buscalo por su nombre.",
+      "ambiguous": "{symbol} cotiza en más de un mercado. Elegí uno:",
+      "noMarket": "Sin mercado",
+      "noContent": "Todavía no se publicó nada sobre {symbol}"
+    }
   }
 }

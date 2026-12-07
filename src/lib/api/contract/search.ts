@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { communityTypeSchema } from './communities'
+import { communityTypeSchema, membershipSchema } from './communities'
 import { userSummarySchema } from './users'
 
 // E04: GET /api/v1/search?q=&type=&kind=&asset=&cursor= (MVP-193, docs/references/api/E04).
@@ -13,6 +13,8 @@ export const searchCommunitySchema = z.object({
   type: communityTypeSchema,
   avatarUrl: z.string().nullable(),
   memberCount: z.number().int(),
+  /** P-060 (proposal): whether the viewer is a member; null without a session or if not. */
+  viewerMembership: membershipSchema.nullable().optional(),
 })
 
 /** A person in the results: the summary of the lists of people, with their visible name. */

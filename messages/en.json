@@ -1706,6 +1706,52 @@
     "announce": "{assets, plural, one {# asset} other {# assets}}, {groups, plural, one {# group} other {# groups}}, {users, plural, one {# person} other {# people}}",
     "removeRecent": "Remove “{label}” from recent",
     "clearRecent": "Clear history",
-    "removeHint": "Delete removes it"
+    "removeHint": "Delete removes it",
+    "tabs": {
+      "label": "Result types",
+      "all": "All",
+      "assets": "Assets",
+      "groups": "Groups",
+      "users": "People",
+      "posts": "Posts"
+    },
+    "page": {
+      "title": "“{q}” — Search",
+      "titleEmpty": "Search",
+      "heading": "Results for “{q}”",
+      "headingEmpty": "Search",
+      "seeAll": "See all",
+      "seeAllLabel": "See all {section}",
+      "noResults": "Nothing for “{q}” in {tab}",
+      "noResultsAll": "No results for “{q}”",
+      "tryOther": "Try another word, or look in All.",
+      "twoLetters": "Type at least two letters to search posts",
+      "failed": "Search isn’t responding",
+      "failedHint": "Try again in a moment.",
+      "retry": "Try again",
+      "loadMore": {
+        "button": "Load more",
+        "loading": "Loading…",
+        "loaded": "{count, plural, one {# more result loaded} other {# more results loaded}}",
+        "error": "Could not load more. Try again."
+      },
+      "tabNames": {
+        "assets": "assets",
+        "groups": "groups",
+        "users": "people",
+        "posts": "posts"
+      }
+    },
+    "asset": {
+      "heading": "Results for {symbol}",
+      "price": "Price",
+      "seePage": "See the asset’s page",
+      "related": "Posts about {symbol}",
+      "missing": "There’s no asset {symbol}",
+      "missingHint": "Check the symbol, or search by name.",
+      "ambiguous": "{symbol} trades in more than one market. Choose one:",
+      "noMarket": "No market",
+      "noContent": "Nothing published about {symbol} yet"
+    }
   }
 }

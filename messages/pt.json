@@ -1706,6 +1706,52 @@
     "announce": "{assets, plural, one {# ativo} other {# ativos}}, {groups, plural, one {# grupo} other {# grupos}}, {users, plural, one {# pessoa} other {# pessoas}}",
     "removeRecent": "Remover “{label}” das recentes",
     "clearRecent": "Limpar histórico",
-    "removeHint": "Delete a remove"
+    "removeHint": "Delete a remove",
+    "tabs": {
+      "label": "Tipos de resultado",
+      "all": "Tudo",
+      "assets": "Ativos",
+      "groups": "Grupos",
+      "users": "Pessoas",
+      "posts": "Posts"
+    },
+    "page": {
+      "title": "“{q}” — Busca",
+      "titleEmpty": "Busca",
+      "heading": "Resultados para “{q}”",
+      "headingEmpty": "Buscar",
+      "seeAll": "Ver tudo",
+      "seeAllLabel": "Ver todos os {section}",
+      "noResults": "Nenhum resultado em {tab} para “{q}”",
+      "noResultsAll": "Nenhum resultado para “{q}”",
+      "tryOther": "Tente outra palavra, ou veja em Tudo.",
+      "twoLetters": "Digite pelo menos duas letras para buscar nos posts",
+      "failed": "A busca não está respondendo",
+      "failedHint": "Tente de novo em instantes.",
+      "retry": "Tentar de novo",
+      "loadMore": {
+        "button": "Carregar mais",
+        "loading": "Carregando…",
+        "loaded": "{count, plural, one {# resultado a mais} other {# resultados a mais}}",
+        "error": "Não foi possível carregar mais. Tente de novo."
+      },
+      "tabNames": {
+        "assets": "ativos",
+        "groups": "grupos",
+        "users": "pessoas",
+        "posts": "posts"
+      }
+    },
+    "asset": {
+      "heading": "Resultados para {symbol}",
+      "price": "Preço",
+      "seePage": "Ver a página do ativo",
+      "related": "Posts sobre {symbol}",
+      "missing": "Não existe o ativo {symbol}",
+      "missingHint": "Confira o símbolo, ou busque pelo nome.",
+      "ambiguous": "{symbol} é negociado em mais de um mercado. Escolha um:",
+      "noMarket": "Sem mercado",
+      "noContent": "Ainda não publicaram nada sobre {symbol}"
+    }
   }
 }

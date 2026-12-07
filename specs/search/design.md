@@ -177,7 +177,7 @@ Posts                                    Ver todo →
 ```
 
 - **Pestañas:** son `Link`s, no `Tabs` de Base UI. Cada una es otra URL, se dibuja en el servidor y no carga JavaScript. En mobile van en una fila con scroll horizontal (`overflow-x-auto`, sin barra), y el foco de una pestaña la trae a la vista.
-- **Filas grandes:** usan `hit-rows.tsx` con `size="lg"`. Un grupo lleva `JoinButton` (variante `compact`). Una persona muestra su accuracy con la misma píldora que la tarjeta (`card-byline`), con "Analista nuevo" si no tiene.
+- **Filas grandes:** usan `hit-rows.tsx` con `size="lg"`. Un grupo lleva `JoinButton` (variante `compact`). **"Unirse" necesita P-060 (PO, 2026-12-07):** la búsqueda no dice si sos miembro; se propone `viewerMembership` en sus grupos y se mockea. Sin ese dato, la fila no muestra "Unirse". Una persona muestra su accuracy con la misma píldora que la tarjeta (`card-byline`), con "Analista nuevo" si no tiene.
 - **"Cargar más":** la organism `load-more` con `loadMoreHits` (entidades) o `loadMoreSearch` (feed). Las dos devuelven las filas ya dibujadas, como `loadMoreFeed`.
 - **Un activo (`?asset=`):**
   - `asset-results` muestra la tarjeta: logo, `$SÍMBOLO`, nombre, precio, variación con flecha (verde sobre blanco, `--bullish`) y "Ver la página del activo →".
