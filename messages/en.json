@@ -1678,5 +1678,34 @@
       "failed": "Could not load your preferences",
       "retry": "Try again"
     }
+  },
+  "search": {
+    "label": "Search",
+    "placeholder": "Search assets, groups, people or posts",
+    "clear": "Clear the search",
+    "back": "Back",
+    "sections": {
+      "assets": "Assets",
+      "groups": "Groups",
+      "users": "People",
+      "recent": "Recent",
+      "posts": "Posts"
+    },
+    "inPosts": "Search “{q}” in posts",
+    "prefix": {
+      "asset": "Search an asset by its symbol or name",
+      "community": "Search a group by its name",
+      "user": "Search a person by their username or name"
+    },
+    "empty": "Search assets ($), groups (#), people (@) and posts",
+    "members": "{count, plural, one {# member} other {# members}}",
+    "accuracy": "{value} accuracy",
+    "searching": "Searching…",
+    "failed": "Search isn’t responding. Try again in a moment.",
+    "noMatches": "No assets, groups or people match",
+    "announce": "{assets, plural, one {# asset} other {# assets}}, {groups, plural, one {# group} other {# groups}}, {users, plural, one {# person} other {# people}}",
+    "removeRecent": "Remove “{label}” from recent",
+    "clearRecent": "Clear history",
+    "removeHint": "Delete removes it"
   }
 }

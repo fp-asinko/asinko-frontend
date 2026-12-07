@@ -1,16 +1,10 @@
 'use client'
 
-import { useLocale, useTranslations } from 'next-intl'
-import { useEffect, useRef, useState, type RefObject } from 'react'
-import { useRouter } from '@/i18n/navigation'
-import type { Locale } from '@/i18n/routing'
-import { searchPath } from '../lib/search-path'
+import { ArrowLeftIcon } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import type { RefObject } from 'react'
+import { SearchPanel } from './search-panel'
 
-/**
- * What the launcher loads on first use (specs/search design § 4): the bar's panel or the phone's
- * full screen. For now only the field, which opens the results page on Enter; the preview and the
- * recents come with the panel (tasks 5 to 7).
- */
 type SurfaceProps = {
   mode: 'panel' | 'dialog'
   open: boolean
@@ -19,59 +13,69 @@ type SurfaceProps = {
   returnFocusTo: RefObject<HTMLElement | null>
 }
 
+/**
+ * What the launcher loads on first use (specs/search design § 4), one module for both: the bar's
+ * panel, over the pill with the list below it as Reddit's, or the phone's full screen (SR-05).
+ */
 export function SearchSurface({ open, ...props }: SurfaceProps) {
-  return open ? <OpenSurface {...props} /> : null
+  if (!open) return null
+  return props.mode === 'panel' ? <BarPanel {...props} /> : <FullScreen {...props} />
 }
 
-function OpenSurface({
-  mode,
-  initialText,
-  onOpenChange,
-  returnFocusTo,
-}: Omit<SurfaceProps, 'open'>) {
-  const t = useTranslations('common')
-  const locale = useLocale() as Locale
-  const router = useRouter()
-  const input = useRef<HTMLInputElement>(null)
-  const [text, setText] = useState(initialText)
+function BarPanel({ initialText, onOpenChange, returnFocusTo }: Omit<SurfaceProps, 'open'>) {
+  const close = (refocus: boolean) => {
+    onOpenChange(false)
+    if (refocus) returnFocusTo.current?.focus()
+  }
+  return (
+    <div
+      // Its own layer over the bar: the pill's place, the list right under the field (SR-01).
+      className="absolute inset-x-0 top-0 z-50 animate-fade-in rounded-[1.25rem] border bg-background"
+      onBlur={(event) => {
+        // Focus out of the panel (a click outside, Tab past it): it closes (SR-04).
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) close(false)
+      }}
+    >
+      <SearchPanel
+        initialText={initialText}
+        onDone={() => close(false)}
+        onEscape={() => close(true)}
+        listClassName="max-h-[min(70dvh,32rem)]"
+      />
+    </div>
+  )
+}
 
-  // Mounted on each open: starts with what was typed on the launcher.
-  useEffect(() => {
-    input.current?.focus()
-  }, [])
-
+function FullScreen({ initialText, onOpenChange, returnFocusTo }: Omit<SurfaceProps, 'open'>) {
+  const t = useTranslations('search')
   const close = () => {
     onOpenChange(false)
     returnFocusTo.current?.focus()
   }
-
   return (
-    <form
-      role="search"
-      className={
-        mode === 'panel'
-          ? 'absolute inset-x-0 top-0 z-50'
-          : 'fixed inset-0 z-50 bg-background p-2 pt-[calc(0.5rem+env(safe-area-inset-top))]'
-      }
-      onSubmit={(event) => {
-        event.preventDefault()
-        if (!text.trim()) return
-        onOpenChange(false)
-        router.push(searchPath(locale, { q: text }))
-      }}
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('label')}
+      className="fixed inset-0 z-50 flex animate-fade-in flex-col bg-background px-2 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-[env(safe-area-inset-bottom)]"
     >
-      <input
-        ref={input}
-        type="search"
-        value={text}
-        aria-label={t('nav.search')}
-        onChange={(event) => setText(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') close()
-        }}
-        onBlur={() => mode === 'panel' && onOpenChange(false)}
-        className="h-10 w-full rounded-full border border-input bg-background px-4 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      <SearchPanel
+        initialText={initialText}
+        onDone={() => onOpenChange(false)}
+        onEscape={close}
+        className="flex-1"
+        listClassName="flex-1"
+        leading={
+          <button
+            type="button"
+            aria-label={t('back')}
+            onClick={close}
+            className="inline-flex size-11 shrink-0 tap items-center justify-center rounded-full text-foreground outline-none hover:bg-surface focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:size-5"
+          >
+            <ArrowLeftIcon aria-hidden />
+          </button>
+        }
       />
-    </form>
+    </div>
   )
 }

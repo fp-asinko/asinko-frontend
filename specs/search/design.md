@@ -148,6 +148,8 @@ Imita el orden del backend (exacto, empieza con, contiene), las dos ventanas (10
   - Todo acceso va en `try/catch`.
   - El `href` guardado tiene que empezar con `/` y no con `//`. Si no, la reciente se descarta (`security.md § 5`).
   - Las recientes son las del navegador: no hay una lista aparte por cuenta.
+  - **La X de cada reciente (cambio de la implementación, 2026-12-07):** un botón dentro de una opción del listbox sería un control dentro de otro (axe, `nested-interactive`). La X queda para el mouse y el dedo, y con el teclado la reciente marcada se borra con Suprimir, que la opción dice en su nombre. "Borrar historial" sigue siendo un botón.
+  - **Enter y clic los maneja el panel:** en modo `inline`, Base UI no selecciona la opción con Enter ni con clic. El panel navega él mismo; con ctrl o ⌘, el link abre otra pestaña.
 - **Cerrar:** Esc dos veces (SR-04), tocar fuera y el `blur` hacia algo que no es el panel lo cierran. Al cerrarse, la píldora vuelve a mostrarse y el foco queda donde corresponde.
 
 ## 6. Mobile (SR-05)

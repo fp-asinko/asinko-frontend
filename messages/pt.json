@@ -1678,5 +1678,34 @@
       "failed": "Não foi possível carregar suas preferências",
       "retry": "Tentar de novo"
     }
+  },
+  "search": {
+    "label": "Buscar",
+    "placeholder": "Busque ativos, grupos, pessoas ou posts",
+    "clear": "Limpar a busca",
+    "back": "Voltar",
+    "sections": {
+      "assets": "Ativos",
+      "groups": "Grupos",
+      "users": "Pessoas",
+      "recent": "Recentes",
+      "posts": "Posts"
+    },
+    "inPosts": "Buscar “{q}” nos posts",
+    "prefix": {
+      "asset": "Busque um ativo pelo símbolo ou nome",
+      "community": "Busque um grupo pelo nome",
+      "user": "Busque uma pessoa pelo usuário ou nome"
+    },
+    "empty": "Busque ativos ($), grupos (#), pessoas (@) e posts",
+    "members": "{count, plural, one {# membro} other {# membros}}",
+    "accuracy": "{value} de precisão",
+    "searching": "Buscando…",
+    "failed": "A busca não está respondendo. Tente de novo em instantes.",
+    "noMatches": "Nenhum ativo, grupo ou pessoa corresponde",
+    "announce": "{assets, plural, one {# ativo} other {# ativos}}, {groups, plural, one {# grupo} other {# grupos}}, {users, plural, one {# pessoa} other {# pessoas}}",
+    "removeRecent": "Remover “{label}” das recentes",
+    "clearRecent": "Limpar histórico",
+    "removeHint": "Delete a remove"
   }
 }

@@ -1678,5 +1678,34 @@
       "failed": "No se pudieron cargar tus preferencias",
       "retry": "Reintentar"
     }
+  },
+  "search": {
+    "label": "Buscar",
+    "placeholder": "Buscá activos, grupos, personas o posts",
+    "clear": "Borrar la búsqueda",
+    "back": "Volver",
+    "sections": {
+      "assets": "Activos",
+      "groups": "Grupos",
+      "users": "Personas",
+      "recent": "Recientes",
+      "posts": "Posts"
+    },
+    "inPosts": "Buscar «{q}» en posts",
+    "prefix": {
+      "asset": "Buscá un activo por su símbolo o nombre",
+      "community": "Buscá un grupo por su nombre",
+      "user": "Buscá una persona por su usuario o nombre"
+    },
+    "empty": "Buscá activos ($), grupos (#), personas (@) y posts",
+    "members": "{count, plural, one {# miembro} other {# miembros}}",
+    "accuracy": "{value} de precisión",
+    "searching": "Buscando…",
+    "failed": "La búsqueda no responde. Probá de nuevo en un momento.",
+    "noMatches": "No hay activos, grupos ni personas que coincidan",
+    "announce": "{assets, plural, one {# activo} other {# activos}}, {groups, plural, one {# grupo} other {# grupos}}, {users, plural, one {# persona} other {# personas}}",
+    "removeRecent": "Borrar «{label}» de las recientes",
+    "clearRecent": "Borrar historial",
+    "removeHint": "Suprimir la borra"
   }
 }
