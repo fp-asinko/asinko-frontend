@@ -60,13 +60,14 @@ import {
 } from './fixtures/communities'
 import { POLLS, pollById } from './fixtures/polls'
 import { POSTS } from './fixtures/posts'
-import { PROFILES, summary } from './fixtures/users'
+import { PROFILES } from './fixtures/users'
 import { commentTree, searchComments } from './comment-tree'
 import { withTopPost } from './top-post'
 import { followersOf, followingOf, listItem } from './fixtures/follows'
 import { membersOf } from './fixtures/members'
 import { feedTheses, THESES, thesesBy, thesisById } from './fixtures/theses'
 import { answerMockThesis, unanswerMockThesis } from './thesis-agreement'
+import { mockSearch } from './search'
 import { withIdentity } from './thesis-identity'
 import { mockAssetPrices } from './asset-prices'
 import { createCommunity, updateCommunity } from './community-create'
@@ -201,7 +202,7 @@ function requestIdOf(feed: number, cursor: string | undefined) {
   return `00000000-0000-4000-8000-${String(feed * 1e6 + offset).padStart(12, '0')}`
 }
 
-/** Explore's reasons, in turn (specs/explore-v1 § 4): the four types, as the backend mixes them. */
+/** Explore's reasons, in turn (specs/explore-v1 Â§ 4): the four types, as the backend mixes them. */
 function withReason(item: RawContentFeedItem, index: number): RawContentFeedItem {
   const { id, slug, name, type, avatarUrl } = communitySummary('macro')
   const reasons: RawFeedReason[] = [
@@ -288,7 +289,7 @@ function treeAds(tree: readonly unknown[]) {
   ]
 }
 
-// Registry of mocked endpoints (api-integration.md § Mocks). Handlers follow what the backend does
+// Registry of mocked endpoints (api-integration.md Â§ Mocks). Handlers follow what the backend does
 // on its dev branch (asinko-app 0cdf243), not only the written contract. API_MOCKS=missing mocks only
 // the routes with implemented: false.
 export const MOCK_ROUTES: readonly MockRoute[] = [
@@ -642,7 +643,7 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     },
   },
 
-  // E11: a new thesis (specs/thesis-create § 9). No liveExample: it writes.
+  // E11: a new thesis (specs/thesis-create Â§ 9). No liveExample: it writes.
   {
     method: 'POST',
     path: '/api/v1/theses',
@@ -679,7 +680,7 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     liveExample: { ...noRequest, query: { days: '30', limit: '10' } },
     handler: topThesisAssets,
   },
-  // E11: a thesis's page (specs/thesis-detail § 4). `canCancel` is the caller's.
+  // E11: a thesis's page (specs/thesis-detail Â§ 4). `canCancel` is the caller's.
   {
     method: 'GET',
     path: '/api/v1/theses/:id',
@@ -692,7 +693,7 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
       return thesis ? { status: 200, body: asSeenBy(thesis, accessToken) } : notFound
     },
   },
-  // E11: its author cancels it while it can (specs/thesis-detail § 7). No liveExample: it writes.
+  // E11: its author cancels it while it can (specs/thesis-detail Â§ 7). No liveExample: it writes.
   {
     method: 'PUT',
     path: '/api/v1/theses/:id/cancel',
@@ -736,7 +737,7 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     },
     handler: ({ params, body }) => createComment(params.id ?? '', body),
   },
-  // E11: the author's updates (specs/thesis-arguments § 5).
+  // E11: the author's updates (specs/thesis-arguments Â§ 5).
   {
     method: 'GET',
     path: '/api/v1/theses/:id/updates',
@@ -1372,39 +1373,25 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
         : notFound,
   },
 
-  // E04: simple search, used for @ in mentions (specs/mention-autocomplete). Private profiles
-  // never show (the backend hides them). Content is not searched by the mocks.
+  // E04: search (MVP-193; specs/search, and @ in mentions, specs/mention-autocomplete). Private
+  // profiles never show. The order and the windows are the backend's (src/mocks/search.ts).
   {
     method: 'GET',
     path: '/api/v1/search',
     kind: 'contract',
     implemented: true,
     schema: searchResultSchema,
-    example: { ...noRequest, query: { q: 'mar', type: 'user' } },
-    liveExample: { ...noRequest, query: { q: 'a', type: 'user' } },
-    handler: ({ query }) => {
-      const q = query.q?.trim().toLowerCase() ?? ''
-      const wants = (type: string) => q !== '' && (!query.type || query.type === type)
-      const users = wants('user')
-        ? PROFILES.filter((each) => each.isPublic && each.username.toLowerCase().includes(q))
-            .slice(0, 10)
-            .map((each) => summary(each.username))
-        : []
-      const communities = wants('community')
-        ? COMMUNITIES.filter(
-            (each) => each.slug.toLowerCase().includes(q) || each.name.toLowerCase().includes(q),
-          )
-            .slice(0, 10)
-            .map(({ id, slug, name, avatarUrl, memberCount }) => ({
-              id,
-              slug,
-              name,
-              avatarUrl,
-              memberCount,
-            }))
-        : []
-      return { status: 200, body: { users, communities, content: [] } }
-    },
+    example: { ...noRequest, query: { q: 'btc' } },
+    // The preview with its four lists, against the real API (`pnpm api:smoke` also asks for
+    // `type=content&asset=` with a real asset id).
+    liveExample: { ...noRequest, query: { q: 'btc' } },
+    handler: ({ query, accessToken }) => ({
+      status: 200,
+      body: mockSearch(
+        query,
+        byKind(feedWithTheses(accessToken), query.type === 'content' ? query.kind : undefined),
+      ),
+    }),
   },
   // E14: the catalog and autocomplete of $ (specs/mention-autocomplete). In the backend's dev,
   // without a cursor.
@@ -1472,7 +1459,7 @@ function extendFeed(response: MockResponse, home: boolean): MockResponse {
 
 /**
  * Proposals on top of implemented endpoints, with API_MOCKS=missing: the backend answers and these
- * add what it does not send yet (the ads of feeds and of a post's comments) (api-integration.md § Mocks), so the ads and the glossary show
+ * add what it does not send yet (the ads of feeds and of a post's comments) (api-integration.md Â§ Mocks), so the ads and the glossary show
  * with real data in development and in develop (specs/glossary GL-07). With every route mocked the
  * handlers above already add them.
  */

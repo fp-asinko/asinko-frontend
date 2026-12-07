@@ -11,6 +11,9 @@ import {
   featuredSchema,
   feedItemSchema,
   profileSchema,
+  searchCommunitySchema,
+  searchResultSchema,
+  searchUserSchema,
   thesisSchema,
   userCommentSchema,
   userSummarySchema,
@@ -266,5 +269,57 @@ describe(`contract smoke against ${baseUrl}`, () => {
       schema: communitySchema,
     })
     expect(community).toMatchObject({ ok: true, data: { slug: 'btc' } })
+  })
+
+  // MVP-193 (specs/search): every item of each list with its own schema, the preview and a page,
+  // and an asset's content by its id (the backend asks for the id, not the symbol).
+  it('GET /api/v1/search answers the four lists with their shapes', async () => {
+    const preview = await api({
+      method: 'GET',
+      path: '/api/v1/search',
+      query: { q: 'b' },
+      schema: searchResultSchema,
+    })
+    if (!preview.ok) throw new Error(JSON.stringify(failures.at(-1) ?? preview))
+    const { assets, communities, users, content } = preview.data
+    expect(assets.length + communities.length + users.length).toBeGreaterThan(0)
+    for (const [items, schema] of [
+      [assets, assetSchema],
+      [communities, searchCommunitySchema],
+      [users, searchUserSchema],
+      [content, feedItemSchema],
+    ] as const) {
+      for (const item of items) expect(schema.safeParse(item).error?.issues).toBeUndefined()
+    }
+    // One letter never searches content.
+    expect(content).toEqual([])
+
+    const page = await api({
+      method: 'GET',
+      path: '/api/v1/search',
+      query: { q: 'a', type: 'asset' },
+      schema: searchResultSchema,
+    })
+    if (!page.ok) throw new Error(JSON.stringify(failures.at(-1) ?? page))
+    expect(page.data.assets.length).toBeLessThanOrEqual(20)
+    expect(page.data.communities).toEqual([])
+
+    const btc = await api({
+      method: 'GET',
+      path: '/api/v1/assets/:symbol',
+      params: { symbol: 'BTC' },
+      schema: assetPageSchema,
+    })
+    if (!btc.ok) throw new Error(JSON.stringify(failures.at(-1) ?? btc))
+    const about = await api({
+      method: 'GET',
+      path: '/api/v1/search',
+      query: { type: 'content', asset: btc.data.id },
+      schema: searchResultSchema,
+    })
+    if (!about.ok) throw new Error(JSON.stringify(failures.at(-1) ?? about))
+    for (const item of about.data.content) {
+      expect(feedItemSchema.safeParse(item).error?.issues).toBeUndefined()
+    }
   })
 })

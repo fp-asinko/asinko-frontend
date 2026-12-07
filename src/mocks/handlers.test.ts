@@ -414,9 +414,11 @@ describe('mock handlers behave like the contract', () => {
 
   it('answers empty lists for an empty search, as the backend', async () => {
     expect((await call('GET', '/api/v1/search', { query: { q: ' ' } })).body).toEqual({
+      assets: [],
       users: [],
       communities: [],
       content: [],
+      nextCursor: null,
     })
   })
 

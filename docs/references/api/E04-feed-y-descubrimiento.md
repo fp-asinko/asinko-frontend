@@ -58,16 +58,34 @@ Union discriminada por `kind`:
 ## Búsqueda
 
 ### `GET /api/v1/search`
-**Público.**
+**Público** (MVP-193, en `dev` de `asinko-app`; snapshot del 2026-12-06, `specs/search`).
 
-**Query params:** `q` (string, requerido), `type?` (`user | post | thesis | community` — sin filtro, busca en los cuatro)
+**Query params** (todos opcionales; lo inválido se ignora, **nunca devuelve error**):
 
-**Respuesta `200`:**
+| Param    | Qué es                                                                                                                                              |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `q`      | Texto. Se recorta. Ignora acentos y mayúsculas                                                                                                      |
+| `type`   | `asset`, `community`, `user` o `content`. Sin `type`: vista previa de los cuatro                                                                   |
+| `kind`   | Solo con `type=content`: filtra por tipo de contenido, como el feed                                                                                 |
+| `asset`  | Solo con `type=content`: **id** (uuid) de un activo. Lo que lo menciona, sus tesis y lo publicado en su comunidad. Con `asset`, `q` puede ir vacío |
+| `cursor` | Solo con `type`. Opaco                                                                                                                              |
+
+**Respuesta `200`** (siempre las cinco claves; las que no se pidieron, vacías):
+
 ```
 {
-  "users": [{ "id", "username", "avatarUrl", "accuracyRate" }],
-  "communities": [{ "id", "slug", "name", "avatarUrl", "memberCount" }],
-  "content": FeedItem[]   // posts y theses que matchean, mismo shape que el feed
+  "assets": Asset[],                // el mismo shape que GET /assets
+  "communities": [{ "id", "slug", "name", "type", "avatarUrl", "memberCount" }],
+  "users": [{ "id", "username", "displayName", "avatarUrl", "accuracyRate" }],
+  "content": FeedItem[],            // mismo shape que el feed
+  "nextCursor": string | null       // solo con type
 }
 ```
-Cada arreglo trae como máximo ~10 resultados.
+
+- **Sin `type`:** hasta 10 de cada arreglo; `nextCursor` siempre `null`. Sin `q`, todo vacío.
+- **Con `type`:** ese arreglo solo, de a 20, con `nextCursor`. Para `asset`, `community` y `user` el cursor es un offset; para `content`, fecha e id.
+- **Una sola letra:** busca solo por prefijo y no busca contenido (salvo `type=content` con `asset`).
+- **Orden:** activos, grupos y personas por coincidencia (exacta, empieza con, contiene) y después por símbolo, miembros o username; el contenido, del más nuevo al más viejo.
+- **Qué entra:** grupos `USER_PUBLIC`, `SYSTEM_GEO` y `SYSTEM_CATEGORY` (no los de activos ni los canales personales); perfiles públicos y no borrados; con sesión, sin los usuarios bloqueados en cualquier dirección.
+- `displayName` es `null` si coincide con el username.
+- Los prefijos `$ # @` no los interpreta el backend: los saca el front.

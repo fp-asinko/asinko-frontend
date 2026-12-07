@@ -1,7 +1,7 @@
 import 'server-only'
 import { z } from 'zod'
-import { apiRequest, paginatedSchema, type ApiResult } from '@/lib/api'
-import { communitySchema, searchResultSchema } from '@/lib/api/contract'
+import { apiRequest, keepValidItems, paginatedSchema, type ApiResult } from '@/lib/api'
+import { communitySchema, searchResultSchema, searchUserSchema } from '@/lib/api/contract'
 import { allowedImageUrl } from '@/lib/images'
 import type { MentionKind } from './active-mention'
 import type { MentionOption } from './mentions.types'
@@ -82,7 +82,7 @@ async function users(q: string): Promise<ApiResult<MentionOption[]>> {
   if (!result.ok) return result
   return {
     ok: true,
-    data: result.data.users.map((each) => ({
+    data: keepValidItems(result.data.users, searchUserSchema, 'GET /api/v1/search').map((each) => ({
       kind: 'user',
       handle: `@${each.username}`,
       label: null,
