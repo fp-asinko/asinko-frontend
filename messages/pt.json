@@ -1723,7 +1723,6 @@
       "seeAll": "Ver tudo",
       "seeAllLabel": "Ver todos os {section}",
       "noResults": "Nenhum resultado em {tab} para “{q}”",
-      "noResultsAll": "Nenhum resultado para “{q}”",
       "tryOther": "Tente outra palavra, ou veja em Tudo.",
       "twoLetters": "Digite pelo menos duas letras para buscar nos posts",
       "failed": "A busca não está respondendo",
@@ -1740,6 +1739,12 @@
         "groups": "grupos",
         "users": "pessoas",
         "posts": "posts"
+      },
+      "none": {
+        "assets": "Nenhum ativo encontrado para “{q}”",
+        "groups": "Nenhum grupo encontrado para “{q}”",
+        "users": "Nenhuma pessoa encontrada para “{q}”",
+        "posts": "Nenhum post encontrado para “{q}”"
       }
     },
     "asset": {

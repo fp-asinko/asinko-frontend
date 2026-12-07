@@ -138,48 +138,45 @@ async function AllResults({
   const signedIn = (await getViewer()) !== null
   const { assets, groups, users, content } = result.data
 
-  if (!assets.length && !groups.length && !users.length && !content.length) {
-    return (
-      <EmptyState
-        size="section"
-        title={t('page.noResultsAll', { q })}
-        description={q.length < 2 ? t('page.twoLetters') : undefined}
-      />
-    )
-  }
-
   // Groups and people go to the right column from lg, as Reddit's (PO, 2026-12-07); below it
   // there is no right column and they stay here (the same content in every size, seo.md).
-  const section = (tab: Exclude<SearchTab, 'posts'>, hits: Hit[], className?: string) =>
-    hits.length > 0 && (
-      <Section
-        className={className}
-        title={t(`sections.${tab}`)}
-        seeAll={searchPath(locale, { q, type: tab })}
-        seeAllLabel={t('page.seeAllLabel', { section: t(`sections.${tab}`) })}
-        seeAllText={t('page.seeAll')}
-      >
+  // Every section shows, empty or not, as Reddit's (PO, 2026-12-07): what was not found is said.
+  const section = (tab: Exclude<SearchTab, 'posts'>, hits: Hit[], className?: string) => (
+    <Section
+      className={className}
+      title={t(`sections.${tab}`)}
+      seeAll={hits.length ? searchPath(locale, { q, type: tab }) : null}
+      seeAllLabel={t('page.seeAllLabel', { section: t(`sections.${tab}`) })}
+      seeAllText={t('page.seeAll')}
+    >
+      {hits.length ? (
         <ul>
           <HitItems hits={hits} signedIn={signedIn} />
         </ul>
-      </Section>
-    )
+      ) : (
+        <None>{t(`page.none.${tab}`, { q })}</None>
+      )}
+    </Section>
+  )
 
   return (
     <div className="flex flex-col gap-6">
       {section('assets', assets)}
       {section('groups', groups, 'lg:hidden')}
       {section('users', users, 'lg:hidden')}
-      {content.length > 0 && (
-        <Section
-          title={t('sections.posts')}
-          seeAll={searchPath(locale, { q, type: 'posts' })}
-          seeAllLabel={t('page.seeAllLabel', { section: t('sections.posts') })}
-          seeAllText={t('page.seeAll')}
-        >
-          {posts.all(content)}
-        </Section>
-      )}
+      <Section
+        title={t('sections.posts')}
+        seeAll={content.length ? searchPath(locale, { q, type: 'posts' }) : null}
+        seeAllLabel={t('page.seeAllLabel', { section: t('sections.posts') })}
+        seeAllText={t('page.seeAll')}
+      >
+        {content.length ? (
+          posts.all(content)
+        ) : (
+          // One letter never searches posts (the backend): it says so instead of "none".
+          <None>{q.length < 2 ? t('page.twoLetters') : t('page.none.posts', { q })}</None>
+        )}
+      </Section>
     </div>
   )
 }
@@ -222,7 +219,8 @@ function Section({
 }: {
   className?: string
   title: string
-  seeAll: string
+  /** null: nothing to see, no link. */
+  seeAll: string | null
   seeAllLabel: string
   seeAllText: string
   children: ReactNode
@@ -231,17 +229,24 @@ function Section({
     <section className={cn('flex flex-col gap-1', className)}>
       <div className="flex items-center justify-between px-4 md:px-3">
         <h2 className="type-section text-muted-foreground">{title}</h2>
-        <Link
-          href={seeAll}
-          aria-label={seeAllLabel}
-          className="inline-flex min-h-11 items-center rounded-full px-2 type-action text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          {seeAllText} →
-        </Link>
+        {seeAll && (
+          <Link
+            href={seeAll}
+            aria-label={seeAllLabel}
+            className="inline-flex min-h-11 items-center rounded-full px-2 type-action text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            {seeAllText} →
+          </Link>
+        )}
       </div>
       {children}
     </section>
   )
+}
+
+/** What a section did not find (PO, 2026-12-07). */
+function None({ children }: { children: ReactNode }) {
+  return <p className="px-4 py-3 type-small text-muted-foreground md:px-3">{children}</p>
 }
 
 async function Failed({ locale, q }: { locale: Locale; q: string }) {

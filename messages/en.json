@@ -1723,7 +1723,6 @@
       "seeAll": "See all",
       "seeAllLabel": "See all {section}",
       "noResults": "Nothing for “{q}” in {tab}",
-      "noResultsAll": "No results for “{q}”",
       "tryOther": "Try another word, or look in All.",
       "twoLetters": "Type at least two letters to search posts",
       "failed": "Search isn’t responding",
@@ -1740,6 +1739,12 @@
         "groups": "groups",
         "users": "people",
         "posts": "posts"
+      },
+      "none": {
+        "assets": "No assets match “{q}”",
+        "groups": "No groups match “{q}”",
+        "users": "No people match “{q}”",
+        "posts": "No posts match “{q}”"
       }
     },
     "asset": {
