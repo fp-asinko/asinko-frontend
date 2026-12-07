@@ -1767,5 +1767,15 @@
       "groups": "Ver mais grupos",
       "users": "Ver mais pessoas"
     }
+  },
+  "profileMenu": {
+    "label": "Menu da sua conta",
+    "hint": "Perfil",
+    "viewProfile": "Ver perfil",
+    "editProfile": "Editar perfil",
+    "drafts": "Rascunhos",
+    "achievements": "Conquistas",
+    "settings": "Configurações",
+    "close": "Fechar"
   }
 }

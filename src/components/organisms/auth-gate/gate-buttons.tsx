@@ -53,6 +53,12 @@ export function SignedInOnly({ children }: { children: ReactNode }) {
   return signedIn ? children : null
 }
 
+/** Without a ready account: the "⋯", whose settings move to the profile menu (specs/profile-menu). */
+export function SignedOutOnly({ children }: { children: ReactNode }) {
+  const { signedIn } = useAuthGate()
+  return signedIn ? null : children
+}
+
 /** "Continue with email" in the Join card: the account modal's sign up form (specs/auth AU-01). */
 export function EmailSignUpButton() {
   const { openGate } = useAuthGate()

@@ -54,6 +54,8 @@ describe('client messages (i18n.md § Server y Client Components)', () => {
       'notifications',
       'postDetail',
       'preview',
+      // The profile menu (specs/profile-menu).
+      'profileMenu',
       'rightColumn',
       // The search's panel (specs/search).
       'search',

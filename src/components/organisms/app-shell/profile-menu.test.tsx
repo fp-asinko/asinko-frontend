@@ -1,0 +1,79 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { ThemeProvider } from 'next-themes'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { AuthGateProvider } from '@/components/organisms/auth-gate'
+import { router, setPathname } from '@/test/navigation-mock'
+import { renderWithIntl } from '@/test/render-with-intl'
+import { ProfileMenu } from './profile-menu'
+
+vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
+
+function renderMenu(logOut = vi.fn(async () => {})) {
+  renderWithIntl(
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+      <AuthGateProvider signedIn logOut={logOut}>
+        <ProfileMenu variant="icon" username="maria" avatarUrl={null} />
+      </AuthGateProvider>
+    </ThemeProvider>,
+  )
+  return { logOut, trigger: screen.getByRole('button', { name: 'Your account menu' }) }
+}
+
+async function openMenu() {
+  const result = renderMenu()
+  await userEvent.click(result.trigger)
+  return { ...result, menu: await screen.findByRole('menu') }
+}
+
+afterEach(() => vi.clearAllMocks())
+
+describe('ProfileMenu (specs/profile-menu PM-01 to PM-04)', () => {
+  it('is a button for a menu, loaded on the first open', async () => {
+    const { trigger } = renderMenu()
+    expect(trigger).toHaveAttribute('aria-haspopup', 'menu')
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('menu')).toBeNull()
+    await userEvent.click(trigger)
+    expect(await screen.findByRole('menu')).toBeInTheDocument()
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('has your profile on top, then what is yours, Settings and Log out (PM-02, PM-03)', async () => {
+    const { menu } = await openMenu()
+    expect(within(menu).getByRole('menuitem', { name: 'View profile @maria' })).toHaveAttribute(
+      'href',
+      '/user/maria',
+    )
+    const href = (name: string) => within(menu).getByRole('menuitem', { name }).getAttribute('href')
+    expect(href('Edit profile')).toBe('/user/maria?edit=1')
+    expect(href('Drafts')).toBe('/submit?drafts=1')
+    expect(href('Achievements')).toBe('/user/maria/achievements')
+    expect(href('Settings')).toBe('/settings')
+    expect(within(menu).getByRole('menuitemradio', { name: 'English' })).toBeChecked()
+    expect(within(menu).getByRole('menuitemcheckbox', { name: 'Dark mode' })).not.toBeChecked()
+    expect(within(menu).getByRole('menuitem', { name: 'Log out' })).toBeInTheDocument()
+  })
+
+  it('changes the language on the same page', async () => {
+    setPathname('/hub/defi')
+    const { menu } = await openMenu()
+    await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'Español' }))
+    expect(router.replace).toHaveBeenCalledWith('/hub/defi', { locale: 'es' })
+  })
+
+  it('logs out', async () => {
+    const logOut = vi.fn(async () => {})
+    renderMenu(logOut)
+    await userEvent.click(screen.getByRole('button', { name: 'Your account menu' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Log out' }))
+    expect(logOut).toHaveBeenCalled()
+  })
+
+  it('closes with Esc and gives the focus back to the photo (PM-04)', async () => {
+    const { trigger } = await openMenu()
+    await userEvent.keyboard('{Escape}')
+    await vi.waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+    expect(trigger).toHaveFocus()
+  })
+})

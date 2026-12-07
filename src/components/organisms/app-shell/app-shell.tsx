@@ -19,6 +19,7 @@ export function AppShell({
   sidebar,
   right,
   profileHref = null,
+  profileName = null,
   profileAvatarUrl = null,
   bells,
   search,
@@ -32,6 +33,8 @@ export function AppShell({
   right?: ReactNode
   /** The viewer's own page (/user/maria), or null without a session (specs/header-refresh HR-02). */
   profileHref?: string | null
+  /** The viewer's username, for the account menu (specs/profile-menu). */
+  profileName?: string | null
   /** The viewer's photo, for the bars' profile (specs/header-refresh HR-02). */
   profileAvatarUrl?: string | null
   /** The notifications' bells, of the top bar and the bottom one (specs/notifications-center). */
@@ -52,7 +55,7 @@ export function AppShell({
         {t('nav.skipToContent')}
       </a>
       <SiteHeader
-        profileHref={profileHref}
+        profileName={profileName}
         profileAvatarUrl={profileAvatarUrl}
         bell={bells?.top}
         search={search?.bar}

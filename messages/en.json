@@ -1767,5 +1767,15 @@
       "groups": "See more groups",
       "users": "See more people"
     }
+  },
+  "profileMenu": {
+    "label": "Your account menu",
+    "hint": "Profile",
+    "viewProfile": "View profile",
+    "editProfile": "Edit profile",
+    "drafts": "Drafts",
+    "achievements": "Achievements",
+    "settings": "Settings",
+    "close": "Close"
   }
 }

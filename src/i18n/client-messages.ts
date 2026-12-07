@@ -41,6 +41,7 @@ export const CLIENT_NAMESPACES = [
   'postDetail.sort',
   'preview',
   'rightColumn.recent',
+  'profileMenu',
   'search',
   'share',
   // The ticket in the thesis's confirmation (specs/thesis-create TC-11).

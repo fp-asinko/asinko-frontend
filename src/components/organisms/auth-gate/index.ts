@@ -5,7 +5,7 @@ export {
   type GateDialog,
   type GatedAction,
 } from './auth-gate'
-export { AccountButtons, GateButtons, SignedInOnly } from './gate-buttons'
+export { AccountButtons, GateButtons, SignedInOnly, SignedOutOnly } from './gate-buttons'
 export { GatedComingSoon } from './gated-coming-soon'
 export { JoinCard } from './join-card'
 export { SocialLogins } from './social-logins'

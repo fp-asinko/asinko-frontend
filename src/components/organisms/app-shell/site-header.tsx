@@ -1,16 +1,13 @@
-import { PlusIcon, UserIcon } from 'lucide-react'
+import { PlusIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { HoverHint } from '@/components/molecules/hover-hint'
-import { UserAvatar } from '@/components/molecules/user-avatar'
-import { AccountButtons, SignedInOnly } from '@/components/organisms/auth-gate'
+import { AccountButtons, SignedInOnly, SignedOutOnly } from '@/components/organisms/auth-gate'
 import { ComposeTrigger } from '@/components/organisms/compose'
 import { AsinkoLogo } from '@/components/ui/asinko-logo'
 import { Link } from '@/i18n/navigation'
 import { MoreMenu } from './more-menu'
-
-const ICON_BUTTON =
-  'inline-flex size-10 items-center justify-center rounded-full text-muted-foreground hover:bg-surface'
+import { ProfileMenu } from './profile-menu'
 
 /*
  * Top bar, minimal like Reddit's (specs/header-refresh): logo · search over the feed · actions.
@@ -26,15 +23,15 @@ const ICON_BUTTON =
  */
 export function SiteHeader({
   menu,
-  profileHref = null,
+  profileName = null,
   profileAvatarUrl = null,
   bell,
   search,
   searchIcon,
 }: {
   menu: ReactNode
-  /** The viewer's own page; the profile icon only shows with a session (AccountButtons). */
-  profileHref?: string | null
+  /** The viewer's username: their photo opens the account menu (specs/profile-menu). */
+  profileName?: string | null
   /** The viewer's photo, in place of the profile icon when they have one (HR-02). */
   profileAvatarUrl?: string | null
   /** The notifications' bell, which opens their panel (specs/notifications-center). */
@@ -95,27 +92,21 @@ export function SiteHeader({
               <HoverHint label={t('hints.notifications')} side="bottom">
                 {bell}
               </HoverHint>
-              {profileHref && (
-                <HoverHint label={t('hints.profile')} side="bottom">
-                  <Link
-                    href={profileHref}
-                    aria-label={t('header.profile')}
-                    className={`${ICON_BUTTON} tap outline-none focus-visible:ring-3 focus-visible:ring-ring/50`}
-                  >
-                    {profileAvatarUrl ? (
-                      <UserAvatar name="" imageUrl={profileAvatarUrl} size="sm" />
-                    ) : (
-                      <UserIcon aria-hidden className="size-5" />
-                    )}
-                  </Link>
+              {profileName && (
+                // Your account's menu, as Reddit's (specs/profile-menu PM-01): against the edge.
+                <HoverHint label={t('hints.profile')} side="bottom" align="end">
+                  <ProfileMenu variant="icon" username={profileName} avatarUrl={profileAvatarUrl} />
                 </HoverHint>
               )}
             </span>
           </AccountButtons>
-          {/* Against the window's right edge: the bubble lines up from there. */}
-          <HoverHint label={t('hints.more')} side="bottom" align="end">
-            <MoreMenu />
-          </HoverHint>
+          {/* Without a session only: with one, its settings are in the profile menu (PM-05).
+              Against the window's right edge: the bubble lines up from there. */}
+          <SignedOutOnly>
+            <HoverHint label={t('hints.more')} side="bottom" align="end">
+              <MoreMenu />
+            </HoverHint>
+          </SignedOutOnly>
         </div>
       </div>
     </header>
