@@ -21,6 +21,7 @@ export function AppShell({
   profileHref = null,
   profileAvatarUrl = null,
   bells,
+  search,
   leftFolded = false,
   children,
 }: {
@@ -35,6 +36,8 @@ export function AppShell({
   profileAvatarUrl?: string | null
   /** The notifications' bells, of the top bar and the bottom one (specs/notifications-center). */
   bells?: { top: ReactNode; bar: ReactNode }
+  /** The search of each bar: the top one's pill and magnifier, and the bottom one's (specs/search). */
+  search?: { bar: ReactNode; icon: ReactNode; nav: ReactNode }
   children: ReactNode
 }) {
   const t = useTranslations('common')
@@ -52,6 +55,8 @@ export function AppShell({
         profileHref={profileHref}
         profileAvatarUrl={profileAvatarUrl}
         bell={bells?.top}
+        search={search?.bar}
+        searchIcon={search?.icon}
         menu={<MobileSidebar>{sidebar}</MobileSidebar>}
       />
       {/* The left column opens and folds, as Reddit's (specs/sidebar-toggle): folded, a 32px
@@ -113,6 +118,7 @@ export function AppShell({
         profileHref={profileHref}
         profileAvatarUrl={profileAvatarUrl}
         bell={bells?.bar}
+        search={search?.nav}
       />
     </>
   )

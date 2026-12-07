@@ -17,6 +17,8 @@ function renderHeader(signedIn = true) {
           menu={<button type="button">menu</button>}
           bell={<button type="button">Notifications, 3 unread</button>}
           profileHref={signedIn ? '/user/maria' : null}
+          search={<button type="button">Search tickers</button>}
+          searchIcon={<button type="button">Search</button>}
         />
       </AuthGateProvider>
     </ThemeProvider>,
@@ -31,13 +33,11 @@ describe('SiteHeader (H-05)', () => {
     expect(logo.closest('a')).toHaveAttribute('href', '/')
   })
 
-  it('shows search as unavailable, without tokens (H-26, HR-02)', () => {
+  it('has the search given by the layout, without tokens (specs/search SR-01, HR-02)', () => {
     renderHeader()
     expect(screen.queryByRole('button', { name: 'Tokens' })).toBeNull()
-    for (const button of screen.getAllByRole('button', { name: 'Search' })) {
-      expect(button).toHaveAttribute('aria-disabled', 'true')
-    }
-    expect(screen.getByText('Search tickers, theses, creators…')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Search tickers' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Search' })).toBeInTheDocument()
   })
 
   it('has the notifications’ bell with a session (specs/notifications-center NC-01)', () => {

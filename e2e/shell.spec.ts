@@ -38,9 +38,10 @@ test.describe('app shell', () => {
         'href',
         '/en/user/demo',
       )
+      // Search opens its full screen (specs/search SR-05).
       await expect(nav.getByRole('button', { name: 'Search' })).toHaveAttribute(
-        'aria-disabled',
-        'true',
+        'aria-haspopup',
+        'dialog',
       )
       // Create goes to the page to create a post (specs/submit-page SU-02).
       await expect(nav.getByRole('link', { name: 'Create' })).toHaveAttribute('href', '/en/submit')

@@ -8,8 +8,11 @@ const state = vi.hoisted(() => ({ routes: [] as readonly MockRoute[] }))
 vi.mock('@/lib/api', async () => {
   const { createApiClient } = await import('@/lib/api/create-client')
   const { paginatedSchema } = await import('@/lib/api/schemas')
+  const { keepValidItems } = await import('@/lib/api/helpers')
   return {
     paginatedSchema,
+    keepValidItems: (items: readonly unknown[], schema: Parameters<typeof keepValidItems>[1]) =>
+      keepValidItems(items, schema, () => {}),
     apiRequest: (request: Parameters<ReturnType<typeof createApiClient>>[0]) =>
       createApiClient({
         baseUrl: 'http://mock',

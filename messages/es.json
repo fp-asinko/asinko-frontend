@@ -55,7 +55,7 @@
     },
     "hints": {
       "home": "Ir al inicio",
-      "search": "Buscar · Próximamente",
+      "search": "Buscar",
       "notifications": "Notificaciones",
       "profile": "Tu perfil",
       "more": "Configuración: idioma y tema",
@@ -1677,6 +1677,95 @@
       "saveFailed": "No se pudo guardar. Probá de nuevo.",
       "failed": "No se pudieron cargar tus preferencias",
       "retry": "Reintentar"
+    }
+  },
+  "search": {
+    "label": "Buscar",
+    "placeholder": "Buscá activos, grupos, personas o posts",
+    "clear": "Borrar la búsqueda",
+    "back": "Volver",
+    "sections": {
+      "assets": "Activos",
+      "groups": "Grupos",
+      "users": "Personas",
+      "recent": "Recientes",
+      "posts": "Posts"
+    },
+    "inPosts": "Buscar «{q}» en posts",
+    "prefix": {
+      "asset": "Buscá un activo por su símbolo o nombre",
+      "community": "Buscá un grupo por su nombre",
+      "user": "Buscá una persona por su usuario o nombre"
+    },
+    "empty": "Buscá activos ($), grupos (#), personas (@) y posts",
+    "members": "{count, plural, one {# miembro} other {# miembros}}",
+    "accuracy": "{value} de precisión",
+    "searching": "Buscando…",
+    "failed": "La búsqueda no responde. Probá de nuevo en un momento.",
+    "noMatches": "No hay activos, grupos ni personas que coincidan",
+    "announce": "{assets, plural, one {# activo} other {# activos}}, {groups, plural, one {# grupo} other {# grupos}}, {users, plural, one {# persona} other {# personas}}",
+    "removeRecent": "Borrar «{label}» de las recientes",
+    "clearRecent": "Borrar historial",
+    "removeHint": "Suprimir la borra",
+    "tabs": {
+      "label": "Tipos de resultado",
+      "all": "Todo",
+      "assets": "Activos",
+      "groups": "Grupos",
+      "users": "Personas",
+      "posts": "Posts"
+    },
+    "page": {
+      "title": "«{q}» — Búsqueda",
+      "titleEmpty": "Búsqueda",
+      "heading": "Resultados de «{q}»",
+      "headingEmpty": "Buscar",
+      "seeAll": "Ver todo",
+      "noResults": "No hay {tab} para «{q}»",
+      "tryOther": "Probá con otra palabra, o mirá en Todo.",
+      "twoLetters": "Escribí al menos dos letras para buscar en los posts",
+      "failed": "La búsqueda no responde",
+      "failedHint": "Probá de nuevo en un momento.",
+      "retry": "Reintentar",
+      "loadMore": {
+        "button": "Cargar más",
+        "loading": "Cargando…",
+        "loaded": "{count, plural, one {# resultado más} other {# resultados más}}",
+        "error": "No se pudo cargar más. Probá de nuevo."
+      },
+      "tabNames": {
+        "assets": "activos",
+        "groups": "grupos",
+        "users": "personas",
+        "posts": "posts"
+      },
+      "none": {
+        "assets": "No se encontraron activos para «{q}»",
+        "groups": "No se encontraron grupos para «{q}»",
+        "users": "No se encontraron personas para «{q}»",
+        "posts": "No se encontraron posts para «{q}»"
+      },
+      "seeAllOf": {
+        "assets": "Ver todos los activos",
+        "groups": "Ver todos los grupos",
+        "users": "Ver todas las personas",
+        "posts": "Ver todos los posts"
+      }
+    },
+    "asset": {
+      "heading": "Resultados de {symbol}",
+      "price": "Precio",
+      "seePage": "Ver la página del activo",
+      "related": "Posts sobre {symbol}",
+      "missing": "No hay ningún activo {symbol}",
+      "missingHint": "Revisá el símbolo, o buscalo por su nombre.",
+      "ambiguous": "{symbol} cotiza en más de un mercado. Elegí uno:",
+      "noMarket": "Sin mercado",
+      "noContent": "Todavía no se publicó nada sobre {symbol}"
+    },
+    "aside": {
+      "groups": "Ver más grupos",
+      "users": "Ver más personas"
     }
   }
 }

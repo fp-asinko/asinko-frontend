@@ -5,7 +5,8 @@ import { MOCK_ROUTES } from '@/mocks/handlers'
 import type { MockRoute } from '@/mocks/types'
 import { parseFeedParams } from '../schemas/feed-params.schema'
 import type { FeedItem, PollItem, PostItem, ThesisItem } from '../feed.types'
-import { communityHasPosts, getFeed, getFilteredCommunity } from './feed-api'
+import { communityHasPosts, getFeed, getFilteredCommunity, searchContent } from './feed-api'
+import { assetBySymbol } from '@/mocks/fixtures/assets'
 
 /** The users' content of a page, without its ads (specs/ads). */
 /** What people publish: posts, polls and theses (specs/thesis-detail), not ads nor terms. */
@@ -367,5 +368,30 @@ describe('communityHasPosts (specs/community-edit CE-07)', () => {
   it('counts a failure as published: the step is not offered on a guess', async () => {
     state.routes = []
     expect(await communityHasPosts('defi')).toBe(true)
+  })
+})
+
+describe('searchContent (specs/search SR-18, SR-19)', () => {
+  beforeEach(() => {
+    state.routes = MOCK_ROUTES
+    state.dropped = []
+  })
+
+  it('draws the posts, theses and polls of a search as the feed does', async () => {
+    const result = await searchContent({ q: 'whales' })
+    if (!result.ok) throw new Error('expected ok')
+    expect(result.data.items.length).toBeGreaterThan(0)
+    expect(result.data.items.every((item) => item.kind !== 'ad')).toBe(true)
+  })
+
+  it("finds an asset's content by its id, without a text", async () => {
+    const result = await searchContent({ asset: assetBySymbol('BTC')!.id })
+    if (!result.ok) throw new Error('expected ok')
+    expect(result.data.items.length).toBeGreaterThan(0)
+  })
+
+  it('never sends an asset that is not an id, nor an odd cursor', async () => {
+    expect(await searchContent({ asset: 'BTC' })).toMatchObject({ ok: false })
+    expect(await searchContent({ q: 'btc', cursor: 'a b' })).toMatchObject({ ok: false })
   })
 })

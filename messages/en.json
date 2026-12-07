@@ -55,7 +55,7 @@
     },
     "hints": {
       "home": "Go to home",
-      "search": "Search · Coming soon",
+      "search": "Search",
       "notifications": "Notifications",
       "profile": "Your profile",
       "more": "Settings: language and theme",
@@ -1677,6 +1677,95 @@
       "saveFailed": "Could not save. Try again.",
       "failed": "Could not load your preferences",
       "retry": "Try again"
+    }
+  },
+  "search": {
+    "label": "Search",
+    "placeholder": "Search assets, groups, people or posts",
+    "clear": "Clear the search",
+    "back": "Back",
+    "sections": {
+      "assets": "Assets",
+      "groups": "Groups",
+      "users": "People",
+      "recent": "Recent",
+      "posts": "Posts"
+    },
+    "inPosts": "Search “{q}” in posts",
+    "prefix": {
+      "asset": "Search an asset by its symbol or name",
+      "community": "Search a group by its name",
+      "user": "Search a person by their username or name"
+    },
+    "empty": "Search assets ($), groups (#), people (@) and posts",
+    "members": "{count, plural, one {# member} other {# members}}",
+    "accuracy": "{value} accuracy",
+    "searching": "Searching…",
+    "failed": "Search isn’t responding. Try again in a moment.",
+    "noMatches": "No assets, groups or people match",
+    "announce": "{assets, plural, one {# asset} other {# assets}}, {groups, plural, one {# group} other {# groups}}, {users, plural, one {# person} other {# people}}",
+    "removeRecent": "Remove “{label}” from recent",
+    "clearRecent": "Clear history",
+    "removeHint": "Delete removes it",
+    "tabs": {
+      "label": "Result types",
+      "all": "All",
+      "assets": "Assets",
+      "groups": "Groups",
+      "users": "People",
+      "posts": "Posts"
+    },
+    "page": {
+      "title": "“{q}” — Search",
+      "titleEmpty": "Search",
+      "heading": "Results for “{q}”",
+      "headingEmpty": "Search",
+      "seeAll": "See all",
+      "noResults": "Nothing for “{q}” in {tab}",
+      "tryOther": "Try another word, or look in All.",
+      "twoLetters": "Type at least two letters to search posts",
+      "failed": "Search isn’t responding",
+      "failedHint": "Try again in a moment.",
+      "retry": "Try again",
+      "loadMore": {
+        "button": "Load more",
+        "loading": "Loading…",
+        "loaded": "{count, plural, one {# more result loaded} other {# more results loaded}}",
+        "error": "Could not load more. Try again."
+      },
+      "tabNames": {
+        "assets": "assets",
+        "groups": "groups",
+        "users": "people",
+        "posts": "posts"
+      },
+      "none": {
+        "assets": "No assets match “{q}”",
+        "groups": "No groups match “{q}”",
+        "users": "No people match “{q}”",
+        "posts": "No posts match “{q}”"
+      },
+      "seeAllOf": {
+        "assets": "See all assets",
+        "groups": "See all groups",
+        "users": "See all people",
+        "posts": "See all posts"
+      }
+    },
+    "asset": {
+      "heading": "Results for {symbol}",
+      "price": "Price",
+      "seePage": "See the asset’s page",
+      "related": "Posts about {symbol}",
+      "missing": "There’s no asset {symbol}",
+      "missingHint": "Check the symbol, or search by name.",
+      "ambiguous": "{symbol} trades in more than one market. Choose one:",
+      "noMarket": "No market",
+      "noContent": "Nothing published about {symbol} yet"
+    },
+    "aside": {
+      "groups": "See more groups",
+      "users": "See more people"
     }
   }
 }

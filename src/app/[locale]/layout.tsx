@@ -17,6 +17,8 @@ import { MentionPreviews } from '@/features/communities/components/mention-previ
 import { ComposeProvider } from '@/components/organisms/compose'
 // By its path (JS budget).
 import { NotificationsBell } from '@/features/notifications/components/notifications-bell'
+// By its path, not the feature's index (seo.md: the layout loads every client component it reaches).
+import { SearchLauncher } from '@/features/search/components/search-launcher'
 import { UnreadCount } from '@/features/notifications/components/unread-count'
 import { InterestsSidebar, InterestsSkeleton } from '@/features/interests'
 import { OG_LOCALES } from '@/i18n/alternates'
@@ -158,6 +160,12 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
                     bells={
                       viewer ? bellsOf(t('notifications'), t('notificationsShort')) : undefined
                     }
+                    // The search of each bar, its panel deferred to first use (specs/search SR-28).
+                    search={{
+                      bar: <SearchLauncher variant="bar" />,
+                      icon: <SearchLauncher variant="icon" />,
+                      nav: <SearchLauncher variant="nav" />,
+                    }}
                     leftFolded={leftFolded}
                   >
                     {children}

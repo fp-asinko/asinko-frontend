@@ -9,28 +9,33 @@ import { BottomNav } from './bottom-nav'
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
 
 const ITEMS = [{ href: '/', label: 'Home', icon: <svg /> }]
+// The layout passes the search's launcher (specs/search SR-05).
+const SEARCH = <button type="button">Search</button>
 
 describe('BottomNav', () => {
   it('has the five items of the prototype in a labelled navigation', () => {
-    renderWithIntl(<BottomNav items={ITEMS} />)
+    renderWithIntl(<BottomNav items={ITEMS} search={SEARCH} />)
     const nav = screen.getByRole('navigation', { name: 'Main navigation' })
     expect(within(nav).getAllByRole('listitem')).toHaveLength(5)
   })
 
   it('links the registered destinations and marks the active one', () => {
-    renderWithIntl(<BottomNav items={ITEMS} />)
+    renderWithIntl(<BottomNav items={ITEMS} search={SEARCH} />)
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
   })
 
-  it('shows the future destinations as unavailable (H-26)', () => {
-    renderWithIntl(<BottomNav items={ITEMS} />)
-    expect(screen.getByRole('button', { name: 'Search' })).toHaveAttribute('aria-disabled', 'true')
+  it('puts the search second, as given by the layout (specs/search SR-05)', () => {
+    renderWithIntl(<BottomNav items={ITEMS} search={SEARCH} />)
+    expect(screen.getAllByRole('listitem')[1]).toContainElement(
+      screen.getByRole('button', { name: 'Search' }),
+    )
   })
 
   it('has the notifications’ bell with a session (specs/notifications-center NC-01)', () => {
     renderWithIntl(
       <BottomNav
         items={ITEMS}
+        search={SEARCH}
         profileHref="/user/maria"
         bell={<button type="button">Bell</button>}
       />,
@@ -41,13 +46,18 @@ describe('BottomNav', () => {
   })
 
   it('links Profile to your own page (specs/header-refresh HR-02)', () => {
-    renderWithIntl(<BottomNav items={ITEMS} profileHref="/user/maria" />)
+    renderWithIntl(<BottomNav items={ITEMS} search={SEARCH} profileHref="/user/maria" />)
     expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/user/maria')
   })
 
   it('shows your photo in place of the icon when you have one (HR-02)', () => {
     renderWithIntl(
-      <BottomNav items={ITEMS} profileHref="/user/maria" profileAvatarUrl="/avatars/maria.png" />,
+      <BottomNav
+        items={ITEMS}
+        search={SEARCH}
+        profileHref="/user/maria"
+        profileAvatarUrl="/avatars/maria.png"
+      />,
     )
     const link = screen.getByRole('link', { name: 'Profile' })
     expect(within(link).getByTestId('user-avatar').querySelector('img')).toHaveAttribute(
@@ -61,7 +71,7 @@ describe('BottomNav', () => {
     async (name) => {
       renderWithIntl(
         <AuthGateProvider signedIn={false}>
-          <BottomNav items={ITEMS} />
+          <BottomNav items={ITEMS} search={SEARCH} />
         </AuthGateProvider>,
       )
       await userEvent.click(screen.getByRole('button', { name }))
@@ -77,7 +87,7 @@ describe('BottomNav', () => {
           setScope: vi.fn(),
         }}
       >
-        <BottomNav items={ITEMS} />
+        <BottomNav items={ITEMS} search={SEARCH} />
       </ComposeContext>,
     )
     expect(screen.getByRole('link', { name: 'Create' })).toHaveAttribute(
@@ -91,7 +101,7 @@ describe('BottomNav', () => {
   it('has no Create without a session (PO, 2026-10-21)', () => {
     renderWithIntl(
       <AuthGateProvider signedIn={false}>
-        <BottomNav items={ITEMS} />
+        <BottomNav items={ITEMS} search={SEARCH} />
       </AuthGateProvider>,
     )
     expect(screen.queryByRole('link', { name: 'Create' })).toBeNull()

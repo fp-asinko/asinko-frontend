@@ -55,6 +55,8 @@ describe('client messages (i18n.md § Server y Client Components)', () => {
       'postDetail',
       'preview',
       'rightColumn',
+      // The search's panel (specs/search).
+      'search',
       'share',
       'thesisSummary',
       'thesisTicket',
