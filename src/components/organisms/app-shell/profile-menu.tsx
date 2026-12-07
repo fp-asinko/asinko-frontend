@@ -62,7 +62,9 @@ export function ProfileMenu({
         }}
         className={cn(navLinkVariants({ variant, active: open }))}
       >
-        <span aria-hidden className={variant === 'bar' ? '[&_svg]:size-6' : undefined}>
+        {/* A flex box, not inline: inline, the photo sat on the text's baseline, lower than the
+            bell and "Create" beside it. */}
+        <span aria-hidden className={cn('flex', variant === 'bar' && '[&_svg]:size-6')}>
           {picture}
         </span>
         {variant === 'bar' && (
