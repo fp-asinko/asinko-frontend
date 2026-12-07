@@ -22,7 +22,7 @@ type RawSearchParams = Record<string, string | string[] | undefined>
 /** The feed draws the posts: the page (app/) hands these in, as features never import each other. */
 export type SearchPostsSlots = {
   /** All's posts: what the search already brought, raw. */
-  all: (raw: readonly unknown[]) => ReactNode
+  all: (raw: readonly unknown[], empty: ReactNode) => ReactNode
   /** The Posts tab, or an asset's content by its id, 20 at a time. */
   list: (args: { q?: string; asset?: string; emptyTitle: string }) => ReactNode
 }
@@ -171,7 +171,8 @@ async function AllResults({
         seeAllText={t('page.seeAll')}
       >
         {content.length ? (
-          posts.all(content)
+          // Its own "none" too, when none of what came can be drawn.
+          posts.all(content, <None>{t('page.none.posts', { q })}</None>)
         ) : (
           // One letter never searches posts (the backend): it says so instead of "none".
           <None>{q.length < 2 ? t('page.twoLetters') : t('page.none.posts', { q })}</None>

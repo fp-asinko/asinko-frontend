@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server'
+import type { ReactNode } from 'react'
 import { EmptyState } from '@/components/organisms/empty-state'
 import { getViewer } from '@/lib/session'
 import { searchContent, toSearchItems } from '../lib/feed-api'
@@ -12,10 +13,17 @@ const LIST = 'divide-y border-t'
  * drawn with the feed's cards. The search feature hands it over raw: features never import each
  * other, the page joins them.
  */
-export async function SearchContentItems({ raw }: { raw: readonly unknown[] }) {
+export async function SearchContentItems({
+  raw,
+  empty,
+}: {
+  raw: readonly unknown[]
+  /** What shows when nothing drawable came (every item unknown or broken). */
+  empty: ReactNode
+}) {
   const signedIn = (await getViewer()) !== null
   const items = await toSearchItems(raw, signedIn)
-  if (!items.length) return null
+  if (!items.length) return empty
   return (
     <ul className={LIST}>
       <FeedItems items={items} />

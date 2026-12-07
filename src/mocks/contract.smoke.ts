@@ -294,6 +294,19 @@ describe(`contract smoke against ${baseUrl}`, () => {
     // One letter never searches content.
     expect(content).toEqual([])
 
+    // Two letters do: the posts must be the feed's items (specs/search SR-18).
+    const posts = await api({
+      method: 'GET',
+      path: '/api/v1/search',
+      query: { q: 'btc' },
+      schema: searchResultSchema,
+    })
+    if (!posts.ok) throw new Error(JSON.stringify(failures.at(-1) ?? posts))
+    expect(posts.data.content.length).toBeGreaterThan(0)
+    for (const item of posts.data.content) {
+      expect(feedItemSchema.safeParse(item).error?.issues).toBeUndefined()
+    }
+
     const page = await api({
       method: 'GET',
       path: '/api/v1/search',

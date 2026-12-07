@@ -31,7 +31,7 @@ export default async function SearchRoute({ params, searchParams }: PageProps<'/
       locale={locale}
       query={query}
       posts={{
-        all: (content) => <SearchContentItems raw={content} />,
+        all: (content, empty) => <SearchContentItems raw={content} empty={empty} />,
         list: (args) => <SearchPosts {...args} />,
       }}
       asset={
