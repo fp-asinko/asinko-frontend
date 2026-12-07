@@ -36,7 +36,7 @@ describe('BottomNav', () => {
       <BottomNav
         items={ITEMS}
         search={SEARCH}
-        profileHref="/user/maria"
+        profileName="maria"
         bell={<button type="button">Bell</button>}
       />,
     )
@@ -45,9 +45,11 @@ describe('BottomNav', () => {
     )
   })
 
-  it('links Profile to your own page (specs/header-refresh HR-02)', () => {
-    renderWithIntl(<BottomNav items={ITEMS} search={SEARCH} profileHref="/user/maria" />)
-    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/user/maria')
+  it("opens your account's menu from Profile (specs/profile-menu PM-06)", () => {
+    renderWithIntl(<BottomNav items={ITEMS} search={SEARCH} profileName="maria" />)
+    const profile = screen.getByRole('button', { name: 'Your account menu' })
+    expect(profile).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(screen.getAllByRole('listitem').at(-1)).toContainElement(profile)
   })
 
   it('shows your photo in place of the icon when you have one (HR-02)', () => {
@@ -55,11 +57,11 @@ describe('BottomNav', () => {
       <BottomNav
         items={ITEMS}
         search={SEARCH}
-        profileHref="/user/maria"
+        profileName="maria"
         profileAvatarUrl="/avatars/maria.png"
       />,
     )
-    const link = screen.getByRole('link', { name: 'Profile' })
+    const link = screen.getByRole('button', { name: 'Your account menu' })
     expect(within(link).getByTestId('user-avatar').querySelector('img')).toHaveAttribute(
       'src',
       expect.stringContaining('maria.png'),

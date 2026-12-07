@@ -18,7 +18,6 @@ export function AppShell({
   navItems,
   sidebar,
   right,
-  profileHref = null,
   profileName = null,
   profileAvatarUrl = null,
   bells,
@@ -31,8 +30,6 @@ export function AppShell({
   navItems: NavItem[]
   sidebar: ReactNode
   right?: ReactNode
-  /** The viewer's own page (/user/maria), or null without a session (specs/header-refresh HR-02). */
-  profileHref?: string | null
   /** The viewer's username, for the account menu (specs/profile-menu). */
   profileName?: string | null
   /** The viewer's photo, for the bars' profile (specs/header-refresh HR-02). */
@@ -118,7 +115,7 @@ export function AppShell({
       </div>
       <BottomNav
         items={navItems}
-        profileHref={profileHref}
+        profileName={profileName}
         profileAvatarUrl={profileAvatarUrl}
         bell={bells?.bar}
         search={search?.nav}

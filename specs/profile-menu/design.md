@@ -7,9 +7,7 @@
 ```
 src/components/organisms/app-shell/
 ├── profile-menu.tsx            # 'use client': el botón de la foto (barra de arriba) y "Perfil" (barra de abajo)
-├── profile-menu-popup.tsx      # diferido: el desplegable (desktop) o el panel lateral (mobile)
-├── profile-menu-items.tsx      # la lista de opciones, compartida por los dos
-├── use-switch-locale.ts        # cambiar de idioma en la misma página (sale de more-menu-popup)
+├── profile-menu-popup.tsx      # diferido: el desplegable (desktop), el panel lateral (mobile) y sus links, en un solo módulo
 ├── site-header.tsx             # con sesión: la foto abre el menú y no hay "⋯"
 └── bottom-nav.tsx              # con sesión: "Perfil" abre el panel
 
@@ -108,6 +106,8 @@ Namespace `profileMenu` (cliente: se suma a `CLIENT_NAMESPACES`) y `settings` (s
 ## 6. Presupuesto de JS
 
 El menú reemplaza al link del perfil y, con sesión, al "⋯": un botón chico más un módulo diferido, como el "⋯" hoy. Se mide en la tarea 3, antes de seguir. Si el perfil (241,3 KB, tope 242) pasa el tope, se frena y se le pregunta al PO.
+
+**Medido el 2026-12-07:** +1 KB en todas las rutas (perfil 242,3, grupo 242,1). Juntar el desplegable, el panel y sus links en un solo módulo no lo bajó. **El PO subió el tope a 243 KB.**
 
 ## 7. Accesibilidad
 

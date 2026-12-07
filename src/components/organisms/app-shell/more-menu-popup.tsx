@@ -16,7 +16,7 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu'
 import { routing, type Locale } from '@/i18n/routing'
-import { useSwitchLocale } from './use-switch-locale'
+import { usePathname, useRouter } from '@/i18n/navigation'
 
 /**
  * The "⋯" menu itself (Base UI Menu), loaded on the first open by MoreMenu (HR-03, HR-07):
@@ -41,7 +41,12 @@ export function MoreMenuPopup({
   const [, startTransition] = useTransition()
   const tAuth = useTranslations('authGate.menu')
 
-  const switchLocale = useSwitchLocale()
+  const pathname = usePathname()
+  const router = useRouter()
+  function switchLocale(next: Locale) {
+    // Same page in the other language, keeping the filters (H-27).
+    startTransition(() => router.replace(`${pathname}${window.location.search}`, { locale: next }))
+  }
 
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>

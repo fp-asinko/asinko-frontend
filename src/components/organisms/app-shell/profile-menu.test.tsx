@@ -77,3 +77,45 @@ describe('ProfileMenu (specs/profile-menu PM-01 to PM-04)', () => {
     expect(trigger).toHaveFocus()
   })
 })
+
+describe('ProfileMenu on a phone (specs/profile-menu PM-06)', () => {
+  function renderPanel() {
+    renderWithIntl(
+      <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+        <AuthGateProvider signedIn>
+          <ProfileMenu variant="bar" username="maria" avatarUrl={null} />
+        </AuthGateProvider>
+      </ThemeProvider>,
+    )
+    return screen.getByRole('button', { name: 'Your account menu' })
+  }
+
+  afterEach(() => vi.restoreAllMocks())
+
+  it('opens a panel with the same options, on a history entry of its own', async () => {
+    const push = vi.spyOn(window.history, 'pushState')
+    const trigger = renderPanel()
+    expect(trigger).toHaveTextContent('Profile')
+    await userEvent.click(trigger)
+    const panel = await screen.findByRole('dialog', { name: 'Your account menu' })
+    expect(within(panel).getByRole('link', { name: 'View profile @maria' })).toHaveAttribute(
+      'href',
+      '/user/maria',
+    )
+    expect(within(panel).getByRole('link', { name: 'Settings' })).toHaveAttribute(
+      'href',
+      '/settings',
+    )
+    expect(within(panel).getByRole('radio', { name: 'English' })).toBeChecked()
+    expect(within(panel).getByRole('switch', { name: 'Dark mode' })).not.toBeChecked()
+    expect(push).toHaveBeenCalledTimes(1)
+  })
+
+  it("closes with the system's Back", async () => {
+    vi.spyOn(window.history, 'pushState').mockImplementation(() => {})
+    await userEvent.click(renderPanel())
+    await screen.findByRole('dialog', { name: 'Your account menu' })
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+})

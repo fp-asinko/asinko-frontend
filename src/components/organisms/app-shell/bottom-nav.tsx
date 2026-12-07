@@ -2,11 +2,11 @@ import { BellIcon, CirclePlusIcon, UserIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { NavLink } from '@/components/molecules/nav-link'
-import { UserAvatar } from '@/components/molecules/user-avatar'
 import { GatedComingSoon, SignedInOnly } from '@/components/organisms/auth-gate'
 import { ComposeTrigger } from '@/components/organisms/compose'
 import { cn } from '@/lib/utils'
 import type { NavItem } from './nav-item.types'
+import { ProfileMenu } from './profile-menu'
 
 const CREATE_ITEM =
   'flex min-h-12 min-w-14 flex-col items-center justify-center gap-0.5 rounded-lg px-2 type-meta text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
@@ -20,13 +20,14 @@ const CREATE_ITEM =
  */
 export function BottomNav({
   items,
-  profileHref = null,
+  profileName = null,
   profileAvatarUrl = null,
   bell,
   search,
 }: {
   items: NavItem[]
-  profileHref?: string | null
+  /** The viewer's username: Profile opens the account menu (specs/profile-menu PM-06). */
+  profileName?: string | null
   /** The viewer's photo, in place of the profile icon when they have one (HR-02). */
   profileAvatarUrl?: string | null
   /** The notifications' bell, which opens their panel. */
@@ -57,7 +58,7 @@ export function BottomNav({
           </li>
         </SignedInOnly>
         <li>
-          {profileHref ? (
+          {profileName ? (
             bell
           ) : (
             <GatedComingSoon
@@ -71,19 +72,9 @@ export function BottomNav({
           )}
         </li>
         <li>
-          {profileHref ? (
-            <NavLink
-              href={profileHref}
-              label={t('profile')}
-              icon={
-                profileAvatarUrl ? (
-                  <UserAvatar name="" imageUrl={profileAvatarUrl} className="size-6" />
-                ) : (
-                  <UserIcon />
-                )
-              }
-              variant="bar"
-            />
+          {profileName ? (
+            // Your account's menu, a panel from the right as Reddit's (specs/profile-menu PM-06).
+            <ProfileMenu variant="bar" username={profileName} avatarUrl={profileAvatarUrl} />
           ) : (
             <GatedComingSoon action="login" label={t('profile')} className={cn(CREATE_ITEM, 'tap')}>
               <UserIcon aria-hidden className="size-6" />

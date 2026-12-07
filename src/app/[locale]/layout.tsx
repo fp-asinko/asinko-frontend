@@ -27,7 +27,6 @@ import { pickClientMessages } from '@/i18n/client-messages'
 import { TimeZoneSync } from '@/components/organisms/time-zone-sync'
 import { routing } from '@/i18n/routing'
 import { isIndexable } from '@/lib/seo/robots'
-import { communityPath } from '@/lib/communities/paths'
 import { LEFT_COLUMN_COOKIE, siteFolded } from '@/lib/left-column'
 import { readRecovery } from '@/lib/auth/recovery-cookie'
 import { readSession } from '@/lib/auth/session'
@@ -152,8 +151,6 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
                     }
                     // Each page's right column (the @right slot): the widgets, or its own (specs/submit-page).
                     right={right}
-                    // Your own page, from the bars' "Profile" (specs/header-refresh HR-02).
-                    profileHref={viewer && communityPath('user', viewer.username)}
                     // Their photo in place of the icon, when they have one (HR-02).
                     profileName={viewer?.username ?? null}
                     profileAvatarUrl={viewer?.avatarUrl ?? null}
