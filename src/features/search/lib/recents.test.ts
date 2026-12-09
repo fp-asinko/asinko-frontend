@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   MAX_RECENTS,
   RECENTS_KEY,
+  RECENTS_OWNER_KEY,
+  claimRecents,
   clearRecents,
   isRecent,
   readRecents,
@@ -75,5 +77,31 @@ describe('recent searches (specs/search SR-14 to SR-16)', () => {
     expect(isRecent({ ...btc, avatarUrl: '//cdn.example/a.png' })).toBe(false)
     expect(isRecent({ kind: 'query', label: 'x', href: '/search' })).toBe(false)
     expect(isRecent({ kind: 'query', label: 'x'.repeat(201) })).toBe(false)
+  })
+})
+
+describe('claimRecents (2026-12-09)', () => {
+  it("empties another viewer's recents, and keeps one's own", () => {
+    claimRecents('@maria')
+    saveRecent(query('oro'))
+    claimRecents('@maria')
+    expect(readRecents()).toEqual([query('oro')])
+
+    claimRecents('guest')
+    expect(readRecents()).toEqual([])
+    expect(window.localStorage.getItem(RECENTS_OWNER_KEY)).toBe('guest')
+  })
+
+  it('adopts the recents kept before they had an owner', () => {
+    saveRecent(query('oro'))
+    claimRecents('@maria')
+    expect(readRecents()).toEqual([query('oro')])
+  })
+
+  it('does nothing where the browser keeps nothing', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    expect(() => claimRecents('@maria')).not.toThrow()
   })
 })

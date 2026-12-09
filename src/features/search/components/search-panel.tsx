@@ -4,6 +4,7 @@ import { ClockIcon, SearchIcon, XIcon } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { UserAvatar } from '@/components/molecules/user-avatar'
+import { useAuthGate } from '@/components/organisms/auth-gate'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   Combobox,
@@ -20,7 +21,15 @@ import type { Locale } from '@/i18n/routing'
 import { cn } from '@/lib/utils'
 import { previewSearchAction } from '../actions/preview-search.action'
 import { parsePrefix, type PreviewScope } from '../lib/prefix'
-import { clearRecents, readRecents, removeRecent, saveRecent, type Recent } from '../lib/recents'
+import {
+  GUEST_OWNER,
+  claimRecents,
+  clearRecents,
+  readRecents,
+  removeRecent,
+  saveRecent,
+  type Recent,
+} from '../lib/recents'
 import { searchPath } from '../lib/search-path'
 import type { Hit, SearchHits } from '../search.types'
 import { HitRow, hitColorKey, hitHandle, hitImage } from './hit-rows'
@@ -94,11 +103,16 @@ export function SearchPanel({
   const asked = useRef(0)
   const highlighted = useRef<Row | undefined>(undefined)
 
+  // Whose recents to show: another account's or the guest's are emptied first (2026-12-09).
+  const { signedIn, viewerName } = useAuthGate()
+  const owner = signedIn ? `@${viewerName ?? ''}` : GUEST_OWNER
+
   // Read after mounting: the browser's storage is not there on the server (SR-16).
   useEffect(() => {
+    claimRecents(owner)
     // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage only exists here
     setRecents(readRecents())
-  }, [])
+  }, [owner])
   useEffect(() => () => clearTimeout(timer.current), [])
   // The field takes the focus when the panel opens (SR-05: the phone's keyboard too).
   useEffect(() => {

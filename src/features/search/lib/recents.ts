@@ -18,6 +18,9 @@ export type Recent = {
 }
 
 export const RECENTS_KEY = 'asinko:recent-searches'
+/** Whose they are: the account's username, or GUEST_OWNER (2026-12-09). */
+export const RECENTS_OWNER_KEY = 'asinko:recent-searches-owner'
+export const GUEST_OWNER = 'guest'
 export const MAX_RECENTS = 8
 
 const KINDS: readonly string[] = ['query', 'asset', 'group', 'user']
@@ -80,6 +83,23 @@ function write(recents: Recent[]): Recent[] {
     // Nothing stored: the search works the same, without recents (SR-16).
   }
   return recents
+}
+
+/**
+ * Makes the recents this viewer's before reading them, as "Recently viewed" (RV-10): on a shared
+ * computer, after logging out or into another account, nobody sees what the last one searched.
+ * A list kept before it had an owner is adopted: it was already this browser's.
+ */
+export function claimRecents(owner: string) {
+  try {
+    const store = storage()
+    const before = store?.getItem(RECENTS_OWNER_KEY)
+    if (!store || before === owner) return
+    store.setItem(RECENTS_OWNER_KEY, owner)
+    if (before !== null) store.removeItem(RECENTS_KEY)
+  } catch {
+    // Nothing stored: nothing to hide either.
+  }
 }
 
 /** Puts it first, without repeats, up to eight. Returns the new list. */

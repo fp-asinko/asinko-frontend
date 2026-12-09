@@ -167,6 +167,23 @@ test.describe('search (specs/search)', () => {
     expect(response?.ok()).toBe(true)
   })
 
+  test('the results are never cached for others, nor indexed (2026-12-09)', async ({
+    request,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'A header, the same on every device')
+    // Groups carry the viewer's membership (P-060): a shared cache would show one person's
+    // results to another.
+    for (const tab of ['', '&type=groups']) {
+      const response = await request.get(`/en/search?q=btc${tab}`)
+      expect(response.ok()).toBe(true)
+      const cache = response.headers()['cache-control'] ?? ''
+      expect(cache).toContain('private')
+      expect(cache).toContain('no-store')
+      expect(await response.text()).toContain('<meta name="robots" content="noindex, follow"/>')
+    }
+  })
+
   test('an asset that does not exist says so (SR-19)', async ({ page }) => {
     await page.goto('/en/search?asset=NOPE')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Results for $NOPE')

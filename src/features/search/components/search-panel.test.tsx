@@ -1,9 +1,10 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { AuthGateProvider } from '@/components/organisms/auth-gate'
 import { router } from '@/test/navigation-mock'
 import { renderWithIntl } from '@/test/render-with-intl'
-import { readRecents, saveRecent } from '../lib/recents'
+import { RECENTS_OWNER_KEY, readRecents, saveRecent } from '../lib/recents'
 import type { AssetHit, GroupHit, SearchHits, UserHit } from '../search.types'
 import { SearchPanel } from './search-panel'
 
@@ -158,6 +159,19 @@ describe('SearchPanel (specs/search)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Clear history' }))
     expect(readRecents()).toEqual([])
     expect(screen.getByText('Search assets ($), groups (#), people (@) and posts')).toBeVisible()
+  })
+
+  it("never shows another account's recents (2026-12-09)", () => {
+    window.localStorage.setItem(RECENTS_OWNER_KEY, '@someone')
+    saveRecent({ kind: 'query', label: 'oro' })
+    renderWithIntl(
+      <AuthGateProvider signedIn={false}>
+        <SearchPanel onDone={vi.fn()} />
+      </AuthGateProvider>,
+    )
+    expect(screen.queryByText('Recent')).toBeNull()
+    expect(readRecents()).toEqual([])
+    expect(window.localStorage.getItem(RECENTS_OWNER_KEY)).toBe('guest')
   })
 
   it('clears the text with its ×, keeping the focus (SR-03)', async () => {
