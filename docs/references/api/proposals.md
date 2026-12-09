@@ -400,6 +400,22 @@ PATCH  body { "type": "MENTION", "inApp": false }     // un tipo; "inApp", "emai
 - **Comunicación con los clientes:** se sigue con REST. Para el MVP, polling con `ETag` en `unread-count` (`304` si no cambió). El tiempo real (SSE desde un servicio propio) se decide con los lives (fase 3), para lives y avisos juntos.
 - **Catálogo de tipos** con quién recibe cada uno, qué lo crea, si agrupa, a dónde lleva y su grupo en las preferencias, incluidos los nombres propuestos para MVP-213: `NEW_FOLLOWER`, `CONTENT_MILESTONE` y `DIRECT_MESSAGE`.
 
+### P-062: Límites de la búsqueda contra el abuso
+
+**Estado:** propuesta (2026-12-09). Sale de la revisión de seguridad de la búsqueda antes de cerrar `specs/search`.
+
+**Endpoint:** `GET /api/v1/search` (MVP-193).
+
+**Motivo:** la búsqueda es pública, sin sesión, y el panel la llama mientras se escribe. Es el endpoint más barato de llamar y de los más caros de responder: cualquiera puede pedirle a la base búsquedas lentas en un loop. El front ya valida lo suyo (texto de hasta 100 caracteres sin caracteres de control, cursor con formato, una pausa de 200 ms entre teclas), pero una llamada directa al backend no pasa por ahí.
+
+**Cambio** (nada cambia en la respuesta; son límites del lado del backend):
+
+- **Escapar los comodines.** Si la coincidencia usa `LIKE`/`ILIKE`, `%`, `_` y `\` en `q` se escapan: hoy `q=%%%%` o `q=____` podrían forzar recorridos completos. Se buscan como texto.
+- **Largo máximo de `q`: 100 caracteres**, como el front. Lo que sobra se recorta (sin error, como el resto de lo inválido).
+- **Tope del offset del cursor** en `asset`, `community` y `user` (por ejemplo, 1.000 resultados: 50 páginas). El cursor es un offset: uno fabricado con un número enorme hace que la base cuente filas hasta ahí. Pasado el tope, `nextCursor: null`.
+- **Índices para "contiene"** (por ejemplo `pg_trgm` sobre símbolo, nombre, slug y username) si todavía no los hay: sin ellos, cada búsqueda recorre las tablas completas.
+- **Límite de pedidos (a decidir con el front).** Hoy todos los pedidos llegan desde el servidor del front, así que el backend ve una sola IP. Dos caminos: el front limita en su borde (firewall de Vercel sobre la búsqueda y sus actions), o el front reenvía la IP real del usuario en un header firmado y el backend limita por ella, con `429 RATE_LIMITED` y `retryAfter`. El front ya traduce ese `429`.
+
 ## Por verificar con datos reales
 
 Lo que necesita sesión, contra `dev` con una cuenta de prueba (la lista del backend del 2026-11-25):
