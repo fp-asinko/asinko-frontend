@@ -25,6 +25,29 @@ describe('scrubEvent (F-35)', () => {
     expect(JSON.stringify(event)).not.toContain('secret')
   })
 
+  it('takes the query off the addresses in its breadcrumbs', () => {
+    const event = scrubEvent({
+      ...eventWithPersonalData(),
+      breadcrumbs: [
+        {
+          category: 'navigation',
+          data: { from: '/en/search?q=secret', to: '/es/buscar?q=secret#top' },
+        },
+        {
+          category: 'fetch',
+          data: { url: 'https://asinko.example/en/search?q=secret', status_code: 200 },
+        },
+        { category: 'ui.click', message: 'button' },
+      ],
+    })
+    expect(event.breadcrumbs?.map((crumb) => crumb.data)).toEqual([
+      { from: '/en/search', to: '/es/buscar' },
+      { url: 'https://asinko.example/en/search', status_code: 200 },
+      undefined,
+    ])
+    expect(JSON.stringify(event)).not.toContain('secret')
+  })
+
   it('keeps the error itself', () => {
     expect(scrubEvent(eventWithPersonalData()).message).toBe('boom')
   })
