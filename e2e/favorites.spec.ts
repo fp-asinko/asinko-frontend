@@ -36,12 +36,13 @@ test.describe('Favorites', () => {
   })
 
   test('each star stays on its row with "more" open (FV-02)', async ({ page }) => {
-    // Short: Groups hides some, so it has "more".
+    // Short: Assets (five, the demo's) hides some, so it has "more". Groups no longer does: the
+    // demo is in three, and the list hides from the fourth (2026-12-09).
     await page.setViewportSize({ width: 1280, height: 640 })
     await page.goto('/en')
-    const groups = column(page).getByRole('region', { name: 'Groups' })
-    await groups.getByRole('button', { name: 'more: Groups' }).click()
-    for (const row of await groups.getByRole('listitem').all()) {
+    const assets = column(page).getByRole('region', { name: 'Assets' })
+    await assets.getByRole('button', { name: 'more: Assets' }).click()
+    for (const row of await assets.getByRole('listitem').all()) {
       const link = (await row.getByRole('link').boundingBox())!
       const star = (await row.getByRole('button').boundingBox())!
       // On the link's line, to its right: not wrapped under it (PO, 2026-10-28).
