@@ -116,6 +116,22 @@ describe('CommunityActions (specs/community-pages CP-05, CP-06)', () => {
     )
   })
 
+  it("takes the server's value when the column's star changed it (2026-12-08)", () => {
+    const tree = (favorite: boolean) => (
+      <AuthGateProvider signedIn>
+        <JoinedProvider>
+          <CommunityActions slug="macro" handle="#macro" membership="MEMBER" favorite={favorite} />
+        </JoinedProvider>
+      </AuthGateProvider>
+    )
+    const { rerender } = renderWithIntl(tree(false))
+    rerender(tree(true))
+    expect(screen.getByRole('button', { name: 'Remove #macro from favorites' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
   it('opens the account modal to join without a session', async () => {
     renderActions(null, { signedIn: false })
     await userEvent.click(screen.getByRole('button', { name: 'Join #macro' }))

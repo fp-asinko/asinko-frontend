@@ -23,6 +23,11 @@ export type AssetRow = {
   path: string
   /** Marked as a favorite (specs/favorites FV-01): first, with its star. */
   favorite: boolean
+  /**
+   * Whether the viewer belongs to its community, so it can be a favorite (the backend answers 404
+   * NOT_MEMBER otherwise). The development sample assets are not: they get no star.
+   */
+  canFavorite: boolean
 }
 
 export type Person = {

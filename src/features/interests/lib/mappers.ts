@@ -20,7 +20,12 @@ export function memberAssetCommunities(communities: readonly RawCommunity[]) {
   return communities.filter((c) => c.type === 'SYSTEM_ASSET' && c.viewerMembership && c.assetId)
 }
 
-export function toAssetRow(asset: RawAsset, communitySlug: string, favorite = false): AssetRow {
+export function toAssetRow(
+  asset: RawAsset,
+  communitySlug: string,
+  favorite = false,
+  canFavorite = true,
+): AssetRow {
   return {
     handle: `$${asset.symbol}`,
     symbol: asset.symbol,
@@ -34,6 +39,7 @@ export function toAssetRow(asset: RawAsset, communitySlug: string, favorite = fa
     communitySlug,
     path: communityPath('asset', asset.symbol),
     favorite,
+    canFavorite,
   }
 }
 

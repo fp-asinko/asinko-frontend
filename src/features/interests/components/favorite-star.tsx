@@ -42,7 +42,12 @@ export function FavoriteStar({
   const router = useRouter()
   // Its list moves it at once (specs/favorites FV-06); none in a test or outside a list.
   const reorder = useFavoriteOrder()
-  const [favorite, setFavoriteState] = useState(initial)
+  // The tap's mark until the server's value changes: then it rules again (2026-12-08). Kept with
+  // the value it answered, so a star of the same community elsewhere (the group's header) reaches
+  // this one with the refresh, instead of each keeping what it had when it mounted.
+  const [local, setLocal] = useState({ from: initial, value: initial })
+  const favorite = local.from === initial ? local.value : initial
+  const setFavoriteState = (value: boolean) => setLocal({ from: initial, value })
   const [failed, setFailed] = useState(false)
   const [pending, startTransition] = useTransition()
 
@@ -65,7 +70,8 @@ export function FavoriteStar({
   }
 
   return (
-    <>
+    // A row's star holds its error bubble; a tile's corner star is placed by the tile.
+    <span className={placement === 'row' ? 'relative inline-flex shrink-0' : 'contents'}>
       <button
         type="button"
         aria-pressed={favorite}
@@ -83,9 +89,18 @@ export function FavoriteStar({
       >
         <StarIcon aria-hidden className={cn(favorite && 'fill-current')} />
       </button>
-      <span role="alert" className="sr-only">
+      {/* Said where it is seen, as the header's star (FV-04): before, only a screen reader heard it,
+          and the star seemed to uncheck itself. */}
+      <span
+        role="alert"
+        className={cn(
+          failed
+            ? 'absolute top-full right-0 z-10 mt-1 rounded-md border bg-background px-1.5 py-0.5 type-meta whitespace-nowrap text-destructive'
+            : 'sr-only',
+        )}
+      >
         {failed ? t('error') : ''}
       </span>
-    </>
+    </span>
   )
 }

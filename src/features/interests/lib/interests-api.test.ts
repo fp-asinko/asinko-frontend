@@ -203,6 +203,10 @@ describe('getInterests', () => {
         'BTC',
         'ETH',
       ])
+      // Not the account's: a favorite would fail with NOT_MEMBER (2026-12-08).
+      expect(interests.assets.ok && interests.assets.data.every((row) => !row.canFavorite)).toBe(
+        true,
+      )
     })
 
     it('without sample assets, the section stays empty', async () => {

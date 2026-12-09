@@ -100,6 +100,7 @@ export async function getInterests(
     slug: community.slug,
     symbol: assetSymbolOf(community),
     favorite: community.viewerIsFavorite === true,
+    member: true,
   }))
   const chosen = members.length > 0 ? members : sampleAssetsOf(sampleAssets)
   const prices = await assetsBySymbol(chosen.map((each) => each.symbol))
@@ -109,9 +110,9 @@ export async function getInterests(
   const assets = prices.ok
     ? section(
         favoritesFirst(
-          chosen.flatMap(({ symbol, slug, favorite }) => {
+          chosen.flatMap(({ symbol, slug, favorite, member }) => {
             const asset = prices.data.get(symbol.toUpperCase())
-            return asset ? [toAssetRow(asset, slug, favorite)] : []
+            return asset ? [toAssetRow(asset, slug, favorite, member)] : []
           }),
         ),
       )
@@ -177,6 +178,8 @@ function sampleAssetsOf(symbols: readonly string[]) {
   return symbols.map((symbol) => ({
     symbol,
     favorite: false,
+    // Not a member: its star would fail with NOT_MEMBER and go back (2026-12-08).
+    member: false,
     slug: symbol.toLowerCase().replace(/\//g, '').replace(/\./g, '-'),
   }))
 }

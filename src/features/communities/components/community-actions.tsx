@@ -146,7 +146,11 @@ function FavoriteButton({
   const t = useTranslations('communities.actions')
   const router = useRouter()
   const { requireAccount, openGate } = useAuthGate()
-  const [favorite, setFavoriteState] = useState(initial)
+  // The tap's mark until the server's value changes, then the server's: the column's star of the
+  // same community reaches this one with the refresh (2026-12-08).
+  const [local, setLocal] = useState({ from: initial, value: initial })
+  const favorite = local.from === initial ? local.value : initial
+  const setFavoriteState = (value: boolean) => setLocal({ from: initial, value })
   const [error, setError] = useState(false)
   const [pending, startTransition] = useTransition()
 

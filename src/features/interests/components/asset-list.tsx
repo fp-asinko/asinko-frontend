@@ -96,11 +96,13 @@ export function AssetList({ assets, id }: { assets: AssetRow[]; id?: string }) {
                 </span>{' '}
                 {asset.changePct !== null && <span className="sr-only">{t('period')}</span>}
               </CommunityLink>
-              <FavoriteStar
-                slug={asset.communitySlug}
-                handle={asset.handle}
-                initial={asset.favorite}
-              />
+              {asset.canFavorite && (
+                <FavoriteStar
+                  slug={asset.communitySlug}
+                  handle={asset.handle}
+                  initial={asset.favorite}
+                />
+              )}
             </>
           ),
         }))}

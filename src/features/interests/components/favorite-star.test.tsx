@@ -37,11 +37,36 @@ describe('FavoriteStar (specs/favorites)', () => {
     action.setFavorite.mockResolvedValue({ ok: false, error: 'api.errors.UNAVAILABLE' })
     renderWithIntl(<FavoriteStar slug="macro" handle="#macro" initial={false} />)
     await userEvent.click(screen.getByRole('button', { name: 'Add #macro to favorites' }))
-    expect(await screen.findByRole('alert')).not.toBeEmptyDOMElement()
+    const alert = await screen.findByRole('alert')
+    expect(alert).not.toBeEmptyDOMElement()
+    // Seen, not only heard: before, the star seemed to uncheck itself (2026-12-08).
+    expect(alert).not.toHaveClass('sr-only')
     expect(screen.getByRole('button', { name: 'Add #macro to favorites' })).toHaveAttribute(
       'aria-pressed',
       'false',
     )
+  })
+
+  it("takes the server's value when it changes, as one marked elsewhere (2026-12-08)", () => {
+    // The group's header star marked it: the refresh brings the column's star true.
+    const { rerender } = renderWithIntl(
+      <FavoriteStar slug="macro" handle="#macro" initial={false} />,
+    )
+    rerender(<FavoriteStar slug="macro" handle="#macro" initial />)
+    expect(screen.getByRole('button', { name: 'Remove #macro from favorites' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  it('keeps its tap while the server still says the old value', async () => {
+    action.setFavorite.mockResolvedValue({ ok: true, data: { favorite: true } })
+    const { rerender } = renderWithIntl(
+      <FavoriteStar slug="macro" handle="#macro" initial={false} />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Add #macro to favorites' }))
+    rerender(<FavoriteStar slug="macro" handle="#macro" initial={false} />)
+    expect(screen.getByRole('button', { name: 'Remove #macro from favorites' })).toBeInTheDocument()
   })
 
   it('uses the shared star width, the box the section chevrons center on (PO, 2026-11-12)', () => {

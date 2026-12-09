@@ -22,6 +22,7 @@ const btc: AssetRow = {
   assetClass: 'CRYPTO',
   communitySlug: 'BTC',
   favorite: false,
+  canFavorite: true,
   path: '/asset/BTC',
 }
 
@@ -48,6 +49,12 @@ describe('AssetList (specs/sidebar-assets-list)', () => {
     expect(list).not.toHaveClass('grid')
     // The period is spoken, never drawn (Q8).
     expect(screen.getByText('24h')).toHaveClass('sr-only')
+  })
+
+  it('has a star only where it can be a favorite (2026-12-08)', () => {
+    renderWithIntl(<AssetList assets={[btc, { ...wti, canFavorite: false }]} />)
+    expect(screen.getByRole('button', { name: 'Add $BTC to favorites' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add $WTI to favorites' })).toBeNull()
   })
 
   it('shows logo, symbol without $, price and change, in that order (SA-02)', () => {

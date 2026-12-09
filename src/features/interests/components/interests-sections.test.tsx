@@ -27,6 +27,7 @@ const interests: Interests = {
         assetClass: 'CRYPTO',
         communitySlug: 'BTC',
         favorite: false,
+        canFavorite: true,
         path: '/asset/BTC',
       },
       {
@@ -41,6 +42,7 @@ const interests: Interests = {
         assetClass: 'CRYPTO',
         communitySlug: 'avax',
         favorite: false,
+        canFavorite: true,
         path: '/asset/AVAX',
       },
     ],
