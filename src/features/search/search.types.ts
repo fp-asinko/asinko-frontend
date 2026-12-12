@@ -19,6 +19,11 @@ export type GroupHit = {
   name: string
   avatarUrl: string | null
   memberCount: number
+  /**
+   * Plain text, trimmed (P-064, proposal); null when the group has none or the backend does not
+   * send it yet (specs/search-groups R-04).
+   */
+  description: string | null
   /** For the avatar's identity color: the slug (design-system.md). */
   colorKey: string
   href: string

@@ -24,6 +24,7 @@ const group = (viewerMembership?: GroupHit['viewerMembership']): GroupHit => ({
   name: 'DeFi',
   avatarUrl: null,
   memberCount: 12880,
+  description: 'Protocols, yields and risks of decentralized finance.',
   colorKey: 'defi',
   href: '/hub/defi',
   ...(viewerMembership !== undefined && { viewerMembership }),

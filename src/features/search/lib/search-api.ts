@@ -63,6 +63,7 @@ export function toGroupHit(raw: RawSearchCommunity): GroupHit {
     name: raw.name,
     avatarUrl: allowedImageUrl(raw.avatarUrl),
     memberCount: raw.memberCount,
+    description: raw.description?.trim() || null,
     colorKey: raw.slug,
     href: communityPath('group', raw.slug),
   }

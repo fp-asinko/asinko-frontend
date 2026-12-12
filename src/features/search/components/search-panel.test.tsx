@@ -28,6 +28,7 @@ const BITCOIN: GroupHit = {
   name: 'Bitcoin',
   avatarUrl: null,
   memberCount: 1200,
+  description: null,
   colorKey: 'bitcoin',
   href: '/hub/bitcoin',
 }

@@ -20,6 +20,7 @@ const group: GroupHit = {
   name: 'Decentralized finance',
   avatarUrl: null,
   memberCount: 1,
+  description: null,
   colorKey: 'defi',
   href: '/hub/defi',
 }

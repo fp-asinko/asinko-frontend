@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { assetBySymbol } from '@/mocks/fixtures/assets'
 import { MOCK_ROUTES } from '@/mocks/handlers'
 import type { MockRoute } from '@/mocks/types'
-import { lookupAsset, previewSearch, searchAll, searchHits } from './search-api'
+import { lookupAsset, previewSearch, searchAll, searchHits, toGroupHit } from './search-api'
 
 // The real client against the mock routes; a route left out reaches a fetch that always fails.
 const state = vi.hoisted(() => ({ routes: [] as readonly MockRoute[], dropped: [] as number[] }))
@@ -133,6 +133,48 @@ describe('searchAll and searchHits (SR-18)', () => {
   it('never sends an odd cursor', async () => {
     state.routes = []
     expect(await searchHits('users', 'a', 'x y')).toMatchObject({ ok: false, kind: 'expected' })
+  })
+})
+
+describe('toGroupHit (specs/search-groups R-04, R-07)', () => {
+  const raw = {
+    id: '6f1c1d2e-3b4a-4c5d-8e9f-0a1b2c3d4e5f',
+    slug: 'defi',
+    name: 'DeFi',
+    type: 'SYSTEM_CATEGORY' as const,
+    avatarUrl: null,
+    memberCount: 12,
+  }
+
+  it('keeps the description, trimmed', () => {
+    expect(toGroupHit({ ...raw, description: '  Yields and risks.\n' }).description).toBe(
+      'Yields and risks.',
+    )
+  })
+
+  it('says null for a blank description or none at all', () => {
+    expect(toGroupHit({ ...raw, description: '   ' }).description).toBeNull()
+    expect(toGroupHit({ ...raw, description: null }).description).toBeNull()
+    expect(toGroupHit(raw).description).toBeNull()
+  })
+
+  it('keeps a group whose backend does not send it yet (P-064)', async () => {
+    state.routes = answering('/api/v1/search', {
+      status: 200,
+      body: { assets: [], communities: [raw], users: [], content: [], nextCursor: null },
+    })
+    const result = await searchHits('groups', 'defi')
+    if (!result.ok) throw new Error('expected ok')
+    expect(result.data.groups).toEqual([
+      expect.objectContaining({ slug: 'defi', description: null }),
+    ])
+    expect(state.dropped).toEqual([])
+  })
+
+  it('brings the mock its description', async () => {
+    const result = await searchHits('groups', 'defi')
+    if (!result.ok) throw new Error('expected ok')
+    expect(result.data.groups[0]?.description).toMatch(/decentralized finance/)
   })
 })
 
