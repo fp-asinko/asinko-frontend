@@ -40,6 +40,14 @@
       "sessions": 2,
       "memories": 1,
       "prompts": 0
+    },
+    {
+      "id": "0ffada77",
+      "created_by": "Windows 10",
+      "created_at": "2026-12-12T01:24:18.3752569Z",
+      "sessions": 18,
+      "memories": 32,
+      "prompts": 0
     }
   ]
 }
