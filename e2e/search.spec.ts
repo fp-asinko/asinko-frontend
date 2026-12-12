@@ -254,16 +254,22 @@ test.describe('groups in the search (specs/search-groups)', () => {
     await expect(join).toBeFocused()
   })
 
-  test('All cuts the description to two lines, in the page or in the column (R-02, R-03)', async ({
+  test('All shows the groups, cut to two lines, and the column repeats them (R-02, R-03)', async ({
     page,
     isMobile,
   }) => {
     await page.goto('/en/search?q=m')
-    // From lg the groups are the right column's; below it, All's (specs/search, PO 2026-12-07).
-    const where = isMobile ? page.getByRole('main') : page.getByRole('complementary')
-    const description = where.getByText('DOGE, frogs and dogs with hats. Enter at your own risk.')
-    await expect(description).toBeVisible()
-    await expect(description).toHaveCSS('-webkit-line-clamp', '2')
+    const text = 'DOGE, frogs and dogs with hats. Enter at your own risk.'
+    // In every size, as Reddit's (PO, 2026-12-12, Q3).
+    const inAll = page.getByRole('main').getByText(text)
+    await expect(inAll).toBeVisible()
+    await expect(inAll).toHaveCSS('-webkit-line-clamp', '2')
+    // From lg the right column repeats them, also cut.
+    if (!isMobile) {
+      const inColumn = page.getByRole('complementary').getByText(text)
+      await expect(inColumn).toBeVisible()
+      await expect(inColumn).toHaveCSS('-webkit-line-clamp', '2')
+    }
   })
 
   test("a group's long name without spaces never overflows at 360 px", async ({ page }) => {

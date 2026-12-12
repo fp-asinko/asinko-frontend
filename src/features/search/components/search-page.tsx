@@ -138,8 +138,9 @@ async function AllResults({
   const signedIn = (await getViewer()) !== null
   const { assets, groups, users, content } = result.data
 
-  // Groups and people go to the right column from lg, as Reddit's (PO, 2026-12-07); below it
-  // there is no right column and they stay here (the same content in every size, seo.md).
+  // People go to the right column from lg, as Reddit's (PO, 2026-12-07); below it there is no
+  // right column and they stay here (the same content in every size, seo.md). Groups stay here in
+  // every size, the column repeating them, as Reddit's (PO, 2026-12-12, specs/search-groups Q3).
   // Every section shows, empty or not, as Reddit's (PO, 2026-12-07): what was not found is said.
   const section = (tab: Exclude<SearchTab, 'posts'>, hits: Hit[], className?: string) => (
     <Section
@@ -163,7 +164,7 @@ async function AllResults({
   return (
     <div className="flex flex-col gap-6">
       {section('assets', assets)}
-      {section('groups', groups, 'lg:hidden')}
+      {section('groups', groups)}
       {section('users', users, 'lg:hidden')}
       <Section
         title={t('sections.posts')}
