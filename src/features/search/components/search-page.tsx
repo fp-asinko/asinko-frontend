@@ -151,7 +151,8 @@ async function AllResults({
     >
       {hits.length ? (
         <ul>
-          <HitItems hits={hits} signedIn={signedIn} />
+          {/* All's groups are cut to two lines (specs/search-groups R-03). */}
+          <HitItems hits={hits} signedIn={signedIn} groupVariant="compact" />
         </ul>
       ) : (
         <None>{t(`page.none.${tab}`, { q })}</None>

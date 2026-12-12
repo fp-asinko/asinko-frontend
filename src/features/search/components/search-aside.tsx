@@ -1,17 +1,16 @@
 import { getTranslations } from 'next-intl/server'
-import { JoinButton } from '@/components/organisms/join'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
-import { joinCommunity } from '@/lib/communities/join-community.action'
 import { getViewer } from '@/lib/session'
 import { searchAside } from '../lib/search-api'
 import { searchPath } from '../lib/search-path'
 import type { Hit } from '../search.types'
+import { GroupResult } from './group-result'
 import { HitRow, hitHandle } from './hit-rows'
 
 /**
  * The results' right column (PO 2026-12-07, as Reddit's): the groups and the people that match,
- * five of each, with "Join" and "See more". From lg only, as every right column; below it they are
+ * five of each, with "Join" and "See more"; a group with its description (specs/search-groups R-02). From lg only, as every right column; below it they are
  * in All. Nothing without a text, nor on an asset's results. A kind with no match says so, and a
  * failure too: the column is never left empty (PO, 2026-12-07).
  */
@@ -39,26 +38,21 @@ export async function SearchAside({ locale, q }: { locale: Locale; q: string }) 
       )}
       {hits.length > 0 && (
         <ul className="flex flex-col">
-          {hits.map((hit) => (
-            <li key={hitHandle(hit)} className="flex items-center gap-2">
-              <Link
-                href={hit.href}
-                className="-mx-1.5 flex min-h-12 min-w-0 flex-1 items-center rounded-lg px-1.5 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
-                <HitRow hit={hit} />
-              </Link>
-              {hit.kind === 'group' &&
-                hit.viewerMembership !== undefined &&
-                (!signedIn || hit.viewerMembership === null) && (
-                  <JoinButton
-                    slug={hit.slug}
-                    handle={hitHandle(hit)}
-                    action={joinCommunity}
-                    variant="compact"
-                  />
-                )}
-            </li>
-          ))}
+          {hits.map((hit) =>
+            hit.kind === 'group' ? (
+              // As Reddit's column: the description cut to two lines (specs/search-groups R-02).
+              <GroupResult key={hitHandle(hit)} hit={hit} signedIn={signedIn} variant="compact" />
+            ) : (
+              <li key={hitHandle(hit)} className="flex items-center gap-2">
+                <Link
+                  href={hit.href}
+                  className="-mx-1.5 flex min-h-12 min-w-0 flex-1 items-center rounded-lg px-1.5 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <HitRow hit={hit} />
+                </Link>
+              </li>
+            ),
+          )}
         </ul>
       )}
       {hits.length > 0 && (

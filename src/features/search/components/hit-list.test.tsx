@@ -38,11 +38,11 @@ const ANA: UserHit = {
   href: '/user/btcana',
 }
 
-function renderRows(hits: Hit[], signedIn = true) {
+function renderRows(hits: Hit[], signedIn = true, groupVariant?: 'full' | 'compact') {
   return renderWithIntl(
     <AuthGateProvider signedIn={signedIn}>
       <ul>
-        <HitItems hits={hits} signedIn={signedIn} />
+        <HitItems hits={hits} signedIn={signedIn} groupVariant={groupVariant} />
       </ul>
     </AuthGateProvider>,
   )
@@ -68,6 +68,19 @@ describe('HitItems (specs/search SR-18)', () => {
     // The backend does not say: no Join rather than a wrong one.
     renderRows([group(undefined)])
     expect(screen.queryByRole('button', { name: /join/i })).toBeNull()
+  })
+
+  it('draws a group with its whole description by default (specs/search-groups R-01)', () => {
+    renderRows([group(null)])
+    expect(
+      screen.getByRole('link', { name: /^#defi Protocols, yields and risks of decentralized/ }),
+    ).toHaveAttribute('href', '/hub/defi')
+    expect(screen.getByText(/Protocols, yields/)).not.toHaveClass('line-clamp-2')
+  })
+
+  it("cuts a group's description in All (R-03)", () => {
+    renderRows([group(null)], true, 'compact')
+    expect(screen.getByText(/Protocols, yields/)).toHaveClass('line-clamp-2')
   })
 
   it("offers Join to a guest, whatever the demo's membership", () => {

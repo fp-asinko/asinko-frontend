@@ -1,21 +1,33 @@
-import { JoinButton } from '@/components/organisms/join'
 import { Link } from '@/i18n/navigation'
-import { joinCommunity } from '@/lib/communities/join-community.action'
 import type { Hit } from '../search.types'
+import { GroupResult } from './group-result'
 import { HitRow, hitHandle } from './hit-rows'
 
 /**
  * The results' rows (specs/search SR-18), as list items: each one a link to its page, bigger than
- * the panel's. A group the viewer is known not to belong to gets "Join" right there (P-060); a
- * guest's opens the account modal, as everywhere.
+ * the panel's. A group is drawn as Reddit's communities, with its description (specs/search-groups):
+ * whole in the Groups tab, cut in All (`groupVariant`).
  */
-export function HitItems({ hits, signedIn }: { hits: Hit[]; signedIn: boolean }) {
-  return hits.map((hit) => {
-    const joinable =
-      hit.kind === 'group' &&
-      hit.viewerMembership !== undefined &&
-      (!signedIn || hit.viewerMembership === null)
-    return (
+export function HitItems({
+  hits,
+  signedIn,
+  groupVariant = 'full',
+}: {
+  hits: Hit[]
+  signedIn: boolean
+  groupVariant?: 'full' | 'compact'
+}) {
+  return hits.map((hit) =>
+    hit.kind === 'group' ? (
+      <GroupResult
+        key={`group:${hit.slug}`}
+        hit={hit}
+        signedIn={signedIn}
+        variant={groupVariant}
+        // A margin, not a padding: the line between rows is as wide as the text, as Reddit's.
+        className="mx-4 md:mx-3"
+      />
+    ) : (
       <li key={`${hit.kind}:${hitHandle(hit)}`} className="flex items-center gap-2 px-4 md:px-3">
         <Link
           href={hit.href}
@@ -24,15 +36,7 @@ export function HitItems({ hits, signedIn }: { hits: Hit[]; signedIn: boolean })
         >
           <HitRow hit={hit} size="lg" />
         </Link>
-        {joinable && (
-          <JoinButton
-            slug={hit.slug}
-            handle={hitHandle(hit)}
-            action={joinCommunity}
-            variant="compact"
-          />
-        )}
       </li>
-    )
-  })
+    ),
+  )
 }
