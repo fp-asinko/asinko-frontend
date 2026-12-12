@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { router } from '@/test/navigation-mock'
@@ -23,8 +23,10 @@ describe('ThesisMenu (specs/thesis-detail TD-12 to TD-15)', () => {
     renderWithIntl(<ThesisMenu id="t1" title={CLAIM} />)
     const dialog = await openConfirmation()
     expect(dialog).toHaveTextContent('It stays on your track record as Cancelled')
-    // The focus goes where the person writes: the reason.
-    expect(screen.getByRole('textbox', { name: 'Why are you cancelling it?' })).toHaveFocus()
+    // The focus goes where the person writes: the reason. The dialog moves it once it is open,
+    // a frame after the menu closes, so the test waits for it.
+    const reason = screen.getByRole('textbox', { name: 'Why are you cancelling it?' })
+    await waitFor(() => expect(reason).toHaveFocus())
   })
 
   it('asks for a reason, and counts it against 280 (Q4)', async () => {
