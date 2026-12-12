@@ -2,35 +2,45 @@ import { z } from 'zod'
 
 const contentKind = z.enum(['post', 'poll', 'thesis'])
 
+const person = z.object({
+  username: z.string().min(1),
+  displayName: z.string().nullable(),
+  avatarUrl: z.string().nullable(),
+})
+
+const resolvedState = z.enum(['CORRECT', 'INCORRECT', 'DISPUTED', 'CANCELLED'])
+
 /**
- * What a notification shows, and which side of a thesis a comment is on (P-056, proposal,
- * specs/notifications-center): the backend sends only ids and a username.
+ * What a notification shows (P-056) and how it groups (A2), read when served (implemented
+ * 2026-12-10, specs/backend-answer-1210). Always present: an item without them broke the contract.
  */
-const proposed = {
-  actor: z
-    .object({
-      username: z.string().min(1),
-      displayName: z.string().nullable(),
-      avatarUrl: z.string().nullable(),
-    })
-    .nullish(),
+const base = {
+  id: z.uuid(),
+  readAt: z.iso.datetime().nullable(),
+  createdAt: z.iso.datetime(),
+  /** Its last event: the list's order. */
+  updatedAt: z.iso.datetime(),
+  /** Who caused the last event; null in system notices and for a deleted account. */
+  actor: person.nullable(),
+  /** The last three, newest first; [] without actor. */
+  actors: z.array(person).max(3),
+  /** How many events it groups: 1 when it does not. */
+  count: z.number().int().min(1),
+  /**
+   * Where it happened; null without one (NEW_FOLLOWER) or once deleted. A comment's is the content
+   * it is under, with the comment's side and the start of its text.
+   */
   target: z
     .object({
       kind: contentKind,
       id: z.uuid(),
+      /** The title, the question or the claim: null in a Thought and in a thesis without claim. */
       title: z.string().nullable(),
       assetSymbol: z.string().nullable(),
       side: z.enum(['PRO', 'CONTRA']).nullable(),
       excerpt: z.string().nullable(),
     })
-    .nullish(),
-}
-
-const base = {
-  id: z.uuid(),
-  readAt: z.iso.datetime().nullable(),
-  createdAt: z.iso.datetime(),
-  ...proposed,
+    .nullable(),
 }
 
 /** A notification (E07): its payload depends on its type. */
@@ -71,10 +81,7 @@ export const notificationSchema = z.discriminatedUnion('type', [
   z.object({
     ...base,
     type: z.literal('THESIS_RESOLVED'),
-    payload: z.object({
-      thesisId: z.uuid(),
-      state: z.enum(['CORRECT', 'INCORRECT', 'DISPUTED', 'CANCELLED']),
-    }),
+    payload: z.object({ thesisId: z.uuid(), state: resolvedState }),
   }),
   z.object({
     ...base,
@@ -84,6 +91,31 @@ export const notificationSchema = z.discriminatedUnion('type', [
       assetSymbol: z.string().min(1),
       triggeredPrice: z.number(),
     }),
+  }),
+  // A5: someone started following you. Grouped by day; leads to the actor's profile.
+  z.object({
+    ...base,
+    type: z.literal('NEW_FOLLOWER'),
+    payload: z.object({ followerUsername: z.string().min(1) }),
+  }),
+  // A5: your content reached a step of votes. On a comment, contentId is the content it is under
+  // and commentId the comment (asinko-app checkMilestones, 2026-12-11).
+  z.object({
+    ...base,
+    type: z.literal('CONTENT_MILESTONE'),
+    payload: z.object({
+      threshold: z.number().int().min(1),
+      metric: z.enum(['UPVOTES', 'POLL_VOTES']),
+      contentType: z.enum(['post', 'poll', 'thesis', 'comment']),
+      contentId: z.uuid(),
+      commentId: z.uuid().optional(),
+    }),
+  }),
+  // A6: a thesis you voted on or answered was resolved. Its author gets THESIS_RESOLVED instead.
+  z.object({
+    ...base,
+    type: z.literal('FOLLOWED_THESIS_RESOLVED'),
+    payload: z.object({ thesisId: z.uuid(), state: resolvedState }),
   }),
 ])
 
@@ -103,6 +135,3 @@ export const notificationPageSchema = z.object({
 export const unreadCountSchema = z.object({ count: z.number().int().nonnegative() })
 
 export const readAllSchema = z.object({ updatedCount: z.number().int().nonnegative() })
-
-/** GET /comments/{id}, only for which side of a thesis it argues. */
-export const commentSideSchema = z.object({ side: z.enum(['PRO', 'CONTRA']).nullable() })

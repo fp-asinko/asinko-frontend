@@ -19,15 +19,27 @@ const inApp = (response: { body?: unknown }, type: string) =>
   )?.inApp
 
 describe('notification preferences mock (P-058)', () => {
-  it('starts with every type on, in both channels', () => {
+  it('starts with the eight types and the backend’s defaults per channel (2026-12-10)', () => {
     const response = getNotificationPreferences(context())
     expect(response.status).toBe(200)
-    expect(response.body).toEqual({
-      preferences: expect.arrayContaining([
-        { type: 'MENTION', inApp: true, email: true },
-        { type: 'PRICE_ALERT_TRIGGERED', inApp: true, email: true },
+    const { preferences } = response.body as { preferences: unknown[] }
+    expect(preferences).toHaveLength(8)
+    expect(preferences).toEqual(
+      expect.arrayContaining([
+        { type: 'MENTION', inApp: true, email: true, push: true },
+        { type: 'NEW_FOLLOWER', inApp: true, email: true, push: false },
+        { type: 'FOLLOWED_THESIS_RESOLVED', inApp: true, email: false, push: false },
       ]),
-    })
+    )
+  })
+
+  it('saves push on its own and keeps the other channels', () => {
+    const response = patchNotificationPreferences(context({ type: 'COMMENT_REPLY', push: false }))
+    expect(
+      (response.body as { preferences: { type: string }[] }).preferences.find(
+        (each) => each.type === 'COMMENT_REPLY',
+      ),
+    ).toEqual({ type: 'COMMENT_REPLY', inApp: true, email: true, push: false })
   })
 
   it('keeps a change for that account, and only the channel it was given', () => {
@@ -65,6 +77,7 @@ describe('notification preferences mock (P-058)', () => {
     ['an unknown type', { type: 'FOLLOW', inApp: false }],
     ['no channel', { type: 'MENTION' }],
     ['a channel that is not a boolean', { type: 'MENTION', inApp: 'no' }],
+    ['push that is not a boolean', { type: 'MENTION', push: 1 }],
   ])('refuses %s', (_name, body) => {
     expect(patchNotificationPreferences(context(body)).status).toBe(422)
   })

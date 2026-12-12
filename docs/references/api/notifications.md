@@ -1,5 +1,7 @@
 # Notificaciones: tipos y arquitectura
 
+> **Aceptada el 2026-12-10, con A1–A7:** ver [`responses/2026-12-10-backend.md`](responses/2026-12-10-backend.md). El front la adoptó en `specs/backend-answer-1210`; el contador con `ETag` (A3) va en una spec aparte.
+
 > Propuesta del front para el backend (P-061 en [`proposals.md`](proposals.md)), 2026-12-07. Junta en un lugar los tipos de aviso que existen y los que vienen, y propone cómo se crean y cómo llegan a cada cliente (web, mobile, email). **No reemplaza al contrato:** la forma de cada endpoint sigue en [`E07`](E07-notificaciones-y-mensajeria.md), P-056, P-057 y P-058.
 >
 > Revisado contra `asinko-app` `origin/dev` `28d2c47` y las historias de Jira MVP-146, MVP-147, MVP-211, MVP-213, MVP-262 y MVP-350.

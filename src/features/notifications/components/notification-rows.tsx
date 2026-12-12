@@ -7,6 +7,8 @@ import {
   MegaphoneIcon,
   ReplyIcon,
   ScaleIcon,
+  TrophyIcon,
+  UserPlusIcon,
   type LucideIcon,
 } from 'lucide-react'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
@@ -26,12 +28,31 @@ const ICONS: Record<NotificationKind, LucideIcon> = {
   thesisDisputed: ScaleIcon,
   thesisCancelled: BanIcon,
   priceAlert: BellRingIcon,
+  newFollower: UserPlusIcon,
+  milestone: TrophyIcon,
+  followedThesisCorrect: CircleCheckIcon,
+  followedThesisIncorrect: CircleXIcon,
+  followedThesisDisputed: ScaleIcon,
+  followedThesisCancelled: BanIcon,
 }
 
 /**
- * Notifications as a list (NC-05 to NC-07): who did it, with what on a corner of their avatar, or
- * the icon alone; what happened; what they wrote when it is known (P-056); and when. Drawn in the
- * panel, which comes on the first open. The result of a thesis is always said in words.
+ * How many names a grouped one says (A2, BN-06): "Ana", "Ana and Juan", "Ana, Juan and 3 others",
+ * or "Ana and 3 others" when the others' accounts are gone. `rest` counts the ones not named.
+ */
+export function groupOf({ count, others }: Pick<NotificationItem, 'count' | 'others'>) {
+  if (count <= 1) return { group: 'one', rest: 0 } as const
+  if (others.length === 0) return { group: 'some', rest: count - 1 } as const
+  return count === 2
+    ? ({ group: 'two', rest: 0 } as const)
+    : ({ group: 'many', rest: count - 2 } as const)
+}
+
+/**
+ * Notifications as a list (NC-05 to NC-07): who did it last, with what on a corner of their avatar,
+ * or the icon alone; what happened, with the others when it groups several (A2); what they wrote or
+ * where; and when it last happened. Drawn in the panel, which comes on the first open. The result
+ * of a thesis is always said in words.
  */
 export function NotificationRows({ items }: { items: readonly NotificationItem[] }) {
   const t = useTranslations('notifications')
@@ -40,13 +61,14 @@ export function NotificationRows({ items }: { items: readonly NotificationItem[]
 
   return items.map((item) => {
     const Icon = ICONS[item.kind]
+    const { group, rest } = groupOf(item)
     return (
       <li key={item.id}>
         <NotificationLink
           id={item.id}
           href={item.href}
           read={item.read}
-          createdAt={item.createdAt}
+          at={item.at}
           unreadLabel={t('unread')}
         >
           <span aria-hidden className="relative size-9 shrink-0">
@@ -67,17 +89,24 @@ export function NotificationRows({ items }: { items: readonly NotificationItem[]
             <span className="type-ui">
               {t.rich(`kind.${item.kind}`, {
                 user: `@${item.actor?.username ?? ''}`,
+                second: item.others[0] ? `@${item.others[0]}` : '',
+                group,
+                rest,
+                count: item.count,
                 hasSymbol: item.symbol ? 'yes' : 'no',
                 symbol: `$${item.symbol ?? ''}`,
                 price: item.price === null ? '' : thesisPrice(format, item.price),
+                threshold: item.milestone?.threshold ?? 0,
+                metric: item.milestone?.metric ?? 'upvotes',
+                on: item.milestone?.on ?? 'post',
                 b: (chunks) => <span className="font-semibold">{chunks}</span>,
               })}
             </span>{' '}
             {item.detail && (
               <span className="line-clamp-2 type-small text-muted-foreground">{item.detail}</span>
             )}{' '}
-            <time dateTime={item.createdAt} className="type-meta text-muted-foreground">
-              {format.relativeTime(new Date(item.createdAt), now)}
+            <time dateTime={item.at} className="type-meta text-muted-foreground">
+              {format.relativeTime(new Date(item.at), now)}
             </time>
           </span>
           <span

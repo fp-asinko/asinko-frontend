@@ -16,10 +16,15 @@ const failure = { ok: false, errorKey: 'api.errors.UNAVAILABLE' }
 const allOn = {
   reply: true,
   mention: true,
+  newFollower: true,
+  milestone: true,
   thesisUpdate: true,
   thesisResolved: true,
+  followedThesis: true,
   priceAlert: true,
 }
+/** The three channels the backend sends since 2026-12-10 (specs/backend-answer-1210 BN-13). */
+const pref = (type: string, inApp: boolean) => ({ type, inApp, email: true, push: false })
 
 describe('notification preferences (specs/notification-settings, P-058)', () => {
   beforeEach(() => vi.resetAllMocks())
@@ -27,13 +32,23 @@ describe('notification preferences (specs/notification-settings, P-058)', () => 
   it('asks for the account’s, and reads each type by the backend’s name', async () => {
     api.apiRequest.mockResolvedValue(
       listOf(
-        { type: 'MENTION', inApp: false, email: true },
-        { type: 'THESIS_RESOLVED', inApp: false, email: false },
+        pref('MENTION', false),
+        pref('THESIS_RESOLVED', false),
+        pref('NEW_FOLLOWER', false),
+        pref('CONTENT_MILESTONE', false),
+        pref('FOLLOWED_THESIS_RESOLVED', false),
       ),
     )
     expect(await getPreferences('u1')).toEqual({
       ok: true,
-      data: { ...allOn, mention: false, thesisResolved: false },
+      data: {
+        ...allOn,
+        mention: false,
+        thesisResolved: false,
+        newFollower: false,
+        milestone: false,
+        followedThesis: false,
+      },
     })
     expect(api.apiRequest).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -45,7 +60,7 @@ describe('notification preferences (specs/notification-settings, P-058)', () => 
   })
 
   it('takes a type it does not send as on, and ignores one it does not know (NS-04)', async () => {
-    api.apiRequest.mockResolvedValue(listOf({ type: 'NEW_FOLLOWER', inApp: false, email: false }))
+    api.apiRequest.mockResolvedValue(listOf(pref('DIRECT_MESSAGE', false)))
     expect(await getPreferences('u1')).toEqual({ ok: true, data: allOn })
     expect(api.dropped).not.toHaveBeenCalled()
   })
@@ -54,17 +69,17 @@ describe('notification preferences (specs/notification-settings, P-058)', () => 
     api.apiRequest.mockResolvedValue(
       listOf(
         { type: 'MENTION', inApp: 'no' },
-        { type: 'COMMENT_REPLY', inApp: false, email: true },
+        // Without push: broke the contract since 2026-12-10.
+        { type: 'THESIS_UPDATE', inApp: false, email: true },
+        pref('COMMENT_REPLY', false),
       ),
     )
     expect(await getPreferences('u1')).toEqual({ ok: true, data: { ...allOn, reply: false } })
-    expect(api.dropped).toHaveBeenCalledWith(1, expect.any(Array))
+    expect(api.dropped).toHaveBeenCalledWith(2, expect.any(Array))
   })
 
-  it('saves one type in the app by its backend name, and answers what was saved', async () => {
-    api.apiRequest.mockResolvedValue(
-      listOf({ type: 'PRICE_ALERT_TRIGGERED', inApp: false, email: true }),
-    )
+  it('saves only in the app, by its backend name: email and push keep theirs (BN-13)', async () => {
+    api.apiRequest.mockResolvedValue(listOf(pref('PRICE_ALERT_TRIGGERED', false)))
     expect(await savePreference('u1', 'priceAlert', false)).toEqual({
       ok: true,
       data: { ...allOn, priceAlert: false },

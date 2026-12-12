@@ -21,12 +21,15 @@ const item = (id: string, username: string) => ({
   id,
   kind: 'reply' as const,
   actor: { username, avatarUrl: null },
+  others: [],
+  count: 1,
   symbol: null,
   price: null,
+  milestone: null,
   detail: null,
   href: `#${id}`,
   read: true,
-  createdAt: '2026-11-30T10:00:00.000Z',
+  at: '2026-11-30T10:00:00.000Z',
 })
 /** A page of one notification, by someone named as what the test looks for. */
 const page = (username: string | null, nextCursor: string | null = null) => ({

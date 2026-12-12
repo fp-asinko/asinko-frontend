@@ -2,12 +2,9 @@
 
 > Lo que el front necesita y el contrato de la API no tiene. Cada propuesta se mockea en `src/mocks/` con esta forma exacta (ver [`api-integration.md`](../../ai-guidelines/api-integration.md)) y se le pasa al backend para implementarla. Cuando el backend la implementa y el front la adopta, sale de este archivo (queda en el historial de git) y pasa al snapshot del contrato.
 
-**Actualizado el 2026-12-07** (P-061). La última respuesta del backend es la del 2026-11-25 ([`responses/2026-11-25-backend.md`](responses/2026-11-25-backend.md)). Lo implementado se adoptó (`specs/backend-answer-1125`) y salió de acá. Queda:
+**Actualizado el 2026-12-12** (respuesta del 2026-12-10). La última respuesta del backend es la del 2026-12-10 ([`responses/2026-12-10-backend.md`](responses/2026-12-10-backend.md)): el detalle de cada notificación (P-056, P-057), las preferencias (P-058) y la arquitectura (P-061, con A1–A7) se adoptaron (`specs/backend-answer-1210`) y salieron de acá. Queda:
 
-- **Nuevas, sin responder (2026-12-03):** el detalle de cada notificación (P-056) y avisar las actualizaciones de una tesis a quien respondió "¿Se cumple?" (P-057). Pasadas al backend en Jira MVP-350 (2026-12-06).
-- **Nueva, sin responder (2026-12-06):** las preferencias de notificaciones (P-058), con la forma de MVP-211.
 - **Nueva, sin responder (2026-12-07):** si sos miembro de cada grupo de la búsqueda (P-060), para "Unirse" en los resultados y en su columna derecha (`specs/search`). P-059 queda reservada para los anuncios de AdSense (`specs/adsense`, en pausa).
-- **Nueva, sin responder (2026-12-07):** la arquitectura de las notificaciones (P-061): el catálogo de tipos, un solo punto para crearlos, agrupación, la cola de entregas para mails y push, y REST con polling hasta que lleguen los lives. Detalle en [`notifications.md`](notifications.md).
 - **Nueva, sin responder (2026-12-12):** la descripción de cada grupo de la búsqueda (P-064), para mostrarlos como Reddit (`specs/search-groups`). P-063 queda para el límite de pedidos (rama `docs/rate-limit-proposal`).
 - **Lo que hace el backend más adelante:** anuncios (P-031, con MVP-208 en el sprint MVP-7, ahora también entre los argumentos de una tesis) e historial de precios (P-046, con el plan pago de Twelve Data). Mockeados.
 - **Espera una decisión de producto:** glosario (P-032, en backlog), "Abierto a" (P-026), las marcas por comunidad (P-023), la fórmula de `best` (P-014), cuánto dura el bloqueo del username de una cuenta borrada (hoy no vence) y el texto de los Términos para "18 años o más" (P-033).
@@ -54,6 +51,10 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 | P-048 límites de un grupo       | Los errores con `error.field` se dicen bajo su campo, al crear y al editar.                                        | `backend-answer-1125` |
 | P-049 descripción al crear      | No se reprodujo en `dev` (2026-11-29, `#p049-test-group`): el `POST` con descripción, reglas y sitio guardó los tres, y siguen después del `PATCH` de la foto. |  `backend-answer-1125` |
 | P-051 a P-053 "Tus intereses"   | Una página por sección, favoritos del backend, sugeridos por tamaño y precios en un pedido.                       | `backend-answer-1125` |
+| P-054 tesis vencida sin precio  | `EXPIRED` se ve "Esperando resultado" y su autor no ve el formulario de actualizaciones; el `409 THESIS_NOT_OPEN` se dice. | `backend-answer-1210` |
+| P-056, P-057 qué muestra un aviso | `actor`, `target`, `actors`, `count` y `updatedAt` del backend: ya no se pide el lado de un comentario; el título, solo el de un Thought. Agrupados y los tres tipos nuevos (A2, A5, A6). | `backend-answer-1210` |
+| P-058 preferencias              | Contra el backend: los 8 tipos; solo "En la app" hasta los mails (fase C).                                         | `backend-answer-1210` |
+| P-061 arquitectura              | Aceptada con A1–A7 ([`notifications.md`](notifications.md)). El contador con `ETag` (A3) va en una spec aparte.     | `backend-answer-1210` |
 | Slugs de activo en minúscula    | Fixtures con `btc`, `brk-b`; menciones y páginas de activo por su símbolo, nunca por el slug.                      | `backend-answer-1125` |
 | P-034 Explore vacío con sesión  | Lo corrigió el backend (era el filtro de idioma); el front no cambia.                                              | —                     |
 | P-036 borrar una cuenta         | Implementado en el backend; el front no tiene "Borrar la cuenta" todavía.                                          | —                     |
@@ -207,18 +208,6 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 
 **Se deja como está:** la duración del link (1 hora, el default; PO, 2026-11-09).
 
-### P-054: Una tesis vencida sin precio de cierre pasa a `EXPIRED`
-
-**Estado:** propuesta (2026-11-16). Sin mock: el front ya la muestra como vencida (`specs/thesis-resolution-vote` RV-01).
-
-**Endpoint:** el worker que resuelve las tesis (`apps/worker/src/resolveThesis.mjs`); se ve en `GET /api/v1/theses/{id}` y en los listados.
-
-**Motivo:** una tesis con `targetPrice` cuyo deadline pasó y que el worker no pudo resolver, porque no hay precio de cierre, sigue en `OPEN` sin límite. Hoy les pasa a los 61 activos con precios viejos. El front la mostraba abierta, con "¿Estás de acuerdo?" y la barra hacia el objetivo. Ahora la presenta como vencida, pero el backend sigue aceptando cancelarla, publicarle actualizaciones y votarla con Sí / No.
-
-**Cambio:** al no poder resolverla en su deadline, el worker la pasa a `EXPIRED`. La próxima corrida reintenta las `OPEN` **o** `EXPIRED` con objetivo, y la resuelve cuando aparezca el precio. Con `EXPIRED`, cancelar, actualizar y Sí / No responden `409` como con cualquier tesis no abierta.
-
-**Relacionado:** la votación de la comunidad (`resolution-vote`) sigue fuera del MVP. Si se retoma, va en P-055 (`specs/thesis-resolution-vote § 3`).
-
 ## Fase 3 del backend: solo visual en el front
 
 Decisión del 2026-10-21: estas propuestas se implementan en el backend en una fase 3. Hasta entonces, el front las muestra con mocks (desarrollo y CI, `API_MOCKS=missing` o `true`): la forma de abajo es la que ya usa, y es lo que proponemos.
@@ -307,61 +296,6 @@ Decisión del 2026-10-21: estas propuestas se implementan en el backend en una f
 
 **Cambio:** el mismo flujo de URL firmada que `POST /uploads/post-image` (P-013): JPEG, PNG, WebP o GIF (nunca SVG), hasta 5 MB. Solo moderadores de esa comunidad (`403 NOT_MODERATOR`).
 
-### P-056: Qué muestra una notificación
-
-**Estado:** propuesta (2026-12-03), mockeada en algunas. En Jira MVP-350. Contra `dev` (2026-12-06), las notificaciones llegan sin `actor` ni `target`: la fila muestra las iniciales en vez de la foto y una actualización dice "una tesis que votaste" en vez de "su tesis de $BTC". (P-054 y P-055 están reservadas por `specs/thesis-resolution-vote`.)
-
-**Endpoint:** `GET /api/v1/notifications` (y `GET /{id}`, `PUT /{id}/read`).
-
-**Motivo:** el centro de notificaciones (`specs/notifications-center`). Hoy cada aviso trae ids y un username: la fila dice "@wolfy respondió a tu comentario", sin foto ni qué escribió. Además, un comentario en una tesis no dice su lado, y el front lo pide aparte con `GET /comments/{id}` para abrir la pestaña correcta.
-
-**Cambio:** dos campos nuevos en cada ítem. El front ya los acepta, y funciona sin ellos:
-
-```
-"actor": { "username", "displayName": string|null, "avatarUrl": string|null } | null,   // quién lo hizo; null si nadie
-"target": {
-  "kind": "post"|"poll"|"thesis", "id": uuid,
-  "title": string|null,          // del post, la encuesta o la tesis
-  "assetSymbol": string|null,    // de la tesis
-  "side": "PRO"|"CONTRA"|null,   // del comentario, si es un argumento
-  "excerpt": string|null         // el comienzo del comentario, sin Markdown (~140)
-} | null                          // null si se borró
-```
-
-### P-057: `THESIS_UPDATE` también a quien respondió "¿Se cumple?"
-
-**Estado:** propuesta (2026-12-03). En Jira MVP-350.
-
-**Endpoint:** `POST /api/v1/theses/{id}/updates` (el aviso que genera).
-
-**Motivo:** hoy lo reciben quienes votaron la tesis con las flechas. Quien respondió Sí o No (P-043) es el más interesado en lo que pase y no se entera.
-
-**Cambio:** avisar a la unión de los dos grupos, una vez por persona y nunca al autor. Con las mismas exclusiones que `COMMENT_REPLY` (cuentas borradas y bloqueos), que hoy este aviso no aplica.
-
-### P-058: Preferencias de notificaciones
-
-**Estado:** propuesta (2026-12-06), mockeada y comentada en Jira MVP-211. Es la forma de MVP-211 (backend, sprint MVP-6), con las decisiones de producto del 2026-10-23.
-
-**Endpoint:** `GET` y `PATCH /api/v1/users/{userId}/notification-preferences` (nuevos). Solo el dueño: otro `userId` → `403 USER_MISMATCH`.
-
-**Motivo:** las preferencias en el panel de notificaciones (`specs/notification-settings`, MVP-212). Cada persona apaga un tipo de aviso en la app o por email, por separado.
-
-**Cambio:**
-
-```
-GET   → 200 { "preferences": [ { "type": "COMMENT_REPLY", "inApp": true, "email": true }, … ] }
-
-PATCH  body { "type": "MENTION", "inApp": false }     // un tipo; "inApp", "email" o los dos
-      → 200 { "preferences": [ … ] }                   // todas, ya guardadas
-      → 422 VALIDATION_ERROR si el tipo no existe o no trae ningún canal
-```
-
-- `type` con los nombres de los avisos: `COMMENT_REPLY`, `MENTION`, `THESIS_UPDATE`, `THESIS_RESOLVED`, `PRICE_ALERT_TRIGGERED`. Los que se sumen (MVP-213) entran en la lista; el front ignora los que no conoce.
-- Un tipo que nunca se tocó vuelve con los dos canales en `true` (todo prendido por defecto, MVP-211). La lista trae siempre todos.
-- Con `inApp: false` el aviso de ese tipo **no se crea**; con `email: false`, no se manda el mail (MVP-147).
-- Un tipo por `PATCH`: el front guarda cada interruptor al tocarlo, y dos cambios seguidos no se pisan.
-- Por ahora el front muestra solo "En la app"; `email` ya va en la forma para que MVP-147 no cambie el contrato.
-
 ### P-060: `viewerMembership` en los grupos de la búsqueda
 
 **Estado:** propuesta (2026-12-07), mockeada. Pasada al backend en Jira MVP-193 (2026-12-07).
@@ -383,23 +317,6 @@ PATCH  body { "type": "MENTION", "inApp": false }     // un tipo; "inApp", "emai
 - `null` sin sesión o si no sos miembro.
 - Mientras el backend no lo mande, el front no muestra "Unirse" ni en las filas ni en la columna derecha: no sabe si sos miembro.
 - Las personas no necesitan nada nuevo: la columna muestra su nombre, su @usuario y su precisión, que ya vienen.
-
-### P-061: Arquitectura de las notificaciones
-
-**Estado:** propuesta (2026-12-07). Documento completo en [`notifications.md`](notifications.md).
-
-**Endpoint:** `GET /api/v1/notifications` y `GET /api/v1/notifications/unread-count` (cambios chicos). El resto es interno del backend: cómo se crean y cómo se entregan.
-
-**Motivo:** vienen tres tipos de aviso nuevos (MVP-213), los mails (MVP-147), las preferencias (MVP-211) y el push de mobile (MVP-262). Hoy cada productor escribe en `notifications` a su manera (`THESIS_UPDATE` no aplica las exclusiones de bloqueos y cuentas borradas), y no hay agrupación ni cola de envíos.
-
-**Cambio:**
-
-- **Un solo `notify()`** para la API y el worker: exclusiones, preferencias (`inApp: false` no crea el aviso), agrupación y entregas, en la misma transacción que la acción.
-- **Modelo:** `actorId`, `targetType` y `targetId` (la base de P-056), `groupKey`, `count`, `lastActorIds` y `updatedAt`.
-- **Agrupación:** mientras un aviso no se lee, los iguales suman a ese (`count`), no crean otro.
-- **Cola de entregas** (`notification_deliveries`) que procesa el worker: mails, push web y push mobile, con reintentos y fuera de la request.
-- **Comunicación con los clientes:** se sigue con REST. Para el MVP, polling con `ETag` en `unread-count` (`304` si no cambió). El tiempo real (SSE desde un servicio propio) se decide con los lives (fase 3), para lives y avisos juntos.
-- **Catálogo de tipos** con quién recibe cada uno, qué lo crea, si agrupa, a dónde lleva y su grupo en las preferencias, incluidos los nombres propuestos para MVP-213: `NEW_FOLLOWER`, `CONTENT_MILESTONE` y `DIRECT_MESSAGE`.
 
 ### P-062: Límites de la búsqueda contra el abuso
 

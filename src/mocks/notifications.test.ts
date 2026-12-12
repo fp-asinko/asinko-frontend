@@ -15,7 +15,8 @@ const context = {
   body: { userId: USER },
   accessToken: `mock-access.${USER}.test`,
 }
-type Page = { items: { id: string; type: string }[]; nextCursor: string | null }
+type Item = { id: string; type: string; count: number; target: unknown; updatedAt: string }
+type Page = { items: Item[]; nextCursor: string | null }
 const page = (query = {}) => listNotifications({ ...context, query }).body as Page
 const unread = () => (countUnread(context).body as { count: number }).count
 
@@ -30,14 +31,22 @@ describe('the notifications mock (E07)', () => {
     for (const item of known) expect(notificationSchema.safeParse(item).error).toBeUndefined()
   })
 
+  it('orders by the last event, with grouped ones and one whose content is gone (A2, BN-17)', () => {
+    const { items } = page()
+    const times = items.map((item) => item.updatedAt)
+    expect(times).toEqual([...times].sort().reverse())
+    expect(items.some((item) => item.count > 1)).toBe(true)
+    expect(items.some((item) => item.type === 'MENTION' && item.target === null)).toBe(true)
+  })
+
   it('marks one, then all, for the caller only', () => {
-    expect(unread()).toBe(3)
+    expect(unread()).toBe(5)
     const { id } = page({ unreadOnly: 'true' }).items[0]!
     expect(readNotification({ ...context, params: { id } }).status).toBe(200)
-    expect(unread()).toBe(2)
-    expect(readAllNotifications(context).body).toEqual({ updatedCount: 2 })
+    expect(unread()).toBe(4)
+    expect(readAllNotifications(context).body).toEqual({ updatedCount: 4 })
     expect(page({ unreadOnly: 'true' }).items).toEqual([])
-    expect(countUnread({ ...context, accessToken: null }).body).toEqual({ count: 3 })
+    expect(countUnread({ ...context, accessToken: null }).body).toEqual({ count: 5 })
   })
 
   it('refuses another userId', () => {

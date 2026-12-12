@@ -302,6 +302,14 @@ describe('toThesisItem (specs/thesis-detail § 2)', () => {
     expect(item.community).toMatchObject({ slug: 'btc', handle: '$BTC' })
   })
 
+  it('keeps an expired one apart from an open one: its author can no longer post updates (P-054)', () => {
+    const item = toThesisItem(byState('EXPIRED'))
+    // thesis-route-page shows the updates form only with state 'open' (TA-10).
+    expect(item.state).toBe('expired')
+    // Waiting for its closing price: not an outcome yet.
+    expect(item.resolution).toBeNull()
+  })
+
   it('says how a resolved one ended, and why a cancelled one was', () => {
     expect(toThesisItem(byState('CORRECT')).resolution).toMatchObject({
       price: 182.47,

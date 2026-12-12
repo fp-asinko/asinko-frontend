@@ -5,7 +5,7 @@ import { getUnread, setUnread, subscribeUnread } from '@/lib/notifications/unrea
 import { renderWithIntl } from '@/test/render-with-intl'
 import type { NotificationItem, NotificationKind } from '../notifications.types'
 import { MarkAllButton } from './mark-all-button'
-import { NotificationRows } from './notification-rows'
+import { groupOf, NotificationRows } from './notification-rows'
 import { ReadScope } from './read-scope'
 
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
@@ -21,12 +21,15 @@ function item(over: Partial<NotificationItem> = {}): NotificationItem {
     id: 'n1',
     kind: 'reply',
     actor: { username: 'maria', avatarUrl: null },
+    others: [],
+    count: 1,
     symbol: null,
     price: null,
+    milestone: null,
     detail: null,
     href: '#comment-1',
     read: false,
-    createdAt: '2026-11-30T10:00:00.000Z',
+    at: '2026-11-30T10:00:00.000Z',
     ...over,
   }
 }
@@ -61,8 +64,93 @@ describe('NotificationRows (NC-05 to NC-07)', () => {
     ['thesisDisputed', { actor: null }, 'Your thesis is Disputed'],
     ['thesisCancelled', { actor: null }, 'Your thesis was Cancelled'],
     ['priceAlert', { actor: null, symbol: 'BTC', price: 90000 }, '$BTC reached $90,000'],
+    // specs/backend-answer-1210: the new types (BN-08 to BN-10) and the grouped ones (BN-06).
+    ['reply', { count: 5 }, '5 replies to your comment, the latest from @maria'],
+    ['thesisUpdate', { count: 3, symbol: 'BTC' }, '@maria posted 3 updates on their $BTC thesis'],
+    ['newFollower', {}, '@maria started following you'],
+    ['newFollower', { others: ['juan'], count: 2 }, '@maria and @juan started following you'],
+    [
+      'newFollower',
+      { others: ['juan', 'ana'], count: 5 },
+      '@maria, @juan and 3 others started following you',
+    ],
+    ['newFollower', { count: 2 }, '@maria and 1 other started following you'],
+    // One of them deleted their account: two names and the rest.
+    [
+      'newFollower',
+      { others: ['juan'], count: 3 },
+      '@maria, @juan and 1 other started following you',
+    ],
+    [
+      'milestone',
+      { actor: null, milestone: { threshold: 10, metric: 'upvotes', on: 'post' } },
+      'Your post reached 10 upvotes',
+    ],
+    [
+      'milestone',
+      { actor: null, milestone: { threshold: 1, metric: 'upvotes', on: 'comment' } },
+      'Your comment reached 1 upvote',
+    ],
+    [
+      'milestone',
+      { actor: null, milestone: { threshold: 1000, metric: 'pollVotes', on: 'poll' } },
+      'Your poll reached 1,000 votes',
+    ],
+    [
+      'followedThesisCorrect',
+      { actor: null, symbol: 'BTC' },
+      'A $BTC thesis you voted on was resolved: Correct',
+    ],
+    ['followedThesisIncorrect', { actor: null }, 'A thesis you voted on was resolved: Incorrect'],
+    ['followedThesisDisputed', { actor: null }, 'A thesis you voted on is Disputed'],
+    ['followedThesisCancelled', { actor: null }, 'A thesis you voted on was Cancelled'],
   ])('says what happened: %s', (kind, over, text) => {
     renderWithIntl(rows(item({ kind, ...over })))
+    expect(screen.getByRole('link')).toHaveTextContent(text)
+  })
+
+  // The Spanish and Portuguese branches agree the verb and the possessive on their own.
+  it.each<['es' | 'pt', NotificationKind, Partial<NotificationItem>, string]>([
+    ['es', 'reply', { count: 5 }, '5 respuestas a tu comentario, la última de @maria'],
+    ['es', 'newFollower', {}, '@maria empezó a seguirte'],
+    ['es', 'newFollower', { others: ['juan'], count: 2 }, '@maria y @juan empezaron a seguirte'],
+    [
+      'es',
+      'newFollower',
+      { others: ['juan', 'ana'], count: 5 },
+      '@maria, @juan y 3 personas más empezaron a seguirte',
+    ],
+    ['es', 'newFollower', { count: 2 }, '@maria y 1 persona más empezaron a seguirte'],
+    [
+      'es',
+      'milestone',
+      { actor: null, milestone: { threshold: 1000, metric: 'pollVotes', on: 'poll' } },
+      'Tu encuesta llegó a 1000 votos',
+    ],
+    ['pt', 'reply', { count: 5 }, '5 respostas ao seu comentário, a última de @maria'],
+    ['pt', 'newFollower', {}, '@maria começou a seguir você'],
+    ['pt', 'newFollower', { others: ['juan'], count: 2 }, '@maria e @juan começaram a seguir você'],
+    [
+      'pt',
+      'newFollower',
+      { others: ['juan', 'ana'], count: 5 },
+      '@maria, @juan e mais 3 pessoas começaram a seguir você',
+    ],
+    ['pt', 'newFollower', { count: 2 }, '@maria e mais 1 pessoa começaram a seguir você'],
+    [
+      'pt',
+      'milestone',
+      { actor: null, milestone: { threshold: 10, metric: 'upvotes', on: 'thesis' } },
+      'Sua tese chegou a 10 votos positivos',
+    ],
+    [
+      'pt',
+      'milestone',
+      { actor: null, milestone: { threshold: 1, metric: 'upvotes', on: 'post' } },
+      'Seu post chegou a 1 voto positivo',
+    ],
+  ])('says it in %s: %s', (locale, kind, over, text) => {
+    renderWithIntl(rows(item({ kind, ...over })), { locale })
     expect(screen.getByRole('link')).toHaveTextContent(text)
   })
 
@@ -71,6 +159,17 @@ describe('NotificationRows (NC-05 to NC-07)', () => {
     const [unread, read] = screen.getAllByRole('link')
     expect(unread).toHaveAccessibleName(/^Unread: @maria replied to your comment I agree \d/)
     expect(read).toHaveAccessibleName(/^@maria replied/)
+  })
+})
+
+describe('groupOf (BN-06)', () => {
+  it('names one, two, two and the rest, or one and the rest', () => {
+    expect(groupOf({ count: 1, others: [] })).toEqual({ group: 'one', rest: 0 })
+    expect(groupOf({ count: 2, others: ['juan'] })).toEqual({ group: 'two', rest: 0 })
+    expect(groupOf({ count: 5, others: ['juan', 'ana'] })).toEqual({ group: 'many', rest: 3 })
+    expect(groupOf({ count: 4, others: [] })).toEqual({ group: 'some', rest: 3 })
+    // A deleted account leaves fewer names than people.
+    expect(groupOf({ count: 3, others: ['juan'] })).toEqual({ group: 'many', rest: 1 })
   })
 })
 

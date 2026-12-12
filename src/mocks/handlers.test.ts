@@ -214,7 +214,8 @@ describe('mock handlers behave like the contract', () => {
   it('marks as missing only what the backend does not have: the proposals', () => {
     const missing = MOCK_ROUTES.filter((route) => !route.implemented).map((route) => route.path)
     // "Open to" (P-026) goes alone: the rest of that endpoint is the backend's. What the backend
-    // implemented on 2026-11-25 (P-035, P-038, P-040, P-043) left the list (specs/backend-answer-1125).
+    // implemented on 2026-11-25 (P-035, P-038, P-040, P-043) left the list (specs/backend-answer-1125),
+    // and so did the notification preferences on 2026-12-10 (P-058, specs/backend-answer-1210).
     expect(missing.toSorted()).toEqual(
       [
         '/api/v1/users/:userId',
@@ -226,9 +227,6 @@ describe('mock handlers behave like the contract', () => {
         '/api/v1/users/:userId/achievements',
         // P-046 (specs/thesis-chart): an asset's price history, until Twelve Data's paid plan.
         '/api/v1/assets/:symbol/prices',
-        // P-058 (specs/notification-settings): notification preferences, MVP-211.
-        '/api/v1/users/:userId/notification-preferences',
-        '/api/v1/users/:userId/notification-preferences',
       ].toSorted(),
     )
   })

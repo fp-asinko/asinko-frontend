@@ -18,21 +18,21 @@ export function NotificationLink({
   id,
   href,
   read,
-  createdAt,
+  at,
   unreadLabel,
   children,
 }: {
   id: string
   href: string | null
   read: boolean
-  createdAt: string
+  at: string
   /** Read before the rest when it is unread. */
   unreadLabel: string
   children: ReactNode
 }) {
   const { readUpTo, onLeave } = useReadScope()
   const [opened, setOpenedHere] = useState(() => wasOpened(id))
-  const unread = !read && !opened && !(readUpTo !== null && createdAt <= readUpTo)
+  const unread = !read && !opened && !(readUpTo !== null && at <= readUpTo)
 
   function show(isOpened: boolean) {
     setOpened(id, isOpened)

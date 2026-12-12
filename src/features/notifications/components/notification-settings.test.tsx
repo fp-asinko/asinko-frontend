@@ -19,6 +19,9 @@ const ON = {
   thesisUpdate: true,
   thesisResolved: true,
   priceAlert: true,
+  newFollower: true,
+  milestone: true,
+  followedThesis: true,
 }
 const FAILED = { ok: false, error: 'api.errors.UNAVAILABLE' }
 const mentions = () => screen.getByRole('switch', { name: 'Mentions' })
@@ -32,8 +35,15 @@ describe('NotificationSettings (specs/notification-settings)', () => {
   it('shows each type in its group, with what it tells and whether it is on (NS-02 to NS-04)', async () => {
     renderWithIntl(<NotificationSettings />)
     const activity = await screen.findByRole('region', { name: 'Activity' })
-    expect(within(activity).getAllByRole('switch')).toHaveLength(2)
-    expect(screen.getByRole('region', { name: 'Theses' })).toBeInTheDocument()
+    expect(within(activity).getAllByRole('switch')).toHaveLength(4)
+    expect(within(activity).getByRole('switch', { name: 'New followers' })).toBeChecked()
+    expect(
+      within(activity).getByRole('switch', { name: 'Milestones' }),
+    ).toHaveAccessibleDescription('When your posts, theses or comments reach a number of votes.')
+    // specs/backend-answer-1210 BN-12: the three new types, with only the in-app switch (Q3).
+    const theses = screen.getByRole('region', { name: 'Theses' })
+    expect(within(theses).getAllByRole('switch')).toHaveLength(3)
+    expect(within(theses).getByRole('switch', { name: 'Theses you voted on' })).toBeChecked()
     expect(mentions()).toHaveAccessibleDescription(
       'When someone mentions you in a post, a thesis or a comment.',
     )

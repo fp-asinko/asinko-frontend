@@ -41,12 +41,15 @@ test.describe('notifications (specs/notifications-center)', () => {
   }) => {
     const errors = collectConsoleErrors(page)
     await page.goto('/en')
-    await expect(bell(page)).toHaveAccessibleName(/, 3 unread$/)
+    await expect(bell(page)).toHaveAccessibleName(/, 5 unread$/)
     await bell(page).click()
     await expect(panel(page)).toBeVisible()
 
     const reply = rows(page).first().getByRole('link')
-    await expect(reply).toHaveAccessibleName(/^Unread: @\w+ replied to your comment/)
+    // Grouped (A2): five replies to the same comment (specs/backend-answer-1210 BN-06).
+    await expect(reply).toHaveAccessibleName(
+      /^Unread: 5 replies to your comment, the latest from @\w+/,
+    )
     const saved = page.waitForResponse(
       (response) => response.request().method() === 'POST' && response.url().includes('/en'),
     )
@@ -56,14 +59,14 @@ test.describe('notifications (specs/notifications-center)', () => {
     await expect(page.locator(new URL(page.url()).hash)).toBeInViewport()
     // The panel does not take focus back to the bell: the comment keeps it.
     await expect(page.locator(new URL(page.url()).hash)).toBeFocused()
-    await expect(bell(page)).toHaveAccessibleName(/, 2 unread$/)
+    await expect(bell(page)).toHaveAccessibleName(/, 4 unread$/)
     expect((await saved).ok()).toBe(true)
 
     // The navigation did not cancel it: the server knows.
     await page.reload()
-    await expect(bell(page)).toHaveAccessibleName(/, 2 unread$/)
+    await expect(bell(page)).toHaveAccessibleName(/, 4 unread$/)
     await bell(page).click()
-    await expect(rows(page).first().getByRole('link')).toHaveAccessibleName(/^@\w+ replied/)
+    await expect(rows(page).first().getByRole('link')).toHaveAccessibleName(/^5 replies/)
     expect(errors).toEqual([])
   })
 
@@ -106,7 +109,7 @@ test.describe('notifications (specs/notifications-center)', () => {
     await expect(panel(page)).toBeVisible()
     // The rest of the page is out of reach while the panel is open: the bell is read after it.
     await page.keyboard.press('Escape')
-    await expect(bell(page)).toHaveAccessibleName(/, 2 unread$/)
+    await expect(bell(page)).toHaveAccessibleName(/, 4 unread$/)
 
     await bell(page).click()
     await panel(page).getByRole('button', { name: 'Mark all as read' }).click()
@@ -126,8 +129,31 @@ test.describe('notifications (specs/notifications-center)', () => {
     await openPanel(page)
     await expect(rows(page)).toHaveCount(19)
     await panel(page).getByRole('button', { name: 'Load more' }).scrollIntoViewIfNeeded()
-    await expect(rows(page)).toHaveCount(24)
+    await expect(rows(page)).toHaveCount(29)
     await expect(panel(page).getByRole('button', { name: 'Load more' })).toHaveCount(0)
+  })
+
+  test('says the new types and leads each to its place (specs/backend-answer-1210 BN-08 to BN-10)', async ({
+    page,
+  }) => {
+    await openPanel(page)
+    await expect(
+      rows(page).getByRole('link', { name: /@\w+ and @\w+ started following you/ }),
+    ).toHaveAttribute('href', /^\/en\/user\/\w+$/)
+    await expect(
+      rows(page).getByRole('link', { name: /Your post reached 10 upvotes/ }),
+    ).toHaveAttribute('href', /^\/en\/post\/[\w-]+\/[\w-]+$/)
+    await expect(
+      rows(page).getByRole('link', { name: /Your comment reached 5 upvotes/ }),
+    ).toHaveAttribute('href', /^\/en\/thesis\/[\w-]+\?side=contra#comment-[\w-]+$/)
+    await expect(
+      rows(page).getByRole('link', { name: /thesis you voted on was resolved: Incorrect/ }),
+    ).toHaveAttribute('href', /^\/en\/thesis\/[\w-]+$/)
+    await expect(rows(page).getByRole('link', { name: /posted 3 updates/ })).toBeVisible()
+    // Its thesis is gone: the row says it, without a link (BN-03).
+    const gone = rows(page).filter({ hasText: /mentioned you in a thesis/ })
+    await expect(gone).toBeVisible()
+    await expect(gone.getByRole('link')).toHaveCount(0)
   })
 
   test('closes with Escape and gives the focus back to the bell', async ({ page }) => {
@@ -208,7 +234,7 @@ test.describe('notifications (specs/notifications-center)', () => {
             name: /^(Notification preferences|Preferencias de notificaciones|Preferências de notificações)$/,
           })
           .click()
-        await expect(page.getByRole('dialog').getByRole('switch')).toHaveCount(5)
+        await expect(page.getByRole('dialog').getByRole('switch')).toHaveCount(8)
         const box = (await page.getByRole('dialog').boundingBox())!
         expect(box.width).toBe(360)
         expect(

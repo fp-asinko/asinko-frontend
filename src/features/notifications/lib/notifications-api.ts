@@ -3,7 +3,6 @@ import { cache } from 'react'
 import { z } from 'zod'
 import { apiRequest, invalidInput, keepValidItems, type ApiResult } from '@/lib/api'
 import {
-  commentSideSchema,
   NOTIFICATION_TYPES,
   notificationPageSchema,
   notificationSchema,
@@ -13,7 +12,7 @@ import {
   type RawNotification,
 } from '@/lib/api/contract'
 import type { NotificationFilter, NotificationPage } from '../notifications.types'
-import { commentOf, toNotification, type Side } from './to-notification'
+import { toNotification } from './to-notification'
 
 const PATH = '/api/v1/notifications'
 const ENDPOINT = `GET ${PATH}`
@@ -25,31 +24,14 @@ function isKnown(item: unknown): boolean {
   return typeof type !== 'string' || NOTIFICATION_TYPES.has(type)
 }
 
-/**
- * Which side a thesis's argument is on, to open its tab (NC-12): the notification does not say it
- * (P-056). Asked only for those; if it fails, the thesis opens on its first tab.
- */
-async function sideOf(raw: RawNotification): Promise<Side | null> {
-  if (raw.target?.side) return raw.target.side
-  const comment = commentOf(raw)
-  if (comment?.parent.kind !== 'thesis') return null
-  const result = await apiRequest({
-    method: 'GET',
-    path: '/api/v1/comments/:id',
-    params: { id: comment.id },
-    schema: commentSideSchema,
-  })
-  return result.ok ? result.data.side : null
-}
-
 const postTitleSchema = postSchema.pick({ type: true, title: true, body: true })
 
-/** The post a notification leads to, when it does not bring its title (P-056). */
+/**
+ * The post a notification leads to, when its target has no title: a Thought, whose address comes
+ * from its text (the backend sends `post.title || poll.question || thesis.claim`).
+ */
 function postIdOf(raw: RawNotification): string | null {
-  if (raw.target?.title) return null
-  const comment = commentOf(raw)
-  if (comment) return comment.parent.kind === 'post' ? comment.parent.id : null
-  return raw.type === 'MENTION' && raw.payload.contentType === 'post' ? raw.payload.contentId : null
+  return raw.target?.kind === 'post' && raw.target.title === null ? raw.target.id : null
 }
 
 /**
@@ -68,7 +50,7 @@ async function titleOf(id: string): Promise<string | null> {
   return result.data.type === 'THOUGHT' ? result.data.body : result.data.title
 }
 
-/** The viewer's notifications, newest first, 20 at a time (E07). */
+/** The viewer's notifications, by their last event, 20 at a time (E07, A2). */
 export async function getNotifications(
   filter: NotificationFilter,
   cursor?: string,
@@ -93,11 +75,7 @@ export async function getNotifications(
   const items = await Promise.all(
     valid.map(async (raw) => {
       const postId = postIdOf(raw)
-      const [side, title] = await Promise.all([
-        sideOf(raw),
-        postId === null ? null : titleFor(postId),
-      ])
-      return toNotification(raw, side, title)
+      return toNotification(raw, postId === null ? null : await titleFor(postId))
     }),
   )
   return { ok: true, data: { items, nextCursor: result.data.nextCursor } }

@@ -1,4 +1,4 @@
-import type { RawComment, RawNotification } from '@/lib/api/contract'
+import type { RawNotification } from '@/lib/api/contract'
 import { mockCaller } from './auth'
 import { COMMENTS_BY_CONTENT } from './fixtures/comments'
 import { daysAgo, hoursAgo, minutesAgo, mockId } from './fixtures/ids'
@@ -8,14 +8,20 @@ import { THESES } from './fixtures/theses'
 import { paginate } from './paginate'
 import type { MockContext, MockResponse } from './types'
 
-// E07 (specs/notifications-center): the same notifications for every account, each with its own
-// read marks in this process's memory, so a test with its own account never sees another's. One of
-// each type, some with what P-056 proposes and some as the backend sends them, and two pages.
+// E07 (specs/notifications-center, specs/backend-answer-1210): the same notifications for every
+// account, each with its own read marks in this process's memory, so a test with its own account
+// never sees another's. The backend's shape (P-056, A2): one of each type, grouped ones, one whose
+// content was deleted, and two pages. Ordered by their last event, as the backend does.
 
 const error = (status: number, code: string): MockResponse => ({
   status,
   body: { error: { code, message: code } },
 })
+
+type Person = NonNullable<RawNotification['actor']>
+type Target = NonNullable<RawNotification['target']>
+
+const person = (username: string): Person => ({ username, displayName: null, avatarUrl: null })
 
 const thesisOf = (username: string) =>
   THESES.find((each) => each.creator?.username === username && each.state === 'OPEN')!
@@ -27,12 +33,35 @@ const pollComment = COMMENTS_BY_CONTENT[poll.id]![0]!
 const argued = thesisOf('federico')
 const against = COMMENTS_BY_CONTENT[argued.id]!.find((each) => each.side === 'CONTRA')!
 const own = THESES.find((each) => each.creator?.username === 'demo') ?? thesisOf('maria')
+const voted = THESES.find((each) => each.state === 'INCORRECT') ?? own
 
-type Seed = Pick<RawNotification, 'type' | 'payload'> & Partial<RawNotification>
+const postTarget = (excerpt: string | null = null): Target => ({
+  kind: 'post',
+  id: post.id,
+  title: post.title,
+  assetSymbol: null,
+  side: null,
+  excerpt,
+})
 
-const SEEDS: { seed: Seed; createdAt: string; unread?: boolean }[] = [
+const thesisTarget = (thesis: (typeof THESES)[number], side: Target['side'] = null): Target => ({
+  kind: 'thesis',
+  id: thesis.id,
+  title: thesis.claim,
+  assetSymbol: thesis.asset?.symbol ?? null,
+  side,
+  excerpt: null,
+})
+
+/** What a seed must say; the rest takes the backend's defaults for a single event. */
+type Seed = Pick<RawNotification, 'type' | 'payload'> &
+  Partial<Pick<RawNotification, 'actor' | 'actors' | 'count' | 'target'>>
+
+const SEEDS: { seed: Seed; at: string; since?: string; unread?: boolean }[] = [
   {
-    createdAt: minutesAgo(12),
+    // Grouped (A2): five replies to the same comment, the last three by name.
+    at: minutesAgo(12),
+    since: hoursAgo(3),
     unread: true,
     seed: {
       type: 'COMMENT_REPLY',
@@ -42,20 +71,28 @@ const SEEDS: { seed: Seed; createdAt: string; unread?: boolean }[] = [
         parentContentId: post.id,
         byUsername: postComment.author.username,
       },
-      actor: { username: postComment.author.username, displayName: null, avatarUrl: null },
-      target: {
-        kind: 'post',
-        id: post.id,
-        title: post.title,
-        assetSymbol: null,
-        side: null,
-        excerpt: postComment.body,
-      },
+      actor: person(postComment.author.username),
+      actors: [person(postComment.author.username), person('federico'), person('maria')],
+      count: 5,
+      target: postTarget(postComment.body),
     },
   },
   {
-    // As the backend sends it: the side of the argument is asked apart.
-    createdAt: hoursAgo(2),
+    // Grouped by day: two new followers.
+    at: minutesAgo(40),
+    since: hoursAgo(6),
+    unread: true,
+    seed: {
+      type: 'NEW_FOLLOWER',
+      payload: { followerUsername: 'jeppe' },
+      actor: person('jeppe'),
+      actors: [person('jeppe'), person('federico')],
+      count: 2,
+      target: null,
+    },
+  },
+  {
+    at: hoursAgo(2),
     unread: true,
     seed: {
       type: 'MENTION',
@@ -66,10 +103,44 @@ const SEEDS: { seed: Seed; createdAt: string; unread?: boolean }[] = [
         parentContentId: argued.id,
         byUsername: against.author.username,
       },
+      actor: person(against.author.username),
+      target: { ...thesisTarget(argued, 'CONTRA'), excerpt: against.body },
     },
   },
   {
-    createdAt: hoursAgo(5),
+    at: hoursAgo(4),
+    unread: true,
+    seed: {
+      type: 'CONTENT_MILESTONE',
+      payload: {
+        threshold: 10,
+        metric: 'UPVOTES',
+        contentType: 'post',
+        contentId: post.id,
+      },
+      actor: null,
+      target: postTarget(),
+    },
+  },
+  {
+    // On a comment: contentId is the content it is under (asinko-app checkMilestones).
+    at: hoursAgo(5),
+    seed: {
+      type: 'CONTENT_MILESTONE',
+      payload: {
+        threshold: 5,
+        metric: 'UPVOTES',
+        contentType: 'comment',
+        contentId: argued.id,
+        commentId: against.id,
+      },
+      actor: null,
+      target: { ...thesisTarget(argued, 'CONTRA'), excerpt: against.body },
+    },
+  },
+  {
+    // A poll has no page: no link (specs/notifications-center Q5).
+    at: hoursAgo(7),
     unread: true,
     seed: {
       type: 'COMMENT_REPLY',
@@ -79,53 +150,87 @@ const SEEDS: { seed: Seed; createdAt: string; unread?: boolean }[] = [
         parentContentId: poll.id,
         byUsername: pollComment.author.username,
       },
-    },
-  },
-  {
-    createdAt: daysAgo(1),
-    seed: {
-      type: 'THESIS_RESOLVED',
-      payload: { thesisId: own.id, state: 'CORRECT' },
+      actor: person(pollComment.author.username),
       target: {
-        kind: 'thesis',
-        id: own.id,
-        title: null,
-        assetSymbol: own.asset?.symbol ?? 'BTC',
+        kind: 'poll',
+        id: poll.id,
+        title: poll.question,
+        assetSymbol: null,
         side: null,
-        excerpt: null,
+        excerpt: pollComment.body,
       },
     },
   },
   {
-    createdAt: daysAgo(2),
+    at: daysAgo(1),
+    seed: {
+      type: 'THESIS_RESOLVED',
+      payload: { thesisId: own.id, state: 'CORRECT' },
+      actor: null,
+      target: thesisTarget(own),
+    },
+  },
+  {
+    at: daysAgo(1),
+    seed: {
+      type: 'FOLLOWED_THESIS_RESOLVED',
+      payload: { thesisId: voted.id, state: 'INCORRECT' },
+      actor: null,
+      target: thesisTarget(voted),
+    },
+  },
+  {
+    // Grouped: three updates of the same thesis, all by its author.
+    at: daysAgo(2),
+    since: daysAgo(3),
     seed: {
       type: 'THESIS_UPDATE',
       payload: { thesisId: argued.id, authorUsername: 'federico' },
+      actor: person('federico'),
+      actors: [person('federico')],
+      count: 3,
+      target: thesisTarget(argued),
     },
   },
   {
-    createdAt: daysAgo(3),
+    at: daysAgo(3),
     seed: {
       type: 'MENTION',
       payload: { contentType: 'post', contentId: post.id, byUsername: 'maria' },
+      actor: person('maria'),
+      target: postTarget(),
     },
   },
   {
-    createdAt: daysAgo(4),
+    // Its thesis is gone: no target, so no link (BN-03).
+    at: hoursAgo(80),
+    seed: {
+      type: 'MENTION',
+      payload: { contentType: 'thesis', contentId: mockId(11, 902), byUsername: 'maria' },
+      actor: person('maria'),
+      target: null,
+    },
+  },
+  {
+    at: daysAgo(4),
     seed: {
       type: 'PRICE_ALERT_TRIGGERED',
       payload: { priceAlertId: mockId(11, 900), assetSymbol: 'BTC', triggeredPrice: 90000 },
+      actor: null,
+      target: null,
     },
   },
   // Enough resolved ones for a second page.
   ...Array.from({ length: 17 }, (_, index) => ({
-    createdAt: daysAgo(6 + index),
+    at: daysAgo(6 + index),
     seed: {
       type: 'THESIS_RESOLVED' as const,
       payload: {
         thesisId: own.id,
         state: (['INCORRECT', 'CORRECT', 'DISPUTED'] as const)[index % 3]!,
       },
+      actor: null,
+      target: thesisTarget(own),
     },
   })),
 ]
@@ -133,10 +238,15 @@ const SEEDS: { seed: Seed; createdAt: string; unread?: boolean }[] = [
 /** A type this version does not know (NC-08): ignored, not reported. */
 const UNKNOWN = {
   id: mockId(11, 901),
-  type: 'NEW_FOLLOWER',
-  payload: { byUsername: 'jeppe' },
+  type: 'DIRECT_MESSAGE_PREVIEW',
+  payload: {},
+  actor: null,
+  actors: [],
+  count: 1,
+  target: null,
   readAt: daysAgo(5),
   createdAt: daysAgo(5),
+  updatedAt: daysAgo(5),
 }
 
 const READ_AT = hoursAgo(1)
@@ -146,11 +256,22 @@ const READ = new Map<string, Set<string>>()
 
 function listOf(caller: string) {
   const read = READ.get(caller)
-  const known = SEEDS.map(({ seed, createdAt, unread }, index) => {
+  const known = SEEDS.map(({ seed, at, since, unread }, index) => {
     const id = mockId(11, index + 1)
-    return { ...seed, id, createdAt, readAt: unread && !read?.has(id) ? null : READ_AT }
+    const actor = seed.actor ?? null
+    return {
+      actors: actor ? [actor] : [],
+      count: 1,
+      target: null,
+      ...seed,
+      actor,
+      id,
+      createdAt: since ?? at,
+      updatedAt: at,
+      readAt: unread && !read?.has(id) ? null : READ_AT,
+    }
   })
-  return [...known, UNKNOWN].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+  return [...known, UNKNOWN].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 }
 
 const unreadOf = (caller: string) => listOf(caller).filter((each) => each.readAt === null)
@@ -191,17 +312,4 @@ export function readAllNotifications({ body, accessToken }: MockContext): MockRe
   return { status: 200, body: { updatedCount: unread.length } }
 }
 
-function flatten(comments: readonly RawComment[]): RawComment[] {
-  return comments.flatMap((comment) => [comment, ...flatten(comment.replies)])
-}
-
-/** GET /comments/{id} (E05): the notifications ask it for an argument's side. */
-export function getComment({ params }: MockContext): MockResponse {
-  const found = Object.values(COMMENTS_BY_CONTENT)
-    .flatMap(flatten)
-    .find((each) => each.id === params.id)
-  return found ? { status: 200, body: found } : error(404, 'NOT_FOUND')
-}
-
 export const NOTIFICATION_ID = mockId(11, 1)
-export const COMMENT_ID = against.id

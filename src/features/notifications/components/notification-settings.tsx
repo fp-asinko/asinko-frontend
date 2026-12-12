@@ -12,8 +12,8 @@ import { setPreference } from '../actions/set-preference.action'
 import type { PreferenceType, Preferences } from '../notifications.types'
 
 const GROUPS = [
-  { id: 'activity', types: ['reply', 'mention'] },
-  { id: 'theses', types: ['thesisUpdate', 'thesisResolved'] },
+  { id: 'activity', types: ['reply', 'mention', 'newFollower', 'milestone'] },
+  { id: 'theses', types: ['thesisUpdate', 'thesisResolved', 'followedThesis'] },
   { id: 'market', types: ['priceAlert'] },
 ] as const satisfies readonly { id: string; types: readonly PreferenceType[] }[]
 

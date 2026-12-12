@@ -1,45 +1,66 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { notificationSchema } from '@/lib/api/contract'
-import { toNotification, type Side } from './to-notification'
+import { toNotification } from './to-notification'
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
-const base = { id: id(1), readAt: null, createdAt: '2026-12-01T10:00:00.000Z' }
+const person = (username: string) => ({ username, displayName: null, avatarUrl: null })
+const maria = person('maria')
 
-function map(item: object, side: Side | null = null) {
-  return toNotification(notificationSchema.parse({ ...base, ...item }), side)
+/** A single event, as the backend sends it (P-056, A2): no actor and no target unless given. */
+const base = {
+  id: id(1),
+  readAt: null,
+  createdAt: '2026-12-01T10:00:00.000Z',
+  updatedAt: '2026-12-01T12:00:00.000Z',
+  actor: null,
+  actors: [],
+  count: 1,
+  target: null,
 }
-const reply = (parentContentType: string) => ({
+
+function map(item: object, postTitle: string | null = null) {
+  return toNotification(notificationSchema.parse({ ...base, ...item }), postTitle)
+}
+
+const target = (kind: string, side: string | null = null) => ({
+  kind,
+  id: id(3),
+  title: kind === 'poll' ? 'Where does $BTC close?' : 'Hello world',
+  assetSymbol: kind === 'thesis' ? 'BTC' : null,
+  side,
+  excerpt: 'I agree',
+})
+
+const reply = (parentContentType: string, side: string | null = null) => ({
   type: 'COMMENT_REPLY',
   payload: { commentId: id(2), parentContentType, parentContentId: id(3), byUsername: 'maria' },
+  actor: maria,
+  actors: [maria],
+  target: target(parentContentType, side),
 })
-const target = {
-  kind: 'post',
-  id: id(3),
-  title: 'Hello world',
-  assetSymbol: null,
-  side: null,
-  excerpt: 'I agree',
-}
 
-describe('toNotification (specs/notifications-center NC-06, NC-12)', () => {
-  it('leads a reply to its comment in the post', () => {
+describe('toNotification (specs/notifications-center NC-06, NC-12; specs/backend-answer-1210)', () => {
+  it('leads a reply to its comment in the post, at its last event', () => {
     expect(map(reply('post'))).toEqual({
       id: id(1),
       kind: 'reply',
       actor: { username: 'maria', avatarUrl: null },
+      others: [],
+      count: 1,
       symbol: null,
       price: null,
-      detail: null,
-      href: `/post/${id(3)}#comment-${id(2)}`,
+      milestone: null,
+      detail: 'I agree',
+      href: `/post/${id(3)}/hello-world#comment-${id(2)}`,
       read: false,
-      createdAt: base.createdAt,
+      at: base.updatedAt,
     })
   })
 
-  it('opens the tab of a thesis the argument is on', () => {
-    expect(map(reply('thesis'), 'PRO').href).toBe(`/thesis/${id(3)}#comment-${id(2)}`)
-    expect(map(reply('thesis'), 'CONTRA').href).toBe(
+  it('opens the tab of a thesis the argument is on, from its target (BN-03)', () => {
+    expect(map(reply('thesis', 'PRO')).href).toBe(`/thesis/${id(3)}#comment-${id(2)}`)
+    expect(map(reply('thesis', 'CONTRA')).href).toBe(
       `/thesis/${id(3)}?side=contra#comment-${id(2)}`,
     )
   })
@@ -48,14 +69,26 @@ describe('toNotification (specs/notifications-center NC-06, NC-12)', () => {
     expect(map(reply('poll')).href).toBeNull()
   })
 
+  it('leads nowhere once its content was deleted, and says nothing of it (BN-03)', () => {
+    expect(map({ ...reply('post'), target: null })).toMatchObject({ href: null, detail: null })
+    const resolved = { type: 'THESIS_RESOLVED', payload: { thesisId: id(3), state: 'CORRECT' } }
+    expect(map(resolved).href).toBeNull()
+  })
+
+  it('names a Thought by the title asked apart: its target has none', () => {
+    const thought = { ...reply('post'), target: { ...target('post'), title: null, excerpt: null } }
+    expect(map(thought, 'Short thought').href).toBe(`/post/${id(3)}/short-thought#comment-${id(2)}`)
+    expect(map(thought).href).toBe(`/post/${id(3)}#comment-${id(2)}`)
+  })
+
   it('tells a mention in a post from one in a thesis or a comment', () => {
     const inPost = { contentType: 'post', contentId: id(3), byUsername: 'maria' }
-    expect(map({ type: 'MENTION', payload: inPost })).toMatchObject({
+    expect(map({ type: 'MENTION', payload: inPost, target: target('post') })).toMatchObject({
       kind: 'mention',
-      href: `/post/${id(3)}`,
+      href: `/post/${id(3)}/hello-world`,
     })
     const inThesis = { contentType: 'thesis', contentId: id(3), byUsername: 'maria' }
-    expect(map({ type: 'MENTION', payload: inThesis })).toMatchObject({
+    expect(map({ type: 'MENTION', payload: inThesis, target: target('thesis') })).toMatchObject({
       kind: 'mentionThesis',
       href: `/thesis/${id(3)}`,
     })
@@ -66,31 +99,122 @@ describe('toNotification (specs/notifications-center NC-06, NC-12)', () => {
       parentContentId: id(3),
       byUsername: 'maria',
     }
-    expect(map({ type: 'MENTION', payload: inComment })).toMatchObject({
+    expect(map({ type: 'MENTION', payload: inComment, target: target('post') })).toMatchObject({
       kind: 'mentionComment',
-      href: `/post/${id(3)}#comment-${id(2)}`,
+      href: `/post/${id(3)}/hello-world#comment-${id(2)}`,
     })
   })
 
-  it('leads a thesis notification to the thesis', () => {
+  it('keeps a deleted account’s name from the payload', () => {
+    expect(map({ ...reply('post'), actor: null, actors: [] }).actor).toEqual({
+      username: 'maria',
+      avatarUrl: null,
+    })
+  })
+
+  it('carries a grouped one’s count and the others, newest first, at most two (BN-06, BN-07)', () => {
+    const grouped = map({
+      ...reply('post'),
+      actors: [maria, person('juan'), person('ana')],
+      count: 5,
+    })
+    expect(grouped).toMatchObject({ count: 5, others: ['juan', 'ana'] })
+    expect(grouped.actor?.username).toBe('maria')
+  })
+
+  it('leads a thesis update to the thesis, with how many it groups', () => {
     const payload = { thesisId: id(3), authorUsername: 'maria' }
-    expect(map({ type: 'THESIS_UPDATE', payload })).toMatchObject({
+    expect(
+      map({ type: 'THESIS_UPDATE', payload, actor: maria, count: 3, target: target('thesis') }),
+    ).toMatchObject({
       kind: 'thesisUpdate',
       actor: { username: 'maria' },
+      count: 3,
+      symbol: 'BTC',
       href: `/thesis/${id(3)}`,
     })
   })
 
   it.each([
-    ['CORRECT', 'thesisCorrect'],
-    ['INCORRECT', 'thesisIncorrect'],
-    ['DISPUTED', 'thesisDisputed'],
-    ['CANCELLED', 'thesisCancelled'],
-  ])('says how a thesis ended: %s', (state, kind) => {
-    expect(map({ type: 'THESIS_RESOLVED', payload: { thesisId: id(3), state } })).toMatchObject({
-      kind,
+    ['CORRECT', 'thesisCorrect', 'followedThesisCorrect'],
+    ['INCORRECT', 'thesisIncorrect', 'followedThesisIncorrect'],
+    ['DISPUTED', 'thesisDisputed', 'followedThesisDisputed'],
+    ['CANCELLED', 'thesisCancelled', 'followedThesisCancelled'],
+  ])('says how a thesis ended, its own or one voted on (BN-10): %s', (state, own, followed) => {
+    const payload = { thesisId: id(3), state }
+    const resolved = { payload, target: target('thesis') }
+    expect(map({ type: 'THESIS_RESOLVED', ...resolved })).toMatchObject({
+      kind: own,
       actor: null,
       href: `/thesis/${id(3)}`,
+    })
+    expect(map({ type: 'FOLLOWED_THESIS_RESOLVED', ...resolved })).toMatchObject({
+      kind: followed,
+      actor: null,
+      symbol: 'BTC',
+      href: `/thesis/${id(3)}`,
+    })
+  })
+
+  it('leads a new follower to their profile, grouped by day (BN-08)', () => {
+    const juan = person('juan')
+    expect(
+      map({
+        type: 'NEW_FOLLOWER',
+        payload: { followerUsername: 'maria' },
+        actor: maria,
+        actors: [maria, juan],
+        count: 2,
+      }),
+    ).toMatchObject({
+      kind: 'newFollower',
+      actor: { username: 'maria' },
+      others: ['juan'],
+      count: 2,
+      detail: null,
+      href: '/user/maria',
+    })
+  })
+
+  it('says a milestone’s step and leads to the content (BN-09)', () => {
+    const onPost = {
+      threshold: 10,
+      metric: 'UPVOTES',
+      contentType: 'post',
+      contentId: id(3),
+    }
+    expect(
+      map({
+        type: 'CONTENT_MILESTONE',
+        payload: onPost,
+        target: { ...target('post'), excerpt: null },
+      }),
+    ).toMatchObject({
+      kind: 'milestone',
+      actor: null,
+      milestone: { threshold: 10, metric: 'upvotes', on: 'post' },
+      href: `/post/${id(3)}/hello-world`,
+    })
+    const onPoll = { ...onPost, metric: 'POLL_VOTES', contentType: 'poll' }
+    expect(
+      map({ type: 'CONTENT_MILESTONE', payload: onPoll, target: target('poll') }),
+    ).toMatchObject({ milestone: { metric: 'pollVotes', on: 'poll' }, href: null })
+  })
+
+  it('leads a milestone on a comment to the comment, under what its target says (BN-09)', () => {
+    const payload = {
+      threshold: 5,
+      metric: 'UPVOTES',
+      contentType: 'comment',
+      contentId: id(3),
+      commentId: id(2),
+    }
+    expect(
+      map({ type: 'CONTENT_MILESTONE', payload, target: target('thesis', 'CONTRA') }),
+    ).toMatchObject({
+      milestone: { on: 'comment' },
+      detail: 'I agree',
+      href: `/thesis/${id(3)}?side=contra#comment-${id(2)}`,
     })
   })
 
@@ -104,14 +228,10 @@ describe('toNotification (specs/notifications-center NC-06, NC-12)', () => {
     })
   })
 
-  it('shows what P-056 adds: the excerpt, the post’s whole address and only an allowed photo', () => {
+  it('shows only an allowed photo, and the title when there is no excerpt', () => {
     const actor = { username: 'maria', displayName: 'María', avatarUrl: 'https://evil.test/a.png' }
-    expect(map({ ...reply('post'), actor, target })).toMatchObject({
-      actor: { username: 'maria', avatarUrl: null },
-      detail: 'I agree',
-      href: `/post/${id(3)}/hello-world#comment-${id(2)}`,
-    })
-    expect(map({ ...reply('post'), target: { ...target, excerpt: null } }).detail).toBe(
+    expect(map({ ...reply('post'), actor }).actor).toEqual({ username: 'maria', avatarUrl: null })
+    expect(map({ ...reply('post'), target: { ...target('post'), excerpt: null } }).detail).toBe(
       'Hello world',
     )
   })

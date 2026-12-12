@@ -2,7 +2,6 @@ import {
   assetCatalogSchema,
   assetPageSchema,
   commentListSchema,
-  commentSchema,
   createdCommentSchema,
   communityMemberSchema,
   communitySchema,
@@ -93,9 +92,7 @@ import { listWidgets, saveWidgets, signCommunityImageUpload } from './widgets'
 import { isProposedUserChange, updateUser } from './profile-edit'
 import { signProfileImageUpload } from './profile-image'
 import {
-  COMMENT_ID,
   countUnread,
-  getComment,
   listNotifications,
   NOTIFICATION_ID,
   readAllNotifications,
@@ -784,7 +781,7 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     example: { ...noRequest, params: { id: THESES[0]!.id }, query: { userId: DEMO_USER.id } },
     handler: removeMockThesisVote,
   },
-  // E07 (specs/notifications-center): the backend serves them all; P-056 only adds detail.
+  // E07 (specs/notifications-center, specs/backend-answer-1210): the backend serves them all.
   {
     method: 'GET',
     path: '/api/v1/notifications',
@@ -826,12 +823,12 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     },
     handler: readNotification,
   },
-  // P-058 (proposal, MVP-211, specs/notification-settings): what each account wants to be told.
+  // P-058 (implemented 2026-12-10, specs/backend-answer-1210): what each account wants to be told.
   {
     method: 'GET',
     path: '/api/v1/users/:userId/notification-preferences',
-    kind: 'proposal',
-    implemented: false,
+    kind: 'contract',
+    implemented: true,
     schema: notificationPreferencesSchema,
     example: {
       ...noRequest,
@@ -843,8 +840,8 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
   {
     method: 'PATCH',
     path: '/api/v1/users/:userId/notification-preferences',
-    kind: 'proposal',
-    implemented: false,
+    kind: 'contract',
+    implemented: true,
     schema: notificationPreferencesSchema,
     example: {
       ...noRequest,
@@ -853,15 +850,6 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
       accessToken: EXAMPLE_READER_TOKEN,
     },
     handler: patchNotificationPreferences,
-  },
-  {
-    method: 'GET',
-    path: '/api/v1/comments/:id',
-    kind: 'contract',
-    implemented: true,
-    schema: commentSchema,
-    example: { ...noRequest, params: { id: COMMENT_ID } },
-    handler: getComment,
   },
   // P-046 (proposal): an asset's price history, for a thesis's chart (specs/thesis-chart).
   {

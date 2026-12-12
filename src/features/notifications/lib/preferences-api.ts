@@ -17,6 +17,9 @@ const BACKEND_TYPE: Record<PreferenceType, NotificationPreferenceType> = {
   thesisUpdate: 'THESIS_UPDATE',
   thesisResolved: 'THESIS_RESOLVED',
   priceAlert: 'PRICE_ALERT_TRIGGERED',
+  newFollower: 'NEW_FOLLOWER',
+  milestone: 'CONTENT_MILESTONE',
+  followedThesis: 'FOLLOWED_THESIS_RESOLVED',
 }
 
 /**

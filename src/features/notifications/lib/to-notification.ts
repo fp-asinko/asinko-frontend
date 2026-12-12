@@ -5,8 +5,6 @@ import { postPath } from '@/lib/posts/paths'
 import { thesisPath } from '@/lib/theses/paths'
 import type { NotificationItem, NotificationKind } from '../notifications.types'
 
-export type Side = 'PRO' | 'CONTRA'
-
 type ContentKind = 'post' | 'poll' | 'thesis'
 
 /** The comment a notification is about, and what it is under; null when it is not about one. */
@@ -21,6 +19,13 @@ export function commentOf(
     const { contentId, parentContentType, parentContentId } = raw.payload
     return { id: contentId, parent: { kind: parentContentType, id: parentContentId } }
   }
+  // A milestone's payload does not say what the comment is under: its target does.
+  if (raw.type === 'CONTENT_MILESTONE' && raw.payload.commentId && raw.target) {
+    return {
+      id: raw.payload.commentId,
+      parent: { kind: raw.target.kind, id: raw.payload.contentId },
+    }
+  }
   return null
 }
 
@@ -34,17 +39,28 @@ function contentPath(kind: ContentKind, id: string, title: string | null): strin
   return title === null ? `/post/${id}` : postPath(id, title)
 }
 
+/** Types that lead to a content: without their target (it was deleted), they lead nowhere. */
+const ABOUT_CONTENT = new Set<RawNotification['type']>([
+  'COMMENT_REPLY',
+  'MENTION',
+  'THESIS_UPDATE',
+  'THESIS_RESOLVED',
+  'CONTENT_MILESTONE',
+  'FOLLOWED_THESIS_RESOLVED',
+])
+
 /**
- * Where it leads (NC-12). `side`: the tab of a thesis's argument. `postTitle`: the post's, asked
- * apart while the notification does not bring it (P-056).
+ * Where it leads (NC-12, BN-03). `postTitle`: a Thought's, asked apart since it has none (its
+ * address comes from its text).
  */
-function hrefOf(raw: RawNotification, side: Side | null, postTitle: string | null): string | null {
+function hrefOf(raw: RawNotification, username: string | null, postTitle: string | null) {
+  if (ABOUT_CONTENT.has(raw.type) && raw.target === null) return null
   const title = raw.target?.title ?? postTitle
   const comment = commentOf(raw)
   if (comment) {
     const path = contentPath(comment.parent.kind, comment.parent.id, title)
     if (path === null) return null
-    const contra = comment.parent.kind === 'thesis' && side === 'CONTRA'
+    const contra = comment.parent.kind === 'thesis' && raw.target?.side === 'CONTRA'
     return `${path}${contra ? '?side=contra' : ''}#comment-${comment.id}`
   }
   switch (raw.type) {
@@ -52,11 +68,18 @@ function hrefOf(raw: RawNotification, side: Side | null, postTitle: string | nul
       return raw.payload.contentType === 'comment'
         ? null
         : contentPath(raw.payload.contentType, raw.payload.contentId, title)
+    case 'CONTENT_MILESTONE':
+      return raw.payload.contentType === 'comment'
+        ? null
+        : contentPath(raw.payload.contentType, raw.payload.contentId, title)
     case 'THESIS_UPDATE':
     case 'THESIS_RESOLVED':
+    case 'FOLLOWED_THESIS_RESOLVED':
       return thesisPath(raw.payload.thesisId)
     case 'PRICE_ALERT_TRIGGERED':
       return communityPath('asset', raw.payload.assetSymbol)
+    case 'NEW_FOLLOWER':
+      return username === null ? null : communityPath('user', username)
     default:
       return null
   }
@@ -67,6 +90,13 @@ const RESOLVED = {
   INCORRECT: 'thesisIncorrect',
   DISPUTED: 'thesisDisputed',
   CANCELLED: 'thesisCancelled',
+} as const
+
+const FOLLOWED = {
+  CORRECT: 'followedThesisCorrect',
+  INCORRECT: 'followedThesisIncorrect',
+  DISPUTED: 'followedThesisDisputed',
+  CANCELLED: 'followedThesisCancelled',
 } as const
 
 function kindOf(raw: RawNotification): NotificationKind {
@@ -82,22 +112,30 @@ function kindOf(raw: RawNotification): NotificationKind {
       return RESOLVED[raw.payload.state]
     case 'PRICE_ALERT_TRIGGERED':
       return 'priceAlert'
+    case 'NEW_FOLLOWER':
+      return 'newFollower'
+    case 'CONTENT_MILESTONE':
+      return 'milestone'
+    case 'FOLLOWED_THESIS_RESOLVED':
+      return FOLLOWED[raw.payload.state]
   }
 }
 
+/** Who did it when the backend has no actor for it: a deleted account keeps its name in the payload. */
 function usernameOf(raw: RawNotification): string | null {
   if (raw.type === 'COMMENT_REPLY' || raw.type === 'MENTION') return raw.payload.byUsername
+  if (raw.type === 'NEW_FOLLOWER') return raw.payload.followerUsername
   return raw.type === 'THESIS_UPDATE' ? raw.payload.authorUsername : null
 }
 
-/** A backend notification as its row shows it. What P-056 adds is optional: without it, less detail. */
+/** A backend notification as its row shows it (P-056, A2). */
 export function toNotification(
   raw: RawNotification,
-  side: Side | null,
   postTitle: string | null = null,
 ): NotificationItem {
   const username = raw.actor?.username ?? usernameOf(raw)
   const alert = raw.type === 'PRICE_ALERT_TRIGGERED' ? raw.payload : null
+  const milestone = raw.type === 'CONTENT_MILESTONE' ? raw.payload : null
   return {
     id: raw.id,
     kind: kindOf(raw),
@@ -105,11 +143,22 @@ export function toNotification(
       username === null
         ? null
         : { username, avatarUrl: allowedImageUrl(raw.actor?.avatarUrl ?? null) },
+    // The others, newest first, after the one in the photo: at most two names (BN-06).
+    others: raw.actors
+      .map((each) => each.username)
+      .filter((each) => each !== username)
+      .slice(0, 2),
+    count: raw.count,
     symbol: alert?.assetSymbol ?? raw.target?.assetSymbol ?? null,
     price: alert?.triggeredPrice ?? null,
+    milestone: milestone && {
+      threshold: milestone.threshold,
+      metric: milestone.metric === 'POLL_VOTES' ? 'pollVotes' : 'upvotes',
+      on: milestone.contentType,
+    },
     detail: raw.target?.excerpt ?? raw.target?.title ?? null,
-    href: hrefOf(raw, side, postTitle),
+    href: hrefOf(raw, username, postTitle),
     read: raw.readAt !== null,
-    createdAt: raw.createdAt,
+    at: raw.updatedAt,
   }
 }
