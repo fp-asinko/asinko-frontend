@@ -85,7 +85,8 @@ export function GroupResult({
             slug={hit.slug}
             handle={handle}
             action={joinCommunity}
-            variant="compact"
+            // The Home cards' black pill, as Reddit's search (PO, 2026-12-12).
+            variant="card"
             className="shrink-0"
           />
         )}

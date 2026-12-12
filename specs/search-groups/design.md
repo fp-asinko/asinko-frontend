@@ -86,7 +86,7 @@ full (pestaña Grupos)                                     compact (columna dere
       <span className="type-meta text-muted-foreground">{members}{name && ` · ${name}`}</span>
     </span>
   </Link>
-  {joinable && <JoinButton variant="compact" … />}
+  {joinable && <JoinButton variant="card" … />}
 </li>
 ```
 
@@ -94,6 +94,7 @@ full (pestaña Grupos)                                     compact (columna dere
 - **El nombre accesible** del link es el texto de adentro: handle, descripción y miembros, separados por `{' '}` (`design-system.md § Links con varias partes`). La descripción completa en la pestaña puede ser larga (hasta 500 caracteres); se acepta porque es lo que se ve.
 - **Texto plano (R-05):** la descripción va como texto de React, sin Markdown ni autolinks. `whitespace-pre-line` respeta los saltos que escribió el moderador. `break-words` corta una palabra larga sin ensanchar.
 - **Separadores:** `border-b` entre filas en las dos variantes, como Reddit, sin línea después de la última.
+- **"Unirse":** la píldora negra de las tarjetas del Home (`variant="card"`), como la búsqueda de Reddit, también en la columna derecha (PO, 2026-12-12: la gris chica se veía chica).
 - **Hover:** `bg-surface` en la página (como hoy), `bg-muted` en la columna derecha, que ya es `bg-surface`.
 - **Tokens:** todo con los existentes (`type-ui`, `type-small`, `type-meta`, `text-muted-foreground`, `border`). Nada nuevo en `globals.css`.
 
