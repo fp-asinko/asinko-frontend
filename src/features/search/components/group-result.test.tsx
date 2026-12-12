@@ -66,6 +66,26 @@ describe('GroupResult (specs/search-groups)', () => {
     expect(screen.queryByText('this', { selector: 'strong' })).toBeNull()
   })
 
+  it('wraps a long name without spaces, so it never widens the row', () => {
+    const name = 'A'.repeat(80)
+    renderRow({ ...DEFI, name })
+    expect(screen.getByText(`12,880 members · ${name}`)).toHaveClass('wrap-anywhere')
+  })
+
+  it('uses the pill gray on hover only on a gray card', () => {
+    const { unmount } = renderRow(DEFI, { variant: 'compact' })
+    expect(screen.getByRole('link')).toHaveClass('hover:bg-surface')
+    unmount()
+    renderWithIntl(
+      <AuthGateProvider signedIn>
+        <ul>
+          <GroupResult hit={DEFI} signedIn variant="compact" onSurface />
+        </ul>
+      </AuthGateProvider>,
+    )
+    expect(screen.getByRole('link')).toHaveClass('hover:bg-muted')
+  })
+
   it('puts Join apart from the link: two keyboard stops (R-09)', async () => {
     renderRow(DEFI)
     await userEvent.tab()

@@ -266,6 +266,20 @@ test.describe('groups in the search (specs/search-groups)', () => {
     await expect(description).toHaveCSS('-webkit-line-clamp', '2')
   })
 
+  test("a group's long name without spaces never overflows at 360 px", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 })
+    await page.goto('/en/search?q=m&type=groups')
+    // The fixtures' names are short: a user's long one is written into the row instead.
+    await page.evaluate(() => {
+      const meta = [...document.querySelectorAll('main li span')].find(
+        (each) => each.childElementCount === 0 && each.textContent?.includes('members'),
+      )
+      if (!meta) throw new Error('no meta line')
+      meta.textContent = `9 members · ${'A'.repeat(120)}`
+    })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+  })
+
   test('the Groups tab fits 360 px and is accessible, light and dark (R-09)', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 })
     await page.goto('/en/search?q=m&type=groups')

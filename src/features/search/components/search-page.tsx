@@ -105,7 +105,7 @@ export function SearchPage({
         <SearchTabs locale={locale} q={q} active={tab} />
       </div>
       {/* A key per tab: changing it shows the skeleton again instead of the old list. */}
-      <Suspense key={`${tab}:${q}`} fallback={<ResultsSkeleton />}>
+      <Suspense key={`${tab}:${q}`} fallback={<ResultsSkeleton groups={tab === 'groups'} />}>
         {tab === null ? (
           <AllResults locale={locale} q={q} posts={posts} />
         ) : tab === 'posts' ? (
@@ -272,7 +272,24 @@ async function Failed({ locale, q }: { locale: Locale; q: string }) {
   )
 }
 
-function ResultsSkeleton() {
+/** Rows where the results will be: the Groups tab's are taller, with their description (CLS). */
+function ResultsSkeleton({ groups }: { groups: boolean }) {
+  if (groups) {
+    return (
+      <div aria-hidden className="flex flex-col px-4 md:px-3">
+        {[0, 1, 2, 3].map((each) => (
+          <div key={each} className="flex items-start gap-3 border-b py-3.5 last:border-b-0">
+            <Skeleton className="size-12 shrink-0 rounded-md" />
+            <div className="flex flex-1 flex-col gap-2 pt-0.5">
+              <Skeleton className="h-5 w-1/3" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-3 w-1/4" />
+            </div>
+          </div>
+        ))}
+      </div>
+    )
+  }
   return (
     <div aria-hidden className="flex flex-col gap-3 px-4 md:px-3">
       {[0, 1, 2, 3].map((each) => (

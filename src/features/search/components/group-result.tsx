@@ -10,17 +10,20 @@ import type { GroupHit } from '../search.types'
  * A group in the results, as Reddit's communities (specs/search-groups R-01 to R-05): avatar,
  * `#slug`, its description and its members, with "Join" apart from the link (two keyboard stops,
  * R-09). `full` is the Groups tab's, with the whole description; `compact`, the right column's and
- * All's, cut to two lines. The description is plain text: no Markdown, no links (R-05).
+ * All's, cut to two lines. The description is plain text: no Markdown, no links (R-05). `onSurface`
+ * is for a row on a gray card (the right column): its hover is the pill gray, not the surface.
  */
 export function GroupResult({
   hit,
   signedIn,
   variant,
+  onSurface = false,
   className,
 }: {
   hit: GroupHit
   signedIn: boolean
   variant: 'full' | 'compact'
+  onSurface?: boolean
   className?: string
 }) {
   const t = useTranslations('search')
@@ -38,7 +41,7 @@ export function GroupResult({
         href={hit.href}
         className={cn(
           '-mx-2 flex min-w-0 flex-1 items-start gap-3 rounded-lg px-2 py-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-          full ? 'hover:bg-surface' : 'hover:bg-muted',
+          onSurface ? 'hover:bg-muted' : 'hover:bg-surface',
         )}
       >
         <UserAvatar
@@ -67,7 +70,8 @@ export function GroupResult({
               {hit.description}
             </span>
           )}{' '}
-          <span className="type-meta text-muted-foreground">{meta.join(' · ')}</span>
+          {/* The name is a user's: a long one without spaces wraps instead of widening the row. */}
+          <span className="type-meta wrap-anywhere text-muted-foreground">{meta.join(' · ')}</span>
         </span>
       </Link>
       {joinable && (

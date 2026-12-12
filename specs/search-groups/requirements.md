@@ -1,6 +1,6 @@
 # Grupos en la búsqueda — Requirements
 
-> **Estado:** aprobado por el PO el 2026-12-12 ("si"), con Q1–Q5 como se proponen. Pedido el 2026-12-12: que los grupos de la búsqueda se vean como las comunidades de la búsqueda de Reddit, **con su descripción**. Alcance: solo los grupos (PO, 2026-12-12); los posts, las personas y las pestañas quedan para otro spec.
+> **Estado:** aprobado por el PO el 2026-12-12 ("si"), con Q1–Q5 como se proponen. **Cerrado el 2026-12-12** (MVP-414). Queda R-08, que depende del backend (P-064). Pedido el 2026-12-12: que los grupos de la búsqueda se vean como las comunidades de la búsqueda de Reddit, **con su descripción**. Alcance: solo los grupos (PO, 2026-12-12); los posts, las personas y las pestañas quedan para otro spec.
 >
 > Sigue a `specs/search` (cerrado, MVP-145). Cambia SR-18 en lo que toca a los grupos y la columna derecha de `specs/search/design.md`.
 
@@ -39,7 +39,7 @@ Asinko no tiene visitantes ni colaboraciones semanales: la métrica es la cantid
 
 ### Fila de un grupo
 
-- [ ] **R-01** En la pestaña Grupos, cada grupo es una fila como la de Reddit:
+- [x] **R-01** En la pestaña Grupos, cada grupo es una fila como la de Reddit:
   - avatar de 48 px (cuadrado redondeado, como todo grupo) a la izquierda;
   - `#slug` en negrita (Q4);
   - debajo, la descripción **completa**, en gris (`text-muted-foreground`), respetando los saltos de línea;
@@ -48,21 +48,21 @@ Asinko no tiene visitantes ni colaboraciones semanales: la métrica es la cantid
 
   Las filas se separan con una línea `border`. Toda la fila es el link al grupo, menos el botón.
 
-- [ ] **R-02** En la columna derecha (desde `lg`), cada grupo tiene la misma forma, más compacta: avatar de 36 px (el tamaño `md` de `UserAvatar`), `#slug` y "Unirse" en la primera línea, la descripción cortada a **2 líneas** con "…" y los miembros debajo.
-- [ ] **R-03** En Todo (mobile y tablet, Q3), los grupos tienen la forma de R-02 a todo el ancho, con la descripción cortada a 2 líneas.
-- [ ] **R-04** Un grupo sin descripción (o con solo espacios) muestra la fila sin esa línea, sin hueco ni texto de reemplazo.
-- [ ] **R-05** La descripción es texto plano: no se interpreta Markdown ni HTML, y un link escrito en ella no es un link (`security.md § 1`). Una palabra muy larga corta la línea en vez de ensanchar la página.
+- [x] **R-02** En la columna derecha (desde `lg`), cada grupo tiene la misma forma, más compacta: avatar de 36 px (el tamaño `md` de `UserAvatar`), `#slug` y "Unirse" en la primera línea, la descripción cortada a **2 líneas** con "…" y los miembros debajo.
+- [x] **R-03** En Todo (mobile y tablet, Q3), los grupos tienen la forma de R-02 a todo el ancho, con la descripción cortada a 2 líneas.
+- [x] **R-04** Un grupo sin descripción (o con solo espacios) muestra la fila sin esa línea, sin hueco ni texto de reemplazo.
+- [x] **R-05** La descripción es texto plano: no se interpreta Markdown ni HTML, y un link escrito en ella no es un link (`security.md § 1`). Una palabra muy larga corta la línea en vez de ensanchar la página.
 
 ### Backend y datos
 
-- [ ] **R-06** `docs/references/api/proposals.md` suma **P-064**: `description: string | null` en cada grupo de `GET /search` (con `type=community` y sin `type`), el mismo valor que `GET /communities/{slug}`.
-- [ ] **R-07** El esquema del front acepta `description` opcional y nulo (`searchCommunitySchema`): mientras el backend no la mande, la búsqueda sigue funcionando igual. El mock de `/search` (`API_MOCKS=true`) la manda desde los fixtures. El caso sin descripción lo cubren los tests unitarios (los grupos que busca el mock tienen todos).
+- [x] **R-06** `docs/references/api/proposals.md` suma **P-064**: `description: string | null` en cada grupo de `GET /search` (con `type=community` y sin `type`), el mismo valor que `GET /communities/{slug}`.
+- [x] **R-07** El esquema del front acepta `description` opcional y nulo (`searchCommunitySchema`): mientras el backend no la mande, la búsqueda sigue funcionando igual. El mock de `/search` (`API_MOCKS=true`) la manda desde los fixtures. El caso sin descripción lo cubren los tests unitarios (los grupos que busca el mock tienen todos).
 - [ ] **R-08** Al implementarla el backend, se apaga la propuesta (pasa al snapshot de E04) y `pnpm api:smoke` la verifica.
 
 ### Calidad
 
-- [ ] **R-09** 360 px sin scroll horizontal; con teclado, el link de la fila y "Unirse" son dos paradas distintas; el nombre accesible del link es el handle, la descripción y los miembros, con espacios entre partes (`design-system.md § Links con varias partes`). WCAG 2.2 AA con axe, en claro y oscuro y en los tres idiomas.
-- [ ] **R-10** Sin texto nuevo que no esté en `messages/` en los tres idiomas. Presupuesto de JS sin cambios: las filas son de servidor.
+- [x] **R-09** 360 px sin scroll horizontal; con teclado, el link de la fila y "Unirse" son dos paradas distintas; el nombre accesible del link es el handle, la descripción y los miembros, con espacios entre partes (`design-system.md § Links con varias partes`). WCAG 2.2 AA con axe, en claro y oscuro y en los tres idiomas.
+- [x] **R-10** Sin texto nuevo que no esté en `messages/` en los tres idiomas. Presupuesto de JS sin cambios: las filas son de servidor.
 
 ## Fuera de alcance
 

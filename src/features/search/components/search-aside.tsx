@@ -41,7 +41,13 @@ export async function SearchAside({ locale, q }: { locale: Locale; q: string }) 
           {hits.map((hit) =>
             hit.kind === 'group' ? (
               // As Reddit's column: the description cut to two lines (specs/search-groups R-02).
-              <GroupResult key={hitHandle(hit)} hit={hit} signedIn={signedIn} variant="compact" />
+              <GroupResult
+                key={hitHandle(hit)}
+                hit={hit}
+                signedIn={signedIn}
+                variant="compact"
+                onSurface
+              />
             ) : (
               <li key={hitHandle(hit)} className="flex items-center gap-2">
                 <Link
