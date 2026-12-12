@@ -231,3 +231,50 @@ test.describe('search (specs/search)', () => {
     await expectNoA11yViolations(page)
   })
 })
+
+// specs/search-groups: groups as Reddit's communities, with their description (R-01 to R-03, R-09).
+test.describe('groups in the search (specs/search-groups)', () => {
+  test('the Groups tab shows each whole description, with Join apart (R-01, R-09)', async ({
+    page,
+  }) => {
+    await page.goto('/en/search?q=m&type=groups')
+    const main = page.getByRole('main')
+    const memecoins = main.getByRole('link', {
+      name: /^#memecoins DOGE, frogs and dogs with hats\. Enter at your own risk\. [\d,]+ members$/,
+    })
+    await expect(memecoins).toHaveAttribute('href', '/en/hub/memecoins')
+    const description = main.getByText('DOGE, frogs and dogs with hats. Enter at your own risk.')
+    await expect(description).toHaveCSS('-webkit-line-clamp', 'none')
+
+    // Join is its own stop, right after the row's link.
+    const join = main.getByRole('button', { name: /join #memecoins/i })
+    await expect(join).toBeVisible()
+    await memecoins.focus()
+    await page.keyboard.press('Tab')
+    await expect(join).toBeFocused()
+  })
+
+  test('All cuts the description to two lines, in the page or in the column (R-02, R-03)', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto('/en/search?q=m')
+    // From lg the groups are the right column's; below it, All's (specs/search, PO 2026-12-07).
+    const where = isMobile ? page.getByRole('main') : page.getByRole('complementary')
+    const description = where.getByText('DOGE, frogs and dogs with hats. Enter at your own risk.')
+    await expect(description).toBeVisible()
+    await expect(description).toHaveCSS('-webkit-line-clamp', '2')
+  })
+
+  test('the Groups tab fits 360 px and is accessible, light and dark (R-09)', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 })
+    await page.goto('/en/search?q=m&type=groups')
+    await expect(page.getByRole('link', { name: /^#macro / })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+    await expectNoA11yViolations(page)
+
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.evaluate(() => document.documentElement.classList.add('dark'))
+    await expectNoA11yViolations(page)
+  })
+})

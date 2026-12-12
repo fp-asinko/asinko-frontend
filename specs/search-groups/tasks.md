@@ -8,7 +8,7 @@
 | 2   | `GroupHit.description` y `toGroupHit` (recorte, vacío → `null`, sin el campo → `null`)                                                        | R-04, R-07                   | `search-api.test.ts`                                                     | S      | 1       | Hecho     |
 | 3   | `GroupResult` con las variantes `full` y `compact`: avatar, `#slug`, descripción en texto plano, miembros y nombre, "Unirse" aparte           | R-01, R-02, R-04, R-05, R-09 | `group-result.test.tsx`                                                  | M      | 2       | Hecho     |
 | 4   | Usarlo: `HitItems` (`groupVariant`), pestaña Grupos y su "Cargar más" (`full`), Todo debajo de `lg` y `SearchAside` (`compact`)               | R-01 a R-03                  | `hit-list.test.tsx`, `search-page.test.ts`, `load-more-hits.action` test | S      | 3       | Hecho     |
-| 5   | e2e: descripción en Grupos, cortada en Todo (mobile) y en la columna (desktop), "Unirse" y foco, axe en claro y oscuro; peso de JS sin cambio | R-09, R-10                   | `e2e/search.spec.ts`, `e2e/performance.spec.ts`                          | S      | 4       | Pendiente |
+| 5   | e2e: descripción en Grupos, cortada en Todo (mobile) y en la columna (desktop), "Unirse" y foco, axe en claro y oscuro; peso de JS sin cambio | R-09, R-10                   | `e2e/search.spec.ts`, `e2e/performance.spec.ts`                          | S      | 4       | Hecho     |
 | 6   | Revisión de UI (`ui-reviewer`) a 360 px y desktop, y cierre: estados del spec, Engram y Jira                                                  | R-09, R-10                   | —                                                                        | S      | 5       | Pendiente |
 
 ## Criterios → tests
