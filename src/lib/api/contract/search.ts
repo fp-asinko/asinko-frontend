@@ -15,6 +15,8 @@ export const searchCommunitySchema = z.object({
   memberCount: z.number().int(),
   /** P-060 (proposal): whether the viewer is a member; null without a session or if not. */
   viewerMembership: membershipSchema.nullable().optional(),
+  /** P-064 (proposal): the group's description, as GET /communities/{slug}; plain text. */
+  description: z.string().nullable().optional(),
 })
 
 /** A person in the results: the summary of the lists of people, with their visible name. */

@@ -14,7 +14,13 @@ const FEED: RawContentFeedItem[] = [
   ...THESES.map((content) => ({ kind: 'THESIS' as const, content })),
 ]
 
-type Hit = { symbol?: string; slug?: string; username?: string; type?: string }
+type Hit = {
+  symbol?: string
+  slug?: string
+  username?: string
+  type?: string
+  description?: string | null
+}
 const search = (query: Record<string, string>) =>
   mockSearch(query, FEED) as {
     assets: Hit[]
@@ -32,6 +38,14 @@ describe('mockSearch', () => {
       expect(list.length).toBeLessThanOrEqual(10)
     }
     expect(result.nextCursor).toBeNull()
+  })
+
+  it("sends each group's description, as its page (P-064)", () => {
+    const [defi] = search({ q: 'defi', type: 'community' }).communities
+    expect(defi).toMatchObject({
+      slug: 'defi',
+      description: 'Protocols, yields and risks of decentralized finance.',
+    })
   })
 
   it('puts the exact symbol first', () => {

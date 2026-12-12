@@ -51,7 +51,7 @@ El mismo recorte que usa la página del grupo (`features/communities/lib/mappers
 
 ### Mock
 
-`mockSearch` (`src/mocks/search.ts`) suma `description` de cada grupo del fixture (`COMMUNITIES`, que ya la tiene: 6 con texto y 2 con `null`), así `API_MOCKS=true` muestra los dos casos (R-07). `fixtures.test.ts` ya valida la respuesta contra el esquema.
+`mockSearch` (`src/mocks/search.ts`) suma `description` de cada grupo del fixture (`COMMUNITIES`, que ya la tiene). Los grupos que se pueden buscar tienen todos descripción (los `null` son canales personales, que la búsqueda no trae): el caso sin descripción lo cubren los tests unitarios y, contra `dev`, todos los grupos hasta P-064 (R-07). `fixtures.test.ts` ya valida la respuesta contra el esquema.
 
 Con `API_MOCKS=missing` no hay `MockExtension`: un mock no conoce la descripción de un grupo real (Q2). La fila sale sin descripción hasta que el backend implemente P-064.
 

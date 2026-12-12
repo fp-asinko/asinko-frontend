@@ -8,6 +8,7 @@
 - **Nueva, sin responder (2026-12-06):** las preferencias de notificaciones (P-058), con la forma de MVP-211.
 - **Nueva, sin responder (2026-12-07):** si sos miembro de cada grupo de la búsqueda (P-060), para "Unirse" en los resultados y en su columna derecha (`specs/search`). P-059 queda reservada para los anuncios de AdSense (`specs/adsense`, en pausa).
 - **Nueva, sin responder (2026-12-07):** la arquitectura de las notificaciones (P-061): el catálogo de tipos, un solo punto para crearlos, agrupación, la cola de entregas para mails y push, y REST con polling hasta que lleguen los lives. Detalle en [`notifications.md`](notifications.md).
+- **Nueva, sin responder (2026-12-12):** la descripción de cada grupo de la búsqueda (P-064), para mostrarlos como Reddit (`specs/search-groups`). P-063 queda para el límite de pedidos (rama `docs/rate-limit-proposal`).
 - **Lo que hace el backend más adelante:** anuncios (P-031, con MVP-208 en el sprint MVP-7, ahora también entre los argumentos de una tesis) e historial de precios (P-046, con el plan pago de Twelve Data). Mockeados.
 - **Espera una decisión de producto:** glosario (P-032, en backlog), "Abierto a" (P-026), las marcas por comunidad (P-023), la fórmula de `best` (P-014), cuánto dura el bloqueo del username de una cuenta borrada (hoy no vence) y el texto de los Términos para "18 años o más" (P-033).
 - **Configuración de Supabase, avisa el backend:** la contraseña de 8 o más (P-033) y la recuperación de la contraseña con SMTP propio (P-050).
@@ -415,6 +416,24 @@ PATCH  body { "type": "MENTION", "inApp": false }     // un tipo; "inApp", "emai
 - **Tope del offset del cursor** en `asset`, `community` y `user` (por ejemplo, 1.000 resultados: 50 páginas). El cursor es un offset: uno fabricado con un número enorme hace que la base cuente filas hasta ahí. Pasado el tope, `nextCursor: null`.
 - **Índices para "contiene"** (por ejemplo `pg_trgm` sobre símbolo, nombre, slug y username) si todavía no los hay: sin ellos, cada búsqueda recorre las tablas completas.
 - **Límite de pedidos (a decidir con el front).** Hoy todos los pedidos llegan desde el servidor del front, así que el backend ve una sola IP. Dos caminos: el front limita en su borde (firewall de Vercel sobre la búsqueda y sus actions), o el front reenvía la IP real del usuario en un header firmado y el backend limita por ella, con `429 RATE_LIMITED` y `retryAfter`. El front ya traduce ese `429`.
+
+### P-064: `description` en los grupos de la búsqueda
+
+**Estado:** propuesta (2026-12-12), mockeada con `API_MOCKS=true`. `specs/search-groups` (MVP-414).
+
+**Endpoint:** `GET /api/v1/search` (MVP-193), arreglo `communities`, con `type=community` y sin `type`.
+
+**Motivo:** los grupos de los resultados se muestran como las comunidades de la búsqueda de Reddit, con su descripción debajo del nombre (PO, 2026-12-12): completa en la pestaña Grupos y cortada a dos líneas en la columna derecha y en Todo. Sin ella, para saber de qué se trata un grupo hay que abrirlo. El front no la pide grupo por grupo a `GET /communities/{slug}`: serían hasta 20 pedidos más por página.
+
+**Cambio:** cada grupo suma `description`, el mismo valor que `GET /communities/{slug}`:
+
+```
+"communities": [{ "id", "slug", "name", "type", "avatarUrl", "memberCount",
+                  "description": string | null }]
+```
+
+- `null` si el grupo no tiene. El front la muestra como texto plano (sin Markdown ni links) y la corta en pantalla: no hace falta recortarla en el backend.
+- Mientras el backend no la mande, la fila sale sin descripción: contra `dev` no se ve, porque un mock no conoce la de un grupo real.
 
 ## Por verificar con datos reales
 

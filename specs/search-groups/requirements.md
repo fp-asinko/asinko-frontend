@@ -56,7 +56,7 @@ Asinko no tiene visitantes ni colaboraciones semanales: la métrica es la cantid
 ### Backend y datos
 
 - [ ] **R-06** `docs/references/api/proposals.md` suma **P-064**: `description: string | null` en cada grupo de `GET /search` (con `type=community` y sin `type`), el mismo valor que `GET /communities/{slug}`.
-- [ ] **R-07** El esquema del front acepta `description` opcional y nulo (`searchCommunitySchema`): mientras el backend no la mande, la búsqueda sigue funcionando igual. El mock de `/search` (`API_MOCKS=true`) la manda desde los fixtures, con grupos con y sin descripción.
+- [ ] **R-07** El esquema del front acepta `description` opcional y nulo (`searchCommunitySchema`): mientras el backend no la mande, la búsqueda sigue funcionando igual. El mock de `/search` (`API_MOCKS=true`) la manda desde los fixtures. El caso sin descripción lo cubren los tests unitarios (los grupos que busca el mock tienen todos).
 - [ ] **R-08** Al implementarla el backend, se apaga la propuesta (pasa al snapshot de E04) y `pnpm api:smoke` la verifica.
 
 ### Calidad
