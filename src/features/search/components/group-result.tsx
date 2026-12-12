@@ -36,53 +36,60 @@ export function GroupResult({
   if (hit.name.toLowerCase() !== hit.slug.toLowerCase()) meta.push(hit.name)
 
   return (
-    <li className={cn('flex items-start gap-2 border-b py-2 last:border-b-0', className)}>
-      <Link
-        href={hit.href}
+    <li className={cn('border-b py-2 last:border-b-0', className)}>
+      {/* The hover covers the whole row, Join included: the link and Join stay two stops. */}
+      <div
         className={cn(
-          '-mx-2 flex min-w-0 flex-1 items-start gap-3 rounded-lg px-2 py-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+          '-mx-2 flex items-start gap-2 rounded-lg px-2 py-1.5',
           onSurface ? 'hover:bg-muted' : 'hover:bg-surface',
         )}
       >
-        <UserAvatar
-          name={handle}
-          colorKey={hit.colorKey}
-          imageUrl={hit.avatarUrl}
-          size={full ? 'xl' : 'md'}
-          className="shrink-0 rounded-md"
-        />
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span
-            className={cn(
-              'truncate text-foreground',
-              full ? 'type-post-title' : 'type-small font-bold',
-            )}
-          >
-            {handle}
-          </span>{' '}
-          {hit.description && (
+        <Link
+          href={hit.href}
+          className="flex min-w-0 flex-1 items-start gap-3 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <UserAvatar
+            name={handle}
+            colorKey={hit.colorKey}
+            imageUrl={hit.avatarUrl}
+            size={full ? 'xl' : 'md'}
+            className="shrink-0 rounded-md"
+          />
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span
               className={cn(
-                'break-words whitespace-pre-line text-muted-foreground',
-                full ? 'type-ui' : 'line-clamp-2 type-small',
+                'truncate text-foreground',
+                full ? 'type-post-title' : 'type-small font-bold',
               )}
             >
-              {hit.description}
+              {handle}
+            </span>{' '}
+            {hit.description && (
+              <span
+                className={cn(
+                  'break-words whitespace-pre-line text-muted-foreground',
+                  full ? 'type-ui' : 'line-clamp-2 type-small',
+                )}
+              >
+                {hit.description}
+              </span>
+            )}{' '}
+            {/* The name is a user's: a long one without spaces wraps instead of widening the row. */}
+            <span className="type-meta wrap-anywhere text-muted-foreground">
+              {meta.join(' · ')}
             </span>
-          )}{' '}
-          {/* The name is a user's: a long one without spaces wraps instead of widening the row. */}
-          <span className="type-meta wrap-anywhere text-muted-foreground">{meta.join(' · ')}</span>
-        </span>
-      </Link>
-      {joinable && (
-        <JoinButton
-          slug={hit.slug}
-          handle={handle}
-          action={joinCommunity}
-          variant="compact"
-          className="mt-1.5 shrink-0"
-        />
-      )}
+          </span>
+        </Link>
+        {joinable && (
+          <JoinButton
+            slug={hit.slug}
+            handle={handle}
+            action={joinCommunity}
+            variant="compact"
+            className="shrink-0"
+          />
+        )}
+      </div>
     </li>
   )
 }
