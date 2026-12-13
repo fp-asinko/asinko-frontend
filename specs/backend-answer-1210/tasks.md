@@ -1,6 +1,6 @@
 # Adoptar la respuesta del backend del 2026-12-10 — Tasks
 
-> **Estado:** aprobado por el PO el 2026-12-12 ("si apruebo"). Subtareas de Jira: pendientes de crear, una por fila.
+> **Estado:** aprobado por el PO el 2026-12-12 ("si apruebo"). Jira: historia MVP-421; las filas 1 a 11 son MVP-422 a MVP-432, en orden (1 abierta, 2 a 11 finalizadas, 2026-12-13).
 
 | #   | Tarea                                                                                                                                                                           | Criterios                    | Test                                                                            | Tamaño | Depende | Estado                      |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------- | ------ | ------- | --------------------------- |
