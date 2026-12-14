@@ -26,3 +26,4 @@
 - **1** Hecha (2026-12-14): `GET /interests` y las sugerencias con temas y personas en el mock, `onboardingCompletedAt` en el contrato y el `PATCH`, E01 y P-065.
 - **2** Hecha (2026-12-14): tipos, `parseOnboardingParams` (paso y temas de la URL) y `onboarding-api` (temas, grupos y personas, con `keepValidItems`).
 - **3** Hecha (2026-12-14): `completeOnboarding` (form action: `next` seguro, `userId` de la sesión, sigue aunque falle la marca) y `markOnboardingDone`.
+- **4** Hecha (2026-12-14): ruta `/onboarding` (sin sesión al login, sin username a la bienvenida, `noindex`), `OnboardingFrame` con "Paso N de 3", barra, Atrás, Saltear todo y el foco en el `h1`, y el namespace `onboarding` en los tres idiomas. El test quedó en `onboarding-frame.test.tsx` (la cabecera vive en el marco). Los botones de abajo van en el flujo de la página, no fijos.

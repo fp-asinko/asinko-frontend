@@ -1822,5 +1822,51 @@
       "theme": "Dark mode",
       "themeHint": "Also from your account menu."
     }
+  },
+  "onboarding": {
+    "metaTitle": "Get started",
+    "progress": "Step {current} of {total}",
+    "progressLabel": "Your progress",
+    "back": "Back",
+    "skipAll": "Skip all",
+    "skip": "Skip",
+    "continue": "Continue",
+    "finish": "Finish",
+    "interests": {
+      "title": "What are you into?",
+      "intro": "Pick at least one topic. We’ll suggest groups and people for it.",
+      "legend": "Topics",
+      "pickOne": "Pick at least one topic to continue, or skip.",
+      "failed": "We couldn’t load the topics. You can continue and we’ll show you the most popular groups."
+    },
+    "groups": {
+      "title": "Groups for you",
+      "intro": "Join a few to fill your Following feed. You can leave any time.",
+      "joined": "{count, plural, =0 {You haven’t joined any yet} one {You joined # group} other {You joined # groups}}",
+      "empty": "No groups to suggest right now. You can find more in Explore.",
+      "failed": "We couldn’t load the groups. You can continue and find them later in Explore."
+    },
+    "people": {
+      "title": "People who get it right",
+      "intro": "Follow people with a public track record.",
+      "accuracy": "{value} accuracy",
+      "empty": "No one to suggest right now. You’ll find people in the groups you joined.",
+      "failed": "We couldn’t load the people. You can finish and find them in your groups."
+    },
+    "topics": {
+      "stocks": "Stocks",
+      "commodities": "Commodities",
+      "crypto": "Crypto",
+      "defi": "DeFi",
+      "etfs": "ETFs",
+      "forex": "Forex",
+      "indices": "Indices",
+      "ai": "Artificial intelligence",
+      "ipos": "IPOs",
+      "layer-1": "Layer 1",
+      "macro": "Macro",
+      "meme-stocks": "Meme stocks",
+      "value-investing": "Value investing"
+    }
   }
 }

@@ -1822,5 +1822,51 @@
       "theme": "Modo oscuro",
       "themeHint": "También desde el menú de tu cuenta."
     }
+  },
+  "onboarding": {
+    "metaTitle": "Primeros pasos",
+    "progress": "Paso {current} de {total}",
+    "progressLabel": "Tu avance",
+    "back": "Atrás",
+    "skipAll": "Saltar todo",
+    "skip": "Omitir",
+    "continue": "Continuar",
+    "finish": "Terminar",
+    "interests": {
+      "title": "¿Qué te interesa?",
+      "intro": "Elige al menos un tema. Te sugerimos grupos y personas para ese tema.",
+      "legend": "Temas",
+      "pickOne": "Elige al menos un tema para continuar, u omite el paso.",
+      "failed": "No pudimos cargar los temas. Puedes continuar y te mostramos los grupos más populares."
+    },
+    "groups": {
+      "title": "Grupos para ti",
+      "intro": "Únete a algunos para llenar tu feed Siguiendo. Puedes salir cuando quieras.",
+      "joined": "{count, plural, =0 {Todavía no te uniste a ninguno} one {Te uniste a # grupo} other {Te uniste a # grupos}}",
+      "empty": "Ahora no tenemos grupos para sugerirte. Puedes encontrar más en Explorar.",
+      "failed": "No pudimos cargar los grupos. Puedes continuar y encontrarlos después en Explorar."
+    },
+    "people": {
+      "title": "Personas que aciertan",
+      "intro": "Sigue a personas con un historial público.",
+      "accuracy": "{value} de acierto",
+      "empty": "Ahora no tenemos a quién sugerirte. Vas a encontrar personas en los grupos a los que te uniste.",
+      "failed": "No pudimos cargar las personas. Puedes terminar y encontrarlas en tus grupos."
+    },
+    "topics": {
+      "stocks": "Acciones",
+      "commodities": "Commodities",
+      "crypto": "Cripto",
+      "defi": "DeFi",
+      "etfs": "ETFs",
+      "forex": "Divisas",
+      "indices": "Índices",
+      "ai": "Inteligencia artificial",
+      "ipos": "IPOs",
+      "layer-1": "Layer 1",
+      "macro": "Macro",
+      "meme-stocks": "Meme stocks",
+      "value-investing": "Value investing"
+    }
   }
 }
