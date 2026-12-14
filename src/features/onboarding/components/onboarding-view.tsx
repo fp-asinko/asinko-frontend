@@ -1,7 +1,8 @@
-import { getGroupSuggestions, getTopics } from '../lib/onboarding-api'
+import { getGroupSuggestions, getPeopleSuggestions, getTopics } from '../lib/onboarding-api'
 import { parseOnboardingParams } from '../schemas/onboarding-params.schema'
 import { GroupsStep } from './groups-step'
 import { InterestsStep } from './interests-step'
+import { PeopleStep } from './people-step'
 import { OnboardingFrame } from './onboarding-frame'
 
 /**
@@ -22,7 +23,9 @@ export async function OnboardingView({
         <InterestsStep topics={await getTopics()} picked={topics} next={next} />
       ) : step === 'groups' ? (
         <GroupsStep groups={await getGroupSuggestions(topics)} topics={topics} next={next} />
-      ) : null}
+      ) : (
+        <PeopleStep people={await getPeopleSuggestions(topics)} next={next} />
+      )}
     </OnboardingFrame>
   )
 }

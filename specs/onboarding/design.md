@@ -64,7 +64,7 @@ Hoy la bienvenida termina en dos lugares. Los dos pasan a ir a `/onboarding?next
 ### Paso 3: Personas (OB-09, OB-10)
 
 - **Los datos:** `GET /onboarding/suggestions?interests=<topics>&communities=12&users=8`. El backend elige a las personas entre las que más publicaron en los grupos sugeridos para esos temas.
-- **Cada fila** tiene foto, nombre visible o `@username`, titular en una línea y el % de acierto con el color de su tramo (como `FollowRow`). Al lado, el `JoinButton` con `label="follow"`: seguir es unirse a su canal personal, igual que en el resto del sitio.
+- **Cada fila** tiene foto, nombre visible o `@username`, titular en una línea y el % de acierto con el color de su tramo (como `FollowRow`). Al lado, "Seguir" con el mismo `MembershipToggle` del paso 2: seguir es unirse a su canal personal, igual que en el resto del sitio, y el backend también deja afuera de las sugerencias a quien ya seguís.
 - **"Terminar"** llama a `completeOnboarding`. **"Omitir"** hace lo mismo.
 
 ### Arriba, en todos los pasos (OB-02)
