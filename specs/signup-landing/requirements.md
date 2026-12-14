@@ -36,6 +36,8 @@ Decidido por el PO el 2026-12-02: queda como funciona.
 
 - [x] **SL-06** Entrar con una cuenta que ya tiene perfil (email o Google) no pasa por la bienvenida y sigue donde estaba, como hoy. Este spec cambia solo el final del registro.
 
+> **2026-12-14, `specs/onboarding` OB-01:** entre la bienvenida y ese destino ahora está el onboarding (`/onboarding?next=<destino>`). SL-01, SL-03 y SL-05 deciden el destino igual; el onboarding termina ahí, también si se saltea. En el modal ya no hay `router.refresh()` sobre la página: con una acción pendiente, `next` es la página con su query.
+
 ## Calidad
 
 - [x] **SL-07** Tests unitarios de la decisión (con y sin acción, con y sin `next`) y e2e del registro con mocks en mobile y desktop: desde la barra superior termina en el perfil; desde un voto, en la página. Presupuesto de JS dentro de 241 KB. **2026-11-30:** unitarios y e2e de auth, del registro y del presupuesto en verde; un grupo, 240,96 KB.

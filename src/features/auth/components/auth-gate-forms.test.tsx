@@ -46,6 +46,14 @@ function openFromTheEmail(hasRecoveryLink = true) {
   )
 }
 
+/** Where the onboarding the modal went to ends (specs/onboarding OB-01). */
+function onboardingNext() {
+  expect(router.push).toHaveBeenCalledOnce()
+  const href = String(vi.mocked(router.push).mock.calls[0]?.[0])
+  expect(href).toMatch(/^\/onboarding\?next=/)
+  return new URL(href, 'http://x').searchParams.get('next')
+}
+
 async function logInThroughTheModal(action?: GatedAction) {
   renderWithIntl(
     <AuthGateProvider signedIn={false} forms={<AuthGateForms />}>
@@ -93,16 +101,18 @@ describe('the forms in the modal (specs/auth AU-01, AU-02, AU-11)', () => {
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   }
 
-  it('with nothing pending, lands on the new profile (specs/signup-landing SL-01)', async () => {
+  it('with nothing pending, goes through the onboarding to the new profile (specs/signup-landing SL-01)', async () => {
     await welcome()
-    expect(router.push).toHaveBeenCalledWith('/user/ana_92')
+    expect(onboardingNext()).toBe('/en/user/ana_92')
     expect(router.refresh).not.toHaveBeenCalled()
   })
 
-  it('after an action, renders the page again with the new profile, then closes (SL-03, design.md § 14)', async () => {
+  it('after an action, goes through the onboarding back to the page, then closes (SL-03, specs/onboarding OB-01)', async () => {
+    window.history.pushState({}, '', '/en/hub/macro?sort=top')
     await welcome('vote-post')
-    expect(router.refresh).toHaveBeenCalledOnce()
-    expect(router.push).not.toHaveBeenCalled()
+    expect(onboardingNext()).toBe('/en/hub/macro?sort=top')
+    expect(router.refresh).not.toHaveBeenCalled()
+    window.history.pushState({}, '', '/')
   })
 
   it.each([
@@ -124,9 +134,8 @@ describe('the forms in the modal (specs/auth AU-01, AU-02, AU-11)', () => {
       await userEvent.click(screen.getByRole('checkbox', { name: /I’m 18 or older/ }))
       await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
       await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-      if (toProfile) expect(router.push).toHaveBeenCalledWith('/user/ana_92')
-      else expect(router.refresh).toHaveBeenCalledOnce()
       window.history.pushState({}, '', '/')
+      expect(onboardingNext()).toBe(toProfile ? '/en/user/ana_92' : '/en/hub/macro')
     },
   )
 
@@ -180,7 +189,7 @@ describe('the forms in the modal (specs/auth AU-01, AU-02, AU-11)', () => {
     expect(window.location.search).toBe('')
   })
 
-  it('goes on to the username for an account without one, then stays on the page (PR-10, signup-landing SL-08)', async () => {
+  it('goes on to the username for an account without one, then the onboarding back to the page (PR-10, signup-landing SL-08)', async () => {
     reset.resetPassword.mockResolvedValue({
       ok: true,
       data: { needsProfile: true, suggestion: 'ana_perez' },
@@ -196,8 +205,9 @@ describe('the forms in the modal (specs/auth AU-01, AU-02, AU-11)', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: /I’m 18 or older/ }))
     await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    expect(router.refresh).toHaveBeenCalledOnce()
-    expect(router.push).not.toHaveBeenCalled()
+    expect(onboardingNext()).toMatch(/^\/en\/hub\/macro/)
+    expect(router.refresh).not.toHaveBeenCalled()
+    window.history.pushState({}, '', '/')
   })
 
   it('says a missing link at once and asks for a new one in the modal, the email empty (PR-08)', async () => {
@@ -291,12 +301,13 @@ describe('the welcome page form (specs/signup-landing SL-01, SL-04)', () => {
     return assign.mock.calls[0]?.[0]
   }
 
+  // Through the onboarding first (specs/onboarding OB-01), which ends there.
   it('without a next asked for, lands on the new profile', async () => {
-    expect(await chooseUsername(false)).toBe('/en/user/ana_92')
+    expect(await chooseUsername(false)).toBe('/en/onboarding?next=%2Fen%2Fuser%2Fana_92')
   })
 
-  it('with one, goes back to it, as before', async () => {
-    expect(await chooseUsername(true)).toBe('/en/hub/macro')
+  it('with one, goes back to it', async () => {
+    expect(await chooseUsername(true)).toBe('/en/onboarding?next=%2Fen%2Fhub%2Fmacro')
   })
 })
 

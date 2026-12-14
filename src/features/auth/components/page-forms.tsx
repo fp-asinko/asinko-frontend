@@ -93,8 +93,8 @@ export function ResetPasswordPageForm({ next, hasLink }: { next: string; hasLink
 }
 
 /**
- * Choosing the username (specs/auth AU-11): back to `next` when done, or to the new profile when
- * none was asked for (specs/signup-landing SL-01).
+ * Choosing the username (specs/auth AU-11), then the onboarding (specs/onboarding OB-01), which
+ * ends in `next`, or in the new profile when none was asked for (specs/signup-landing SL-01).
  */
 export function WelcomePageForm({
   next,
@@ -112,7 +112,11 @@ export function WelcomePageForm({
     <ProfileForm
       suggestion={suggestion}
       suggestedName={suggestedName}
-      onDone={(username) => goTo(hasNext ? next : `/${locale}${communityPath('user', username)}`)}
+      onDone={(username) => {
+        const destination = hasNext ? next : `/${locale}${communityPath('user', username)}`
+        // Then the onboarding, which ends there (specs/onboarding OB-01).
+        goTo(`/${locale}/onboarding?next=${encodeURIComponent(destination)}`)
+      }}
     />
   )
 }

@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import { arriving } from '@/components/molecules/arriving'
+import { useLocale } from 'next-intl'
 import { useState } from 'react'
 import { useGateDialog } from '@/components/organisms/auth-gate'
 import { useRouter } from '@/i18n/navigation'
@@ -49,6 +50,7 @@ export function AuthGateForms({
 }) {
   const dialog = useGateDialog()
   const router = useRouter()
+  const locale = useLocale()
   // From the step just done; the layout's (from the session) when back from Google.
   const [suggested, setSuggested] = useState<string | null>(null)
   // What the log in form had in its email, for the recovery form (password-recovery PR-02).
@@ -70,14 +72,18 @@ export function AuthGateForms({
   }
 
   if (dialog.view === 'profile') {
-    // With nothing pending, to the new profile (specs/signup-landing SL-01, SL-02); with an action,
-    // the page again with the profile (and its photo), as before (SL-03). Then the modal goes.
+    // Then the onboarding (specs/onboarding OB-01), which ends in the new profile when nothing was
+    // pending (specs/signup-landing SL-01, SL-02), or in this page to finish the action (SL-03).
+    // Then the modal goes.
     const finish = (username: string) => {
-      // Nothing pending when it opened as Log in or Sign up. Written here, the profile's path too: an
-      // import would add its chunk to the modal's list on every page (JS budget, seo.md).
-      if (dialog.action === 'login' || dialog.action === 'signup') {
-        router.push(`/user/${encodeURIComponent(username)}`)
-      } else router.refresh()
+      // Nothing pending when it opened as Log in or Sign up. Written here, the onboarding's and the
+      // profile's paths: an import would add its chunk to the modal's list on every page (JS
+      // budget, seo.md).
+      const destination =
+        dialog.action === 'login' || dialog.action === 'signup'
+          ? `/${locale}/user/${encodeURIComponent(username)}`
+          : dialog.next
+      router.push(`/onboarding?next=${encodeURIComponent(destination)}`)
       dialog.close()
     }
     return (
