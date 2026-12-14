@@ -22,4 +22,4 @@
 - **`ui-reviewer` (2026-12-12):** sin bloqueantes. Se arregló el portugués de "votou ou que você respondeu" y se sumaron tests de las filas en `es` y `pt` y del grupo con una cuenta borrada. Quedan para el PO dos textos (ver abajo).
 - **Smoke (2026-12-12):** `pnpm api:smoke` contra `dev`, 16 de 16 en verde. No cubre los avisos ni las preferencias: piden sesión (ver "Por verificar con datos reales" en `proposals.md`).
 - La spec aparte del contador que se actualiza solo (Q4, polling con `ETag`) se escribe después de cerrar esta.
-- **Textos para el PO:** el aviso de una tesis seguida dice "que votaste", pero también les llega a quienes respondieron "¿Se cumple?" (A6); y en `pt` la preferencia "Marcos" puede leerse como un nombre propio.
+- **Textos (PO, 2026-12-13):** los avisos de una tesis seguida y de sus actualizaciones dicen "que votaste o respondiste", porque también les llegan a quienes respondieron "¿Se cumple?" (A6), y la preferencia se llama así. En `pt`, la preferencia de hitos pasó de "Marcos" (se leía como un nombre propio) a "Conquistas".

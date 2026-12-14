@@ -147,7 +147,9 @@ test.describe('notifications (specs/notifications-center)', () => {
       rows(page).getByRole('link', { name: /Your comment reached 5 upvotes/ }),
     ).toHaveAttribute('href', /^\/en\/thesis\/[\w-]+\?side=contra#comment-[\w-]+$/)
     await expect(
-      rows(page).getByRole('link', { name: /thesis you voted on was resolved: Incorrect/ }),
+      rows(page).getByRole('link', {
+        name: /thesis you voted on or answered was resolved: Incorrect/,
+      }),
     ).toHaveAttribute('href', /^\/en\/thesis\/[\w-]+$/)
     await expect(rows(page).getByRole('link', { name: /posted 3 updates/ })).toBeVisible()
     // Its thesis is gone: the row says it, without a link (BN-03).

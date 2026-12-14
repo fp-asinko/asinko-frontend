@@ -43,7 +43,9 @@ describe('NotificationSettings (specs/notification-settings)', () => {
     // specs/backend-answer-1210 BN-12: the three new types, with only the in-app switch (Q3).
     const theses = screen.getByRole('region', { name: 'Theses' })
     expect(within(theses).getAllByRole('switch')).toHaveLength(3)
-    expect(within(theses).getByRole('switch', { name: 'Theses you voted on' })).toBeChecked()
+    expect(
+      within(theses).getByRole('switch', { name: 'Theses you voted on or answered' }),
+    ).toBeChecked()
     expect(mentions()).toHaveAccessibleDescription(
       'When someone mentions you in a post, a thesis or a comment.',
     )

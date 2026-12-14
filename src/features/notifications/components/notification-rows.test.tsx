@@ -57,7 +57,7 @@ describe('NotificationRows (NC-05 to NC-07)', () => {
     ['mention', {}, '@maria mentioned you in a post'],
     ['mentionComment', {}, '@maria mentioned you in a comment'],
     ['mentionThesis', {}, '@maria mentioned you in a thesis'],
-    ['thesisUpdate', {}, '@maria posted an update on a thesis you voted on'],
+    ['thesisUpdate', {}, '@maria posted an update on a thesis you voted on or answered'],
     ['thesisUpdate', { symbol: 'BTC' }, '@maria posted an update on their $BTC thesis'],
     ['thesisCorrect', { actor: null, symbol: 'BTC' }, 'Your $BTC thesis was resolved: Correct'],
     ['thesisIncorrect', { actor: null }, 'Your thesis was resolved: Incorrect'],
@@ -99,11 +99,15 @@ describe('NotificationRows (NC-05 to NC-07)', () => {
     [
       'followedThesisCorrect',
       { actor: null, symbol: 'BTC' },
-      'A $BTC thesis you voted on was resolved: Correct',
+      'A $BTC thesis you voted on or answered was resolved: Correct',
     ],
-    ['followedThesisIncorrect', { actor: null }, 'A thesis you voted on was resolved: Incorrect'],
-    ['followedThesisDisputed', { actor: null }, 'A thesis you voted on is Disputed'],
-    ['followedThesisCancelled', { actor: null }, 'A thesis you voted on was Cancelled'],
+    [
+      'followedThesisIncorrect',
+      { actor: null },
+      'A thesis you voted on or answered was resolved: Incorrect',
+    ],
+    ['followedThesisDisputed', { actor: null }, 'A thesis you voted on or answered is Disputed'],
+    ['followedThesisCancelled', { actor: null }, 'A thesis you voted on or answered was Cancelled'],
   ])('says what happened: %s', (kind, over, text) => {
     renderWithIntl(rows(item({ kind, ...over })))
     expect(screen.getByRole('link')).toHaveTextContent(text)

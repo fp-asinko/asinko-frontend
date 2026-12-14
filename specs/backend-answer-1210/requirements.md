@@ -61,7 +61,7 @@ Que las notificaciones dejen de mockearse donde el backend ya responde, que el f
 
 - [ ] **BN-08** **`NEW_FOLLOWER`**: "Ana empezó a seguirte" (agrupado por día: "Ana, Juan y 3 más empezaron a seguirte"). Lleva al perfil de `actor`; agrupado, también al del último.
 - [ ] **BN-09** **`CONTENT_MILESTONE`**: "Tu post llegó a 10 votos", "Tu encuesta llegó a 100 votos", "Tu tesis…", "Tu comentario…", según `contentType` y `metric`. Lleva al contenido (al comentario, con su `#comment-…`). Sin actor: ícono propio.
-- [ ] **BN-10** **`FOLLOWED_THESIS_RESOLVED`**: "Se resolvió una tesis que votaste: $BTC, acertada" (o errada, disputada, cancelada), con el mismo ícono por estado que `THESIS_RESOLVED`. Lleva a la tesis.
+- [ ] **BN-10** **`FOLLOWED_THESIS_RESOLVED`**: "Se resolvió una tesis de $BTC que votaste o respondiste: Acertada" (o errada, disputada, cancelada; "o respondiste" porque también les llega a quienes respondieron "¿Se cumple?", A6, PO 2026-12-13), con el mismo ícono por estado que `THESIS_RESOLVED`. Lleva a la tesis.
 - [ ] **BN-11** Un tipo que el front no conoce se sigue ignorando (E07), igual que hoy. `DIRECT_MESSAGE` no llega a la campana (A7).
 
 ### Preferencias (P-058, Q3)
