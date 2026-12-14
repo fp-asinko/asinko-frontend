@@ -1,0 +1,156 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { MOCK_ROUTES } from '@/mocks/handlers'
+import type { MockRoute } from '@/mocks/types'
+import {
+  getGroupSuggestions,
+  getPeopleSuggestions,
+  getTopics,
+  toGroupSuggestion,
+  toPersonSuggestion,
+} from './onboarding-api'
+
+// The real client against the mock routes (specs/onboarding, task 2); a route left out reaches a
+// fetch that always fails, and an extra route answers what a test needs.
+const state = vi.hoisted(() => ({ routes: [] as readonly MockRoute[] }))
+
+vi.mock('@/lib/api', async () => {
+  const { createApiClient } = await import('@/lib/api/create-client')
+  const { keepValidItems } = await import('@/lib/api/helpers')
+  const failingFetch = () => Promise.reject(new Error('offline'))
+  return {
+    keepValidItems: (items: unknown[], schema: Parameters<typeof keepValidItems>[1]) =>
+      keepValidItems(items, schema, () => {}),
+    apiRequest: (request: Parameters<ReturnType<typeof createApiClient>>[0]) =>
+      createApiClient({ baseUrl: 'http://mock', fetch: failingFetch, mocks: state.routes })(
+        request,
+      ),
+  }
+})
+
+const SUGGESTIONS = '/api/v1/onboarding/suggestions'
+const without = (...paths: string[]) => MOCK_ROUTES.filter((route) => !paths.includes(route.path))
+
+/** The suggestions route answering `body`, and remembering each query it got. */
+function answering(body: unknown, queries: Record<string, string>[] = []): MockRoute[] {
+  const route = MOCK_ROUTES.find((each) => each.path === SUGGESTIONS)!
+  return [
+    ...without(SUGGESTIONS),
+    {
+      ...route,
+      handler: ({ query }) => {
+        queries.push(query)
+        return { status: 200, body }
+      },
+    },
+  ]
+}
+
+const RAW_GROUP = {
+  id: '00000000-0000-4000-8000-000000000001',
+  slug: 'macro',
+  name: 'Macro',
+  type: 'SYSTEM_CATEGORY' as const,
+  avatarUrl: null,
+  viewerMembership: null,
+  description: '  Rates, inflation and central banks.  ',
+  memberCount: 120,
+  topPost: null,
+}
+
+describe('onboarding-api', () => {
+  beforeEach(() => {
+    state.routes = MOCK_ROUTES
+  })
+
+  it('lists the topics with their backend name', async () => {
+    const topics = await getTopics()
+    expect(topics.ok && topics.data).toContainEqual({ slug: 'crypto', name: 'Crypto' })
+  })
+
+  it('fails the topics when the API fails', async () => {
+    state.routes = without('/api/v1/interests')
+    expect(await getTopics()).toEqual({ ok: false })
+  })
+
+  it('asks the groups for the topics picked, without people', async () => {
+    const queries: Record<string, string>[] = []
+    state.routes = answering({ communities: [RAW_GROUP], users: [] }, queries)
+    const groups = await getGroupSuggestions(['macro', 'crypto'])
+
+    expect(queries[0]).toEqual({ interests: 'macro,crypto', communities: '12', users: '0' })
+    expect(groups.ok && groups.data).toEqual([
+      {
+        handle: '#macro',
+        slug: 'macro',
+        path: '/hub/macro',
+        name: 'Macro',
+        description: 'Rates, inflation and central banks.',
+        memberCount: 120,
+        avatarUrl: null,
+        colorKey: 'macro',
+      },
+    ])
+  })
+
+  it('asks the most popular groups without topics', async () => {
+    const queries: Record<string, string>[] = []
+    state.routes = answering({ communities: [], users: [] }, queries)
+    await getGroupSuggestions([])
+    expect(queries[0]).not.toHaveProperty('interests')
+  })
+
+  it('drops a malformed group and a personal channel, and keeps the rest', async () => {
+    state.routes = answering({
+      communities: [
+        RAW_GROUP,
+        { slug: 'broken' },
+        { ...RAW_GROUP, slug: 'maria', type: 'PERSONAL_CHANNEL' },
+      ],
+      users: [],
+    })
+    const groups = await getGroupSuggestions([])
+    expect(groups.ok && groups.data.map((each) => each.slug)).toEqual(['macro'])
+  })
+
+  it('opens an asset community by its symbol', () => {
+    const btc = toGroupSuggestion({ ...RAW_GROUP, slug: 'btc', name: '$BTC', type: 'SYSTEM_ASSET' })
+    expect(btc).toMatchObject({ handle: '$BTC', path: '/asset/BTC', colorKey: 'btc' })
+  })
+
+  it('asks the people with the mock and maps them', async () => {
+    const people = await getPeopleSuggestions(['crypto'])
+    expect(people.ok && people.data.length).toBeGreaterThan(0)
+    expect(people.ok && people.data[0]).toMatchObject({
+      handle: expect.stringMatching(/^@/),
+      path: expect.stringMatching(/^\/user\//),
+    })
+  })
+
+  it('maps a person, dropping a blank name and a foreign image', () => {
+    const person = toPersonSuggestion({
+      id: '00000000-0000-4000-8000-000000000002',
+      username: 'ana',
+      displayName: ' ',
+      avatarUrl: 'https://evil.example/a.png',
+      headline: 'Rates trader',
+      accuracyRate: 0.71,
+    })
+    expect(person).toEqual({
+      id: '00000000-0000-4000-8000-000000000002',
+      username: 'ana',
+      handle: '@ana',
+      path: '/user/ana',
+      displayName: null,
+      headline: 'Rates trader',
+      avatarUrl: null,
+      accuracyRate: 0.71,
+      channelSlug: 'ana',
+    })
+  })
+
+  it('fails the suggestions when the API fails', async () => {
+    state.routes = without(SUGGESTIONS)
+    expect(await getGroupSuggestions([])).toEqual({ ok: false })
+    expect(await getPeopleSuggestions([])).toEqual({ ok: false })
+  })
+})
