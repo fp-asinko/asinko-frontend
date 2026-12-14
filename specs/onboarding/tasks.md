@@ -25,3 +25,4 @@
 
 - **1** Hecha (2026-12-14): `GET /interests` y las sugerencias con temas y personas en el mock, `onboardingCompletedAt` en el contrato y el `PATCH`, E01 y P-065.
 - **2** Hecha (2026-12-14): tipos, `parseOnboardingParams` (paso y temas de la URL) y `onboarding-api` (temas, grupos y personas, con `keepValidItems`).
+- **3** Hecha (2026-12-14): `completeOnboarding` (form action: `next` seguro, `userId` de la sesión, sigue aunque falle la marca) y `markOnboardingDone`.

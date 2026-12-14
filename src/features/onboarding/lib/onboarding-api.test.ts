@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { DEMO_USER } from '@/mocks/demo-user'
 import { MOCK_ROUTES } from '@/mocks/handlers'
 import type { MockRoute } from '@/mocks/types'
 import {
   getGroupSuggestions,
   getPeopleSuggestions,
   getTopics,
+  markOnboardingDone,
   toGroupSuggestion,
   toPersonSuggestion,
 } from './onboarding-api'
@@ -152,5 +154,19 @@ describe('onboarding-api', () => {
     state.routes = without(SUGGESTIONS)
     expect(await getGroupSuggestions([])).toEqual({ ok: false })
     expect(await getPeopleSuggestions([])).toEqual({ ok: false })
+  })
+})
+
+describe('markOnboardingDone', () => {
+  beforeEach(() => {
+    state.routes = MOCK_ROUTES
+  })
+
+  it('marks the onboarding of the demo user in the mock', async () => {
+    expect(await markOnboardingDone(DEMO_USER.id)).toBe(true)
+  })
+
+  it('says false when the API refuses it', async () => {
+    expect(await markOnboardingDone('00000000-0000-4000-8000-00000000dead')).toBe(false)
   })
 })

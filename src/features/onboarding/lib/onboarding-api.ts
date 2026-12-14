@@ -8,6 +8,7 @@ import {
   suggestedUserSchema,
   type RawSuggestedCommunity,
   type RawSuggestedUser,
+  userSchema,
 } from '@/lib/api/contract'
 import { communityPath, mentionOf } from '@/lib/communities/paths'
 import { allowedImageUrl } from '@/lib/images'
@@ -96,4 +97,20 @@ export async function getPeopleSuggestions(
   if (!result.ok) return failed
   const items = keepValidItems(result.data.users, suggestedUserSchema, SUGGESTIONS)
   return { ok: true, data: items.map(toPersonSuggestion) }
+}
+
+/**
+ * Marks the onboarding as finished or skipped (OB-11): PATCH /users/{userId} with
+ * `onboardingCompleted: true`, the userId of the session (api-integration.md § userId explícito).
+ * Whether it worked or not: the caller goes on either way.
+ */
+export async function markOnboardingDone(userId: string): Promise<boolean> {
+  const result = await apiRequest({
+    method: 'PATCH',
+    path: '/api/v1/users/:userId',
+    params: { userId },
+    body: { userId, onboardingCompleted: true },
+    schema: userSchema,
+  })
+  return result.ok
 }
