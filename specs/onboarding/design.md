@@ -54,7 +54,8 @@ Hoy la bienvenida termina en dos lugares. Los dos pasan a ir a `/onboarding?next
 - **Los datos:** `GET /onboarding/suggestions?interests=<topics>&communities=12&users=0`, pedido en el servidor.
 - **Cada fila** es un `OnboardingGroupRow` del feature, con la forma de las filas de la búsqueda (`specs/search-groups`):
   - avatar, `#handle`, descripción en 2 líneas y miembros;
-  - el `JoinButton` (`variant="card"`) con `joinCommunity`, igual que el Home.
+  - Unirse con `MembershipToggle`, del feature: la píldora negra del Home, que pasa a "Unido" y vuelve a Unirse al tocarla. No es el `JoinButton` porque ese refresca la página al unirse, y las sugerencias del backend dejan afuera lo que ya sos miembro: la fila desaparecería bajo el dedo (visto en `asinko-app`, 2026-12-14).
+  - La fila no es un link: abrir el grupo sacaría a la persona del onboarding a mitad de camino.
 - **Ningún grupo viene unido de antemano.**
 - **"Te uniste a N":** un contador cliente chico que escucha el estado compartido de membresías (`useJoined` de `organisms/join`) y se anuncia con `aria-live="polite"`.
 - **Salir** desde "Unido" sale de una vez, **sin la ventana de confirmación** del resto del sitio (D-07).

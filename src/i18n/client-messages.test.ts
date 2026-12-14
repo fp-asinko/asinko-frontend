@@ -52,6 +52,8 @@ describe('client messages (i18n.md § Server y Client Components)', () => {
       'mentions',
       // The panel (specs/notifications-center).
       'notifications',
+      // The count of joined groups (specs/onboarding OB-07).
+      'onboarding',
       'postDetail',
       'preview',
       // The profile menu (specs/profile-menu).

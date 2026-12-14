@@ -1843,6 +1843,7 @@
       "title": "Groups for you",
       "intro": "Join a few to fill your Following feed. You can leave any time.",
       "joined": "{count, plural, =0 {You haven’t joined any yet} one {You joined # group} other {You joined # groups}}",
+      "members": "{count, plural, one {# member} other {# members}}",
       "empty": "No groups to suggest right now. You can find more in Explore.",
       "failed": "We couldn’t load the groups. You can continue and find them later in Explore."
     },

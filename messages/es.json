@@ -1843,6 +1843,7 @@
       "title": "Grupos para ti",
       "intro": "Únete a algunos para llenar tu feed Siguiendo. Puedes salir cuando quieras.",
       "joined": "{count, plural, =0 {Todavía no te uniste a ninguno} one {Te uniste a # grupo} other {Te uniste a # grupos}}",
+      "members": "{count, plural, one {# miembro} other {# miembros}}",
       "empty": "Ahora no tenemos grupos para sugerirte. Puedes encontrar más en Explorar.",
       "failed": "No pudimos cargar los grupos. Puedes continuar y encontrarlos después en Explorar."
     },
