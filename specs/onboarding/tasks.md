@@ -1,5 +1,7 @@
 # Onboarding guiado — Tasks
 
+> **En pausa desde el 2026-12-14.** Dónde quedó, lo pendiente y cómo retomarlo: `status.md`.
+
 > **Estado:** aprobado por el Tech Lead el 2026-12-14 ("dale apruebo"). Sigue a `design.md` (aprobado el 2026-12-14). Jira: historia MVP-152; las filas 1 a 12 son MVP-433 a MVP-444, en orden. **Cerrado el 2026-12-14:** las 12 hechas.
 
 | #   | Tarea                                                                                                                                                                                                                                     | Criterios           | Test                                                         | Tamaño | Depende    |
