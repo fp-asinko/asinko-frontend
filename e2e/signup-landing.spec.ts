@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { skipOnboarding } from './fixtures/onboarding'
 
 // specs/signup-landing against the production build with API_MOCKS=true and the guest cookie: a
 // sign-up started by an action comes back to the page (SL-03, SL-05). The ones with nothing
@@ -40,7 +41,8 @@ test.describe('Where signing up ends (specs/signup-landing)', () => {
     await page.getByRole('dialog').getByRole('button', { name: 'Create account' }).click()
 
     await chooseUsername(page, username)
-    await expect(page).toHaveURL(/\/en\/hub\/defi$/)
+    // Through the onboarding first (specs/onboarding OB-01), which ends on the page.
+    await skipOnboarding(page, /\/en\/hub\/defi$/)
   })
 
   test('Google started by a vote comes back to its page too (SL-05)', async ({ page }) => {
@@ -55,6 +57,6 @@ test.describe('Where signing up ends (specs/signup-landing)', () => {
     await invite.getByRole('link', { name: 'Continue with Google' }).click()
 
     await chooseUsername(page, freshUsername('gvote'))
-    await expect(page).toHaveURL(/\/en\/hub\/defi$/)
+    await skipOnboarding(page, /\/en\/hub\/defi$/)
   })
 })

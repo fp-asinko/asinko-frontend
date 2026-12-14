@@ -63,6 +63,10 @@ test.describe('JavaScript budget', () => {
     '/en/settings',
     '/en/settings?tab=preferences',
     '/en/settings?tab=notifications',
+    // specs/onboarding OB-16
+    '/en/onboarding',
+    '/en/onboarding?step=groups&topics=crypto',
+    '/en/onboarding?step=people',
     // specs/auth AU-19
     ['/en/login', GUEST],
     ['/en/login?mode=signup', GUEST],

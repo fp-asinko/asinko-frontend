@@ -31,7 +31,13 @@ test.describe('The profile as a showcase, as LinkedIn', () => {
     await expect(checklist(page).getByText('Only you see this')).toBeVisible()
     await expect(checklist(page).getByRole('progressbar')).toHaveAttribute(
       'aria-valuetext',
-      /^\d of 8$/,
+      /^\d+ of 10$/,
+    )
+    // Groups and people go first, and open the onboarding (specs/onboarding D-06, OB-13): the demo
+    // follows no one in the mocks.
+    await expect(checklist(page).getByRole('link', { name: 'Find people' })).toHaveAttribute(
+      'href',
+      /^\/en\/onboarding\?step=people&next=%2Fen%2Fuser%2Fdemo$/,
     )
     // The first suggestion's button opens "Edit profile" (or leads to the posts, the last step).
     const step = checklist(page).getByRole('listitem').first()

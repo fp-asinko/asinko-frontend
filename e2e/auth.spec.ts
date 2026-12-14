@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { skipOnboarding } from './fixtures/onboarding'
 import { expectNoA11yViolations } from './fixtures/axe'
 import { accountMenu } from './fixtures/settings'
 
@@ -50,9 +51,10 @@ test.describe('Log in and sign up (specs/auth)', () => {
     await second.getByRole('checkbox', { name: /I’m 18 or older/ }).click()
     await go.click()
 
-    // Opened from the bar, nothing was pending: the new profile (specs/signup-landing SL-01, SL-02).
+    // Opened from the bar, nothing was pending: the onboarding, then the new profile
+    // (specs/signup-landing SL-01, SL-02; specs/onboarding OB-01).
     await expect(page.getByRole('dialog')).toHaveCount(0)
-    await expect(page).toHaveURL(new RegExp(`/en/user/${username}$`))
+    await skipOnboarding(page, new RegExp(`/en/user/${username}$`))
     await signedIn(page)
   })
 
@@ -88,8 +90,8 @@ test.describe('Log in and sign up (specs/auth)', () => {
     await expect(page.getByLabel('Username')).toBeVisible()
     await page.getByRole('checkbox', { name: /I’m 18 or older/ }).click()
     await page.getByRole('main').getByRole('button', { name: 'Continue', exact: true }).click()
-    // /login without next: the new profile (specs/signup-landing SL-01).
-    await expect(page).toHaveURL(new RegExp(`/en/user/${username}$`))
+    // /login without next: the onboarding, then the new profile (specs/signup-landing SL-01).
+    await skipOnboarding(page, new RegExp(`/en/user/${username}$`))
     await signedIn(page)
     // Your own photo right away, not the initials (design.md § 14).
     await page.goto('/en')
@@ -156,7 +158,7 @@ test.describe('Log in and sign up (specs/auth)', () => {
     await page.getByLabel('Username').fill(username)
     await expect(page.getByText(`@${username} is available`)).toBeVisible()
     await go.click()
-    await expect(page).toHaveURL(/\/en\/hub\/defi$/)
+    await skipOnboarding(page, /\/en\/hub\/defi$/)
   })
 
   test('the login page comes back to next, and never leaves the site (AU-03)', async ({ page }) => {
@@ -205,7 +207,7 @@ test.describe('Log in and sign up (specs/auth)', () => {
     await second.getByRole('button', { name: 'Continue', exact: true }).click()
     await expect(page.getByRole('dialog')).toHaveCount(0)
     // Google was asked for from the bar: the new profile too (specs/signup-landing SL-05).
-    await expect(page).toHaveURL(new RegExp(`/en/user/${username}$`))
+    await skipOnboarding(page, new RegExp(`/en/user/${username}$`))
     await signedIn(page)
     // Uploaded with the profile: your own photo in the composer, not the initials.
     await page.goto('/en')
