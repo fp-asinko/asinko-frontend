@@ -1,4 +1,6 @@
+import { getTopics } from '../lib/onboarding-api'
 import { parseOnboardingParams } from '../schemas/onboarding-params.schema'
+import { InterestsStep } from './interests-step'
 import { OnboardingFrame } from './onboarding-frame'
 
 /**
@@ -15,7 +17,9 @@ export async function OnboardingView({
   const { step, topics } = parseOnboardingParams(query)
   return (
     <OnboardingFrame step={step} topics={topics} next={next}>
-      {null}
+      {step === 'interests' ? (
+        <InterestsStep topics={await getTopics()} picked={topics} next={next} />
+      ) : null}
     </OnboardingFrame>
   )
 }
