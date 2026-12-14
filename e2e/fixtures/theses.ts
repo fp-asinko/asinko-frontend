@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import { skipOnboarding } from './onboarding'
 
 // What the thesis specs share (specs/thesis-create, specs/thesis-detail): a fresh account of its
 // own, and a thesis written with the form. The mocked POST /theses puts it first in its author's
@@ -19,8 +20,9 @@ export async function signUp(page: Page, baseURL: string): Promise<string> {
   await expect(page.getByLabel('Username')).toHaveValue(username)
   await page.getByRole('checkbox', { name: /I’m 18 or older/ }).click()
   await main(page).getByRole('button', { name: 'Continue', exact: true }).click()
-  // /login without next: the new profile (specs/signup-landing SL-01).
-  await expect(page).toHaveURL(new RegExp(`/en/user/${username}$`))
+  // /login without next: the onboarding's page, then the new profile (specs/signup-landing SL-01,
+  // specs/onboarding OB-01).
+  await skipOnboarding(page, new RegExp(`/en/user/${username}$`))
   return username
 }
 

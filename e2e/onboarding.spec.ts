@@ -4,7 +4,8 @@ import { asGuest } from './fixtures/settings'
 
 // specs/onboarding against the production build with API_MOCKS=true, as the demo user (its
 // memberships in the mocks do not change, so both projects can run it). The sign-up that lands
-// here is in e2e/auth.spec.ts and e2e/signup-landing.spec.ts (skipOnboarding).
+// in the modal is in e2e/auth.spec.ts and e2e/signup-landing.spec.ts (skipOnboardingInModal); the
+// page stays for /welcome and for links (OB-01 rev. 2).
 
 const NEXT = '/en/user/demo'
 const start = (step = 'interests', extra = '') =>
@@ -94,14 +95,42 @@ test.describe('The onboarding (specs/onboarding)', () => {
     await expect(page).toHaveURL(/\/en$/)
   })
 
-  test('opens from "Complete your profile" on the step it offers (OB-13)', async ({ page }) => {
+  test('opens in the modal from "Complete your profile", goes through its steps and stays (OB-13 rev. 2, R2-3)', async ({
+    page,
+  }) => {
+    // The demo has its three groups in the mocks: only "Find people" is offered, on step 3.
     await page.goto(NEXT)
     await page
       .getByRole('region', { name: 'Complete your profile' })
-      .getByRole('link', { name: 'Find people' })
+      .getByRole('button', { name: 'Find people' })
       .click()
-    await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Step 3 of 3')
-    await main(page).getByRole('button', { name: 'Skip', exact: true }).click()
+    const dialog = page.getByRole('dialog')
+    const bar = dialog.getByRole('progressbar', { name: 'Your progress' })
+    await expect(dialog.getByRole('heading', { name: 'People who get it right' })).toBeFocused()
+    await expect(bar).toHaveAttribute('aria-valuetext', 'Step 3 of 3')
+    await expectNoA11yViolations(page)
+
+    // Back to the topics, without leaving the profile.
+    await dialog.getByRole('button', { name: 'Back' }).click()
+    await expect(dialog.getByRole('heading', { name: 'Groups for you' })).toBeFocused()
+    await dialog.getByRole('button', { name: 'Back' }).click()
+    await expect(dialog.getByRole('heading', { name: 'What are you into?' })).toBeFocused()
+    await expect(bar).toHaveAttribute('aria-valuetext', 'Step 1 of 3')
+    await expectNoA11yViolations(page)
+
+    await dialog.getByText('Crypto', { exact: true }).click()
+    await expect(dialog.getByRole('checkbox', { name: 'Crypto' })).toBeChecked()
+    await dialog.getByRole('button', { name: 'Continue' }).click()
+    await expect(dialog.getByRole('heading', { name: 'Groups for you' })).toBeFocused()
+    // Back keeps the pick.
+    await dialog.getByRole('button', { name: 'Back' }).click()
+    await expect(dialog.getByRole('checkbox', { name: 'Crypto' })).toBeChecked()
+    await dialog.getByRole('button', { name: 'Continue' }).click()
+    await dialog.getByRole('button', { name: 'Continue' }).click()
+    await expect(dialog.getByRole('heading', { name: 'People who get it right' })).toBeFocused()
+
+    await dialog.getByRole('button', { name: 'Finish' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page).toHaveURL(new RegExp(`${NEXT}$`))
   })
 

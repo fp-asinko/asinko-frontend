@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { skipOnboarding } from './fixtures/onboarding'
+import { skipOnboarding, skipOnboardingInModal } from './fixtures/onboarding'
 import { expectNoA11yViolations } from './fixtures/axe'
 import { accountMenu } from './fixtures/settings'
 
@@ -51,10 +51,9 @@ test.describe('Log in and sign up (specs/auth)', () => {
     await second.getByRole('checkbox', { name: /I’m 18 or older/ }).click()
     await go.click()
 
-    // Opened from the bar, nothing was pending: the onboarding, then the new profile
-    // (specs/signup-landing SL-01, SL-02; specs/onboarding OB-01).
-    await expect(page.getByRole('dialog')).toHaveCount(0)
-    await skipOnboarding(page, new RegExp(`/en/user/${username}$`))
+    // Opened from the bar, nothing was pending: the onboarding in the modal, then the new profile
+    // (specs/signup-landing SL-01, SL-02; specs/onboarding OB-01 rev. 2).
+    await skipOnboardingInModal(page, new RegExp(`/en/user/${username}$`))
     await signedIn(page)
   })
 
@@ -205,9 +204,8 @@ test.describe('Log in and sign up (specs/auth)', () => {
     await second.getByLabel('Username').fill(username)
     await second.getByRole('checkbox', { name: /I’m 18 or older/ }).click()
     await second.getByRole('button', { name: 'Continue', exact: true }).click()
-    await expect(page.getByRole('dialog')).toHaveCount(0)
     // Google was asked for from the bar: the new profile too (specs/signup-landing SL-05).
-    await skipOnboarding(page, new RegExp(`/en/user/${username}$`))
+    await skipOnboardingInModal(page, new RegExp(`/en/user/${username}$`))
     await signedIn(page)
     // Uploaded with the profile: your own photo in the composer, not the initials.
     await page.goto('/en')

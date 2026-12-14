@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { skipOnboarding } from './fixtures/onboarding'
+import { skipOnboardingInModal } from './fixtures/onboarding'
 
 // specs/signup-landing against the production build with API_MOCKS=true and the guest cookie: a
 // sign-up started by an action comes back to the page (SL-03, SL-05). The ones with nothing
@@ -28,7 +28,6 @@ async function chooseUsername(page: Page, username: string) {
   await second.getByLabel('Username').fill(username)
   await second.getByRole('checkbox', { name: /I’m 18 or older/ }).click()
   await second.getByRole('button', { name: 'Continue', exact: true }).click()
-  await expect(page.getByRole('dialog')).toHaveCount(0)
 }
 
 test.describe('Where signing up ends (specs/signup-landing)', () => {
@@ -41,8 +40,8 @@ test.describe('Where signing up ends (specs/signup-landing)', () => {
     await page.getByRole('dialog').getByRole('button', { name: 'Create account' }).click()
 
     await chooseUsername(page, username)
-    // Through the onboarding first (specs/onboarding OB-01), which ends on the page.
-    await skipOnboarding(page, /\/en\/hub\/defi$/)
+    // Through the onboarding in the modal first (specs/onboarding OB-01 rev. 2), on the page.
+    await skipOnboardingInModal(page, /\/en\/hub\/defi$/)
   })
 
   test('Google started by a vote comes back to its page too (SL-05)', async ({ page }) => {
@@ -57,6 +56,6 @@ test.describe('Where signing up ends (specs/signup-landing)', () => {
     await invite.getByRole('link', { name: 'Continue with Google' }).click()
 
     await chooseUsername(page, freshUsername('gvote'))
-    await skipOnboarding(page, /\/en\/hub\/defi$/)
+    await skipOnboardingInModal(page, /\/en\/hub\/defi$/)
   })
 })
