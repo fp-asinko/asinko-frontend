@@ -1,5 +1,4 @@
 import { cookies } from 'next/headers'
-import { getLocale } from 'next-intl/server'
 import type { FeaturedItem, ProfileDetails } from '../communities.types'
 import { CHECKLIST_COOKIE } from '../lib/checklist-cookie'
 import { toEditableProfile } from '../lib/editable-profile'
@@ -25,8 +24,7 @@ export async function ProfileShowcase({
 }) {
   const hidden = profile.isSelf && (await cookies()).get(CHECKLIST_COOKIE)?.value === 'hidden'
   // One more request, only where the checklist shows (specs/onboarding D-06).
-  const [groupCount, locale] =
-    profile.isSelf && !hidden ? await Promise.all([getMyGroupCount(), getLocale()]) : [null, '']
+  const groupCount = profile.isSelf && !hidden ? await getMyGroupCount() : null
 
   return (
     <>
@@ -36,7 +34,6 @@ export async function ProfileShowcase({
           <ProfileChecklist
             steps={profileSteps(profile, featured.length, groupCount)}
             postsPath={pagePath}
-            profilePath={`/${locale}${pagePath}`}
             groupCount={groupCount ?? 0}
           />
         </EditProfileProvider>

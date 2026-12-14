@@ -17,6 +17,7 @@ import { Link } from '@/i18n/navigation'
 import { HideableChecklist, HideChecklistButton } from './hideable-checklist'
 import { GROUPS_GOAL, type ProfileStep } from '../lib/profile-steps'
 import { EditProfilePrompt } from './edit-profile-button'
+import { OnboardingPrompt } from './onboarding-prompt'
 
 const ICONS: Record<ProfileStep['id'], LucideIcon> = {
   groups: UsersIcon,
@@ -40,20 +41,17 @@ const OUTLINE_PILL =
 /**
  * "Complete your profile", only for you (specs/profile-showcase PS-01 to PS-03), as LinkedIn's
  * "Suggested for you": how many of the ten steps are done, with a bar, and the next two as
- * cards, each with what to do. Groups and people open the onboarding (specs/onboarding OB-13); a
+ * cards, each with what to do. Groups and people open the onboarding in the account modal (specs/onboarding OB-13 rev. 2); a
  * field's step opens "Edit profile" there; featuring leads to your posts, where "⋯" does it. "Hide" closes it in this browser, leaving Undo in its place (PS-13).
  * All done, nothing.
  */
 export function ProfileChecklist({
   steps,
   postsPath,
-  profilePath,
   groupCount,
 }: {
   steps: ProfileStep[]
   postsPath: string
-  /** The profile with its locale: where the onboarding comes back to. */
-  profilePath: string
   /** The groups joined, for "Join groups (1 of 3)". */
   groupCount: number
 }) {
@@ -119,20 +117,14 @@ export function ProfileChecklist({
                 </div>
                 <div className="mt-auto">
                   {step.onboarding ? (
-                    <Link
-                      href={{
-                        pathname: '/onboarding',
-                        query: { step: step.onboarding, next: profilePath },
-                      }}
-                      className={OUTLINE_PILL}
-                    >
+                    <OnboardingPrompt step={step.onboarding} className={OUTLINE_PILL}>
                       {step.id === 'groups'
                         ? t('steps.groups.action', {
                             count: Math.min(groupCount, GROUPS_GOAL),
                             goal: GROUPS_GOAL,
                           })
                         : t(`steps.${step.id}.action`)}
-                    </Link>
+                    </OnboardingPrompt>
                   ) : step.field ? (
                     <EditProfilePrompt field={step.field} variant="pill">
                       {t(`steps.${step.id}.action`)}

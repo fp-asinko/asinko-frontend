@@ -55,12 +55,16 @@ function openFromTheEmail(hasRecoveryLink = true) {
   )
 }
 
-/** Where the onboarding the modal went to ends (specs/onboarding OB-01). */
-function onboardingNext() {
-  expect(router.push).toHaveBeenCalledOnce()
-  const href = String(vi.mocked(router.push).mock.calls[0]?.[0])
-  expect(href).toMatch(/^\/onboarding\?next=/)
-  return new URL(href, 'http://x').searchParams.get('next')
+/** The onboarding shows in the modal (specs/onboarding OB-01 rev. 2); Finish ends it. */
+async function finishTheOnboarding() {
+  expect(
+    await screen.findByRole('heading', { name: 'What are you into?' }, { timeout: 5000 }),
+  ).toBeInTheDocument()
+  expect(router.push).not.toHaveBeenCalled()
+  await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Continue' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Finish' }))
+  await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
 }
 
 async function logInThroughTheModal(action?: GatedAction) {
@@ -107,21 +111,36 @@ describe('the forms in the modal (specs/auth AU-01, AU-02, AU-11)', () => {
     await screen.findByLabelText('Username', {}, { timeout: 5000 })
     await userEvent.click(screen.getByRole('checkbox', { name: /I’m 18 or older/ }))
     await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
-    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await finishTheOnboarding()
   }
 
-  it('with nothing pending, goes through the onboarding to the new profile (specs/signup-landing SL-01)', async () => {
+  it('with nothing pending, goes through the onboarding in the modal to the new profile (specs/signup-landing SL-01)', async () => {
     await welcome()
-    expect(onboardingNext()).toBe('/en/user/ana_92')
+    expect(router.push).toHaveBeenCalledExactlyOnceWith('/user/ana_92')
     expect(router.refresh).not.toHaveBeenCalled()
   })
 
-  it('after an action, goes through the onboarding back to the page, then closes (SL-03, specs/onboarding OB-01)', async () => {
+  it('after an action, goes through the onboarding in the modal and stays on the page (SL-03, specs/onboarding OB-01)', async () => {
     window.history.pushState({}, '', '/en/hub/macro?sort=top')
     await welcome('vote-post')
-    expect(onboardingNext()).toBe('/en/hub/macro?sort=top')
-    expect(router.refresh).not.toHaveBeenCalled()
+    expect(router.push).not.toHaveBeenCalled()
+    expect(router.refresh).toHaveBeenCalledOnce()
     window.history.pushState({}, '', '/')
+  })
+
+  it('closing the modal in the onboarding ends it too, and goes on as Finish (specs/onboarding D-09)', async () => {
+    const { finishOnboarding } = await import('../onboarding/actions/finish-onboarding.action')
+    actions.logIn.mockResolvedValue({ ok: true, data: { needsProfile: true, suggestion: 'ana' } })
+    profile.createProfile.mockResolvedValue({ ok: true, data: { username: 'ana_92' } })
+    await logInThroughTheModal()
+    await screen.findByLabelText('Username', {}, { timeout: 5000 })
+    await userEvent.click(screen.getByRole('checkbox', { name: /I’m 18 or older/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    await screen.findByRole('heading', { name: 'What are you into?' }, { timeout: 5000 })
+    await userEvent.keyboard('{Escape}')
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(finishOnboarding).toHaveBeenCalledOnce()
+    expect(router.push).toHaveBeenCalledExactlyOnceWith('/user/ana_92')
   })
 
   it.each([
@@ -142,9 +161,10 @@ describe('the forms in the modal (specs/auth AU-01, AU-02, AU-11)', () => {
       await userEvent.type(screen.getByLabelText('Username'), 'ana_92')
       await userEvent.click(screen.getByRole('checkbox', { name: /I’m 18 or older/ }))
       await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
-      await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+      await finishTheOnboarding()
       window.history.pushState({}, '', '/')
-      expect(onboardingNext()).toBe(toProfile ? '/en/user/ana_92' : '/en/hub/macro')
+      if (toProfile) expect(router.push).toHaveBeenCalledExactlyOnceWith('/user/ana_92')
+      else expect(router.refresh).toHaveBeenCalledOnce()
     },
   )
 
@@ -198,7 +218,7 @@ describe('the forms in the modal (specs/auth AU-01, AU-02, AU-11)', () => {
     expect(window.location.search).toBe('')
   })
 
-  it('goes on to the username for an account without one, then the onboarding back to the page (PR-10, signup-landing SL-08)', async () => {
+  it('goes on to the username for an account without one, then the onboarding in the modal, staying on the page (PR-10, signup-landing SL-08)', async () => {
     reset.resetPassword.mockResolvedValue({
       ok: true,
       data: { needsProfile: true, suggestion: 'ana_perez' },
@@ -213,9 +233,9 @@ describe('the forms in the modal (specs/auth AU-01, AU-02, AU-11)', () => {
     expect(await screen.findByLabelText('Username', {}, { timeout: 5000 })).toHaveValue('ana_perez')
     await userEvent.click(screen.getByRole('checkbox', { name: /I’m 18 or older/ }))
     await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
-    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    expect(onboardingNext()).toMatch(/^\/en\/hub\/macro/)
-    expect(router.refresh).not.toHaveBeenCalled()
+    await finishTheOnboarding()
+    expect(router.push).not.toHaveBeenCalled()
+    expect(router.refresh).toHaveBeenCalledOnce()
     window.history.pushState({}, '', '/')
   })
 

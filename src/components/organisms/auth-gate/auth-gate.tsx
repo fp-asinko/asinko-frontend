@@ -150,6 +150,8 @@ export function AuthGateProvider({
       const next = `${window.location.pathname}${window.location.search}`
       const gate = { action, next }
       setView(needsProfile ? 'profile' : viewFor(action))
+      // A new account's onboarding starts with the topics, whatever the profile opened before.
+      setOnboardingStart('interests')
       setRequest(gate)
       setLast(gate)
     },

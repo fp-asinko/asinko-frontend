@@ -10,6 +10,11 @@ import { ProfileChecklist } from './profile-checklist'
 
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
 vi.mock('../actions/update-profile.action', () => ({ updateProfile: vi.fn() }))
+const { openOnboarding } = vi.hoisted(() => ({ openOnboarding: vi.fn() }))
+vi.mock('@/components/organisms/auth-gate', async (original) => {
+  const actual = await original<typeof import('@/components/organisms/auth-gate')>()
+  return { ...actual, useAuthGate: () => ({ ...actual.useAuthGate(), openOnboarding }) }
+})
 
 const PROFILE: EditableProfile = {
   username: 'demo',
@@ -40,7 +45,6 @@ function renderChecklist(
       <ProfileChecklist
         steps={profileSteps({ ...STEP_PROFILE, ...profile }, featured, groupCount)}
         postsPath="/user/demo"
-        profilePath="/en/user/demo"
         groupCount={groupCount ?? 0}
       />
     </EditProfileProvider>,
@@ -74,18 +78,16 @@ describe('ProfileChecklist (specs/profile-showcase PS-01 to PS-03, PS-13)', () =
     ).toBeVisible()
   })
 
-  it('offers groups and people first, each opening the onboarding back to the profile (specs/onboarding OB-13, OB-14)', () => {
+  it('offers groups and people first, each opening the onboarding in the modal (specs/onboarding OB-13 rev. 2, OB-14)', async () => {
     renderChecklist({ followingCount: 0 }, 0, 1)
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
       'Join groups',
       'Follow someone',
     ])
-    const query = (name: string) =>
-      Object.fromEntries(
-        new URL(screen.getByRole('link', { name }).getAttribute('href')!, 'http://x').searchParams,
-      )
-    expect(query('Join groups (1 of 3)')).toEqual({ step: 'interests', next: '/en/user/demo' })
-    expect(query('Find people')).toEqual({ step: 'people', next: '/en/user/demo' })
+    await userEvent.click(screen.getByRole('button', { name: 'Join groups (1 of 3)' }))
+    expect(openOnboarding).toHaveBeenLastCalledWith('interests')
+    await userEvent.click(screen.getByRole('button', { name: 'Find people' }))
+    expect(openOnboarding).toHaveBeenLastCalledWith('people')
   })
 
   it('leads to your posts to feature one, the last step', () => {
