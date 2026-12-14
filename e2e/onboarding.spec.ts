@@ -40,19 +40,15 @@ test.describe('The onboarding (specs/onboarding)', () => {
     await expect(page).toHaveURL(/step=groups&topics=crypto&topics=macro|step=groups.*topics=/)
     await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Step 2 of 3')
     await expect(main(page).getByText('You haven’t joined any yet')).toBeVisible()
-    const join = main(page)
-      .getByRole('button', { name: /^Join #/ })
-      .first()
-    await expect(join).toHaveAttribute('aria-pressed', 'false')
-    await join.click()
-    await expect(join).toHaveAttribute('aria-pressed', 'true')
-    await expect(join).toContainText('Joined')
+    const group = main(page).getByRole('listitem').first()
+    await group.getByRole('button', { name: /^Join #/ }).click()
+    const joined = group.getByRole('button', { name: /^Joined #/ })
+    await expect(joined).toContainText('Joined')
     await expect(main(page).getByText('You joined 1 group')).toBeVisible()
     // Leaving is at once, without asking (D-07).
-    await join.click()
+    await joined.click()
     await expect(page.getByRole('dialog')).toHaveCount(0)
-    await expect(join).toHaveAttribute('aria-pressed', 'false')
-    await join.click()
+    await group.getByRole('button', { name: /^Join #/ }).click()
     await expect(main(page).getByText('You joined 1 group')).toBeVisible()
 
     // Back keeps the topics picked (OB-02).
@@ -71,11 +67,9 @@ test.describe('The onboarding (specs/onboarding)', () => {
         .getByText(/% accuracy$/)
         .first(),
     ).toBeAttached()
-    const follow = main(page)
-      .getByRole('button', { name: /^Follow @/ })
-      .first()
-    await follow.click()
-    await expect(follow).toContainText('Following')
+    const person = main(page).getByRole('listitem').first()
+    await person.getByRole('button', { name: /^Follow @/ }).click()
+    await expect(person.getByRole('button', { name: /^Following @/ })).toBeVisible()
 
     // Finish ends where the sign-up was going (OB-10, OB-11).
     await main(page).getByRole('button', { name: 'Finish' }).click()

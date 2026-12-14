@@ -155,7 +155,7 @@ features/onboarding/
 ## 9. Accesibilidad y diseño
 
 - **Mobile first:**
-  - a 360 px, una columna a todo el ancho, con los botones de abajo fijos (`Continuar`/`Omitir`) y el área segura del iPhone;
+  - a 360 px, una columna a todo el ancho. Los botones de abajo (`Continuar`/`Omitir`) van **al final del paso, en el flujo de la página**, no fijos: con 12 grupos o 8 personas, una barra fija tapaba filas y sumaba su alto al `scroll-padding` del sitio (cambio de la implementación, 2026-12-14);
   - desde `md`, una tarjeta centrada de 560 px.
 - **Tokens del sistema:**
   - chips `rounded-full` con `tap`;

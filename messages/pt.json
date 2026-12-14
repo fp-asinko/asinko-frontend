@@ -416,7 +416,9 @@
     "labelFor": "Participar de {handle}",
     "error": "Não foi possível participar da comunidade. Tente de novo.",
     "follow": "Seguir",
-    "followFor": "Seguir {handle}"
+    "followFor": "Seguir {handle}",
+    "joinedFor": "Você entrou em {handle}",
+    "followingFor": "Seguindo {handle}"
   },
   "communities": {
     "meta": {

@@ -34,41 +34,49 @@ describe('MembershipToggle and JoinedCount', () => {
     openGate.mockReset()
   })
 
-  it('joins, counts, and leaves at once without asking', async () => {
+  it('joins, counts, and leaves at once without asking, its name saying what shows', async () => {
     renderRows()
     expect(screen.getByText('You haven’t joined any yet')).toBeInTheDocument()
-    const macro = screen.getByRole('button', { name: 'Join #macro' })
-    expect(macro).toHaveAttribute('aria-pressed', 'false')
-
-    await userEvent.click(macro)
+    await userEvent.click(screen.getByRole('button', { name: 'Join #macro' }))
     expect(join).toHaveBeenCalledWith('macro')
-    expect(macro).toHaveAttribute('aria-pressed', 'true')
-    expect(macro).toHaveTextContent('Joined')
+    const joined = screen.getByRole('button', { name: 'Joined #macro' })
+    expect(joined).toHaveTextContent('Joined')
+    expect(joined).toHaveAccessibleDescription('Leave #macro')
+    expect(joined).not.toHaveAttribute('aria-pressed')
     await userEvent.click(screen.getByRole('button', { name: 'Join #defi' }))
     expect(screen.getByText('You joined 2 groups')).toBeInTheDocument()
 
-    await userEvent.click(macro)
+    await userEvent.click(joined)
     expect(leave).toHaveBeenCalledWith('macro')
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(macro).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'Join #macro' })).not.toHaveAccessibleDescription()
     expect(screen.getByText('You joined 1 group')).toBeInTheDocument()
   })
 
   it('says Follow and Following for a person', async () => {
     renderRows('follow')
-    const macro = screen.getByRole('button', { name: 'Follow #macro' })
-    await userEvent.click(macro)
-    expect(macro).toHaveTextContent('Following')
+    await userEvent.click(screen.getByRole('button', { name: 'Follow #macro' }))
+    const following = screen.getByRole('button', { name: 'Following #macro' })
+    expect(following).toHaveTextContent('Following')
+    expect(following).toHaveAccessibleDescription('Unfollow #macro')
   })
 
-  it('goes back and says so when it fails', async () => {
+  it('goes back and says so when joining fails', async () => {
     join.mockResolvedValue({ ok: false, error: 'api.errors.UNAVAILABLE' })
     renderRows()
-    const macro = screen.getByRole('button', { name: 'Join #macro' })
-    await userEvent.click(macro)
+    await userEvent.click(screen.getByRole('button', { name: 'Join #macro' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not join')
-    expect(macro).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'Join #macro' })).toBeInTheDocument()
     expect(screen.getByText('You haven’t joined any yet')).toBeInTheDocument()
+  })
+
+  it('says it could not save when leaving fails, still a member', async () => {
+    leave.mockResolvedValue({ ok: false, error: 'api.errors.UNAVAILABLE' })
+    renderRows()
+    await userEvent.click(screen.getByRole('button', { name: 'Join #macro' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Joined #macro' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not save. Try again.')
+    expect(screen.getByRole('button', { name: 'Joined #macro' })).toBeInTheDocument()
   })
 
   it('opens the account modal when the session is gone', async () => {

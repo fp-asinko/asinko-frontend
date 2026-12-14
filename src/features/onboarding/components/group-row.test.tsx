@@ -1,0 +1,32 @@
+import { screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { renderWithIntl } from '@/test/render-with-intl'
+import { GroupRow } from './group-row'
+
+vi.mock('@/lib/communities/join-community.action', () => ({ joinCommunity: vi.fn() }))
+vi.mock('@/lib/communities/leave-community.action', () => ({ leaveCommunity: vi.fn() }))
+
+const GROUP = {
+  handle: '#macro',
+  slug: 'macro',
+  path: '/hub/macro',
+  name: 'Macro',
+  description: null,
+  memberCount: 1,
+  avatarUrl: null,
+  colorKey: 'macro',
+}
+
+describe('GroupRow (specs/onboarding OB-06)', () => {
+  it('shows the handle and members with Join, and is not a link', () => {
+    renderWithIntl(
+      <ul>
+        <GroupRow group={GROUP} />
+      </ul>,
+    )
+    expect(screen.getByText('#macro')).toBeInTheDocument()
+    expect(screen.getByText('1 member')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Join #macro' })).toBeInTheDocument()
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+})

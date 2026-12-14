@@ -33,7 +33,7 @@ export function OnboardingFrame({
   const previous = index > 0 ? ONBOARDING_STEPS[index - 1] : undefined
 
   return (
-    <div className="mx-auto flex w-full max-w-[560px] flex-col gap-5 px-4 py-6 md:py-10">
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-5 px-4 py-6 md:py-10">
       <div className="flex items-center gap-2">
         {previous ? (
           <Link href={onboardingHref(previous, { topics, next })} className={`${QUIET_PILL} -ml-3`}>

@@ -1,6 +1,6 @@
 # Onboarding guiado — Tasks
 
-> **Estado:** aprobado por el Tech Lead el 2026-12-14 ("dale apruebo"). Sigue a `design.md` (aprobado el 2026-12-14). Jira: historia MVP-152; las filas 1 a 12 son MVP-433 a MVP-444, en orden.
+> **Estado:** aprobado por el Tech Lead el 2026-12-14 ("dale apruebo"). Sigue a `design.md` (aprobado el 2026-12-14). Jira: historia MVP-152; las filas 1 a 12 son MVP-433 a MVP-444, en orden. **Cerrado el 2026-12-14:** las 12 hechas.
 
 | #   | Tarea                                                                                                                                                                                                                                     | Criterios           | Test                                                         | Tamaño | Depende    |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------ | ------ | ---------- |
@@ -34,3 +34,13 @@
 - **9** Hecha (2026-12-14): `profileSteps` con `groups` y `people` primeros (10 pasos), `getMyGroupCount` (`?mine=true&type=SYSTEM_GEO,SYSTEM_CATEGORY,USER_PUBLIC`, P-051; `null` si falla = hecho) pedido solo con la tarjeta visible, y los botones como links a `/onboarding?step=interests|people&next=<perfil>`. "Unirte a grupos (N de 3)". Textos en `communities.checklist.steps`. Nota en `specs/profile-showcase` PS-02.
 - **10** Hecha (2026-12-14): sin código nuevo. Los textos se sumaron en cada tarea (`onboarding` con sus 13 temas, `communities.checklist.steps.groups|people`), con las mismas claves en `en`, `es` y `pt` (`messages.test.ts` en verde). Solo `onboarding.groups` va al navegador (`CLIENT_NAMESPACES`, tarea 6): el botón de Unirse usa `join` y `communities.actions`, y "Continuar" recibe sus textos por props.
 - **11** Hecha (2026-12-14): `e2e/onboarding.spec.ts` (16 en verde, mobile y desktop): recorrido completo con Atrás que conserva los temas, Unirse y salir sin confirmación, Seguir y Terminar; Omitir y Saltear todo; `next` externo termina en el Home; desde "Completá tu perfil"; invitado al login; español y portugués; 360 px y axe en claro y oscuro en los tres pasos. Los e2e del registro (`auth`, `signup-landing`) pasan por el onboarding con `skipOnboarding` (`e2e/fixtures/onboarding.ts`), y `profile-showcase` espera 10 pasos. Peso medido: `/onboarding` 227,8 KB en sus tres pasos; el Home 239,6; un grupo 242,4; el perfil 242,7 (margen 0,3).
+- **12** Hecha (2026-12-14): `ui-reviewer` con 2 bloqueantes, arreglados:
+  - El botón Unirse/Seguir decía "Unido" pero su nombre seguía siendo "Unirse a #macro" (WCAG 2.5.3). Ahora sin `aria-pressed`: el nombre es "Te uniste a #macro" o "Sigues a @ana" (`join.joinedFor|followingFor`), con "Salir de #macro" como descripción.
+  - Faltaba un test propio por componente: se sumaron los de `continue-button`, `step-title`, `joined-count`, `group-row` y `person-row`.
+
+  De las mejoras, el error ahora dice qué falló (salir y seguir usan `communities.actions.error`) y el marco usa `max-w-xl`. **Quedan como deuda**, porque copian el patrón que ya tiene "Completá tu perfil":
+  - las píldoras del feature (`pills.ts`) fuera de `Button`/`cva`;
+  - la barra de avance hecha a mano en vez del `Progress` de shadcn;
+  - el `text-[0.625rem]` del acierto, igual que en `people-list.tsx`.
+
+  Guías: `seo.md` con el peso (el onboarding suma 0,1 KB en todas las rutas; el perfil queda en 242,7 KB). Design § 9: los botones de abajo van en el flujo, no fijos.

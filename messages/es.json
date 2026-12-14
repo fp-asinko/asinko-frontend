@@ -416,7 +416,9 @@
     "labelFor": "Unirse a {handle}",
     "error": "No se pudo unir a la comunidad. Inténtalo de nuevo.",
     "follow": "Seguir",
-    "followFor": "Seguir a {handle}"
+    "followFor": "Seguir a {handle}",
+    "joinedFor": "Te uniste a {handle}",
+    "followingFor": "Sigues a {handle}"
   },
   "communities": {
     "meta": {

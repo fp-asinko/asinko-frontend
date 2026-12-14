@@ -32,10 +32,7 @@ describe('GroupsStep', () => {
     expect(within(row).getByText('#macro')).toBeInTheDocument()
     expect(within(row).getByText('Rates, inflation and central banks.')).toBeInTheDocument()
     expect(within(row).getByText('1,200 members')).toBeInTheDocument()
-    expect(within(row).getByRole('button', { name: 'Join #macro' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    )
+    expect(within(row).getByRole('button', { name: 'Join #macro' })).toBeInTheDocument()
     expect(screen.getByText('You haven’t joined any yet')).toBeInTheDocument()
   })
 

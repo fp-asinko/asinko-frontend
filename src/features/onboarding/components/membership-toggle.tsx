@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useState, useTransition } from 'react'
+import { useId, useState, useTransition } from 'react'
 import { useAuthGate } from '@/components/organisms/auth-gate'
 import { useJoined } from '@/components/organisms/join'
 import { joinCommunity } from '@/lib/communities/join-community.action'
@@ -35,6 +35,9 @@ export function MembershipToggle({
   const { openGate } = useAuthGate()
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState(false)
+  // Which way the last tap went: its error says so.
+  const [lastJoin, setLastJoin] = useState(true)
+  const hintId = useId()
   const member = joined.has(slug)
   const follow = kind === 'follow'
 
@@ -42,6 +45,7 @@ export function MembershipToggle({
     if (pending) return
     const joining = !member
     setError(false)
+    setLastJoin(joining)
     if (joining) joined.mark(slug)
     else joined.markLeft(slug)
     startTransition(async () => {
@@ -60,7 +64,8 @@ export function MembershipToggle({
       <button
         type="button"
         aria-disabled={pending || undefined}
-        aria-pressed={member}
+        // The name holds what shows (WCAG 2.5.3): "Joined #macro", and what the tap does next.
+        aria-describedby={member ? hintId : undefined}
         onClick={toggle}
         className={cn(
           PILL,
@@ -72,14 +77,23 @@ export function MembershipToggle({
         <span aria-hidden>
           {member ? actions(follow ? 'following' : 'joined') : t(follow ? 'follow' : 'label')}
         </span>
-        <span className="sr-only">{t(follow ? 'followFor' : 'labelFor', { handle })}</span>
+        <span className="sr-only">
+          {member
+            ? t(follow ? 'followingFor' : 'joinedFor', { handle })
+            : t(follow ? 'followFor' : 'labelFor', { handle })}
+        </span>
       </button>
+      {member && (
+        <span id={hintId} hidden>
+          {actions(follow ? 'unfollowHint' : 'leaveHint', { handle })}
+        </span>
+      )}
       {error && (
         <span
           role="alert"
           className="absolute top-full right-0 z-10 mt-1 rounded-md bg-background px-1.5 py-0.5 type-meta whitespace-nowrap text-destructive"
         >
-          {t('error')}
+          {lastJoin && !follow ? t('error') : actions('error')}
         </span>
       )}
     </span>

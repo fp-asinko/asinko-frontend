@@ -416,7 +416,9 @@
     "labelFor": "Join {handle}",
     "error": "Could not join the community. Try again.",
     "follow": "Follow",
-    "followFor": "Follow {handle}"
+    "followFor": "Follow {handle}",
+    "joinedFor": "Joined {handle}",
+    "followingFor": "Following {handle}"
   },
   "communities": {
     "meta": {

@@ -30,10 +30,7 @@ describe('PeopleStep', () => {
     expect(within(row).getByText('Macro and rates')).toBeInTheDocument()
     expect(within(row).getByText('72% accuracy')).toBeInTheDocument()
     expect(within(row).getByText('72%').closest('[data-tier]')).toHaveAttribute('data-tier', 'high')
-    expect(within(row).getByRole('button', { name: 'Follow @maria' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    )
+    expect(within(row).getByRole('button', { name: 'Follow @maria' })).toBeInTheDocument()
   })
 
   it('shows the handle when there is no name, and no accuracy when there is none', () => {
