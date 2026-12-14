@@ -185,3 +185,48 @@ features/onboarding/
   - "Atrás" conserva los temas;
   - desde el perfil, "Unite a grupos" abre el paso y vuelve;
   - axe en claro y oscuro, y los tres idiomas.
+
+## Revisión 2: el onboarding en el modal (2026-12-14)
+
+> **Estado:** borrador, pendiente de aprobación. Sigue a `requirements.md § Revisión 2`.
+
+### R2-1. Dónde vive
+
+- **El modal de cuenta suma una vista `onboarding`** (`GateView`), después de `profile`. Al elegir el username en el modal, `finish` pasa a `setView('onboarding')` en vez de ir a `/onboarding`.
+- **La página `/welcome` sigue terminando en la página `/onboarding`**, que queda como respaldo: links directos, sin JavaScript, y el que viene del registro en página. Igual que `/login`.
+- **El organismo** (`auth-gate`) suma `openOnboarding(step)` a `useAuthGate()`: abre el modal en `interests` o `people` sin pasar por el login. Lo usa "Completá tu perfil" (OB-13). No sabe nada de grupos ni personas; solo cambia la vista.
+- **El ancho:** la vista `onboarding` usa `md:max-w-xl` (las otras siguen en `md:max-w-sm`). En mobile es la misma hoja de abajo, con `max-h-[92dvh]` y scroll adentro.
+
+### R2-2. D-08: el onboarding pasa al feature `auth`
+
+Los pasos del modal tienen que viajar en el chunk que ya carga el formulario de la bienvenida (OB-15 rev. 2). Ese chunk es de `auth`, y un feature no importa otro (`structure.md`).
+
+- **Se mueve `features/onboarding/` a `features/auth/onboarding/`**. Es la continuación del registro: bienvenida y luego onboarding.
+- **La página `/onboarding` usa los mismos componentes.** Desde el index de `auth`.
+- **La alternativa descartada:** el layout pasa un componente del feature `onboarding` al modal. Es otra entrada diferida en el manifiesto de todas las páginas, de 0,1 a 0,2 KB, y el perfil tiene 0,3 KB de margen.
+
+### R2-3. Datos y pasos dentro del modal
+
+- **Cada paso es un componente cliente** con los mismos estilos que la página: chips, filas y `MembershipToggle`. El estado (paso y temas elegidos) es `useState` del modal.
+- **Los datos los trae una Server Action**, `loadOnboardingStep({ step, topics })`. Devuelve el DTO del paso (`Topic[]`, `GroupSuggestion[]` o `PersonSuggestion[]`), validado con zod y con la sesión verificada adentro. No devuelve UI: una action no puede mandar componentes cliente que el navegador no cargó (`specs/notifications-center § 1`).
+- **Mientras carga**, un esqueleto con el alto de la lista. Si falla, los mismos estados vacío y de error de la página.
+- **Arriba, lo mismo que en la página:** "Paso N de 3", barra y "Atrás" desde el paso 2. "Saltear todo" no hace falta como botón aparte: es la X del modal (OB-11 rev. 2). El título del paso es el `DialogTitle`, así el lector anuncia cada paso.
+
+### R2-4. Salida
+
+- **"Terminar", "Omitir" en el paso 3 y cerrar el modal** llaman a una action nueva, `finishOnboarding()`. Marca el onboarding y devuelve `ActionResult`; no redirige. La de la página (`completeOnboarding`) sigue igual.
+- **Después**, desde el registro, va al destino de siempre (`specs/signup-landing`): el perfil nuevo, o la página con `router.refresh()` si había una acción pendiente. Desde "Completá tu perfil" se queda en el perfil y hace `router.refresh()`, que actualiza la tarjeta.
+- **Si la marca falla, sigue igual** (OB-11).
+
+### R2-5. Peso
+
+- **Los pasos van en el módulo diferido de `profile-form`** (mismo `import()`), así no hay entrada nueva en el manifiesto. Si el CI muestra al perfil por encima de 243 KB, se para y se consulta al PO (OB-15 rev. 2).
+- **Lo que deja de viajar:** el modal ya no navega a `/onboarding` por texto, y el contador de grupos sigue usando `onboarding.groups`.
+
+### R2-6. Decisiones
+
+| #    | Decisión                                         | Motivo                                                                                                                        |
+| ---- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| D-08 | El onboarding pasa a `features/auth/onboarding/` | Para que viaje en el chunk del modal sin importar otro feature. La otra opción suma una entrada diferida en todas las páginas |
+| D-09 | Cerrar el modal = saltear todo                   | PO, 2026-12-14. El modal nunca se reabre solo; lo que falte se ofrece en "Completá tu perfil"                                 |
+| D-10 | En el modal, los pasos no van en la URL          | Como los pasos del login. La página `/onboarding` sigue teniéndolos                                                           |

@@ -94,3 +94,20 @@ Con las preguntas respondidas como se recomienda.
 - **Backend:** ya está todo lo necesario. Solo se propone **P-065**, los nombres de los temas por idioma, y no bloquea (Q4).
 - **Snapshot del contrato:** sumar `GET /interests`, `onboardingCompletedAt` en el `User` y `onboardingCompleted` en `PATCH /users/{userId}` (E01).
 - Cambia `specs/signup-landing` (la bienvenida pasa por el onboarding antes del destino) y `specs/profile-showcase` PS-02 (dos pasos más en la tarjeta).
+
+## Revisión 2: el onboarding en el modal (2026-12-14)
+
+> **Estado:** borrador, pendiente de aprobación. Pedido del PO al probarlo (2026-12-14): "en vez de página deberían ser modales, para seguir la lógica del login". Decisiones tomadas con él: modal con página de respaldo, cerrar equivale a saltear todo, y los pasos viajan en el chunk diferido que ya usa el modal.
+
+Cambian estos criterios; el resto sigue igual.
+
+- [ ] **OB-01 (rev. 2)** Si el username se eligió **en el modal**, el mismo modal sigue con el paso 1 del onboarding, sin cambiar de página. Si se eligió en la página `/welcome`, sigue en la página `/onboarding`, como hoy (así como el login tiene su modal y su página `/login`).
+- [ ] **OB-02 (rev. 2)** En el modal, "Atrás" vuelve al paso anterior sin perder lo elegido. El "Atrás" del navegador no recorre los pasos del modal: es la misma página (igual que hoy los pasos del login).
+- [ ] **OB-11 (rev. 2)** **Cerrar el modal** (la X, Esc o tocar afuera) equivale a "Saltear todo": marca el onboarding y lleva al destino de siempre.
+- [ ] **OB-13 (rev. 2)** Los pasos "Unite a grupos" y "Seguí a alguien" de "Completá tu perfil" abren **el modal** en su paso, sobre el perfil. Al terminar o cerrarlo, se queda en el perfil y la tarjeta se actualiza.
+- [ ] **OB-15 (rev. 2)** Los pasos del modal no suman una entrada nueva al manifiesto de chunks diferidos: van en el módulo que ya carga los formularios de la bienvenida. Si el perfil supera los 243 KB, se para y se consulta al PO.
+
+### Fuera de alcance
+
+- El paso del onboarding en la URL dentro del modal (se pierde con el modal: no se puede recargar en un paso ni compartirlo).
+- Que el modal funcione sin JavaScript (la página `/onboarding` sí).

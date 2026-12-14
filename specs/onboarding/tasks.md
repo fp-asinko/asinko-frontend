@@ -44,3 +44,19 @@
   - el `text-[0.625rem]` del acierto, igual que en `people-list.tsx`.
 
   Guías: `seo.md` con el peso (el onboarding suma 0,1 KB en todas las rutas; el perfil queda en 242,7 KB). Design § 9: los botones de abajo van en el flujo, no fijos.
+
+## Revisión 2: el onboarding en el modal
+
+> **Estado:** borrador, pendiente de aprobación junto con `requirements.md` y `design.md § Revisión 2`.
+
+| #   | Tarea                                                                                                                                                                                     | Criterios                   | Test                                                                      | Tamaño | Depende |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------- | ------ | ------- |
+| R1  | Mover `features/onboarding/` a `features/auth/onboarding/` (D-08), sin cambiar comportamiento; la página `/onboarding` importa desde `auth`                                               | —                           | Los tests que ya existen, movidos                                         | S      | —       |
+| R2  | `loadOnboardingStep` y `finishOnboarding` (actions: zod, sesión, DTO mínimos)                                                                                                             | OB-11                       | `load-onboarding-step.action.test.ts`, `finish-onboarding.action.test.ts` | S      | R1      |
+| R3  | Vista `onboarding` en el organismo: `GateView`, `openOnboarding(step)`, ancho `md:max-w-xl`, cerrar llama a `onClose` de la vista                                                         | OB-11, OB-13                | `auth-gate.test.tsx`                                                      | S      | —       |
+| R4  | `OnboardingDialog`: los tres pasos en el modal con estado local, esqueleto, Atrás, estados vacío y de error, Terminar/Omitir/cerrar con `finishOnboarding`, en el chunk de `profile-form` | OB-01, OB-02, OB-04 a OB-12 | `onboarding-dialog.test.tsx`                                              | L      | R2, R3  |
+| R5  | El modal sigue al onboarding después del username; "Completá tu perfil" abre el modal (`openOnboarding`) en vez de un link                                                                | OB-01, OB-13                | `auth-gate-forms.test.tsx`, `profile-checklist.test.tsx`                  | M      | R4      |
+| R6  | e2e: registro en modal → onboarding en el modal → destino; cerrar = saltear; desde el perfil; la página `/onboarding` sigue andando; peso del perfil medido                               | OB-15, OB-16                | `e2e/onboarding.spec.ts`, `auth`, `signup-landing`, `performance`         | M      | R5      |
+| R7  | `ui-reviewer`, `seo.md` con el peso, cierre                                                                                                                                               | OB-15                       | Manual                                                                    | S      | R6      |
+
+Orden: R1 → R2 y R3 → R4 → R5 → R6 → R7. Una rama, `feature/onboarding-modal`, y un commit por tarea.
