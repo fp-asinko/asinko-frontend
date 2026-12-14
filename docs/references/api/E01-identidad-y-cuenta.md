@@ -23,7 +23,8 @@
   "language": "string | null",    // ISO 639-1
   "isPublic": "boolean",
   "status": "ACTIVE | INACTIVE | BANNED | DELETED",
-  "createdAt": "ISO 8601"
+  "createdAt": "ISO 8601",
+  "onboardingCompletedAt": "ISO 8601 | null" // MVP-152: terminó o salteó el onboarding; null = todavía no
 }
 ```
 
@@ -95,6 +96,7 @@ Ocupado: el de otra persona (aunque su perfil sea privado), uno reservado por un
 - `language?` (string, ISO 639-1)
 - `countryCode?` (string, ISO 3166-1 alpha-2 — setea `countrySource: MANUAL`)
 - `username?` (string, 3-30 caracteres, único — ver política de cambio abajo)
+- `onboardingCompleted?` (boolean, MVP-152): `true` marca `onboardingCompletedAt` (la primera vez; terminado o salteado, sin distinguir), `false` lo vuelve a `null`
 
 **Política de cambio de `username`:** el valor viejo queda reservado 1 año; un segundo cambio exige 2 años desde el anterior (`usernameChangedAt`).
 
@@ -200,6 +202,19 @@ Lista paginada por cursor, forma resumida de `User`: `id`, `username`, `displayN
 ```
 
 Comunidades donde la persona no está, nunca canales personales, de más miembros a menos (sin `interests`, las más populares). `communities` de 1 a 30; `users` de 0 a 20 (`0`: no calcula personas).
+
+Con `interests` (slugs de `GET /interests`, separados por coma): las comunidades con esas etiquetas, las de los activos de esas clases (`crypto` trae $BTC, $ETH…) y la del país de la persona. Las personas son las que más publicaron en esas comunidades en los últimos 90 días; si no alcanza, las más seguidas. Solo perfiles públicos, nunca uno mismo, a quien ya sigue ni alguien con un bloqueo de por medio.
+
+### `GET /api/v1/interests`
+**Auth:** no requerida.
+
+```jsonc
+{ "items": [{ "slug": "crypto", "name": "Crypto" }] }
+```
+
+Los temas para elegir en el onboarding (MVP-152, 2026-10-22): las mismas etiquetas que usa Explore para saber qué comunidades se parecen. Alfabéticos por `name`. El `name` viene **solo en español** (P-065 pide el idioma).
+
+Al terminar o saltear el onboarding: `PATCH /users/{userId}` con `{ "onboardingCompleted": true }`. Los intereses elegidos no se guardan.
 
 ---
 

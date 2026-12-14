@@ -94,3 +94,28 @@ export const onboardingSuggestionsSchema = z.object({
 })
 
 export type RawSuggestedCommunity = z.infer<typeof suggestedCommunitySchema>
+
+/**
+ * A person to follow in the onboarding (E01, MVP-152; backend 2026-10-22, specs/onboarding): who
+ * published most in the suggested communities in the last 90 days, else the most followed.
+ */
+export const suggestedUserSchema = z.object({
+  id: z.uuid(),
+  username: z.string(),
+  displayName: z.string().nullable(),
+  avatarUrl: z.string().nullable(),
+  headline: z.string().nullable(),
+  accuracyRate: z.number().nullable(),
+})
+
+export type RawSuggestedUser = z.infer<typeof suggestedUserSchema>
+
+/**
+ * GET /api/v1/interests (E01, MVP-152; backend 2026-10-22): the topics to pick in the onboarding,
+ * the same tags Explore uses. Public. `name` comes in Spanish only (P-065 asks for the locale).
+ */
+export const interestSchema = z.object({ slug: z.string(), name: z.string() })
+
+export const interestsSchema = z.object({ items: z.array(z.unknown()) })
+
+export type RawInterest = z.infer<typeof interestSchema>

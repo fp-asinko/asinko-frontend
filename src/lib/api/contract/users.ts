@@ -39,6 +39,11 @@ export const userSchema = z.object({
   links: z.array(z.string()).nullable().optional(),
   /** P-026 (proposal, specs/profile-showcase): what the person is open to; unknown values dropped. */
   openTo: z.array(z.string()).nullable().optional(),
+  /**
+   * MVP-152 (backend 2026-10-22, specs/onboarding): when the onboarding was finished or skipped;
+   * null, not yet. Set with `onboardingCompleted: true` in PATCH /users/{userId}.
+   */
+  onboardingCompletedAt: z.iso.datetime().nullable().optional(),
 })
 
 export const profileSchema = userSchema.extend({

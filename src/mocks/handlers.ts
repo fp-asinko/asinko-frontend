@@ -5,6 +5,7 @@ import {
   createdCommentSchema,
   communityMemberSchema,
   communitySchema,
+  interestsSchema,
   onboardingSuggestionsSchema,
   favoriteResponseSchema,
   feedItemSchema,
@@ -67,6 +68,7 @@ import { membersOf } from './fixtures/members'
 import { feedTheses, THESES, thesesBy, thesisById } from './fixtures/theses'
 import { answerMockThesis, unanswerMockThesis } from './thesis-agreement'
 import { mockSearch } from './search'
+import { INTERESTS, onboardingSuggestions } from './onboarding'
 import { withIdentity } from './thesis-identity'
 import { mockAssetPrices } from './asset-prices'
 import { createCommunity, updateCommunity } from './community-create'
@@ -895,8 +897,8 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     handler: unanswerMockThesis,
   },
 
-  // E01, MVP-152 (P-052, backend 2026-11-25): what Suggested shows with a session, the biggest
-  // communities the viewer is not in, never a personal channel; users=0, no people.
+  // E01, MVP-152 (P-052, backend 2026-11-25): what Suggested shows with a session (users=0, no
+  // people) and the onboarding's groups and people for the topics picked (specs/onboarding).
   {
     method: 'GET',
     path: '/api/v1/onboarding/suggestions',
@@ -904,26 +906,19 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     implemented: true,
     schema: onboardingSuggestionsSchema,
     example: { ...noRequest, query: { communities: '8', users: '0' } },
-    // The column asks only with a session; the mock does not check it.
-    handler: ({ query }) => {
-      const limit = Number(query.communities ?? 12)
-      if (!Number.isInteger(limit) || limit < 1 || limit > 30) return invalid
-      const communities = COMMUNITIES.filter(
-        (each) => each.viewerMembership === null && each.type !== 'PERSONAL_CHANNEL',
-      )
-        .toSorted((a, b) => b.memberCount - a.memberCount || a.name.localeCompare(b.name))
-        .slice(0, limit)
-        .map((each) => {
-          const { topPost } = withTopPost(each)
-          return {
-            ...communitySummary(each.slug),
-            description: each.description,
-            memberCount: each.memberCount,
-            topPost: topPost ?? null,
-          }
-        })
-      return { status: 200, body: { communities, users: [] } }
-    },
+    // Asked only with a session; the mock does not check it.
+    handler: ({ query }) => onboardingSuggestions(query),
+  },
+  // E01, MVP-152 (backend 2026-10-22, specs/onboarding): the topics to pick. Public.
+  {
+    method: 'GET',
+    path: '/api/v1/interests',
+    kind: 'contract',
+    implemented: true,
+    schema: interestsSchema,
+    example: noRequest,
+    liveExample: noRequest,
+    handler: () => ({ status: 200, body: { items: INTERESTS } }),
   },
 
   // E02

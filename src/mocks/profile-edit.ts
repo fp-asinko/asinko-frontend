@@ -78,7 +78,14 @@ export function updateUser(
     if (input.links.length > LINKS_MAX) return error(422, 'TOO_MANY_LINKS')
     if (!input.links.every(isHttpUrl)) return error(422, 'INVALID_LINK')
   }
+  // MVP-152 (specs/onboarding): true marks the onboarding once; false clears it, as the backend.
+  if (input.onboardingCompleted !== undefined && typeof input.onboardingCompleted !== 'boolean') {
+    return error(422, 'VALIDATION_ERROR')
+  }
   const profile = PROFILES.find((each) => each.id === userId) as RawProfile
+  if (input.onboardingCompleted === true) {
+    profile.onboardingCompletedAt ??= new Date().toISOString()
+  } else if (input.onboardingCompleted === false) profile.onboardingCompletedAt = null
   // "" or null removes it, as the backend does with displayName.
   const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value : null)
   if (typeof input.bio === 'string') profile.bio = input.bio || null
@@ -96,6 +103,7 @@ export function updateUser(
   // The response is the User, not the extended Profile (E01).
   const { id, username, usernameChangedAt, avatarUrl, bio, countryCode, countrySource } = profile
   const { language, isPublic, status, createdAt, headline, city, links, openTo } = profile
+  const onboardingCompletedAt = profile.onboardingCompletedAt ?? null
   return {
     status: 200,
     body: {
@@ -114,6 +122,7 @@ export function updateUser(
       city,
       links,
       openTo,
+      onboardingCompletedAt,
     },
   }
 }

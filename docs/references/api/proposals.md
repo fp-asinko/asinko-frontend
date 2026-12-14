@@ -6,6 +6,7 @@
 
 - **Nueva, sin responder (2026-12-07):** si sos miembro de cada grupo de la búsqueda (P-060), para "Unirse" en los resultados y en su columna derecha (`specs/search`). P-059 queda reservada para los anuncios de AdSense (`specs/adsense`, en pausa).
 - **Nueva, sin responder (2026-12-12):** la descripción de cada grupo de la búsqueda (P-064), para mostrarlos como Reddit (`specs/search-groups`). P-063 queda para el límite de pedidos (rama `docs/rate-limit-proposal`).
+- **Nueva, sin responder (2026-12-14):** los temas del onboarding en el idioma de la persona (P-065, `specs/onboarding`). No bloquea.
 - **Lo que hace el backend más adelante:** anuncios (P-031, con MVP-208 en el sprint MVP-7, ahora también entre los argumentos de una tesis) e historial de precios (P-046, con el plan pago de Twelve Data). Mockeados.
 - **Espera una decisión de producto:** glosario (P-032, en backlog), "Abierto a" (P-026), las marcas por comunidad (P-023), la fórmula de `best` (P-014), cuánto dura el bloqueo del username de una cuenta borrada (hoy no vence) y el texto de los Términos para "18 años o más" (P-033).
 - **Configuración de Supabase, avisa el backend:** la contraseña de 8 o más (P-033) y la recuperación de la contraseña con SMTP propio (P-050).
@@ -351,6 +352,24 @@ Decisión del 2026-10-21: estas propuestas se implementan en el backend en una f
 
 - `null` si el grupo no tiene. El front la muestra como texto plano (sin Markdown ni links) y la corta en pantalla: no hace falta recortarla en el backend.
 - Mientras el backend no la mande, la fila sale sin descripción: contra `dev` no se ve, porque un mock no conoce la de un grupo real.
+
+### P-065: Los temas del onboarding en el idioma de la persona
+
+**Estado:** propuesta (2026-12-14). `specs/onboarding` (MVP-152). No bloquea: mientras tanto, el front traduce los temas que conoce por su `slug`.
+
+**Endpoint:** `GET /api/v1/interests`.
+
+**Motivo:** el sitio está en inglés, español y portugués, y los temas llegan solo en español ("Acciones", "Índices", "Inteligencia artificial"). Un tema nuevo que el front no conoce se vería en español en las tres versiones.
+
+**Cambio:** `?locale=en|es|pt`, con `name` en ese idioma; sin `locale` (o con uno desconocido), en español como hoy.
+
+```
+GET /api/v1/interests?locale=en
+{ "items": [{ "slug": "stocks", "name": "Stocks" }, { "slug": "ai", "name": "Artificial intelligence" }] }
+```
+
+- El `slug` no cambia con el idioma: es lo que se manda en `interests=` de las sugerencias.
+- El orden puede seguir siendo alfabético por `name` en ese idioma.
 
 ## Por verificar con datos reales
 

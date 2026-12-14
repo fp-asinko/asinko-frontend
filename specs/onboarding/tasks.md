@@ -20,3 +20,7 @@
 ## Orden
 
 1 → 2 y 3 → 4 → 5, 6, 7, 8 y 9 (en ese orden, de a uno) → 10 → 11 → 12. Un commit por tarea, en la rama `feature/onboarding`. Se integra a `develop` al cerrar la tarea 12.
+
+## Avance
+
+- **1** Hecha (2026-12-14): `GET /interests` y las sugerencias con temas y personas en el mock, `onboardingCompletedAt` en el contrato y el `PATCH`, E01 y P-065.
