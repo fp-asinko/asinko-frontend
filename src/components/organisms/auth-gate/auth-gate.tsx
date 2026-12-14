@@ -13,7 +13,15 @@ import {
 
 /** What the visitor was about to do: the modal says it (G-05) and auth comes back to it (G-09). */
 export type GatedAction =
-  'vote-post' | 'vote-poll' | 'post' | 'comment' | 'join' | 'login' | 'signup'
+  | 'vote-post'
+  | 'vote-poll'
+  | 'post'
+  | 'comment'
+  | 'join'
+  | 'login'
+  | 'signup'
+  // "Complete your profile" opening the onboarding on a step (specs/onboarding OB-13 rev. 2).
+  | 'onboarding'
 
 /** The pending action and where to come back after logging in (a relative path, security.md). */
 export type GateRequest = { action: GatedAction; next: string }
@@ -22,9 +30,13 @@ export type GateRequest = { action: GatedAction; next: string }
  * What the modal shows: the invitation, one of the forms (specs/auth AU-01), the second step of
  * an account without a username (AU-11): its username, photo and terms, asking for the email
  * to choose a new password (specs/password-recovery PR-01), or choosing it from the email's link
- * (PR-06, design.md § 12).
+ * (PR-06, design.md § 12), or the onboarding after the second step (specs/onboarding R2-1).
  */
-export type GateView = 'invite' | 'login' | 'signup' | 'profile' | 'recover' | 'reset'
+export type GateView =
+  'invite' | 'login' | 'signup' | 'profile' | 'recover' | 'reset' | 'onboarding'
+
+/** Where the onboarding starts when the profile opens it (specs/onboarding OB-13). */
+export type OnboardingStart = 'interests' | 'people'
 
 /**
  * Back from Google without a username, the page opens the second step (design.md § 12). Its value
@@ -52,6 +64,8 @@ type AuthGate = {
   openGate: (action: GatedAction) => void
   /** Logs out (specs/auth AU-14); the layout passes the Server Action. */
   logOut: () => Promise<unknown>
+  /** Opens the onboarding in the modal, over this page (specs/onboarding OB-13 rev. 2). */
+  openOnboarding: (step: OnboardingStart) => void
 }
 
 // Without a provider (isolated component tests) everything behaves as signed in, like before.
@@ -63,6 +77,7 @@ const AuthGateContext = createContext<AuthGate>({
   requireAccount: () => true,
   openGate: () => {},
   logOut: async () => {},
+  openOnboarding: () => {},
 })
 
 /** For the forms inside the modal: which one, switching, closing and where to come back. */
@@ -73,6 +88,13 @@ export type GateDialog = {
   /** What opened it: where its welcome step ends depends on it (specs/signup-landing). */
   action: GatedAction
   close: () => void
+  /** The onboarding's first step: the profile can open it on people (OB-13). */
+  onboardingStart: OnboardingStart
+  /**
+   * What closing does while a view needs it (specs/onboarding D-09: closing the onboarding skips
+   * it). Set by that view, null to close as usual; the handler calls `close` when it is done.
+   */
+  setCloseHandler: (handler: (() => void) | null) => void
 }
 
 const GateDialogContext = createContext<GateDialog | null>(null)
@@ -115,6 +137,13 @@ export function AuthGateProvider({
   // Stays mounted after the first open, so closing can animate and reopening is instant.
   const [last, setLast] = useState<GateRequest | null>(null)
   const [view, setView] = useState<GateView>('invite')
+  const [onboardingStart, setOnboardingStart] = useState<OnboardingStart>('interests')
+  // A function in state is set with an updater, never called by React.
+  const [closeHandler, setCloseHandlerState] = useState<(() => void) | null>(null)
+  const setCloseHandler = useCallback(
+    (handler: (() => void) | null) => setCloseHandlerState(() => handler),
+    [],
+  )
 
   const openGate = useCallback(
     (action: GatedAction) => {
@@ -127,6 +156,17 @@ export function AuthGateProvider({
     [needsProfile],
   )
 
+  const openOnboarding = useCallback((step: OnboardingStart) => {
+    const gate: GateRequest = {
+      action: 'onboarding',
+      next: `${window.location.pathname}${window.location.search}`,
+    }
+    setOnboardingStart(step)
+    setView('onboarding')
+    setRequest(gate)
+    setLast(gate)
+  }, [])
+
   const value = useMemo<AuthGate>(
     () => ({
       signedIn,
@@ -135,13 +175,14 @@ export function AuthGateProvider({
       viewerName: signedIn ? viewerName : null,
       openGate,
       logOut,
+      openOnboarding,
       requireAccount: (action) => {
         if (signedIn) return true
         openGate(action)
         return false
       },
     }),
-    [signedIn, needsProfile, viewerAvatar, viewerName, openGate, logOut],
+    [signedIn, needsProfile, viewerAvatar, viewerName, openGate, logOut, openOnboarding],
   )
 
   // Back from Google without a username, the second step; back from the email's link, "Choose a
@@ -167,12 +208,17 @@ export function AuthGateProvider({
     return () => cancelAnimationFrame(frame)
   }, [needsProfile, openGate])
 
-  const close = useCallback(() => setRequest(null), [])
+  const close = useCallback(() => {
+    setCloseHandlerState(null)
+    setRequest(null)
+  }, [])
+  // Esc, the backdrop or ×: the view's handler when it has one (D-09).
+  const requestClose = useCallback(() => (closeHandler ?? close)(), [closeHandler, close])
   const dialog = useMemo<GateDialog | null>(() => {
     if (!last) return null
     const { next, action } = request ?? last
-    return { view, setView, next, action, close }
-  }, [last, request, view, close])
+    return { view, setView, next, action, close, onboardingStart, setCloseHandler }
+  }, [last, request, view, close, onboardingStart, setCloseHandler])
 
   return (
     <AuthGateContext.Provider value={value}>
@@ -183,7 +229,7 @@ export function AuthGateProvider({
             request={request ?? last}
             view={view}
             open={request !== null}
-            onClose={close}
+            onClose={requestClose}
             onViewChange={setView}
             forms={forms}
           />

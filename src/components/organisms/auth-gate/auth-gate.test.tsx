@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useEffect } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/render-with-intl'
 import { AuthGateProvider, useAuthGate, useGateDialog, type GatedAction } from './auth-gate'
@@ -210,5 +211,61 @@ describe('AuthGate', () => {
       </AuthGateProvider>,
     )
     expect(screen.getByText('nobody unnamed')).toBeInTheDocument()
+  })
+
+  describe('the onboarding view (specs/onboarding R2-1)', () => {
+    /** Stands in for the onboarding: its own title, and closing skips it (D-09). */
+    function Onboarding({ onSkip }: { onSkip: () => void }) {
+      const dialog = useGateDialog()
+      const set = dialog?.setCloseHandler
+      const close = dialog?.close
+      useEffect(() => {
+        if (dialog?.view !== 'onboarding' || !set || !close) return
+        set(() => {
+          onSkip()
+          close()
+        })
+        return () => set(null)
+      }, [dialog?.view, set, close, onSkip])
+      return <p>{`form:${dialog?.view}:${dialog?.onboardingStart}:${dialog?.action}`}</p>
+    }
+
+    function OpenOnboarding() {
+      const { openOnboarding } = useAuthGate()
+      return (
+        <button type="button" onClick={() => openOnboarding('people')}>
+          Find people
+        </button>
+      )
+    }
+
+    function renderOnboarding() {
+      const onSkip = vi.fn()
+      renderWithIntl(
+        <AuthGateProvider signedIn forms={<Onboarding onSkip={onSkip} />}>
+          <OpenOnboarding />
+        </AuthGateProvider>,
+      )
+      return onSkip
+    }
+
+    it('opens on the asked step, wider, without the account header nor providers (OB-13)', async () => {
+      renderOnboarding()
+      await userEvent.click(screen.getByRole('button', { name: 'Find people' }))
+      const dialog = await screen.findByRole('dialog')
+      expect(within(dialog).getByText('form:onboarding:people:onboarding')).toBeInTheDocument()
+      expect(dialog).toHaveAttribute('data-view', 'onboarding')
+      expect(dialog.className).toContain('md:max-w-xl')
+      expect(within(dialog).queryByRole('link', { name: /Google/ })).toBeNull()
+    })
+
+    it('runs the view’s handler when closed, and closes after it (D-09)', async () => {
+      const onSkip = renderOnboarding()
+      await userEvent.click(screen.getByRole('button', { name: 'Find people' }))
+      await screen.findByRole('dialog')
+      await userEvent.keyboard('{Escape}')
+      expect(onSkip).toHaveBeenCalledOnce()
+      await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    })
   })
 })

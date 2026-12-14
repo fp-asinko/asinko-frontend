@@ -377,7 +377,8 @@
       "comment": "Únete a Asinko para comentar",
       "profile": "Elige tu nombre de usuario",
       "recover": "Recupera tu contraseña",
-      "reset": "Elige una contraseña nueva"
+      "reset": "Elige una contraseña nueva",
+      "onboarding": "Primeros pasos"
     },
     "value": "En Asinko, cada predicción tiene un historial público y verificable.",
     "signup": "Crear cuenta",

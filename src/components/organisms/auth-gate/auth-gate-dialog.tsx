@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { AsinkoLogo } from '@/components/ui/asinko-logo'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import {
   Dialog,
   DialogClose,
@@ -50,6 +51,8 @@ export function AuthGateDialog({
   const recover = view === 'recover'
   // Choosing the new password, from the email's link (PR-06, design.md § 12): only its form.
   const reset = view === 'reset'
+  // The onboarding brings its own title per step, and no providers (specs/onboarding R2-1, R2-3).
+  const onboarding = view === 'onboarding'
   // Where a new account lands after Google (specs/signup-landing SL-05): its profile when nothing
   // was pending, as in auth-gate-forms. Written here so the modal imports nothing new (seo.md).
   const landing = request.action === 'login' || request.action === 'signup' ? 'profile' : 'page'
@@ -64,7 +67,11 @@ export function AuthGateDialog({
         // Where to come back after logging in (G-09).
         data-next={request.next}
         // A long form scrolls inside the panel, never past the screen.
-        className="top-auto bottom-0 left-0 max-h-[92dvh] max-w-none translate-x-0 translate-y-0 gap-5 overflow-y-auto overscroll-contain rounded-b-none px-5 pt-7 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:max-w-none md:top-1/2 md:bottom-auto md:left-1/2 md:max-w-sm md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-b-xl md:px-6 md:pb-6 data-open:slide-in-from-bottom-10 data-open:zoom-in-100 md:data-open:slide-in-from-bottom-0 md:data-open:zoom-in-95 data-closed:slide-out-to-bottom-10 data-closed:zoom-out-100 md:data-closed:slide-out-to-bottom-0 md:data-closed:zoom-out-95"
+        className={cn(
+          'top-auto bottom-0 left-0 max-h-[92dvh] max-w-none translate-x-0 translate-y-0 gap-5 overflow-y-auto overscroll-contain rounded-b-none px-5 pt-7 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:max-w-none md:top-1/2 md:bottom-auto md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-b-xl md:px-6 md:pb-6 data-open:slide-in-from-bottom-10 data-open:zoom-in-100 md:data-open:slide-in-from-bottom-0 md:data-open:zoom-in-95 data-closed:slide-out-to-bottom-10 data-closed:zoom-out-100 md:data-closed:slide-out-to-bottom-0 md:data-closed:zoom-out-95',
+          // Lists of groups and people want more room than a form (R2-1).
+          onboarding ? 'md:max-w-xl' : 'md:max-w-sm',
+        )}
       >
         <DialogClose
           render={
@@ -85,20 +92,22 @@ export function AuthGateDialog({
             <AsinkoLogo label={t('brand')} />
           </div>
         )}
-        <div className="flex flex-col gap-2 px-6 text-center">
-          {/* Loose classes, not type-*: cn does not merge them with the base text-* (design-system.md). */}
-          <DialogTitle className="text-[1.375rem] leading-tight font-bold">{title}</DialogTitle>
-          {/* The reason to have an account, under every title: the forms too. */}
-          <DialogDescription className="leading-normal">
-            {second
-              ? t('profileValue')
-              : recover
-                ? t('recoverValue')
-                : reset
-                  ? t('resetValue')
-                  : t('value')}
-          </DialogDescription>
-        </div>
+        {!onboarding && (
+          <div className="flex flex-col gap-2 px-6 text-center">
+            {/* Loose classes, not type-*: cn does not merge them with the base text-* (design-system.md). */}
+            <DialogTitle className="text-[1.375rem] leading-tight font-bold">{title}</DialogTitle>
+            {/* The reason to have an account, under every title: the forms too. */}
+            <DialogDescription className="leading-normal">
+              {second
+                ? t('profileValue')
+                : recover
+                  ? t('recoverValue')
+                  : reset
+                    ? t('resetValue')
+                    : t('value')}
+            </DialogDescription>
+          </div>
+        )}
 
         {view === 'invite' ? (
           <div className="flex flex-col gap-2">
@@ -139,7 +148,7 @@ export function AuthGateDialog({
           </button>
         )}
 
-        {!second && !recover && !reset && (
+        {!second && !recover && !reset && !onboarding && (
           <>
             <div className="flex items-center gap-3 type-meta text-muted-foreground">
               <span aria-hidden className="h-px flex-1 bg-border" />

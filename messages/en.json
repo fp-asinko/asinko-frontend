@@ -377,7 +377,8 @@
       "comment": "Join Asinko to comment",
       "profile": "Choose your username",
       "recover": "Reset your password",
-      "reset": "Choose a new password"
+      "reset": "Choose a new password",
+      "onboarding": "Get started"
     },
     "value": "Asinko is where calls get a public, verifiable track record.",
     "signup": "Create account",

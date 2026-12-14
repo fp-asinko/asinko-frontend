@@ -65,3 +65,4 @@ Orden: R1 → R2 y R3 → R4 → R5 → R6 → R7. Una rama, `feature/onboarding
 
 - **R1** Hecha (2026-12-14): `features/onboarding/` pasó a `features/auth/onboarding/` sin cambios de comportamiento; sin `index.ts` propio (como el resto de `auth`), la página `/onboarding` importa la vista por su ruta.
 - **R2** Hecha (2026-12-14): `loadOnboardingStep` (valida paso y temas con el esquema de la página, sesión primero, devuelve el DTO del paso o `UNAVAILABLE`) y `finishOnboarding` (marca con el `userId` de la sesión y sigue aunque falle, sin redirigir).
+- **R3** Hecha (2026-12-14): vista `onboarding` en el modal (`GateView`, acción `onboarding`), `openOnboarding(step)` en `useAuthGate`, `md:max-w-xl` sin la cabecera ni los proveedores, y `setCloseHandler` en `GateDialog`: Esc, × o el fondo llaman al de la vista (D-09). `authGate.title.onboarding` en los tres idiomas.
