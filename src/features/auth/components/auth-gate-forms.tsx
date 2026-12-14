@@ -28,7 +28,10 @@ const ProfileForm = dynamic(
     loading: () => <FormSkeleton fields={2} />,
   },
 )
-// Same import as the profile's form: one chunk for both (specs/onboarding R2-5).
+// Same import as the profile's form: one chunk for both (specs/onboarding R2-5). While it arrives
+// (opened from the profile), the modal names itself (auth-gate-dialog). The forms' skeleton, not
+// the step's: this module loads on every page, and the step's cost 0.1 KB more on each, with the
+// profile at 243.0 (JS budget, seo.md). Nothing from the dialog here either: it is deferred.
 const OnboardingDialog = dynamic(
   () => import('./profile-form').then((mod) => arriving(mod.OnboardingDialog)),
   { ssr: false, loading: () => <FormSkeleton fields={2} /> },

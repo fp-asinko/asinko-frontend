@@ -66,6 +66,9 @@ export function AuthGateDialog({
         data-view={view}
         // Where to come back after logging in (G-09).
         data-next={request.next}
+        // The onboarding's steps name it with their own title (aria-labelledby wins); this names it
+        // while they load (specs/onboarding R2-3).
+        aria-label={onboarding ? title : undefined}
         // A long form scrolls inside the panel, never past the screen.
         className={cn(
           'top-auto bottom-0 left-0 max-h-[92dvh] max-w-none translate-x-0 translate-y-0 gap-5 overflow-y-auto overscroll-contain rounded-b-none px-5 pt-7 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:max-w-none md:top-1/2 md:bottom-auto md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-b-xl md:px-6 md:pb-6 data-open:slide-in-from-bottom-10 data-open:zoom-in-100 md:data-open:slide-in-from-bottom-0 md:data-open:zoom-in-95 data-closed:slide-out-to-bottom-10 data-closed:zoom-out-100 md:data-closed:slide-out-to-bottom-0 md:data-closed:zoom-out-95',

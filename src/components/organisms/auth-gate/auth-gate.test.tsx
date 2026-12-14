@@ -255,6 +255,8 @@ describe('AuthGate', () => {
       const dialog = await screen.findByRole('dialog')
       expect(within(dialog).getByText('form:onboarding:people:onboarding')).toBeInTheDocument()
       expect(dialog).toHaveAttribute('data-view', 'onboarding')
+      // Named before its steps bring their title (R2-3).
+      expect(dialog).toHaveAccessibleName('Get started')
       expect(dialog.className).toContain('md:max-w-xl')
       expect(within(dialog).queryByRole('link', { name: /Google/ })).toBeNull()
     })

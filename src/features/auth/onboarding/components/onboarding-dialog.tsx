@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useGateDialog, type OnboardingStart } from '@/components/organisms/auth-gate'
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import { Skeleton } from '@/components/ui/skeleton'
 import { finishOnboarding } from '../actions/finish-onboarding.action'
 import { loadOnboardingStep } from '../actions/load-onboarding-step.action'
 import { ONBOARDING_STEPS } from '../onboarding.constants'
@@ -15,6 +14,7 @@ import { GroupList } from './group-list'
 import { PeopleList } from './people-list'
 import { PRIMARY_PILL, QUIET_PILL } from './pills'
 import { StepProgress } from './step-progress'
+import { StepSkeleton } from './step-skeleton'
 import { TopicChips } from './topic-chips'
 
 const FIELD = 'topics'
@@ -94,6 +94,7 @@ export function OnboardingDialog({
   const index = ONBOARDING_STEPS.indexOf(step)
   const previous = index > 0 ? ONBOARDING_STEPS[index - 1] : undefined
   const go = (to: OnboardingStep, picked: readonly string[] = topics) => {
+    if (finishing) return
     setTopics(picked)
     setStep(to)
   }
@@ -103,7 +104,12 @@ export function OnboardingDialog({
       {/* Room on the right for the modal's ×. */}
       <div className="flex min-h-11 items-center gap-2 pr-10 md:min-h-10">
         {previous && (
-          <button type="button" className={`${QUIET_PILL} -ml-3`} onClick={() => go(previous)}>
+          <button
+            type="button"
+            className={`${QUIET_PILL} -ml-3`}
+            aria-disabled={finishing || undefined}
+            onClick={() => go(previous)}
+          >
             <ArrowLeftIcon aria-hidden className="size-4" />
             {t('back')}
           </button>
@@ -111,12 +117,23 @@ export function OnboardingDialog({
         <StepProgress step={step} />
       </div>
 
-      <div key={step} className="flex flex-col gap-5 motion-safe:animate-fade-up">
+      {/* Says when a step could not load: always there, so the screen reader hears the change. */}
+      <p aria-live="polite" className="sr-only">
+        {data && !data.ok ? t(`${step}.failed`) : null}
+      </p>
+
+      <div
+        key={step}
+        aria-busy={!data || finishing}
+        className="flex flex-col gap-5 motion-safe:animate-fade-up"
+      >
         <div className="flex flex-col gap-1.5">
+          {/* Loose classes, not type-page-title: cn does not merge it with DialogTitle's text-base
+              (design-system.md). Focused only by code (tabIndex -1, never by Tab): no ring. */}
           <DialogTitle
             ref={title}
             tabIndex={-1}
-            className="text-[1.375rem] leading-tight font-bold outline-none"
+            className="text-[1.375rem] leading-[1.3] font-bold outline-none"
           >
             {t(`${step}.title`)}
           </DialogTitle>
@@ -145,6 +162,7 @@ export function OnboardingDialog({
                   <button
                     type="button"
                     className={`${QUIET_PILL} -ml-3`}
+                    aria-disabled={finishing || undefined}
                     onClick={() => go('groups', [])}
                   >
                     {t('skip')}
@@ -159,9 +177,7 @@ export function OnboardingDialog({
               </>
             ) : (
               <>
-                <p role="status" className="type-ui text-muted-foreground">
-                  {t('interests.failed')}
-                </p>
+                <p className="type-ui text-muted-foreground">{t('interests.failed')}</p>
                 <div className="flex justify-end">
                   <button type="submit" className={PRIMARY_PILL}>
                     {t('continue')}
@@ -180,10 +196,20 @@ export function OnboardingDialog({
               }
             />
             <div className="flex items-center justify-between gap-3">
-              <button type="button" className={`${QUIET_PILL} -ml-3`} onClick={() => go('people')}>
+              <button
+                type="button"
+                className={`${QUIET_PILL} -ml-3`}
+                aria-disabled={finishing || undefined}
+                onClick={() => go('people')}
+              >
                 {t('skip')}
               </button>
-              <button type="button" className={PRIMARY_PILL} onClick={() => go('people')}>
+              <button
+                type="button"
+                className={PRIMARY_PILL}
+                aria-disabled={finishing || undefined}
+                onClick={() => go('people')}
+              >
                 {t('continue')}
               </button>
             </div>
@@ -218,23 +244,6 @@ export function OnboardingDialog({
           </div>
         )}
       </div>
-    </div>
-  )
-}
-
-/** While a step loads (R2-3): about the height of its list, so the modal does not jump. */
-function StepSkeleton() {
-  return (
-    <div aria-hidden className="flex flex-col gap-4">
-      {Array.from({ length: 4 }, (_, row) => (
-        <div key={row} className="flex items-center gap-3">
-          <Skeleton className="size-10 shrink-0 rounded-md" />
-          <div className="flex flex-1 flex-col gap-2">
-            <Skeleton className="h-4 w-1/3" />
-            <Skeleton className="h-3 w-2/3" />
-          </div>
-        </div>
-      ))}
     </div>
   )
 }

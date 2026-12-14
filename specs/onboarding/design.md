@@ -202,7 +202,7 @@ features/onboarding/
 Los pasos del modal tienen que viajar en el chunk que ya carga el formulario de la bienvenida (OB-15 rev. 2). Ese chunk es de `auth`, y un feature no importa otro (`structure.md`).
 
 - **Se mueve `features/onboarding/` a `features/auth/onboarding/`**. Es la continuación del registro: bienvenida y luego onboarding.
-- **La página `/onboarding` usa los mismos componentes.** Desde el index de `auth`.
+- **La página `/onboarding` usa los mismos componentes**, importados por su ruta: `auth` no tiene `index.ts`, y las páginas importan sus vistas por ruta (`seo.md`).
 - **La alternativa descartada:** el layout pasa un componente del feature `onboarding` al modal. Es otra entrada diferida en el manifiesto de todas las páginas, de 0,1 a 0,2 KB, y el perfil tiene 0,3 KB de margen.
 
 ### R2-3. Datos y pasos dentro del modal

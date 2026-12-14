@@ -148,6 +148,11 @@ describe('OnboardingDialog', () => {
     inDialog(<OnboardingDialog start="interests" onDone={vi.fn()} />)
 
     await user.click(await screen.findByRole('button', { name: 'Continue' }))
-    expect(await screen.findByText(/couldn’t load the groups/)).toBeInTheDocument()
+    // Shown, and said by the live region that is always there.
+    expect(await screen.findAllByText(/couldn’t load the groups/)).toHaveLength(2)
+    expect(screen.getAllByText(/couldn’t load the groups/)[0]).toHaveAttribute(
+      'aria-live',
+      'polite',
+    )
   })
 })
