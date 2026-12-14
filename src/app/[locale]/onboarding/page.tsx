@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import { OnboardingView } from '@/features/onboarding'
+import { OnboardingView } from '@/features/auth/onboarding/components/onboarding-view'
 import { redirect } from '@/i18n/navigation'
 import { safeLocale } from '@/i18n/safe-locale'
 import { safeNext } from '@/lib/auth/next'

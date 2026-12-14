@@ -188,7 +188,7 @@ features/onboarding/
 
 ## Revisión 2: el onboarding en el modal (2026-12-14)
 
-> **Estado:** borrador, pendiente de aprobación. Sigue a `requirements.md § Revisión 2`.
+> **Estado:** aprobado el 2026-12-14 ("si"), con D-08 a D-10. Sigue a `requirements.md § Revisión 2`.
 
 ### R2-1. Dónde vive
 

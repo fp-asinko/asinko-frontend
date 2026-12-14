@@ -97,7 +97,7 @@ Con las preguntas respondidas como se recomienda.
 
 ## Revisión 2: el onboarding en el modal (2026-12-14)
 
-> **Estado:** borrador, pendiente de aprobación. Pedido del PO al probarlo (2026-12-14): "en vez de página deberían ser modales, para seguir la lógica del login". Decisiones tomadas con él: modal con página de respaldo, cerrar equivale a saltear todo, y los pasos viajan en el chunk diferido que ya usa el modal.
+> **Estado:** aprobado por el PO el 2026-12-14 ("si"). Pedido del PO al probarlo (2026-12-14): "en vez de página deberían ser modales, para seguir la lógica del login". Decisiones tomadas con él: modal con página de respaldo, cerrar equivale a saltear todo, y los pasos viajan en el chunk diferido que ya usa el modal.
 
 Cambian estos criterios; el resto sigue igual.
 

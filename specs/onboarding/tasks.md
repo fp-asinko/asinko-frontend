@@ -47,7 +47,7 @@
 
 ## Revisión 2: el onboarding en el modal
 
-> **Estado:** borrador, pendiente de aprobación junto con `requirements.md` y `design.md § Revisión 2`.
+> **Estado:** aprobado el 2026-12-14 ("si"). Jira: R1 a R7 son MVP-449 a MVP-455, en orden.
 
 | #   | Tarea                                                                                                                                                                                     | Criterios                   | Test                                                                      | Tamaño | Depende |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------- | ------ | ------- |
@@ -60,3 +60,7 @@
 | R7  | `ui-reviewer`, `seo.md` con el peso, cierre                                                                                                                                               | OB-15                       | Manual                                                                    | S      | R6      |
 
 Orden: R1 → R2 y R3 → R4 → R5 → R6 → R7. Una rama, `feature/onboarding-modal`, y un commit por tarea.
+
+### Avance (revisión 2)
+
+- **R1** Hecha (2026-12-14): `features/onboarding/` pasó a `features/auth/onboarding/` sin cambios de comportamiento; sin `index.ts` propio (como el resto de `auth`), la página `/onboarding` importa la vista por su ruta.
