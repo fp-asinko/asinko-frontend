@@ -45,3 +45,9 @@ export type PersonSuggestion = {
 
 /** A step's data, or a failure the step shows as its own empty state (design § 4). */
 export type Loaded<T> = { ok: true; data: T } | { ok: false }
+
+/** A step's data for the modal (specs/onboarding R2-3): what `loadOnboardingStep` answers. */
+export type OnboardingStepData =
+  | { step: 'interests'; topics: Topic[] }
+  | { step: 'groups'; groups: GroupSuggestion[] }
+  | { step: 'people'; people: PersonSuggestion[] }
