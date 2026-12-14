@@ -23,14 +23,25 @@ const PROFILE: EditableProfile = {
   links: [],
   openTo: [],
 }
-const STEP_PROFILE: Parameters<typeof profileSteps>[0] = { ...PROFILE, links: [] }
+// Groups and people done, so the profile's own steps come first, as before (specs/onboarding D-06).
+const STEP_PROFILE: Parameters<typeof profileSteps>[0] = {
+  ...PROFILE,
+  links: [],
+  followingCount: 1,
+}
 
-function renderChecklist(profile: Partial<typeof STEP_PROFILE> = {}, featured = 0) {
+function renderChecklist(
+  profile: Partial<typeof STEP_PROFILE> = {},
+  featured = 0,
+  groupCount: number | null = 3,
+) {
   return renderWithIntl(
     <EditProfileProvider profile={PROFILE}>
       <ProfileChecklist
-        steps={profileSteps({ ...STEP_PROFILE, ...profile }, featured)}
+        steps={profileSteps({ ...STEP_PROFILE, ...profile }, featured, groupCount)}
         postsPath="/user/demo"
+        profilePath="/en/user/demo"
+        groupCount={groupCount ?? 0}
       />
     </EditProfileProvider>,
   )
@@ -47,7 +58,7 @@ describe('ProfileChecklist (specs/profile-showcase PS-01 to PS-03, PS-13)', () =
     expect(within(section).getByText('Only you see this')).toBeInTheDocument()
     expect(within(section).getByRole('progressbar', { name: 'Profile completed' })).toHaveAttribute(
       'aria-valuetext',
-      '1 of 8',
+      '3 of 10',
     )
     expect(
       within(section)
@@ -61,6 +72,20 @@ describe('ProfileChecklist (specs/profile-showcase PS-01 to PS-03, PS-13)', () =
     expect(
       within(section).getByRole('button', { name: 'Hide "Complete your profile"' }),
     ).toBeVisible()
+  })
+
+  it('offers groups and people first, each opening the onboarding back to the profile (specs/onboarding OB-13, OB-14)', () => {
+    renderChecklist({ followingCount: 0 }, 0, 1)
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Join groups',
+      'Follow someone',
+    ])
+    const query = (name: string) =>
+      Object.fromEntries(
+        new URL(screen.getByRole('link', { name }).getAttribute('href')!, 'http://x').searchParams,
+      )
+    expect(query('Join groups (1 of 3)')).toEqual({ step: 'interests', next: '/en/user/demo' })
+    expect(query('Find people')).toEqual({ step: 'people', next: '/en/user/demo' })
   })
 
   it('leads to your posts to feature one, the last step', () => {

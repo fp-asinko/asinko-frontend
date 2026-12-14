@@ -6,6 +6,8 @@ import {
   LinkIcon,
   MapPinIcon,
   NotebookPenIcon,
+  UserRoundPlusIcon,
+  UsersIcon,
   PinIcon,
   TypeIcon,
   type LucideIcon,
@@ -13,10 +15,12 @@ import {
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { HideableChecklist, HideChecklistButton } from './hideable-checklist'
-import type { ProfileStep } from '../lib/profile-steps'
+import { GROUPS_GOAL, type ProfileStep } from '../lib/profile-steps'
 import { EditProfilePrompt } from './edit-profile-button'
 
 const ICONS: Record<ProfileStep['id'], LucideIcon> = {
+  groups: UsersIcon,
+  people: UserRoundPlusIcon,
   avatar: CameraIcon,
   headline: TypeIcon,
   bio: NotebookPenIcon,
@@ -30,19 +34,28 @@ const ICONS: Record<ProfileStep['id'], LucideIcon> = {
 /** How many suggestions show at once, as LinkedIn's "Suggested for you". */
 const SHOWN = 2
 
+const OUTLINE_PILL =
+  'inline-flex h-11 tap items-center rounded-full border border-input px-4 type-action outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 md:h-9'
+
 /**
  * "Complete your profile", only for you (specs/profile-showcase PS-01 to PS-03), as LinkedIn's
- * "Suggested for you": how many of the eight steps are done, with a bar, and the next two as
- * cards, each with what to do. A field's step opens "Edit profile" there; featuring leads to your
- * posts, where "⋯" does it. "Hide" closes it in this browser, leaving Undo in its place (PS-13).
+ * "Suggested for you": how many of the ten steps are done, with a bar, and the next two as
+ * cards, each with what to do. Groups and people open the onboarding (specs/onboarding OB-13); a
+ * field's step opens "Edit profile" there; featuring leads to your posts, where "⋯" does it. "Hide" closes it in this browser, leaving Undo in its place (PS-13).
  * All done, nothing.
  */
 export function ProfileChecklist({
   steps,
   postsPath,
+  profilePath,
+  groupCount,
 }: {
   steps: ProfileStep[]
   postsPath: string
+  /** The profile with its locale: where the onboarding comes back to. */
+  profilePath: string
+  /** The groups joined, for "Join groups (1 of 3)". */
+  groupCount: number
 }) {
   const t = useTranslations('communities.checklist')
   const done = steps.filter((step) => step.done).length
@@ -105,15 +118,27 @@ export function ProfileChecklist({
                   </div>
                 </div>
                 <div className="mt-auto">
-                  {step.field ? (
+                  {step.onboarding ? (
+                    <Link
+                      href={{
+                        pathname: '/onboarding',
+                        query: { step: step.onboarding, next: profilePath },
+                      }}
+                      className={OUTLINE_PILL}
+                    >
+                      {step.id === 'groups'
+                        ? t('steps.groups.action', {
+                            count: Math.min(groupCount, GROUPS_GOAL),
+                            goal: GROUPS_GOAL,
+                          })
+                        : t(`steps.${step.id}.action`)}
+                    </Link>
+                  ) : step.field ? (
                     <EditProfilePrompt field={step.field} variant="pill">
                       {t(`steps.${step.id}.action`)}
                     </EditProfilePrompt>
                   ) : (
-                    <Link
-                      href={postsPath}
-                      className="inline-flex h-11 tap items-center rounded-full border border-input px-4 type-action outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 md:h-9"
-                    >
+                    <Link href={postsPath} className={OUTLINE_PILL}>
                       {t(`steps.${step.id}.action`)}
                     </Link>
                   )}

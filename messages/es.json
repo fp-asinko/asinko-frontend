@@ -634,6 +634,16 @@
       "progressLabel": "Perfil completado",
       "progress": "{done, number} de {total, number}",
       "steps": {
+        "groups": {
+          "title": "Únete a grupos",
+          "body": "Los grupos llenan tu feed Siguiendo con lo que te interesa.",
+          "action": "Unirte a grupos ({count} de {goal})"
+        },
+        "people": {
+          "title": "Sigue a alguien",
+          "body": "Mira qué dicen quienes tienen un historial de aciertos.",
+          "action": "Buscar personas"
+        },
         "avatar": {
           "title": "Agrega una foto",
           "body": "La gente sigue caras más que nombres de usuario.",

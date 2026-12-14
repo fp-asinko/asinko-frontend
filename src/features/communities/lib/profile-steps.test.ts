@@ -13,12 +13,15 @@ const EMPTY: StepProfile = {
   links: [],
   openTo: [],
   bannerUrl: null,
+  followingCount: 0,
 }
 
 describe('profileSteps (specs/profile-showcase PS-02)', () => {
-  it('lists the eight steps in their order, none done on an empty profile', () => {
-    const steps = profileSteps(EMPTY, 0)
+  it('lists the ten steps in their order, none done on an empty profile', () => {
+    const steps = profileSteps(EMPTY, 0, 0)
     expect(steps.map((step) => step.id)).toEqual([
+      'groups',
+      'people',
       'avatar',
       'headline',
       'bio',
@@ -35,7 +38,7 @@ describe('profileSteps (specs/profile-showcase PS-02)', () => {
 
   it('marks each part that is there; the location with a city or a country', () => {
     const done = (profile: Partial<StepProfile>, featured = 0) =>
-      profileSteps({ ...EMPTY, ...profile }, featured)
+      profileSteps({ ...EMPTY, ...profile }, featured, 0)
         .filter((step) => step.done)
         .map((step) => step.id)
     expect(done({ countryCode: 'AR' })).toEqual(['location'])
@@ -53,5 +56,22 @@ describe('profileSteps (specs/profile-showcase PS-02)', () => {
         1,
       ),
     ).toEqual(['avatar', 'headline', 'bio', 'links', 'openTo', 'banner', 'featured'])
+  })
+
+  it('counts the groups and the people from the data (specs/onboarding D-06, OB-14)', () => {
+    const state = (groups: number | null, followingCount = 0) =>
+      profileSteps({ ...EMPTY, followingCount }, 0, groups)
+        .slice(0, 2)
+        .map((step) => [step.id, step.done, step.onboarding])
+    expect(state(2)).toEqual([
+      ['groups', false, 'interests'],
+      ['people', false, 'people'],
+    ])
+    expect(state(3, 1)).toEqual([
+      ['groups', true, 'interests'],
+      ['people', true, 'people'],
+    ])
+    // Could not be counted: nothing is offered that could not be checked.
+    expect(state(null)[0]).toEqual(['groups', true, 'interests'])
   })
 })

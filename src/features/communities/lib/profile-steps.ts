@@ -1,24 +1,61 @@
 import type { EditProfileField, ProfileDetails } from '../communities.types'
 
-/** A step of "Complete your profile" (specs/profile-showcase PS-02). */
+/** Groups to join before "Join groups" is done (specs/onboarding D-06). */
+export const GROUPS_GOAL = 3
+
+/** A step of "Complete your profile" (specs/profile-showcase PS-02, specs/onboarding OB-13). */
 export type ProfileStep = {
-  id: 'avatar' | 'headline' | 'bio' | 'location' | 'links' | 'openTo' | 'banner' | 'featured'
+  id:
+    | 'groups'
+    | 'people'
+    | 'avatar'
+    | 'headline'
+    | 'bio'
+    | 'location'
+    | 'links'
+    | 'openTo'
+    | 'banner'
+    | 'featured'
   done: boolean
-  /** Where "Edit profile" opens for it; none for featuring, which is done from "⋯". */
+  /** Where "Edit profile" opens for it; none for the rest. */
   field: EditProfileField | null
+  /** The onboarding's step it opens (specs/onboarding OB-13): groups start from the topics. */
+  onboarding?: 'interests' | 'people'
 }
 
 type StepProfile = Pick<
   ProfileDetails,
-  'avatarUrl' | 'headline' | 'bio' | 'city' | 'countryCode' | 'links' | 'openTo' | 'bannerUrl'
+  | 'avatarUrl'
+  | 'headline'
+  | 'bio'
+  | 'city'
+  | 'countryCode'
+  | 'links'
+  | 'openTo'
+  | 'bannerUrl'
+  | 'followingCount'
 >
 
 /**
- * The eight steps, in their order (PS-02): what LinkedIn's suggestions ask first goes first. A step
- * is done when its part of the profile is there; featuring, with one featured at least.
+ * The ten steps, in their order. First, joining groups and following someone (specs/onboarding
+ * D-06): they fill Following, and whoever skipped the onboarding finds them here. Then what
+ * LinkedIn's suggestions ask first (PS-02). A step is done when its part is there; the groups, with
+ * GROUPS_GOAL joined, or when they could not be counted (`null`: nothing is offered that could not
+ * be checked); featuring, with one featured at least.
  */
-export function profileSteps(profile: StepProfile, featuredCount: number): ProfileStep[] {
+export function profileSteps(
+  profile: StepProfile,
+  featuredCount: number,
+  groupCount: number | null,
+): ProfileStep[] {
   return [
+    {
+      id: 'groups',
+      done: groupCount === null || groupCount >= GROUPS_GOAL,
+      field: null,
+      onboarding: 'interests',
+    },
+    { id: 'people', done: profile.followingCount > 0, field: null, onboarding: 'people' },
     { id: 'avatar', done: profile.avatarUrl !== null, field: 'avatar' },
     { id: 'headline', done: profile.headline !== null, field: 'headline' },
     { id: 'bio', done: profile.bio !== null, field: 'bio' },

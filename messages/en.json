@@ -634,6 +634,16 @@
       "progressLabel": "Profile completed",
       "progress": "{done, number} of {total, number}",
       "steps": {
+        "groups": {
+          "title": "Join groups",
+          "body": "Groups fill your Following feed with what you care about.",
+          "action": "Join groups ({count} of {goal})"
+        },
+        "people": {
+          "title": "Follow someone",
+          "body": "See what people with a track record are calling.",
+          "action": "Find people"
+        },
         "avatar": {
           "title": "Add a photo",
           "body": "People follow faces more than usernames.",
