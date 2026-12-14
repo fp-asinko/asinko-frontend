@@ -7,6 +7,7 @@ import { onboardingHref } from '../lib/onboarding-path'
 import { ONBOARDING_STEPS } from '../onboarding.constants'
 import type { OnboardingStep } from '../onboarding.types'
 import { QUIET_PILL } from './pills'
+import { StepProgress } from './step-progress'
 import { StepTitle } from './step-title'
 
 /**
@@ -28,8 +29,6 @@ export function OnboardingFrame({
 }) {
   const t = useTranslations('onboarding')
   const index = ONBOARDING_STEPS.indexOf(step)
-  const current = index + 1
-  const total = ONBOARDING_STEPS.length
   const previous = index > 0 ? ONBOARDING_STEPS[index - 1] : undefined
 
   return (
@@ -51,25 +50,7 @@ export function OnboardingFrame({
         </form>
       </div>
 
-      <div className="flex items-center gap-3">
-        <div
-          role="progressbar"
-          aria-label={t('progressLabel')}
-          aria-valuemin={1}
-          aria-valuemax={total}
-          aria-valuenow={current}
-          aria-valuetext={t('progress', { current, total })}
-          className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
-        >
-          <div
-            className="h-full rounded-full bg-primary"
-            style={{ width: `${(current / total) * 100}%` }}
-          />
-        </div>
-        <span aria-hidden className="shrink-0 type-meta text-muted-foreground tabular-nums">
-          {t('progress', { current, total })}
-        </span>
-      </div>
+      <StepProgress step={step} />
 
       <div key={step} className="flex flex-col gap-5 motion-safe:animate-fade-up">
         <div className="flex flex-col gap-1.5">

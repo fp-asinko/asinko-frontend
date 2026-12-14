@@ -37,8 +37,8 @@ export const CLIENT_NAMESPACES = [
   'join',
   'mentions',
   'notifications',
-  // The onboarding's count of joined groups (specs/onboarding OB-07).
-  'onboarding.groups',
+  // The onboarding's steps in the account modal (specs/onboarding R2-3).
+  'onboarding',
   'postDetail.search',
   'postDetail.sort',
   'preview',

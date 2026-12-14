@@ -21,6 +21,15 @@ vi.mock('../actions/log-in.action', () => ({ logIn: actions.logIn }))
 vi.mock('../actions/sign-up.action', () => ({ signUp: actions.signUp }))
 vi.mock('../actions/create-profile.action', () => ({ createProfile: actions.createProfile }))
 vi.mock('../actions/set-avatar.action', () => ({ setAvatar: actions.setAvatar }))
+// The onboarding's steps travel with the profile's form (specs/onboarding R2-5).
+vi.mock('../onboarding/actions/load-onboarding-step.action', () => ({
+  loadOnboardingStep: vi.fn(async () => ({ ok: false, error: 'api.errors.UNAVAILABLE' })),
+}))
+vi.mock('../onboarding/actions/finish-onboarding.action', () => ({
+  finishOnboarding: vi.fn(async () => ({ ok: true, data: null })),
+}))
+vi.mock('@/lib/communities/join-community.action', () => ({ joinCommunity: vi.fn() }))
+vi.mock('@/lib/communities/leave-community.action', () => ({ leaveCommunity: vi.fn() }))
 vi.mock('../actions/check-username.action', () => ({ checkUsername: actions.checkUsername }))
 vi.mock('../actions/suggested-photo.action', () => ({
   getSuggestedPhoto: actions.getSuggestedPhoto,

@@ -17,6 +17,15 @@ vi.mock('../actions/log-out.action', () => ({ logOut: actions.logOut }))
 const profile = vi.hoisted(() => ({ createProfile: vi.fn() }))
 vi.mock('../actions/create-profile.action', () => ({ createProfile: profile.createProfile }))
 vi.mock('../actions/set-avatar.action', () => ({ setAvatar: vi.fn() }))
+// The onboarding's steps travel with the profile's form (specs/onboarding R2-5).
+vi.mock('../onboarding/actions/load-onboarding-step.action', () => ({
+  loadOnboardingStep: vi.fn(async () => ({ ok: false, error: 'api.errors.UNAVAILABLE' })),
+}))
+vi.mock('../onboarding/actions/finish-onboarding.action', () => ({
+  finishOnboarding: vi.fn(async () => ({ ok: true, data: null })),
+}))
+vi.mock('@/lib/communities/join-community.action', () => ({ joinCommunity: vi.fn() }))
+vi.mock('@/lib/communities/leave-community.action', () => ({ leaveCommunity: vi.fn() }))
 vi.mock('../actions/suggested-photo.action', () => ({ getSuggestedPhoto: async () => null }))
 vi.mock('../actions/check-username.action', () => ({ checkUsername: async () => 'unknown' }))
 const recovery = vi.hoisted(() => ({ requestRecovery: vi.fn() }))

@@ -15,6 +15,10 @@ import { AcceptTerms } from './accept-terms'
 import { AuthField, FormAlert } from './auth-field'
 import { AvatarPicker } from './avatar-picker'
 
+// The onboarding's steps travel in this chunk: the modal shows them right after this form, and a
+// chunk of their own would add an entry to every page's manifest (specs/onboarding R2-5, seo.md).
+export { OnboardingDialog } from '../onboarding/components/onboarding-dialog'
+
 /**
  * The welcome screen's form (specs/auth AU-11, AU-21, AU-23, design.md § 11, § 16): the username,
  * already suggested, an optional display name and photo, and age and terms. Creates the profile, then uploads the photo; if

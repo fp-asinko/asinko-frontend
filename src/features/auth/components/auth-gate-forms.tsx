@@ -29,6 +29,11 @@ const ProfileForm = dynamic(
     loading: () => <FormSkeleton fields={2} />,
   },
 )
+// Same import as the profile's form: one chunk for both (specs/onboarding R2-5).
+const OnboardingDialog = dynamic(
+  () => import('./profile-form').then((mod) => arriving(mod.OnboardingDialog)),
+  { ssr: false, loading: () => <FormSkeleton fields={2} /> },
+)
 
 /**
  * The forms of the account modal (specs/auth AU-01, AU-02, AU-07, AU-11): the layout gives them
@@ -91,6 +96,18 @@ export function AuthGateForms({
         suggestion={suggested ?? suggestion}
         suggestedName={suggestedName}
         onDone={finish}
+      />
+    )
+  }
+  if (dialog.view === 'onboarding') {
+    // Ended, the page renders again with what was joined and followed (R2-4).
+    return (
+      <OnboardingDialog
+        start={dialog.onboardingStart}
+        onDone={() => {
+          dialog.close()
+          router.refresh()
+        }}
       />
     )
   }
