@@ -1,0 +1,122 @@
+# Crear encuestas — Design
+
+> Requisitos en `requirements.md` (PL-01 a PL-22). Borrador, 2026-12-15.
+
+## 1. Dónde vive cada cosa
+
+| Pieza                      | Feature    | Archivo                                                                   |
+| -------------------------- | ---------- | ------------------------------------------------------------------------- |
+| Esquema del formulario     | `composer` | `schemas/create-poll.schema.ts`                                           |
+| Server Action              | `composer` | `actions/create-poll.action.ts`                                           |
+| Llamada a la API           | `composer` | `lib/composer-api.ts` (`createPollAs`)                                    |
+| Editor                     | `composer` | `components/poll-editor.tsx` + `poll-options-field.tsx`                   |
+| Pestaña y caja de publicar | `composer` | `format-tabs.tsx`, `submit-editor.tsx`, `feed/…/composer-placeholder.tsx` |
+| Página de la encuesta      | `feed`     | `lib/poll-api.ts` (`getPoll`), `components/poll-route-page.tsx`           |
+| Ruta                       | `app`      | `app/[locale]/poll/[id]/page.tsx` (+ `opengraph-image.tsx`)               |
+| Descripción de cada opción | `feed`     | `mappers.ts` (`PollOption.description`), `poll-voting.tsx`                |
+| Mock                       | `mocks`    | `handlers.ts` (`POST /api/v1/polls`), `fixtures/polls.ts`                 |
+
+`composer` y `feed` no se importan entre sí. El link a la página de la encuesta sale de un helper nuevo en `lib/` (`lib/polls/paths.ts`, `pollPath(id)`), que usan los dos, como `lib/posts/paths.ts`.
+
+## 2. El editor
+
+Sigue el patrón de la tesis (`specs/thesis-create § 2`):
+
+- `PollEditor` es su propio componente. `SubmitEditor` lo carga con `next/dynamic` la primera vez que se elige su pestaña y lo deja montado, oculto, al cambiar de formato.
+- Cambiar entre formatos no pierde lo escrito. Cada editor guarda su propia comunidad (`places.current.poll`).
+- `CreateFormat` suma `'POLL'` y `SubmitType` suma `'poll'`, así que `?type=poll` abre el formato. Q8: el ícono de la caja de publicar es un link a esa URL.
+- Formulario con `react-hook-form` + `zodResolver(createPollFormSchema)`. Las opciones son un `useFieldArray`.
+- Campos con la caja rellena de los formularios de crear (`FIELD_BOX`, `design-system.md`): `bg-surface`, sin línea, con borde al escribir o en rojo con error. Cada campo lleva su rótulo visible.
+- Cada opción es una fila con su número, su texto y un botón "×" (`aria-label`: "Quitar opción 3"). Debajo va el link "+ Agregar descripción", que despliega el campo de la descripción (`Collapsible`, para que no ocupe lugar si no se usa).
+- **Foco:** al agregar una opción, va a su campo. Al quitarla, va al campo de la anterior, o a "+ Agregar opción" si era la primera.
+- **Duración:** un `Select` de shadcn con 1, 3, 7, 14 y 30 días, 7 por defecto. Se manda en días (`durationDays`); `closesAt` lo calcula la action con la hora del servidor (`addDays(new Date(), days)`, `date-fns`).
+- **Sin borradores:** el botón Borradores no aparece en este formato. Lo escrito se guarda en `localStorage` con `use-local-draft`, como el post antes de guardarlo, y se borra al publicar o descartar.
+- **Publicar:** `createPoll(values)` y, si sale bien, `router.push(pollPath(id))`.
+
+### Q4: la fila de formatos con scroll
+
+- En mobile, `TabsList` pasa a `overflow-x-auto` con `scrollbar-width: none` y `scroll-snap-type: x proximity`.
+- En el borde derecho, una máscara (`mask-image`, degradé de 24 px) avisa que hay más. Se apaga cuando el scroll llega al final, con un `data-end` que pone un `IntersectionObserver` sobre la última pestaña.
+- Al montar, la pestaña elegida se lleva a la vista (`scrollIntoView({ inline: 'nearest' })`).
+- Desde `sm`, todo entra y no hay scroll.
+- Borradores sigue al final, fuera del scroll.
+- Se mide en en, es y pt a 360 px (`e2e/submit.spec.ts`).
+
+## 3. Esquemas
+
+```ts
+// Form: what the person writes
+export const POLL_LIMITS = { question: 300, label: 80, description: 140, min: 2, max: 6 } // Q6: label y description, a confirmar
+export const POLL_DURATIONS = [1, 3, 7, 14, 30] as const
+
+createPollFormSchema = z.object({
+  communityId: z.uuid(),
+  question: z.string().trim().min(1).max(300),
+  options: z
+    .array(
+      z.object({
+        label: z.string().trim().min(1).max(80),
+        description: z.string().trim().max(140).optional(), // '' → undefined
+      }),
+    )
+    .min(2)
+    .max(6), // + refine: sin labels repetidos (case-insensitive) → error en la repetida
+  durationDays: z.union(POLL_DURATIONS.map(z.literal)),
+})
+```
+
+- Los mensajes son claves de traducción (`composer.poll.errors.*`).
+- La action vuelve a validar con el mismo esquema y arma el body del contrato: `userId` de la sesión, `closesAt`, `resultsVisibility: 'ON_VOTE'` y `allowVoteChange: false` (Q3).
+- La respuesta `201` se valida con `pollSchema` del contrato (`@/lib/api/contract`). La action devuelve solo `{ id }`.
+
+## 4. Errores de la action
+
+| Caso                       | `error`                                        |
+| -------------------------- | ---------------------------------------------- |
+| Input inválido             | `composer.errors.invalid` + `fieldErrors`      |
+| Sin sesión                 | `api.errors.UNAUTHENTICATED` → modal de cuenta |
+| `422` / `VALIDATION_ERROR` | `composer.errors.invalid`                      |
+| `INVALID_COMMUNITY`        | `composer.errors.invalidCommunity`             |
+| `429`, `5xx`, red          | el `errorKey` del cliente de la API            |
+
+## 5. La página de la encuesta
+
+- `app/[locale]/poll/[id]/page.tsx`, fuera de `(main)` y sin `loading.tsx`, como `/thesis` (PL-19). La columna derecha es la del detalle de post (`@right/poll/[id]` reexporta la de `post`).
+- `getPoll(id)` en `feed/lib/poll-api.ts`:
+  1. Valida el id (`z.uuid()`; inválido → `invalidInput`).
+  2. Llama a `GET /api/v1/polls/:id`.
+  3. Valida con `pollSchema` y mapea con `toPollItem`.
+- `resolvePollRoute`: `NOT_FOUND` o `INVALID` → `notFound()`; cualquier otro fallo → `getOrThrow`.
+- `PollDetail` arma:
+  1. `PollCard` con `variant="detail"`: la pregunta como `<h1>` y sin link, y `leading={<BackButton />}`.
+  2. `RecordView` (vistos recientemente, `kind: 'poll'`).
+  3. Los comentarios.
+- **Comentarios:** `PostComments` hoy recibe `postId`. Pasa a recibir `target: CommentTarget` (`{ kind: 'post' | 'poll', id }`). `getCommentTree` ya entiende `poll`.
+- **Tarjeta del feed (PL-18):** `PollCard` se envuelve en `CardLink` hacia `pollPath(id)`, como `PostCard`. Votar queda por encima del link (`relative z-10`, igual que los votos de un post). `SeeAllComments` recibe `href`.
+- **SEO (PL-20):** `pollMetadata` con el título, la descripción (las opciones unidas con " · ", cortadas a 160 caracteres), `buildAlternates` y `shareImage(pollImagePath(locale, id), question)`. `opengraph-image.tsx` reusa la plantilla de post con la pregunta como título.
+
+## 6. Descripción de las opciones (PL-13)
+
+- `PollOption` suma `description: string | null`, y `toPollItem` la pasa.
+- En `PollVoting`, debajo del texto de cada opción va `<span className="type-small text-muted-foreground">`. Queda dentro del mismo botón o caja, así que el lector de pantalla la lee como parte de la opción.
+- Con resultados, la barra rellena ocupa toda la caja: el alto crece con la descripción y la barra la acompaña.
+
+## 7. Mock
+
+- `POST /api/v1/polls` (`kind: 'contract'`, `implemented: true`): valida el body con el esquema del contrato y responde `201` con un `Poll` nuevo (`voteCount: null` por ser `ON_VOTE`).
+  - Si no valida, responde `422`.
+  - Si la `question` contiene `[422]`, responde `422` para probar el error.
+- La encuesta nueva se guarda en la lista en memoria de `fixtures/polls.ts`, así que `GET /polls/:id` y el feed la devuelven.
+
+## 8. Presupuesto de JS
+
+- El editor va diferido, así que la página de crear no suma lo pesado al cargar. Lo que viaja en todas las rutas es el ícono de la caja de publicar (un link, sin JS) y la entrada del chunk diferido en el manifiesto (unos 0,1 KB).
+- La página de la encuesta se dibuja en el servidor, y su único cliente es el de un post: votar, comentar y compartir. Se suma a `e2e/performance.spec.ts`.
+- Riesgo: el perfil está en 242,9 KB y no lo afecta, porque el editor no viaja ahí.
+
+## 9. Accesibilidad
+
+- El grupo de opciones es un `<fieldset>` con `<legend>` "Opciones".
+- Cada campo tiene un nombre que incluye su número ("Opción 2", "Descripción de la opción 2").
+- "+ Agregar opción" desaparece con 6 opciones y un texto `sr-only` avisa "Máximo 6 opciones". Los "×" desaparecen con 2 opciones.
+- Los errores van con `aria-describedby`. Al publicar con errores, el foco va al primer campo con error.

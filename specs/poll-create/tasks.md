@@ -1,0 +1,46 @@
+# Crear encuestas — Tasks
+
+> Orden de implementación. Cada tarea incluye sus tests. Borrador, 2026-12-15.
+
+## Datos
+
+- [ ] **T1 (S)** `PollOption.description` en `toPollItem` y la descripción en `PollVoting`. Tests: `mappers.test.ts` y `poll-voting.test.tsx` (con y sin descripción). → PL-13
+- [ ] **T2 (S)** `lib/polls/paths.ts` (`pollPath`) con su test.
+- [ ] **T3 (M)** Mock `POST /api/v1/polls` y la lista en memoria; `GET /polls/:id` devuelve la nueva. Tests: `fixtures.test.ts` (ejemplo) y un caso `422`. → PL-16
+
+## Crear
+
+- [ ] **T4 (S)** `create-poll.schema.ts` (`POLL_LIMITS`, `POLL_DURATIONS`, repetidas). Tests: límites, 2 y 6 opciones, repetidas con mayúsculas y espacios, descripción vacía. → PL-03 a PL-06
+- [ ] **T5 (M)** `createPollAs` en `composer-api.ts` y `create-poll.action.ts`: el `userId` sale de la sesión; también arma `closesAt`, `ON_VOTE` y `allowVoteChange: false`. Tests: input inválido, sin sesión, body enviado, mapeo de errores. → PL-08, PL-09, PL-10
+- [ ] **T6 (L)** `PollEditor` + `PollOptionsField`: pregunta, opciones (agregar, quitar, foco), descripción desplegable, duración, aviso fijo, publicar y error. Guarda lo escrito en local y no muestra Borradores. Tests: `poll-editor.test.tsx` (cada criterio, foco y teclado). → PL-02 a PL-07, PL-09, PL-12
+- [ ] **T7 (M)** Pestaña Encuesta: `CreateFormat`/`SubmitType` suman `poll`, `SubmitEditor` lo monta diferido y guarda su comunidad. Tests: `format-tabs.test.tsx` y `submit-editor.test.tsx`. → PL-01
+- [ ] **T8 (M)** Fila de formatos con scroll en mobile (máscara, `data-end`, la elegida a la vista). Tests: unitario del `data-end` y e2e a 360 px en en, es y pt. → PL-01b
+- [ ] **T9 (S)** Ícono de encuesta en la caja de publicar, con `HoverHint`. Test: `composer-placeholder.test.tsx` y que entre a 360 px. → PL-14b
+- [ ] **T10 (S)** Textos en `messages/` (en, es, pt). Se suma `composer.poll` a `CLIENT_NAMESPACES`. → PL-15
+
+## La página
+
+- [ ] **T11 (S)** `getPoll` en `feed/lib/poll-api.ts`. Tests: id inválido sin request, `404`, validación. → PL-17, PL-19
+- [ ] **T12 (M)** `PostComments` recibe un `target` (post o poll). Tests: los de post siguen verdes y se suma uno de poll.
+- [ ] **T13 (M)** `poll-route-page.tsx` (`resolvePollRoute`, `pollMetadata`, `PollDetail`), `app/[locale]/poll/[id]/page.tsx`, `@right/poll/[id]` y `opengraph-image.tsx`. `PollCard variant="detail"`. → PL-17, PL-19, PL-20, PL-21
+- [ ] **T14 (S)** La tarjeta del feed lleva a la página (`CardLink`, `SeeAllComments href`). Test: `poll-card.test.tsx`. → PL-18
+
+## Cierre
+
+- [ ] **T15 (M)** e2e `e2e/poll-create.spec.ts`, mobile y desktop: crear desde la caja del Home, llegar a la página, votar y comentar; 404; axe en claro y oscuro. Además, `/poll/{id}` en `performance.spec.ts`. → PL-11, PL-14, PL-15, PL-22
+- [ ] **T16 (S)** Probar a mano contra el backend de dev (Juan, con su login). Anotar Q5 y Q6 en `proposals.md` si hace falta. Actualizar `seo.md` con lo medido.
+
+## Mapa criterio → test
+
+| Criterio             | Test                                                                   |
+| -------------------- | ---------------------------------------------------------------------- |
+| PL-01, PL-01b        | `format-tabs.test.tsx`, `submit-editor.test.tsx`, `e2e/submit.spec.ts` |
+| PL-02 a PL-07, PL-12 | `poll-editor.test.tsx`, `create-poll.schema.test.ts`                   |
+| PL-08 a PL-10        | `create-poll.action.test.ts`                                           |
+| PL-11, PL-14, PL-17  | `e2e/poll-create.spec.ts`                                              |
+| PL-13                | `poll-voting.test.tsx`, `mappers.test.ts`                              |
+| PL-14b               | `composer-placeholder.test.tsx`                                        |
+| PL-15, PL-22         | `e2e/poll-create.spec.ts` (axe), `performance.spec.ts`                 |
+| PL-16                | `src/mocks/fixtures.test.ts`                                           |
+| PL-18                | `poll-card.test.tsx`                                                   |
+| PL-19 a PL-21        | `poll-api.test.ts`, `e2e/poll-create.spec.ts`                          |

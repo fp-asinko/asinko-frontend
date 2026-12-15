@@ -1,0 +1,90 @@
+# Crear encuestas — Requirements
+
+> **Estado:** borrador, 2026-12-15. Juan cerró Q4, Q7 y Q8 el mismo día. Faltan Q5 y Q6, con Eugenio, y la aprobación del PO y del lead técnico.
+> **Ticket:** MVP-135 ("[ID 16] Polls UI (create + vote)"). Votar ya funciona en el feed (`specs/home` H-15, `specs/poll-pie`). Lo que falta es **crearlas**.
+> **Fuente:**
+>
+> - El contrato `POST /api/v1/polls` (`docs/references/api/E03-posts-contenido-abierto.md § Recurso Poll`), que según el ticket el backend ya implementó.
+> - El formulario de encuesta del prototipo (`docs/references/prototype.html`, formato `encuesta`): la pregunta, las opciones con "+ Add option" y "×", y la duración.
+>
+> **Decisiones de Juan (2026-12-15):**
+>
+> - **Q1:** de 2 a 6 opciones, como acepta el backend (el prototipo llegaba a 4).
+> - **Q2:** cinco plazos (1, 3, 7, 14 y 30 días), 7 por defecto. Toda encuesta cierra: no se ofrece "Sin cierre".
+> - **Q3:** los resultados se ven **al votar** (`resultsVisibility: ON_VOTE`) y el voto **no se puede cambiar** (`allowVoteChange: false`). Son fijos y el formulario no los muestra.
+> - **Q3b:** cada opción puede llevar una **descripción** corta, opcional. La tarjeta del feed la muestra.
+> - **Q4:** en mobile, la fila de formatos hace scroll horizontal, como Reddit.
+> - **Q7:** la encuesta tiene **su propia página**, `/{locale}/poll/{id}`, como una tesis.
+> - **Q8:** la caja de publicar del Home suma el ícono de encuesta, después de Tesis.
+
+## User stories
+
+- Como inversor, quiero preguntarle algo a un grupo con opciones cerradas, para conocer qué piensa la comunidad sin leer cien comentarios.
+- Como miembro de un grupo, quiero ver en el feed las encuestas nuevas con sus opciones explicadas, para votar sabiendo qué elijo.
+
+## Criterios de aceptación
+
+### El formato
+
+- [ ] **PL-01** La página de crear post suma el formato **Encuesta** (ícono `ChartBarIcon`, el mismo de la marca POLL de la tarjeta) entre Imagen y Tesis.
+- [ ] **PL-01b** En mobile, la fila de formatos hace scroll horizontal, como las pestañas de Reddit (Q4). Un degradé en el borde avisa que hay más, y el formato elegido queda a la vista al llegar. Desde `sm` entran todos, con sus íconos. Ningún formato queda tapado en en, es ni pt.
+- [ ] **PL-02** Se elige la comunidad con el mismo selector que los demás formatos. La encuesta se publica en un grupo o en el canal personal, según lo que acepte el backend (Q5).
+
+### El formulario
+
+- [ ] **PL-03** **Pregunta:** obligatoria, de 300 caracteres como máximo (el límite del backend). Muestra los caracteres que quedan al acercarse al límite, como el título de un post.
+- [ ] **PL-04** **Opciones:**
+  - Arranca con dos opciones vacías y se suman hasta seis con "+ Agregar opción".
+  - Cada opción se quita con su "×" mientras haya más de dos.
+  - Cada opción es obligatoria y no puede repetir el texto de otra (sin distinguir mayúsculas ni espacios de los bordes).
+  - El largo máximo de una opción sale del backend (Q6).
+- [ ] **PL-05** **Descripción de una opción:** opcional, en un campo propio debajo de la opción, de largo máximo según el backend (Q6). Una descripción vacía no se manda.
+- [ ] **PL-06** **Duración:** un selector con 1, 3, 7, 14 y 30 días, 7 por defecto. Al publicar, el servidor calcula `closesAt` desde ese momento. El formulario no manda una fecha armada en el navegador.
+- [ ] **PL-07** Debajo de la duración, una línea fija avisa que "Los resultados se ven al votar. El voto no se puede cambiar." Quien crea la encuesta sabe así cómo va a funcionar.
+
+### Publicar
+
+- [ ] **PL-08** Publicar manda `question`, `options` (`{ label, description? }` en el orden en que están), `closesAt`, `resultsVisibility: ON_VOTE` y `allowVoteChange: false`. El `userId` sale de la sesión, en una Server Action que valida todo con zod.
+- [ ] **PL-09** Mientras se publica, el botón queda deshabilitado (sin doble envío). Un error del backend (`422`, `403`, `429`, caída) se muestra con un mensaje claro y lo escrito se conserva.
+- [ ] **PL-10** Sin sesión, publicar abre el modal de cuenta, como en los demás formatos.
+- [ ] **PL-11** Al publicar, se llega a la página de la encuesta nueva (PL-17).
+- [ ] **PL-12** Salir con algo escrito pide confirmar, como en los demás formatos. Las encuestas no se guardan como borrador porque el backend no tiene borradores de encuestas: el botón Borradores no aparece en este formato.
+
+### Verla
+
+- [ ] **PL-13** En la tarjeta de encuesta del feed, la descripción de cada opción aparece debajo de su texto, en gris (`text-muted-foreground`). Las encuestas sin descripciones se ven igual que hoy.
+- [ ] **PL-14** Una encuesta recién creada aparece primero en "Nuevos" de su grupo, con 0 votos y "Cierra en 7 días" (o el plazo elegido).
+
+- [ ] **PL-14b** El ícono de encuesta de la caja de publicar del Home lleva a crear post con el formato Encuesta elegido (Q8). Va después de Tesis, con su globo de ayuda (`HoverHint`), y la fila sigue entrando a 360 px.
+
+### La página de la encuesta (Q7)
+
+- [ ] **PL-17** Cada encuesta tiene su página, `/{locale}/poll/{id}`, igual en todos los idiomas, como `/post` y `/thesis`. Usa `GET /api/v1/polls/{id}`. Arriba va el botón Volver del detalle de post. Después, la tarjeta completa: la cabecera del grupo, la pregunta como `<h1>`, las opciones con sus descripciones, el voto con sus resultados según `resultsVisibility` y cuándo cierra. Al final, los comentarios con su caja para comentar, como en un post (`/polls/{id}/comments`, que ya existe).
+- [ ] **PL-18** En el feed, toda la tarjeta de encuesta lleva a su página (`CardLink`), como un post o una tesis. Votar, el grupo, el autor y Unirse siguen siendo sus propios controles. "Ver todos los comentarios" también lleva a la página.
+- [ ] **PL-19** Una encuesta que no existe da 404 (`notFound()`). Si el backend falla, se muestra la página de error con reintentar. Como `/post`, la página va fuera de `(main)` y sin `loading.tsx`, para que el 404 sea real.
+- [ ] **PL-20** **SEO:** el título es la pregunta; la descripción, las opciones ("Sí · No · Depende"); canonical y `hreflang` por idioma. La imagen para compartir es la de un post (`specs/share-preview`), con la pregunta.
+- [ ] **PL-21** Compartir la encuesta usa el menú de compartir de los posts, con el link a su página.
+
+### Calidad
+
+- [ ] **PL-15** Textos en en, es y pt. A 360 px sin scroll horizontal y con todo usable con teclado: agregar y quitar opciones mueve el foco a un lugar lógico. Axe sin violaciones en claro y oscuro. El presupuesto de JS (243 KB) se respeta: el formulario va en el chunk diferido del editor, como los demás.
+- [ ] **PL-16** El mock de `POST /api/v1/polls` crea la encuesta con la forma del contrato y simula `422`. Con `API_MOCKS=true`, la encuesta nueva aparece en el feed y su página abre con `GET /polls/{id}`.
+- [ ] **PL-22** La página de la encuesta entra en `e2e/performance.spec.ts` y respeta los 243 KB. Se dibuja en el servidor: solo votar, comentar y compartir son cliente.
+
+## Preguntas abiertas
+
+- **Q5. ¿Encuesta en el canal personal?** El contrato pide `communityId`. Hay que confirmar con Eugenio si acepta el canal personal, como los posts.
+- **Q6. Largos de opción y descripción.** El contrato no los dice. Propuesta: opción de 80 caracteres y descripción de 140, a confirmar con Eugenio. Si el backend no tiene límite, quedan como límites nuestros, como el de los thoughts.
+
+## Fuera de alcance
+
+- Editar o borrar una encuesta.
+- El menú "⋯" de la página (destacar, reportar): igual que hoy en la tarjeta.
+- Encuestas sin cierre, resultados "siempre" o "al cerrar", y voto cambiable: el backend los acepta, pero Q2 y Q3 los dejan fijos.
+- Imágenes en las opciones.
+- Borradores de encuestas.
+
+## Dependencias
+
+- `POST /api/v1/polls` en `asinko-app` dev. Se verifica con `pnpm api:smoke`, que solo hace `GET`, así que la creación se prueba a mano contra dev.
+- Q5 y Q6, con Eugenio.
