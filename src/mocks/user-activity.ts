@@ -1,6 +1,6 @@
 import type { RawContentFeedItem, RawUserComment } from '@/lib/api/contract'
 import { COMMENTS_BY_CONTENT } from './fixtures/comments'
-import { POLLS } from './fixtures/polls'
+import { CREATED_POLLS, POLLS } from './fixtures/polls'
 import { POSTS } from './fixtures/posts'
 import { THESES } from './fixtures/theses'
 import { PROFILES } from './fixtures/users'
@@ -31,7 +31,7 @@ const items = (): PublishedItem[] => [
       ? { kind: 'THOUGHT' as const, content }
       : { kind: 'POST' as const, content },
   ),
-  ...POLLS.map((content) => ({ kind: 'POLL' as const, content })),
+  ...[...CREATED_POLLS, ...POLLS].map((content) => ({ kind: 'POLL' as const, content })),
 ]
 
 /** GET /users/{userId}/content?kind=&cursor= */

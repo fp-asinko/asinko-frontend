@@ -60,7 +60,7 @@ import {
   communitySummary,
   PERSONAL_CHANNELS,
 } from './fixtures/communities'
-import { POLLS, pollById } from './fixtures/polls'
+import { CREATED_POLLS, POLLS, pollById } from './fixtures/polls'
 import { POSTS } from './fixtures/posts'
 import { PROFILES } from './fixtures/users'
 import { commentTree, searchComments } from './comment-tree'
@@ -139,6 +139,7 @@ import {
   removeCommentVote,
   voteComment,
 } from './posting'
+import { createPoll } from './poll-create'
 import { removePostVote, votePoll, votePost } from './votes'
 
 const notFound = { status: 404, body: { error: { code: 'NOT_FOUND', message: 'mock' } } }
@@ -177,6 +178,8 @@ const FEED: RawContentFeedItem[] = [
 function feedWithTheses(accessToken: string | null | undefined): RawContentFeedItem[] {
   return [
     ...FEED,
+    // Polls created with POST /polls: the newest, first (specs/poll-create PL-14).
+    ...CREATED_POLLS.map((content) => ({ kind: 'POLL' as const, content })),
     ...feedTheses().map((content) => ({
       kind: 'THESIS' as const,
       content: asSeenBy(content, accessToken),
@@ -1168,6 +1171,30 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
       const post = params.id ? findPost(params.id) : undefined
       return post ? { status: 200, body: post } : notFound
     },
+  },
+  // specs/poll-create PL-16: the example's poll goes into this process's memory, as a real one.
+  {
+    method: 'POST',
+    path: '/api/v1/polls',
+    kind: 'contract',
+    implemented: true,
+    schema: pollSchema,
+    example: {
+      ...noRequest,
+      body: {
+        userId: DEMO_USER.id,
+        communityId: COMMUNITIES.find((each) => each.slug === 'macro')!.id,
+        question: 'Does the Fed cut again in March?',
+        options: [
+          { label: 'Yes, 25 bps', description: 'Inflation keeps cooling' },
+          { label: 'No change' },
+        ],
+        closesAt: '2099-01-01T00:00:00.000Z',
+        allowVoteChange: false,
+        resultsVisibility: 'ON_VOTE',
+      },
+    },
+    handler: ({ body }) => createPoll(body),
   },
   {
     method: 'GET',

@@ -14,7 +14,7 @@
 | Página de la encuesta      | `feed`     | `lib/poll-api.ts` (`getPoll`), `components/poll-route-page.tsx`           |
 | Ruta                       | `app`      | `app/[locale]/poll/[id]/page.tsx` (+ `opengraph-image.tsx`)               |
 | Descripción de cada opción | `feed`     | `mappers.ts` (`PollOption.description`), `poll-voting.tsx`                |
-| Mock                       | `mocks`    | `handlers.ts` (`POST /api/v1/polls`), `fixtures/polls.ts`                 |
+| Mock                       | `mocks`    | `poll-create.ts`, `handlers.ts`, `fixtures/polls.ts` (`CREATED_POLLS`)    |
 
 `composer` y `feed` no se importan entre sí. El link a la página de la encuesta sale de un helper nuevo en `lib/` (`lib/polls/paths.ts`, `pollPath(id)`), que usan los dos, como `lib/posts/paths.ts`.
 
@@ -104,9 +104,10 @@ createPollFormSchema = z.object({
 ## 7. Mock
 
 - `POST /api/v1/polls` (`kind: 'contract'`, `implemented: true`): valida el body con el esquema del contrato y responde `201` con un `Poll` nuevo (`voteCount: null` por ser `ON_VOTE`).
-  - Si no valida, responde `422`.
-  - Si la `question` contiene `[422]`, responde `422` para probar el error.
-- La encuesta nueva se guarda en la lista en memoria de `fixtures/polls.ts`, así que `GET /polls/:id` y el feed la devuelven.
+  - Si no valida (pregunta vacía o de más de 300, menos de 2 o más de 6 opciones, una opción vacía, una visibilidad desconocida, un cierre pasado), responde `422 VALIDATION_ERROR`. Una comunidad que no existe, `422 INVALID_COMMUNITY`; otro usuario, `403`.
+  - Como un post, solo acepta el canal personal propio (Q5, a confirmar).
+  - No controla el largo de una opción ni de su descripción: el contrato no lo dice (Q6).
+- La encuesta nueva se guarda en `CREATED_POLLS` (`fixtures/polls.ts`), así que `GET /polls/:id`, votar, el Explorar y el perfil la devuelven. Sus ids usan los espacios 12 (encuesta) y 13 (opciones) de `fixtures/ids.ts`.
 
 ## 8. Presupuesto de JS
 

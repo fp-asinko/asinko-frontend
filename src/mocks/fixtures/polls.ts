@@ -112,6 +112,12 @@ export const HIDDEN_RESULTS: Record<string, number[]> = {
   [mockId(5, 2)]: [210, 540, 260, 90],
 }
 
+/**
+ * Polls created in this process with POST /polls (newest first, src/mocks/poll-create.ts): the
+ * feed, the profile and GET /polls/:id show them, so an e2e can publish one and open it.
+ */
+export const CREATED_POLLS: RawPoll[] = []
+
 export function pollById(id: string) {
-  return POLLS.find((each) => each.id === id)
+  return CREATED_POLLS.find((each) => each.id === id) ?? POLLS.find((each) => each.id === id)
 }
