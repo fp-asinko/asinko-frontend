@@ -82,6 +82,8 @@ export type PostItem = {
 export type PollOption = {
   id: string
   label: string
+  /** A short text under the label, set by the poll's author (specs/poll-create PL-13); null without one. */
+  description: string | null
   /** null while the results are hidden from the viewer. */
   votes: number | null
   /** 0–1, null while hidden. */

@@ -25,8 +25,8 @@ const hidden = pollItem({
   resultsVisible: false,
   totalVotes: null,
   options: [
-    { id: 'a', label: 'Yes', votes: null, share: null },
-    { id: 'b', label: 'No', votes: null, share: null },
+    { id: 'a', label: 'Yes', description: null, votes: null, share: null },
+    { id: 'b', label: 'No', description: null, votes: null, share: null },
   ],
 })
 
@@ -59,13 +59,29 @@ function renderPoll(poll: PollItem = hidden, { viewerName }: { viewerName?: stri
 describe('PollVoting (H-13, H-15)', () => {
   beforeEach(() => action.votePoll.mockReset())
 
+  it('shows each option description under its label, as part of the option (specs/poll-create PL-13)', () => {
+    renderPoll(
+      pollItem({
+        ...hidden,
+        options: [
+          { id: 'a', label: 'Yes', description: 'Above the 2021 high', votes: null, share: null },
+          { id: 'b', label: 'No', description: null, votes: null, share: null },
+        ],
+      }),
+    )
+    expect(screen.getByRole('button', { name: 'Yes Above the 2021 high' })).toBeInTheDocument()
+    // Without one, only its label: no empty line.
+    const no = screen.getByRole('button', { name: 'No' })
+    expect(no.querySelector('[data-description]')).toBeNull()
+  })
+
   it('offers each option as a button and reveals the results after voting', async () => {
     action.votePoll.mockResolvedValue({
       ok: true,
       data: {
         options: [
-          { id: 'a', label: 'Yes', votes: 3, share: 0.75 },
-          { id: 'b', label: 'No', votes: 1, share: 0.25 },
+          { id: 'a', label: 'Yes', description: null, votes: 3, share: 0.75 },
+          { id: 'b', label: 'No', description: null, votes: 1, share: 0.25 },
         ],
         totalVotes: 4,
         viewerOptionId: 'a',
@@ -185,8 +201,8 @@ describe('PollVoting (H-13, H-15)', () => {
         ok: true,
         data: {
           options: [
-            { id: 'a', label: 'Yes', votes: 1, share: 1 },
-            { id: 'b', label: 'No', votes: 0, share: 0 },
+            { id: 'a', label: 'Yes', description: null, votes: 1, share: 1 },
+            { id: 'b', label: 'No', description: null, votes: 0, share: 0 },
           ],
           totalVotes: 1,
           viewerOptionId: 'a',
@@ -208,8 +224,8 @@ describe('PollVoting (H-13, H-15)', () => {
       ok: true,
       data: {
         options: [
-          { id: 'a', label: 'Yes', votes: 8, share: 0.8 },
-          { id: 'b', label: 'No', votes: 2, share: 0.2 },
+          { id: 'a', label: 'Yes', description: null, votes: 8, share: 0.8 },
+          { id: 'b', label: 'No', description: null, votes: 2, share: 0.2 },
         ],
         totalVotes: 10,
         viewerOptionId,
@@ -258,8 +274,8 @@ describe('PollVoting (H-13, H-15)', () => {
       const { container } = renderPoll(
         pollItem({
           options: [
-            { id: 'a', label: 'Yes', votes: 5, share: 0.5 },
-            { id: 'b', label: 'No', votes: 5, share: 0.5 },
+            { id: 'a', label: 'Yes', description: null, votes: 5, share: 0.5 },
+            { id: 'b', label: 'No', description: null, votes: 5, share: 0.5 },
           ],
           totalVotes: 10,
         }),
@@ -404,8 +420,8 @@ describe('PollVoting (H-13, H-15)', () => {
           viewerOptionId: 'a',
           totalVotes: 4,
           options: [
-            { id: 'a', label: 'Yes', votes: 3, share: 0.75 },
-            { id: 'b', label: 'No', votes: 1, share: 0.25 },
+            { id: 'a', label: 'Yes', description: null, votes: 3, share: 0.75 },
+            { id: 'b', label: 'No', description: null, votes: 1, share: 0.25 },
           ],
         }),
       )

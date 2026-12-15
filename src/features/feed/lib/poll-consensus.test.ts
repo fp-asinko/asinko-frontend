@@ -8,6 +8,7 @@ const options = (...votes: number[]): PollOption[] => {
   return votes.map((count, index) => ({
     id: String(index),
     label: `Option ${index}`,
+    description: null,
     votes: count,
     share: count / total,
   }))

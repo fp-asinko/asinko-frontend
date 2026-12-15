@@ -151,6 +151,8 @@ export function toPollItem(poll: RawPoll, signedIn = false): PollItem {
       .map((option) => ({
         id: option.id,
         label: option.label,
+        // Blank is none: no empty line under the label (PL-13).
+        description: option.description?.trim() || null,
         votes: option.voteCount,
         share:
           resultsVisible && option.voteCount !== null

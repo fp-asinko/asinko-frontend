@@ -86,8 +86,8 @@ export function pollItem(overrides: Partial<PollItem> = {}): PollItem {
     id: 'poll-1',
     question: 'Where does $BTC close 2026?',
     options: [
-      { id: 'a', label: 'Above 150K', votes: 25, share: 0.25 },
-      { id: 'b', label: 'Below 150K', votes: 75, share: 0.75 },
+      { id: 'a', label: 'Above 150K', description: null, votes: 25, share: 0.25 },
+      { id: 'b', label: 'Below 150K', description: null, votes: 75, share: 0.75 },
     ],
     totalVotes: 100,
     viewerOptionId: null,

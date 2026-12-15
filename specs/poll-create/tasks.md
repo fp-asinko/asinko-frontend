@@ -4,7 +4,7 @@
 
 ## Datos
 
-- [ ] **T1 (S)** `PollOption.description` en `toPollItem` y la descripción en `PollVoting`. Tests: `mappers.test.ts` y `poll-voting.test.tsx` (con y sin descripción). → PL-13
+- [x] **T1 (S)** `PollOption.description` en `toPollItem` y la descripción en `PollVoting`. Tests: `mappers.test.ts` y `poll-voting.test.tsx` (con y sin descripción). → PL-13
 - [ ] **T2 (S)** `lib/polls/paths.ts` (`pollPath`) con su test.
 - [ ] **T3 (M)** Mock `POST /api/v1/polls` y la lista en memoria; `GET /polls/:id` devuelve la nueva. Tests: `fixtures.test.ts` (ejemplo) y un caso `422`. → PL-16
 

@@ -145,6 +145,21 @@ describe('toPollItem', () => {
     expect(toFeedItem({ kind: 'POST', content: post(2) }, communities)?.kind).toBe('post')
   })
 
+  it('passes each option description, none when blank (specs/poll-create PL-13)', () => {
+    const withBlank = {
+      ...POLLS[0]!,
+      options: POLLS[0]!.options.map((option, index) =>
+        index === 1 ? { ...option, description: '   ' } : option,
+      ),
+    }
+    expect(toPollItem(withBlank).options.map((option) => option.description)).toEqual([
+      'A new all-time high after the halving',
+      null,
+      null,
+      'A bear market like 2022',
+    ])
+  })
+
   it('treats a poll with no votes as 0% each', () => {
     const empty = {
       ...POLLS[0]!,

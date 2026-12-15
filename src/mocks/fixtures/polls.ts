@@ -3,11 +3,15 @@ import { communitySummary } from './communities'
 import { daysAgo, hoursAgo, minutesAgo, mockId } from './ids'
 import { summary } from './users'
 
-function options(pollN: number, entries: Array<[label: string, votes: number | null]>) {
-  return entries.map(([label, voteCount], index) => ({
+/** Each option: its label, its votes and, optionally, its description (specs/poll-create PL-13). */
+function options(
+  pollN: number,
+  entries: Array<[label: string, votes: number | null, description?: string]>,
+) {
+  return entries.map(([label, voteCount, description], index) => ({
     id: mockId(7, pollN * 10 + index),
     label,
-    description: null,
+    description: description ?? null,
     position: index,
     voteCount,
   }))
@@ -38,10 +42,11 @@ export const POLLS: RawPoll[] = [
     ...community('BTC'),
     question: 'Where does $BTC close 2026?',
     options: options(1, [
-      ['Above 150,000 USD', 412],
+      // Two with a description and two without: the card shows both (PL-13).
+      ['Above 150,000 USD', 412, 'A new all-time high after the halving'],
       ['Between 100,000 and 150,000 USD', 892],
       ['Between 60,000 and 100,000 USD', 341],
-      ['Below 60,000 USD', 142],
+      ['Below 60,000 USD', 142, 'A bear market like 2022'],
     ]),
     closesAt: minutesAgo(-60 * 24 * 4),
     isClosed: false,

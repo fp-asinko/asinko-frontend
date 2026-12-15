@@ -223,7 +223,18 @@ export function PollVoting({
                         )}
                       />
                     )}
-                    <span className={cn('min-w-0', text)}>{option.label}</span>
+                    {/* Its description under it, gray and regular, inside the same button: the
+                        screen reader reads it as part of the option (specs/poll-create PL-13). */}
+                    <span className="flex min-w-0 flex-col">
+                      <span className={cn('min-w-0', text)}>{option.label}</span>
+                      {/* A space between them: "Yes Above…", not "YesAbove…" (design-system.md). */}
+                      {option.description && ' '}
+                      {option.description && (
+                        <span data-description className="type-small text-muted-foreground">
+                          {option.description}
+                        </span>
+                      )}
+                    </span>
                     {mine &&
                       // FC-24: the viewer's avatar on their vote, whether it leads or not; it pops
                       // on the tap. Without a known viewer (no provider), the check of FC-22.
