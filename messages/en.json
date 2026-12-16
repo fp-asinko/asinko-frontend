@@ -1319,6 +1319,19 @@
         "popular": "Popular assets",
         "item": "{handle}, {name}"
       }
+    },
+    "poll": {
+      "errors": {
+        "questionRequired": "Write your question",
+        "questionTooLong": "Keep the question within {max} characters",
+        "optionRequired": "Write this option",
+        "optionTooLong": "Keep the option within {max} characters",
+        "optionRepeated": "This option is already in the poll",
+        "descriptionTooLong": "Keep the description within {max} characters",
+        "optionsMin": "Add at least {min} options",
+        "optionsMax": "Up to {max} options",
+        "duration": "Choose how long the poll stays open"
+      }
     }
   },
   "mentions": {

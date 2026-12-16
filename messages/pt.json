@@ -1319,6 +1319,19 @@
         "popular": "Ativos populares",
         "item": "{handle}, {name}"
       }
+    },
+    "poll": {
+      "errors": {
+        "questionRequired": "Escreva sua pergunta",
+        "questionTooLong": "A pergunta pode ter até {max} caracteres",
+        "optionRequired": "Escreva esta opção",
+        "optionTooLong": "A opção pode ter até {max} caracteres",
+        "optionRepeated": "Esta opção já está na enquete",
+        "descriptionTooLong": "A descrição pode ter até {max} caracteres",
+        "optionsMin": "Adicione pelo menos {min} opções",
+        "optionsMax": "Até {max} opções",
+        "duration": "Escolha por quanto tempo a enquete fica aberta"
+      }
     }
   },
   "mentions": {
