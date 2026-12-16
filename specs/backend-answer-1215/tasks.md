@@ -1,0 +1,18 @@
+# Adoptar la respuesta del backend del 2026-12-15 — Tasks
+
+> **Estado:** borrador, 2026-12-16. Sin subtareas en Jira todavía: se crean al aprobar.
+
+| #   | Tarea                                                                                             | Criterios     | Test                                                                                                     | Tamaño | Depende | Estado    |
+| --- | ------------------------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------- | ------ | ------- | --------- |
+| 1   | Búsqueda: `description` y `viewerMembership` obligatorios; comentarios de mocks                   | BA-01, BA-02  | `search.test.ts`, `fixtures.test.ts`                                                                     | S      | —       | Pendiente |
+| 2   | Temas: `?locale=` en `getTopics`, el chip con `name`, borrar `onboarding.topics`; mock por idioma | BA-03 a BA-05 | `onboarding-api.test.ts`, `topic-chips.test.tsx`, `onboarding.test.ts`                                   | M      | —       | Pendiente |
+| 3   | Sacar `THESIS_UPDATE` y `FOLLOWED_THESIS_RESOLVED`: contrato, mapper, filas, mensajes y mocks     | BA-06 a BA-08 | `notifications-api.test.ts`, `to-notification.test.ts`, `notification-rows.test.tsx`, `fixtures.test.ts` | M      | —       | Pendiente |
+| 4   | Preferencias desde el `GET`: `Preferences` parcial, grupos sin filas fuera, `422`                 | BA-09, BA-10  | `preferences-api.test.ts`, `notification-settings.test.tsx`                                              | S      | 3       | Pendiente |
+| 5   | `pnpm api:smoke` contra `dev`; e2e de notificaciones, preferencias, búsqueda y onboarding; peso   | BA-14, BA-15  | `api:smoke`, e2e, `e2e/performance.spec.ts`                                                              | S      | 1 a 4   | Pendiente |
+| 6   | `proposals.md`, nota en el snapshot de E07 y respuesta al backend; `ui-reviewer`                  | BA-11 a BA-13 | Manual                                                                                                   | S      | 5       | Pendiente |
+
+## Notas
+
+- **Las tareas 1 a 3 no dependen entre sí:** se pueden hacer en cualquier orden.
+- **El snapshot de E07 (BA-12) no bloquea:** se copia cuando el backend mande el contrato nuevo.
+- **Hasta que el backend despliegue**, BA-09 se ve en `dev` con 8 filas menos las 2 que el front ya no conoce: el resultado es el mismo que después del despliegue.
