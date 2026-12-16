@@ -1866,21 +1866,6 @@
       "accuracy": "{value} accuracy",
       "empty": "No one to suggest right now. You’ll find people in the groups you joined.",
       "failed": "We couldn’t load the people. You can finish and find them in your groups."
-    },
-    "topics": {
-      "stocks": "Stocks",
-      "commodities": "Commodities",
-      "crypto": "Crypto",
-      "defi": "DeFi",
-      "etfs": "ETFs",
-      "forex": "Forex",
-      "indices": "Indices",
-      "ai": "Artificial intelligence",
-      "ipos": "IPOs",
-      "layer-1": "Layer 1",
-      "macro": "Macro",
-      "meme-stocks": "Meme stocks",
-      "value-investing": "Value investing"
     }
   }
 }

@@ -13,7 +13,9 @@ import {
 
 // The real client against the mock routes (specs/onboarding, task 2); a route left out reaches a
 // fetch that always fails, and an extra route answers what a test needs.
-const state = vi.hoisted(() => ({ routes: [] as readonly MockRoute[] }))
+const state = vi.hoisted(() => ({ routes: [] as readonly MockRoute[], locale: 'en' }))
+
+vi.mock('next-intl/server', () => ({ getLocale: async () => state.locale }))
 
 vi.mock('@/lib/api', async () => {
   const { createApiClient } = await import('@/lib/api/create-client')
@@ -62,11 +64,19 @@ const RAW_GROUP = {
 describe('onboarding-api', () => {
   beforeEach(() => {
     state.routes = MOCK_ROUTES
+    state.locale = 'en'
   })
 
   it('lists the topics with their backend name', async () => {
     const topics = await getTopics()
     expect(topics.ok && topics.data).toContainEqual({ slug: 'crypto', name: 'Crypto' })
+  })
+
+  it("asks the topics in the page's language (P-065, backend-answer-1215 BA-03)", async () => {
+    state.locale = 'pt'
+    const topics = await getTopics()
+    expect(topics.ok && topics.data).toContainEqual({ slug: 'meme-stocks', name: 'Ações meme' })
+    expect(topics.ok && topics.data[0]).toEqual({ slug: 'stocks', name: 'Ações' })
   })
 
   it('fails the topics when the API fails', async () => {

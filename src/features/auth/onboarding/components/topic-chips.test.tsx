@@ -4,7 +4,7 @@ import { renderWithIntl } from '@/test/render-with-intl'
 import { TopicChips } from './topic-chips'
 
 describe('TopicChips', () => {
-  it('names each topic from messages, or the backend’s name, and checks the picked ones', () => {
+  it('names each topic as the backend does, and checks the picked ones (backend-answer-1215 BA-04)', () => {
     renderWithIntl(
       <TopicChips
         topics={[
@@ -16,7 +16,7 @@ describe('TopicChips', () => {
       />,
     )
     expect(screen.getByRole('group', { name: 'Topics' })).toBeInTheDocument()
-    expect(screen.getByRole('checkbox', { name: 'Crypto' })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'Cripto' })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: 'Tema nuevo' })).not.toBeChecked()
   })
 })

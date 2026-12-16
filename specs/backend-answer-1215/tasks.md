@@ -5,7 +5,7 @@
 | #   | Tarea                                                                                             | Criterios     | Test                                                                                                     | Tamaño | Depende | Estado    |
 | --- | ------------------------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------- | ------ | ------- | --------- |
 | 1   | Búsqueda: `description` y `viewerMembership` obligatorios; comentarios de mocks                   | BA-01, BA-02  | `search.test.ts`, `fixtures.test.ts`                                                                     | S      | —       | Hecha     |
-| 2   | Temas: `?locale=` en `getTopics`, el chip con `name`, borrar `onboarding.topics`; mock por idioma | BA-03 a BA-05 | `onboarding-api.test.ts`, `topic-chips.test.tsx`, `onboarding.test.ts`                                   | M      | —       | Pendiente |
+| 2   | Temas: `?locale=` en `getTopics`, el chip con `name`, borrar `onboarding.topics`; mock por idioma | BA-03 a BA-05 | `onboarding-api.test.ts`, `topic-chips.test.tsx`, `onboarding.test.ts`                                   | M      | —       | Hecha     |
 | 3   | Sacar `THESIS_UPDATE` y `FOLLOWED_THESIS_RESOLVED`: contrato, mapper, filas, mensajes y mocks     | BA-06 a BA-08 | `notifications-api.test.ts`, `to-notification.test.ts`, `notification-rows.test.tsx`, `fixtures.test.ts` | M      | —       | Pendiente |
 | 4   | Preferencias desde el `GET`: `Preferences` parcial, grupos sin filas fuera, `422`                 | BA-09, BA-10  | `preferences-api.test.ts`, `notification-settings.test.tsx`                                              | S      | 3       | Pendiente |
 | 5   | `pnpm api:smoke` contra `dev`; e2e de notificaciones, preferencias, búsqueda y onboarding; peso   | BA-14, BA-15  | `api:smoke`, e2e, `e2e/performance.spec.ts`                                                              | S      | 1 a 4   | Pendiente |
@@ -14,6 +14,7 @@
 ## Notas
 
 - **T1 (2026-12-16):** con la membresía siempre presente, se fue el caso "el backend no dice" (`undefined`, sin "Unirse"). Contra `dev`, los 80 grupos de 10 búsquedas (con y sin `type=community`) traen `description` y `viewerMembership`; `pnpm api:smoke`, 17 de 17.
+- **T2 (2026-12-16):** el mock copia los nombres de `dev` en los tres idiomas y su orden alfabético; con un `locale` desconocido, en español, como `dev` (probado con `fr`). Los tests de los componentes ahora usan el nombre que manda el backend para la página en inglés. e2e de onboarding, búsqueda y peso: 84 de 84.
 
 - **Las tareas 1 a 3 no dependen entre sí:** se pueden hacer en cualquier orden.
 - **El snapshot de E07 (BA-12) no bloquea:** se copia cuando el backend mande el contrato nuevo.

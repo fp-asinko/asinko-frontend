@@ -8,22 +8,42 @@ import type { MockResponse } from './types'
 // The onboarding (E01, MVP-152; backend 2026-10-22, specs/onboarding): the topics to pick and what
 // to join and follow for them.
 
-/** The topics of the backend's `dev`, in its order (2026-12-13): names in Spanish only (P-065). */
-export const INTERESTS: RawInterest[] = [
-  { slug: 'stocks', name: 'Acciones' },
-  { slug: 'commodities', name: 'Commodities' },
-  { slug: 'crypto', name: 'Crypto' },
-  { slug: 'defi', name: 'DeFi' },
-  { slug: 'etfs', name: 'ETFs' },
-  { slug: 'forex', name: 'Forex' },
-  { slug: 'indices', name: 'Índices' },
-  { slug: 'ai', name: 'Inteligencia artificial' },
-  { slug: 'ipos', name: 'IPOs' },
-  { slug: 'layer-1', name: 'Layer 1' },
-  { slug: 'macro', name: 'Macro' },
-  { slug: 'meme-stocks', name: 'Meme stocks' },
-  { slug: 'value-investing', name: 'Value investing' },
-]
+type TopicLocale = 'es' | 'en' | 'pt'
+
+/**
+ * The topics of the backend's `dev` in its three languages (P-065, 2026-12-15): the names it loaded,
+ * copied from GET /interests?locale= on 2026-12-16.
+ */
+const TOPIC_NAMES: Record<string, Record<TopicLocale, string>> = {
+  stocks: { es: 'Acciones', en: 'Stocks', pt: 'Ações' },
+  commodities: { es: 'Commodities', en: 'Commodities', pt: 'Commodities' },
+  crypto: { es: 'Crypto', en: 'Crypto', pt: 'Cripto' },
+  defi: { es: 'DeFi', en: 'DeFi', pt: 'DeFi' },
+  etfs: { es: 'ETFs', en: 'ETFs', pt: 'ETFs' },
+  forex: { es: 'Forex', en: 'Forex', pt: 'Forex' },
+  indices: { es: 'Índices', en: 'Indices', pt: 'Índices' },
+  ai: {
+    es: 'Inteligencia artificial',
+    en: 'Artificial intelligence',
+    pt: 'Inteligência artificial',
+  },
+  ipos: { es: 'IPOs', en: 'IPOs', pt: 'IPOs' },
+  'layer-1': { es: 'Layer 1', en: 'Layer 1', pt: 'Layer 1' },
+  macro: { es: 'Macro', en: 'Macro', pt: 'Macro' },
+  'meme-stocks': { es: 'Meme stocks', en: 'Meme stocks', pt: 'Ações meme' },
+  'value-investing': { es: 'Value investing', en: 'Value investing', pt: 'Value investing' },
+}
+
+/**
+ * GET /interests?locale= as the backend answers it: the names in that language, alphabetical in it.
+ * Without a locale, or with one it does not know, in Spanish.
+ */
+export function mockInterests(locale: string | undefined): RawInterest[] {
+  const language: TopicLocale = locale === 'en' || locale === 'pt' ? locale : 'es'
+  return Object.entries(TOPIC_NAMES)
+    .map(([slug, names]) => ({ slug, name: names[language] }))
+    .sort((a, b) => a.name.localeCompare(b.name, language))
+}
 
 /**
  * Each fixture community's topics, as the backend tags them: an asset community by its class

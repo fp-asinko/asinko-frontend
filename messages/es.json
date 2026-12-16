@@ -1866,21 +1866,6 @@
       "accuracy": "{value} de acierto",
       "empty": "Ahora no tenemos a quién sugerirte. Vas a encontrar personas en los grupos a los que te uniste.",
       "failed": "No pudimos cargar las personas. Puedes terminar y encontrarlas en tus grupos."
-    },
-    "topics": {
-      "stocks": "Acciones",
-      "commodities": "Commodities",
-      "crypto": "Cripto",
-      "defi": "DeFi",
-      "etfs": "ETFs",
-      "forex": "Divisas",
-      "indices": "Índices",
-      "ai": "Inteligencia artificial",
-      "ipos": "IPOs",
-      "layer-1": "Layer 1",
-      "macro": "Macro",
-      "meme-stocks": "Meme stocks",
-      "value-investing": "Value investing"
     }
   }
 }

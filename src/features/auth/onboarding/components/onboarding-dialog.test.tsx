@@ -50,7 +50,7 @@ function answer({ step }: { step: string }) {
       data: {
         step,
         topics: [
-          { slug: 'crypto', name: 'Cripto' },
+          { slug: 'crypto', name: 'Crypto' },
           { slug: 'macro', name: 'Macro' },
         ],
       },

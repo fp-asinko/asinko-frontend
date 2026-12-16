@@ -1,4 +1,5 @@
 import 'server-only'
+import { getLocale } from 'next-intl/server'
 import { apiRequest, keepValidItems } from '@/lib/api'
 import {
   interestSchema,
@@ -50,11 +51,15 @@ export function toPersonSuggestion(raw: RawSuggestedUser): PersonSuggestion {
   }
 }
 
-/** The topics to pick in step 1 (OB-04). Public: no session needed. */
+/**
+ * The topics to pick in step 1 (OB-04), named in the page's language by the backend (P-065,
+ * specs/backend-answer-1215 BA-03). Public: no session needed.
+ */
 export async function getTopics(): Promise<Loaded<Topic[]>> {
   const result = await apiRequest({
     method: 'GET',
     path: '/api/v1/interests',
+    query: { locale: await getLocale() },
     schema: interestsSchema,
   })
   if (!result.ok) return failed

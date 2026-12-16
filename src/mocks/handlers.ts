@@ -68,7 +68,7 @@ import { membersOf } from './fixtures/members'
 import { feedTheses, THESES, thesesBy, thesisById } from './fixtures/theses'
 import { answerMockThesis, unanswerMockThesis } from './thesis-agreement'
 import { mockSearch } from './search'
-import { INTERESTS, onboardingSuggestions } from './onboarding'
+import { mockInterests, onboardingSuggestions } from './onboarding'
 import { withIdentity } from './thesis-identity'
 import { mockAssetPrices } from './asset-prices'
 import { createCommunity, updateCommunity } from './community-create'
@@ -916,9 +916,10 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     kind: 'contract',
     implemented: true,
     schema: interestsSchema,
-    example: noRequest,
-    liveExample: noRequest,
-    handler: () => ({ status: 200, body: { items: INTERESTS } }),
+    // The names in the page's language (P-065, specs/backend-answer-1215).
+    example: { ...noRequest, query: { locale: 'en' } },
+    liveExample: { ...noRequest, query: { locale: 'en' } },
+    handler: ({ query }) => ({ status: 200, body: { items: mockInterests(query.locale) } }),
   },
 
   // E02

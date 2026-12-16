@@ -9,7 +9,7 @@ import {
 } from '@/lib/api/contract'
 import { DEMO_USER } from './demo-user'
 import { PROFILES } from './fixtures/users'
-import { INTERESTS, onboardingSuggestions } from './onboarding'
+import { mockInterests, onboardingSuggestions } from './onboarding'
 import { updateUser } from './profile-edit'
 
 // The onboarding's mocks (specs/onboarding, task 1): the topics, the suggestions for them and the
@@ -22,9 +22,22 @@ const suggest = (query: Record<string, string>) => {
 
 describe('onboarding mocks', () => {
   it('lists the backend topics with the contract shape', () => {
-    expect(interestsSchema.safeParse({ items: INTERESTS }).success).toBe(true)
-    expect(INTERESTS.every((each) => interestSchema.safeParse(each).success)).toBe(true)
-    expect(INTERESTS.map((each) => each.slug)).toContain('crypto')
+    const topics = mockInterests(undefined)
+    expect(interestsSchema.safeParse({ items: topics }).success).toBe(true)
+    expect(topics.every((each) => interestSchema.safeParse(each).success)).toBe(true)
+    expect(topics).toHaveLength(13)
+  })
+
+  it('names the topics in the language asked, alphabetical in it (P-065)', () => {
+    const named = (locale?: string) => mockInterests(locale).map((each) => each.name)
+    expect(named('en').slice(0, 2)).toEqual(['Artificial intelligence', 'Commodities'])
+    expect(named('pt').slice(0, 2)).toEqual(['Ações', 'Ações meme'])
+    expect(named('es')[0]).toBe('Acciones')
+    // Without a locale, or with one the backend does not know, in Spanish.
+    expect(named()).toEqual(named('es'))
+    expect(named('fr')).toEqual(named('es'))
+    // The slug does not change with the language.
+    expect(mockInterests('pt').find((each) => each.name === 'Cripto')?.slug).toBe('crypto')
   })
 
   it('suggests only the communities of the topics picked', () => {

@@ -10,7 +10,7 @@ const NEXT = '/en/user/ana'
 const TOPICS = {
   ok: true as const,
   data: [
-    { slug: 'crypto', name: 'Cripto' },
+    { slug: 'crypto', name: 'Crypto' },
     { slug: 'macro', name: 'Macro' },
     { slug: 'new-topic', name: 'Tema nuevo' },
   ],
@@ -21,7 +21,7 @@ function form() {
 }
 
 describe('InterestsStep', () => {
-  it('shows a checkbox per topic, translated or with the backend name', () => {
+  it('shows a checkbox per topic, with the backend name', () => {
     renderWithIntl(<InterestsStep topics={TOPICS} picked={[]} next={NEXT} />)
     expect(screen.getByRole('checkbox', { name: 'Crypto' })).not.toBeChecked()
     expect(screen.getByRole('checkbox', { name: 'Macro' })).toBeInTheDocument()
