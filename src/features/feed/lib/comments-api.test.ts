@@ -199,7 +199,7 @@ describe('the ads of a post (specs/ads AD-04 to AD-06, AD-08)', () => {
     const tree = await getCommentTree({ kind: 'post', id: post.id })
     if (!tree.ok) throw new Error('expected ok')
     expect(tree.data.postAd?.kind).toBe('ad')
-    const found = await searchComments(post.id, 'flows')
+    const found = await searchComments({ kind: 'post', id: post.id }, 'flows')
     if (!found.ok) throw new Error('expected ok')
     expect(found.data.some((each) => each.ad)).toBe(false)
   })
@@ -219,11 +219,24 @@ describe('sorted and searched (specs/post-detail-refresh P-014)', () => {
   })
 
   it('finds comments of any level in a flat list, without replies', async () => {
-    const result = await searchComments(debate, 'blobs')
+    const result = await searchComments({ kind: 'post', id: debate }, 'blobs')
     if (!result.ok) throw new Error('expected ok')
     expect(result.data).toHaveLength(2)
     expect(result.data.every((each) => each.replies.length === 0)).toBe(true)
     expect(result.data[0]!.author?.handle).toBe('@quantsimula')
+  })
+
+  it("searches a poll's comments on its own path, its tree too (specs/poll-create PL-17)", async () => {
+    const poll = POLLS.find((each) => (COMMENTS_BY_CONTENT[each.id] ?? []).length > 0)!
+    const tree = await getCommentTree({ kind: 'poll', id: poll.id }, 'top')
+    if (!tree.ok) throw new Error('expected ok')
+    const word = tree.data.comments[0]!.body.split(/\s+/).find((each) => each.length > 3)!
+    const found = await searchComments({ kind: 'poll', id: poll.id }, word)
+    if (!found.ok) throw new Error('expected ok')
+    expect(found.data.length).toBeGreaterThan(0)
+    expect(found.data.every((each) => each.body.toLowerCase().includes(word.toLowerCase()))).toBe(
+      true,
+    )
   })
 })
 
@@ -239,6 +252,19 @@ describe('createCommentAs (PC-15)', () => {
       body: 'Agree',
     })
     expect(result).toMatchObject({ ok: true, data: { id: expect.any(String) } })
+  })
+
+  it("shows a comment written on a poll in the poll's tree (specs/poll-create PL-17)", async () => {
+    const target = { kind: 'poll', id: POLLS[0]!.id } as const
+    const created = await createCommentAs(DEMO_USER.id, {
+      target,
+      parentCommentId: null,
+      body: 'I voted the middle one',
+    })
+    if (!created.ok) throw new Error('expected ok')
+    const tree = await getCommentTree(target)
+    if (!tree.ok) throw new Error('expected ok')
+    expect(tree.data.comments.map((each) => each.id)).toContain(created.data.id)
   })
 
   it('takes the new comment as the backend answers it: without `replies` (bug, 2026-10-24)', async () => {

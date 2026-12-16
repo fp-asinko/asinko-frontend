@@ -23,14 +23,14 @@
 ## La página
 
 - [x] **T11 (S)** `getPoll` en `feed/lib/poll-api.ts`. Tests: id inválido sin request, `404`, validación. → PL-17, PL-19
-- [ ] **T12 (M)** `PostComments` recibe un `target` (post o poll). Tests: los de post siguen verdes y se suma uno de poll.
+- [x] **T12 (M)** `PostComments` recibe un `target` (post o poll). Tests: los de post siguen verdes y se suma uno de poll.
 - [ ] **T13 (M)** `poll-route-page.tsx` (`resolvePollRoute`, `pollMetadata`, `PollDetail`), `app/[locale]/poll/[id]/page.tsx`, `@right/poll/[id]` y `opengraph-image.tsx`. `PollCard variant="detail"`. → PL-17, PL-19, PL-20, PL-21
 - [ ] **T14 (S)** La tarjeta del feed lleva a la página (`CardLink`, `SeeAllComments href`). Test: `poll-card.test.tsx`. → PL-18
 
 ## Cierre
 
 - [ ] **T15 (M)** e2e `e2e/poll-create.spec.ts`, mobile y desktop: crear desde la caja del Home, llegar a la página, votar y comentar; 404; axe en claro y oscuro. Además, `/poll/{id}` en `performance.spec.ts`. → PL-11, PL-14, PL-15, PL-22
-- [ ] **T16 (S)** Probar a mano contra el backend de dev (Juan, con su login). Anotar Q5 y Q6 en `proposals.md` si hace falta. Actualizar `seo.md` con lo medido.
+- [ ] **T16 (S)** Probar a mano contra el backend de dev (Juan, con su login). Anotar Q5 y Q6 en `proposals.md` si hace falta. Verificar que `GET /polls/{id}/comments` respeta `?q=` y `?sort=` (design § 5); si no, propuesta. Actualizar `seo.md` con lo medido.
 
 ## Mapa criterio → test
 

@@ -18,21 +18,24 @@ import { useTranslations } from 'next-intl'
 /** The live region of the section: stays while the list changes, so a search is announced. */
 const ANNOUNCER = 'comments-announcer'
 
+/** What the section comments: a post or a poll (specs/poll-create PL-17); a thesis has its sides. */
+type Target = { kind: 'post' | 'poll'; id: string }
+
 /**
- * The comments section of a post's page (PC-14, PC-15): the heading, the box, the order and the
- * search show at once; the list streams in its own Suspense, a new one for each order or search
- * (specs/post-detail-refresh PD-03 to PD-06). A deleted post keeps its comments but takes no new
- * ones.
+ * The comments section of a post's or a poll's page (PC-14, PC-15; specs/poll-create PL-17): the
+ * heading, the box, the order and the search show at once; the list streams in its own Suspense,
+ * a new one for each order or search (specs/post-detail-refresh PD-03 to PD-06). A deleted post
+ * keeps its comments but takes no new ones.
  */
 export async function PostComments({
-  postId,
+  target,
   path,
   count,
   closed,
   query,
 }: {
-  postId: string
-  /** The post's page, without order nor search. */
+  target: Target
+  /** The page, without order nor search. */
   path: string
   count: number
   closed: boolean
@@ -46,7 +49,7 @@ export async function PostComments({
       {!query.q && (
         <Suspense key={query.sort} fallback={null}>
           <div className="arrive">
-            <PostAd postId={postId} sort={query.sort} />
+            <PostAd target={target} sort={query.sort} />
           </div>
         </Suspense>
       )}
@@ -58,7 +61,7 @@ export async function PostComments({
         <h2 id="comments-title" className="type-ui font-bold">
           {t('title', { count })}
         </h2>
-        {!closed && <CommentComposer target={{ kind: 'post', id: postId }} />}
+        {!closed && <CommentComposer target={target} />}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           {!query.q && <CommentsSort current={query.sort} />}
           <CommentsSearch query={query.q} />
@@ -67,9 +70,9 @@ export async function PostComments({
         <Suspense key={`${query.sort}:${query.q ?? ''}`} fallback={<CommentsSkeleton />}>
           <div className="arrive">
             {query.q ? (
-              <SearchedComments postId={postId} q={query.q} allHref={path} />
+              <SearchedComments target={target} q={query.q} allHref={path} />
             ) : (
-              <LoadedComments postId={postId} sort={query.sort} closed={closed} />
+              <LoadedComments target={target} sort={query.sort} closed={closed} />
             )}
           </div>
         </Suspense>
@@ -78,9 +81,9 @@ export async function PostComments({
   )
 }
 
-/** The post's own ad, as in a feed: the width of the column. Nothing if it fails. */
-async function PostAd({ postId, sort }: { postId: string; sort: CommentsQuery['sort'] }) {
-  const result = await getCommentTree({ kind: 'post', id: postId }, sort)
+/** The post's own ad, as in a feed: the width of the column. Nothing if it fails or none came. */
+async function PostAd({ target, sort }: { target: Target; sort: CommentsQuery['sort'] }) {
+  const result = await getCommentTree(target, sort)
   if (!result.ok || !result.data.postAd) return null
   return (
     <div className="border-t">
@@ -94,17 +97,17 @@ async function PostAd({ postId, sort }: { postId: string; sort: CommentsQuery['s
  * them, at once; if they fail, the comments show without ads (PD-09).
  */
 async function LoadedComments({
-  postId,
+  target,
   sort,
   closed,
 }: {
-  postId: string
+  target: Target
   sort: CommentsQuery['sort']
   /** A deleted post has no comment box: nothing to invite to. */
   closed: boolean
 }) {
   const t = await getTranslations('postDetail')
-  const result = await getCommentTree({ kind: 'post', id: postId }, sort)
+  const result = await getCommentTree(target, sort)
   if (!result.ok) return <Failed />
   const { comments } = result.data
   return (
@@ -120,21 +123,21 @@ async function LoadedComments({
           }
         />
       )}
-      <CommentTree target={{ kind: 'post', id: postId }} comments={comments} />
+      <CommentTree target={target} comments={comments} />
     </>
   )
 }
 
 async function SearchedComments({
-  postId,
+  target,
   q,
   allHref,
 }: {
-  postId: string
+  target: Target
   q: string
   allHref: string
 }) {
-  const result = await searchComments(postId, q)
+  const result = await searchComments(target, q)
   if (!result.ok) return <Failed />
   return (
     <CommentSearchResults

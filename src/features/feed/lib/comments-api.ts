@@ -162,14 +162,18 @@ function withCommentAds(
 }
 
 /**
- * The comments of a post that contain a text (P-014, PD-05): any level, in a flat list, the best
- * match first, without replies. The text comes validated (commentsQuerySchema).
+ * The comments of a post or a poll that contain a text (P-014, PD-05; a poll's, specs/poll-create
+ * PL-17): any level, in a flat list, the best match first, without replies. The text comes
+ * validated (commentsQuerySchema).
  */
-export async function searchComments(postId: string, q: string): Promise<ApiResult<CommentNode[]>> {
+export async function searchComments(
+  target: { kind: 'post' | 'poll'; id: string },
+  q: string,
+): Promise<ApiResult<CommentNode[]>> {
   const result = await apiRequest({
     method: 'GET',
-    path: '/api/v1/posts/:id/comments',
-    params: { id: postId },
+    path: commentsPath(target.kind),
+    params: { id: target.id },
     query: { q },
     schema: commentListSchema,
   })

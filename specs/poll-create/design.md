@@ -92,7 +92,7 @@ createPollFormSchema = z.object({
   1. `PollCard` con `variant="detail"`: la pregunta como `<h1>` y sin link, y `leading={<BackButton />}`.
   2. `RecordView` (vistos recientemente, `kind: 'poll'`).
   3. Los comentarios.
-- **Comentarios:** `PostComments` hoy recibe `postId`. Pasa a recibir `target: CommentTarget` (`{ kind: 'post' | 'poll', id }`). `getCommentTree` ya entiende `poll`.
+- **Comentarios:** `PostComments` hoy recibe `postId`. Pasa a recibir `target: CommentTarget` (`{ kind: 'post' | 'poll', id }`). `getCommentTree` ya entiende `poll`. La encuesta tiene lo mismo que un post: orden y búsqueda. `searchComments` recibe el `target` y busca en `/polls/{id}/comments?q=`. El contrato documenta `?q=` (P-014) y `?sort=` solo para posts, y el código del backend no estuvo a mano para confirmarlo: se verifica contra dev en T16. Si dev ignora `?q=` en encuestas, va a `proposals.md`. Un orden ignorado solo deja el del backend; una búsqueda ignorada mostraría todos los comentarios como resultado. El mock suma la búsqueda de encuestas y devuelve también los comentarios escritos en los mocks (antes leía solo los fixtures, así que un comentario nuevo no aparecía en la encuesta).
 - **Tarjeta del feed (PL-18):** `PollCard` se envuelve en `CardLink` hacia `pollPath(id)`, como `PostCard`. Votar queda por encima del link (`relative z-10`, igual que los votos de un post). `SeeAllComments` recibe `href`.
 - **SEO (PL-20):** `pollMetadata` con el título, la descripción (las opciones unidas con " · ", cortadas a 160 caracteres), `buildAlternates` y `shareImage(pollImagePath(locale, id), question)`. `opengraph-image.tsx` reusa la plantilla de post con la pregunta como título.
 

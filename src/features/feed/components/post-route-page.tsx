@@ -108,7 +108,7 @@ export function PostDetail({
       {/* Into the right column's "Recently viewed" (specs/recently-viewed); a deleted post, no. */}
       {!post.deleted && <RecordView item={recentItem(post)} owner={recentOwner} />}
       <PostComments
-        postId={post.id}
+        target={{ kind: 'post', id: post.id }}
         path={post.path}
         count={post.commentCount}
         closed={post.deleted}

@@ -1393,6 +1393,23 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     handler: ({ params, query }) => removeCommentVote(params.id ?? '', query.userId),
   },
   {
+    // A poll's comments searched, as a post's (P-014; specs/poll-create PL-17, to check against dev
+    // in T16): a flat list.
+    method: 'GET',
+    path: '/api/v1/polls/:id/comments',
+    kind: 'contract',
+    implemented: true,
+    when: (query) => query.q !== undefined,
+    schema: commentListSchema,
+    example: { ...noRequest, params: { id: POLLS[0]!.id }, query: { q: 'vote' } },
+    handler: ({ params, query }) => {
+      const q = (query.q ?? '').trim()
+      if (q.length < 2 || q.length > 100) return validationError
+      const items = params.id && pollById(params.id) ? searchComments(commentsOf(params.id), q) : []
+      return { status: 200, body: { items } }
+    },
+  },
+  {
     method: 'GET',
     path: '/api/v1/polls/:id/comments',
     kind: 'contract',
@@ -1403,9 +1420,10 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
       params: { id: POLLS[0]!.id },
       query: { limit: '3', replies: 'false' },
     },
+    // With the ones written in the mocks too, as a post's: a new comment shows on its page.
     handler: ({ params, query }) =>
       params.id && pollById(params.id)
-        ? { status: 200, body: { items: commentTree(COMMENTS_BY_CONTENT[params.id] ?? [], query) } }
+        ? { status: 200, body: { items: commentTree(commentsOf(params.id), query) } }
         : notFound,
   },
 
