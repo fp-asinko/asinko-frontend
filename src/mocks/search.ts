@@ -55,9 +55,9 @@ function communities(m: Matcher) {
       type,
       avatarUrl,
       memberCount,
-      // P-064 (proposal): the group's description, as its page's.
+      // P-064 (implemented 2026-12-15): the group's description, as its page's.
       description,
-      // P-060 (proposal): the demo viewer's; the front ignores it without a session, as the feed's.
+      // P-060 (implemented 2026-12-15): the demo viewer's; the front ignores it without a session.
       viewerMembership: viewerMembership ?? null,
     }))
 }

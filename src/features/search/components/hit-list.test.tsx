@@ -18,7 +18,7 @@ const BTC: AssetHit = {
   priceChangePct: 2.14,
   href: '/asset/BTC',
 }
-const group = (viewerMembership?: GroupHit['viewerMembership']): GroupHit => ({
+const group = (viewerMembership: GroupHit['viewerMembership'] = null): GroupHit => ({
   kind: 'group',
   slug: 'defi',
   name: 'DeFi',
@@ -27,7 +27,7 @@ const group = (viewerMembership?: GroupHit['viewerMembership']): GroupHit => ({
   description: 'Protocols, yields and risks of decentralized finance.',
   colorKey: 'defi',
   href: '/hub/defi',
-  ...(viewerMembership !== undefined && { viewerMembership }),
+  viewerMembership,
 })
 const ANA: UserHit = {
   kind: 'user',
@@ -56,17 +56,12 @@ describe('HitItems (specs/search SR-18)', () => {
     expect(screen.getByRole('link', { name: '@btcana' })).toHaveAttribute('href', '/user/btcana')
   })
 
-  it('offers Join only to a group the viewer is known not to belong to (P-060)', () => {
+  it('offers Join only to a group the viewer does not belong to (P-060)', () => {
     const { unmount } = renderRows([group(null)])
     expect(screen.getByRole('button', { name: /join #defi/i })).toBeInTheDocument()
     unmount()
 
-    const member = renderRows([group('MEMBER')])
-    expect(screen.queryByRole('button', { name: /join/i })).toBeNull()
-    member.unmount()
-
-    // The backend does not say: no Join rather than a wrong one.
-    renderRows([group(undefined)])
+    renderRows([group('MEMBER')])
     expect(screen.queryByRole('button', { name: /join/i })).toBeNull()
   })
 

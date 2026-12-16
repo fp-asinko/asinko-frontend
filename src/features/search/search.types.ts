@@ -28,10 +28,10 @@ export type GroupHit = {
   colorKey: string
   href: string
   /**
-   * The viewer's membership (P-060, proposal): null when not a member, undefined when the backend
-   * does not say. Only a known non-member gets "Join" (specs/search SR-18).
+   * The viewer's membership (P-060): null when not a member or without a session. Only a non-member
+   * gets "Join" (specs/search SR-18).
    */
-  viewerMembership?: 'MEMBER' | 'MODERATOR' | 'PRINCIPAL_MODERATOR' | null
+  viewerMembership: 'MEMBER' | 'MODERATOR' | 'PRINCIPAL_MODERATOR' | null
 }
 
 export type UserHit = {

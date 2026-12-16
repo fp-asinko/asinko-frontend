@@ -13,10 +13,10 @@ export const searchCommunitySchema = z.object({
   type: communityTypeSchema,
   avatarUrl: z.string().nullable(),
   memberCount: z.number().int(),
-  /** P-060 (proposal): whether the viewer is a member; null without a session or if not. */
-  viewerMembership: membershipSchema.nullable().optional(),
-  /** P-064 (proposal): the group's description, as GET /communities/{slug}; plain text. */
-  description: z.string().nullable().optional(),
+  /** Whether the viewer is a member; null without a session or if not (P-060, 2026-12-15). */
+  viewerMembership: membershipSchema.nullable(),
+  /** The group's description, whole, as GET /communities/{slug}; plain text (P-064, 2026-12-15). */
+  description: z.string().nullable(),
 })
 
 /** A person in the results: the summary of the lists of people, with their visible name. */

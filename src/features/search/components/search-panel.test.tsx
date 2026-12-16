@@ -31,6 +31,8 @@ const BITCOIN: GroupHit = {
   description: null,
   colorKey: 'bitcoin',
   href: '/hub/bitcoin',
+  // A member: the panel's tests are about the lists, not Join.
+  viewerMembership: 'MEMBER',
 }
 const ANA: UserHit = {
   kind: 'user',

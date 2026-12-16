@@ -23,6 +23,8 @@ const group: GroupHit = {
   description: null,
   colorKey: 'defi',
   href: '/hub/defi',
+  // A member: these rows are about the link, not Join.
+  viewerMembership: 'MEMBER',
 }
 const user: UserHit = {
   kind: 'user',

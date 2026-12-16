@@ -1,6 +1,6 @@
 # Adoptar la respuesta del backend del 2026-12-15 — Requirements
 
-> **Estado:** borrador, 2026-12-16. Falta la aprobación del PO.
+> **Estado:** aprobado por el PO el 2026-12-16 ("apruebo con las recomendaciones"), con las recomendaciones de Q1 a Q4.
 > **Fuente:** `docs/references/api/responses/2026-12-15-backend.md`. La primera parte responde P-060, P-062, P-063, P-064 y P-065, y la segunda cambia los tipos de notificación. Lo verificamos contra `dev` el 2026-12-16 sin sesión: la búsqueda ya manda `description` y `viewerMembership`, y `GET /interests?locale=pt` responde en portugués. P-062 y P-063 ya se adoptaron en `specs/rate-limit-ip`.
 
 ## Objetivo

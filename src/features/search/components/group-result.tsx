@@ -29,9 +29,8 @@ export function GroupResult({
   const t = useTranslations('search')
   const full = variant === 'full'
   const handle = `#${hit.slug}`
-  // Only a known non-member gets "Join"; a guest's opens the account modal (P-060, SR-18).
-  const joinable =
-    hit.viewerMembership !== undefined && (!signedIn || hit.viewerMembership === null)
+  // Only a non-member gets "Join"; a guest's opens the account modal (P-060, SR-18).
+  const joinable = !signedIn || hit.viewerMembership === null
   const meta = [t('members', { count: hit.memberCount })]
   if (hit.name.toLowerCase() !== hit.slug.toLowerCase()) meta.push(hit.name)
 

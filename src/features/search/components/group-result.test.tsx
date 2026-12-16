@@ -94,14 +94,10 @@ describe('GroupResult (specs/search-groups)', () => {
     expect(screen.getByRole('button', { name: /join #defi/i })).toHaveFocus()
   })
 
-  it('offers Join only to a known non-member, or to a guest (P-060)', () => {
+  it('offers Join only to a non-member, or to a guest (P-060)', () => {
     const member = renderRow({ ...DEFI, viewerMembership: 'MEMBER' })
     expect(screen.queryByRole('button', { name: /join/i })).toBeNull()
     member.unmount()
-
-    const unknown = renderRow({ ...DEFI, viewerMembership: undefined })
-    expect(screen.queryByRole('button', { name: /join/i })).toBeNull()
-    unknown.unmount()
 
     renderRow({ ...DEFI, viewerMembership: 'MEMBER' }, { signedIn: false })
     expect(screen.getByRole('button', { name: /join #defi/i })).toBeInTheDocument()

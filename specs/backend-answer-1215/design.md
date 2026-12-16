@@ -1,6 +1,6 @@
 # Adoptar la respuesta del backend del 2026-12-15 — Design
 
-> **Estado:** borrador, 2026-12-16.
+> **Estado:** aprobado por el PO el 2026-12-16.
 
 ## 1. Búsqueda (BA-01, BA-02)
 

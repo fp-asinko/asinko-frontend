@@ -144,6 +144,8 @@ describe('toGroupHit (specs/search-groups R-04, R-07)', () => {
     type: 'SYSTEM_CATEGORY' as const,
     avatarUrl: null,
     memberCount: 12,
+    description: null,
+    viewerMembership: null,
   }
 
   it('keeps the description, trimmed', () => {
@@ -155,20 +157,30 @@ describe('toGroupHit (specs/search-groups R-04, R-07)', () => {
   it('says null for a blank description or none at all', () => {
     expect(toGroupHit({ ...raw, description: '   ' }).description).toBeNull()
     expect(toGroupHit({ ...raw, description: null }).description).toBeNull()
-    expect(toGroupHit(raw).description).toBeNull()
   })
 
-  it('keeps a group whose backend does not send it yet (P-064)', async () => {
+  it('keeps the membership as the backend says it (P-060)', () => {
+    expect(toGroupHit({ ...raw, viewerMembership: 'MEMBER' }).viewerMembership).toBe('MEMBER')
+    expect(toGroupHit(raw).viewerMembership).toBeNull()
+  })
+
+  it('drops and reports a group without its description or membership (backend-answer-1215 BA-01)', async () => {
+    const { description: _description, ...withoutDescription } = raw
+    const { viewerMembership: _membership, ...withoutMembership } = raw
     state.routes = answering('/api/v1/search', {
       status: 200,
-      body: { assets: [], communities: [raw], users: [], content: [], nextCursor: null },
+      body: {
+        assets: [],
+        communities: [withoutDescription, withoutMembership, { ...raw, slug: 'macro' }],
+        users: [],
+        content: [],
+        nextCursor: null,
+      },
     })
     const result = await searchHits('groups', 'defi')
     if (!result.ok) throw new Error('expected ok')
-    expect(result.data.groups).toEqual([
-      expect.objectContaining({ slug: 'defi', description: null }),
-    ])
-    expect(state.dropped).toEqual([])
+    expect(result.data.groups.map((each) => each.slug)).toEqual(['macro'])
+    expect(state.dropped).toEqual([2])
   })
 
   it('brings the mock its description', async () => {
