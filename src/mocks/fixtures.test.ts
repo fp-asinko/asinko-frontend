@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import {
   adSchema,
   assetSchema,
@@ -13,6 +13,7 @@ import { ADS } from './fixtures/ads'
 import { ASSETS } from './fixtures/assets'
 import { COMMENTS_BY_CONTENT } from './fixtures/comments'
 import { COMMUNITIES } from './fixtures/communities'
+import { MOCK_NOW } from './fixtures/ids'
 import { POLLS } from './fixtures/polls'
 import { POSTS } from './fixtures/posts'
 import { PROFILES } from './fixtures/users'
@@ -20,6 +21,16 @@ import { MOCK_ROUTES } from './handlers'
 
 // F-37: mocks respect the contract. A fixture or handler output that breaks its schema fails here.
 describe('mock fixtures match the contract schemas', () => {
+  // The fixtures are dated from MOCK_NOW, and the handlers judge them by the clock: the examples run
+  // on the fixtures' day, so they do not rot as the real date moves on (an open thesis stopped being
+  // cancellable on 2026-12-15, inside the last tenth of its term). Only Date: timers stay real.
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: MOCK_NOW })
+  })
+  afterAll(() => {
+    vi.useRealTimers()
+  })
+
   it.each([
     ['profiles', PROFILES, profileSchema],
     ['communities', COMMUNITIES, communitySchema],
