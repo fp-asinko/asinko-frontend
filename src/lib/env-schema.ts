@@ -26,6 +26,12 @@ export const serverEnvSchema = {
    */
   SUPABASE_URL: z.url().optional(),
   SUPABASE_ANON_KEY: z.string().min(1).optional(),
+  /**
+   * Shared secret with asinko-app (P-063, specs/rate-limit-ip): proves a request comes from this
+   * front, so the backend trusts X-Asinko-Client-IP. Server-only. Required in production (refineEnv,
+   * RL-05); at least 32 characters, as the backend's.
+   */
+  API_FRONT_KEY: z.string().min(32).optional(),
 }
 
 // Set by Next.js; shared by server and client.
@@ -44,6 +50,8 @@ export const MOCKS_IN_PRODUCTION_ERROR = 'API_MOCKS must be false when APP_ENV i
 export const SUPABASE_REQUIRED_ERROR =
   'SUPABASE_URL and SUPABASE_ANON_KEY are required when APP_ENV is production'
 
+export const FRONT_KEY_REQUIRED_ERROR = 'API_FRONT_KEY is required when APP_ENV is production'
+
 export type MocksMode = 'off' | 'missing' | 'all'
 
 /** Cross-variable rules. On the client only client variables exist, so they are skipped. */
@@ -53,6 +61,7 @@ export function refineEnv(
     API_MOCKS?: MocksMode
     SUPABASE_URL?: string
     SUPABASE_ANON_KEY?: string
+    API_FRONT_KEY?: string
   },
   ctx: z.RefinementCtx,
 ): void {
@@ -62,6 +71,10 @@ export function refineEnv(
   // Logging in is not optional in production (specs/auth AU-20).
   if (env.APP_ENV === 'production' && (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY)) {
     ctx.addIssue({ code: 'custom', path: ['SUPABASE_URL'], message: SUPABASE_REQUIRED_ERROR })
+  }
+  // Without it, every visitor shares one rate-limit counter at the backend (RL-05).
+  if (env.APP_ENV === 'production' && !env.API_FRONT_KEY) {
+    ctx.addIssue({ code: 'custom', path: ['API_FRONT_KEY'], message: FRONT_KEY_REQUIRED_ERROR })
   }
 }
 

@@ -15,11 +15,12 @@ Navegador ──► asinko-web (Next.js)  ──HTTP──►  asinko-app /api/v
 
 ## Configuración
 
-| Variable            | Dónde    | Para qué                                                                                                                                                     |
-| ------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `API_BASE_URL`      | Servidor | URL base de `asinko-app` por ambiente (sin `NEXT_PUBLIC_`). Desarrollo: `https://asinko-app-web.vercel.app` (o `http://localhost:3001` con el backend local) |
-| `SUPABASE_URL`      | Servidor | Mismo proyecto Supabase que el backend (`specs/auth`). Obligatoria en producción                                                                             |
-| `SUPABASE_ANON_KEY` | Servidor | Key pública; la protección real son las políticas RLS. Solo del servidor: el navegador no habla con Supabase                                                 |
+| Variable            | Dónde    | Para qué                                                                                                                                                                                                             |
+| ------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `API_BASE_URL`      | Servidor | URL base de `asinko-app` por ambiente (sin `NEXT_PUBLIC_`). Desarrollo: `https://asinko-app-web.vercel.app` (o `http://localhost:3001` con el backend local)                                                         |
+| `SUPABASE_URL`      | Servidor | Mismo proyecto Supabase que el backend (`specs/auth`). Obligatoria en producción                                                                                                                                     |
+| `SUPABASE_ANON_KEY` | Servidor | Key pública; la protección real son las políticas RLS. Solo del servidor: el navegador no habla con Supabase                                                                                                         |
+| `API_FRONT_KEY`     | Servidor | Secreto compartido con el backend para su límite de pedidos (`specs/rate-limit-ip`, P-063). Uno por ambiente, de 32 caracteres o más; lo genera el backend y lo pasa por un canal privado. Obligatoria en producción |
 
 Todas validadas en `src/env.ts` (ver `libraries.md`). **Nunca** usar la `service_role` key de Supabase en este repo.
 
@@ -39,6 +40,7 @@ const result = await apiRequest({
 - **Rutas como patrones del contrato con parámetros con nombre.** El cliente codifica cada valor (`encodeURIComponent`): un `../`, `?` o `#` en un username o slug nunca cambia la ruta. TypeScript exige exactamente los parámetros que pide el patrón. Nunca se arma un path concatenando strings.
 - **Validación de cada respuesta con zod** (obligatoria). Si no cumple el esquema es un fallo `VALIDATION` (cambió el contrato): se reportan los campos que fallaron, nunca sus valores.
 - **Timeout de 10 s** en cada request (`API_TIMEOUT_MS`, de 1 a 60 s). Subirlo solo en desarrollo contra un backend lento (por ejemplo, el backend local contra una base en otro continente); nunca para esconder una API lenta en producción.
+- **Quién es el visitante** (`specs/rate-limit-ip`): el backend limita los pedidos a 60 por minuto, al usuario con sesión y a la IP sin ella. Como todos los pedidos salen de nuestro servidor, cada pedido a la red lleva `X-Asinko-Front-Key` (`API_FRONT_KEY`) y `X-Asinko-Client-IP`, el primer valor de `x-forwarded-for`, que Vercel reescribe. Sin la key no se manda ninguno; una IP que no valida no se manda. Las rutas mockeadas no los llevan. La IP nunca va a logs ni a Sentry. Pasado el límite, `429 RATE_LIMITED`.
 - **Nunca lanza por el resultado de un request**: siempre devuelve `ApiResult` (ver Errores). Solo lanza ante un bug propio, como un parámetro de ruta faltante.
 - **El endpoint se identifica por su patrón** (`GET /api/v1/profiles/:identifier`) en errores y reportes, nunca por la URL concreta: puede llevar un username, un email o un id.
 

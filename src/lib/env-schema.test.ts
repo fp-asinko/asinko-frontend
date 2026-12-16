@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { envSchema, MOCKS_IN_PRODUCTION_ERROR, SUPABASE_REQUIRED_ERROR } from './env-schema'
+import {
+  envSchema,
+  FRONT_KEY_REQUIRED_ERROR,
+  MOCKS_IN_PRODUCTION_ERROR,
+  SUPABASE_REQUIRED_ERROR,
+} from './env-schema'
 
 const validPreview = {
   APP_ENV: 'preview',
@@ -15,6 +20,8 @@ const validProduction = {
   API_MOCKS: 'false',
   SUPABASE_URL: 'https://project.supabase.co',
   SUPABASE_ANON_KEY: 'public-anon-key',
+  // A placeholder of the minimum length, never a real key.
+  API_FRONT_KEY: 'x'.repeat(32),
 }
 
 function issuesOf(input: Record<string, unknown>) {
@@ -81,5 +88,15 @@ describe('envSchema', () => {
     expect(issuesOf(withoutKey).map((issue) => issue.message)).toContain(SUPABASE_REQUIRED_ERROR)
     // Outside production it stays optional: development without Supabase, the CI with mocks.
     expect(envSchema.safeParse(validPreview).success).toBe(true)
+  })
+
+  it('rejects production without the front key, and a short key anywhere (specs/rate-limit-ip RL-05)', () => {
+    const { API_FRONT_KEY: _key, ...withoutKey } = validProduction
+    expect(issuesOf(withoutKey).map((issue) => issue.message)).toContain(FRONT_KEY_REQUIRED_ERROR)
+    // Outside production it stays optional: the CI builds with mocks and no secret.
+    expect(envSchema.safeParse(validPreview).success).toBe(true)
+    expect(envSchema.safeParse({ ...validPreview, API_FRONT_KEY: 'x'.repeat(31) }).success).toBe(
+      false,
+    )
   })
 })

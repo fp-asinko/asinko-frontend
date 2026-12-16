@@ -6,7 +6,9 @@ import type { MocksMode } from '@/lib/env-schema'
 import { getAccessToken } from '@/lib/session'
 import { MOCK_EXTENSIONS, MOCK_ROUTES } from '@/mocks/handlers'
 import { createApiClient } from './create-client'
+import { frontHeaders } from './front-headers'
 import { keepValidItems as keepValid } from './helpers'
+import { visitorIp } from './visitor-ip'
 
 /** Routes answered by the mocks for each API_MOCKS mode (api-integration.md § Mocks). */
 function mockedRoutes(mode: MocksMode) {
@@ -25,10 +27,14 @@ export const apiRequest = createApiClient({
   // A mocked proposal over the backend's data reads it there (the ranking of assets, P-040).
   backendReads: env.API_MOCKS === 'missing',
   timeoutMs: env.API_TIMEOUT_MS,
-  // The session's token as Bearer on every backend call (P-002, specs/auth).
+  // The session's token as Bearer on every backend call (P-002, specs/auth), and who the visitor is
+  // for the backend's rate limit (P-063, specs/rate-limit-ip). A mocked route never sends them.
   getHeaders: async (): Promise<Record<string, string>> => {
-    const token = await getAccessToken()
-    return token ? { Authorization: `Bearer ${token}` } : {}
+    const [token, ip] = await Promise.all([getAccessToken(), visitorIp()])
+    return {
+      ...frontHeaders(env.API_FRONT_KEY, ip),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    }
   },
   // A no-op when Sentry has no DSN. Tags carry the endpoint pattern, never URLs or values.
   onUnexpected: (failure, cause) => {
