@@ -67,19 +67,19 @@ export type Preferences = Partial<Record<PreferenceType, boolean>>
 
 ## 6. Tests
 
-| Archivo                                                                       | Qué verifica                                                          | Criterios    |
-| ----------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------ |
-| `search.test.ts` (contrato/mocks)                                             | Un grupo sin `description` o sin `viewerMembership` no valida         | BA-01        |
-| `onboarding-api.test.ts`                                                      | `getTopics` manda `?locale=` con el idioma de la página               | BA-03        |
-| `topic-chips.test.tsx`                                                        | Muestra el `name` tal como llega                                      | BA-04        |
-| `onboarding.test.ts` (mocks)                                                  | `locale=en`, `pt`, sin `locale` y uno desconocido                     | BA-05        |
-| `notifications-api.test.ts`                                                   | `THESIS_UPDATE` y `FOLLOWED_THESIS_RESOLVED` se ignoran sin reporte   | BA-06        |
-| `to-notification.test.ts`, `notification-rows.test.tsx`                       | Sin los casos borrados; el resto igual                                | BA-06        |
-| `preferences-api.test.ts`                                                     | Solo los tipos que llegan; un conocido que falta no aparece           | BA-09        |
-| `notification-settings.test.tsx`                                              | Un grupo sin filas no se muestra; el `422` vuelve el interruptor      | BA-09, BA-10 |
-| `fixtures.test.ts`, `notification-preferences.test.ts`                        | Los mocks con 6 tipos                                                 | BA-07        |
-| `e2e/notifications.spec.ts`, `e2e/onboarding*.spec.ts`, `e2e/search*.spec.ts` | Los flujos de siempre, mobile y desktop                               | BA-15        |
-| `pnpm api:smoke`                                                              | El esquema de búsqueda obligatorio y `interests?locale=` contra `dev` | BA-14        |
+| Archivo                                                                     | Qué verifica                                                          | Criterios    |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------ |
+| `src/mocks/search.test.ts`                                                  | Un grupo sin `description` o sin `viewerMembership` no valida         | BA-01        |
+| `onboarding-api.test.ts`                                                    | `getTopics` manda `?locale=` con el idioma de la página               | BA-03        |
+| `topic-chips.test.tsx`                                                      | Muestra el `name` tal como llega                                      | BA-04        |
+| `onboarding.test.ts` (mocks)                                                | `locale=en`, `pt`, sin `locale` y uno desconocido                     | BA-05        |
+| `notifications-api.test.ts`                                                 | `THESIS_UPDATE` y `FOLLOWED_THESIS_RESOLVED` se ignoran sin reporte   | BA-06        |
+| `to-notification.test.ts`, `notification-rows.test.tsx`                     | Sin los casos borrados; el resto igual                                | BA-06        |
+| `preferences-api.test.ts`                                                   | Solo los tipos que llegan; un conocido que falta no aparece           | BA-09        |
+| `notification-settings.test.tsx`                                            | Un grupo sin filas no se muestra; el `422` vuelve el interruptor      | BA-09, BA-10 |
+| `fixtures.test.ts`, `notification-preferences.test.ts`                      | Los mocks con 6 tipos                                                 | BA-07        |
+| `e2e/notifications.spec.ts`, `e2e/onboarding.spec.ts`, `e2e/search.spec.ts` | Los flujos de siempre, mobile y desktop                               | BA-15        |
+| `pnpm api:smoke`                                                            | El esquema de búsqueda obligatorio y `interests?locale=` contra `dev` | BA-14        |
 
 ## 7. Performance y accesibilidad
 
