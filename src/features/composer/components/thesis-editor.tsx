@@ -559,7 +559,13 @@ export function ThesisEditor({
       <Tabs
         value="THESIS"
         onValueChange={(next) => {
-          if (next === 'TEXT' || next === 'LINK' || next === 'IMAGE' || next === 'THOUGHT') {
+          if (
+            next === 'TEXT' ||
+            next === 'LINK' ||
+            next === 'IMAGE' ||
+            next === 'THOUGHT' ||
+            next === 'POLL'
+          ) {
             onFormat(next)
           }
         }}

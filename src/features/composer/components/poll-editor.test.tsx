@@ -62,6 +62,11 @@ describe('PollEditor (specs/poll-create PL-02 to PL-12)', () => {
     expect(screen.queryByRole('button', { name: /^Remove option/ })).not.toBeInTheDocument()
   })
 
+  it('puts the focus on the question on arrival', async () => {
+    renderEditor()
+    await vi.waitFor(() => expect(question()).toHaveFocus())
+  })
+
   it('says how every poll works, fixed (PL-07)', () => {
     renderEditor()
     expect(
@@ -87,7 +92,8 @@ describe('PollEditor (specs/poll-create PL-02 to PL-12)', () => {
     }
     expect(options()).toHaveLength(6)
     expect(screen.queryByRole('button', { name: 'Add option' })).not.toBeInTheDocument()
-    expect(screen.getByText('Up to 6 options')).toBeInTheDocument()
+    // Said, not only shown, when it replaces the button.
+    expect(screen.getByRole('status')).toHaveTextContent('Up to 6 options')
   })
 
   it('removes an option while there are more than two, the focus to the one before', async () => {
@@ -130,6 +136,16 @@ describe('PollEditor (specs/poll-create PL-02 to PL-12)', () => {
     expect(option(2)).toHaveAttribute('aria-invalid', 'true')
     expect(option(1)).not.toHaveAttribute('aria-invalid')
     expect(actions.createPoll).not.toHaveBeenCalled()
+  })
+
+  it('counts an option near its limit, and its excess while typing', async () => {
+    renderEditor()
+    await userEvent.type(option(1), 'a'.repeat(63))
+    expect(screen.queryByText('63/80')).toBeNull()
+    await userEvent.type(option(1), 'a')
+    expect(screen.getByText('64/80')).toBeInTheDocument()
+    await userEvent.type(option(1), 'a'.repeat(17))
+    expect(screen.getByText('81/80')).toHaveClass('text-destructive')
   })
 
   it('counts the question against its limit (PL-03)', async () => {

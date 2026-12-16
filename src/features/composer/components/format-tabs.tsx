@@ -1,12 +1,19 @@
 'use client'
 
-import { AlignLeftIcon, ImageIcon, LinkIcon, QuoteIcon, TargetIcon } from 'lucide-react'
+import {
+  AlignLeftIcon,
+  ChartBarIcon,
+  ImageIcon,
+  LinkIcon,
+  QuoteIcon,
+  TargetIcon,
+} from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 /** What the page creates: a post in one of its formats, or a thesis (specs/thesis-create TC-01). */
-export type CreateFormat = 'THOUGHT' | 'TEXT' | 'LINK' | 'IMAGE' | 'THESIS'
+export type CreateFormat = 'THOUGHT' | 'TEXT' | 'LINK' | 'IMAGE' | 'POLL' | 'THESIS'
 
 /**
  * A format, as Reddit's tabs: its name, a line under the chosen one (SF-02), on the row's border
@@ -20,7 +27,7 @@ const FORMAT =
 
 /**
  * The formats on top of the editors, as Reddit's (specs/submit-form-layout SF-02), inside their
- * `Tabs`: the post's four and the thesis. Icons and names: room enough here.
+ * `Tabs`: the post's four, the poll and the thesis. Icons and names: room enough here.
  */
 export function FormatTabs({ trailing }: { trailing?: ReactNode } = {}) {
   const t = useTranslations('composer.type')
@@ -49,6 +56,11 @@ export function FormatTabs({ trailing }: { trailing?: ReactNode } = {}) {
         <TabsTrigger value="IMAGE" className={FORMAT}>
           <ImageIcon aria-hidden />
           {t('image')}
+        </TabsTrigger>
+        {/* A poll, the icon of its card's badge (specs/poll-create PL-01). */}
+        <TabsTrigger value="POLL" className={FORMAT}>
+          <ChartBarIcon aria-hidden />
+          {t('poll')}
         </TabsTrigger>
         <TabsTrigger value="THESIS" className={FORMAT}>
           <TargetIcon aria-hidden />

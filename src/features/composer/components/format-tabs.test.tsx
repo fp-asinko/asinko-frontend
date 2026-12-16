@@ -6,7 +6,7 @@ import { renderWithIntl } from '@/test/render-with-intl'
 import { FormatTabs } from './format-tabs'
 
 describe('FormatTabs (specs/thesis-create TC-01)', () => {
-  it('offers the post formats and the thesis, last, in each language', async () => {
+  it('offers the post formats, the poll and the thesis, last, in each language', async () => {
     const onValueChange = vi.fn()
     renderWithIntl(
       <Tabs value="TEXT" onValueChange={onValueChange}>
@@ -20,9 +20,13 @@ describe('FormatTabs (specs/thesis-create TC-01)', () => {
       'Texto',
       'Link',
       'Imagen',
+      // Between Image and Thesis (specs/poll-create PL-01).
+      'Encuesta',
       'Tesis',
     ])
     await userEvent.click(screen.getByRole('tab', { name: 'Tesis' }))
     expect(onValueChange.mock.calls[0]?.[0]).toBe('THESIS')
+    await userEvent.click(screen.getByRole('tab', { name: 'Encuesta' }))
+    expect(onValueChange.mock.calls[1]?.[0]).toBe('POLL')
   })
 })

@@ -143,7 +143,8 @@ describe('PostEditor (specs/post-create-detail PC-06 to PC-10)', () => {
       'Text',
       'Link',
       'Image',
-      // Another editor, swapped by the page (specs/thesis-create TC-01).
+      // Other editors, swapped by the page (specs/thesis-create TC-01, specs/poll-create PL-01).
+      'Poll',
       'Thesis',
     ])
     expect(screen.getByRole('tab', { name: 'Text' })).toHaveAttribute('aria-selected', 'true')

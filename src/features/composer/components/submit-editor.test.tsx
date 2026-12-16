@@ -20,6 +20,7 @@ vi.mock('../actions/drafts.action', () => ({
 }))
 vi.mock('../actions/upload-post-image.action', () => ({ uploadPostImageAction: vi.fn() }))
 vi.mock('../actions/create-thesis.action', () => ({ createThesis: vi.fn() }))
+vi.mock('../actions/create-poll.action', () => ({ createPoll: vi.fn() }))
 vi.mock('../actions/asset-quote.action', () => ({
   getAssetQuote: vi.fn().mockResolvedValue(null),
 }))
@@ -103,6 +104,52 @@ describe('SubmitEditor (specs/submit-page SU-03 to SU-05, SU-12, SU-13)', () => 
     await vi.waitFor(() =>
       expect(screen.getByRole('group', { name: /Asset$/ })).toHaveTextContent('$BTC'),
     )
+  })
+
+  it('swaps to the poll editor and back, each keeping what is written (specs/poll-create PL-01)', async () => {
+    renderWithIntl(<SubmitEditor type="TEXT" community={DEFI} storageKey={KEY} />)
+    await userEvent.type(title(), 'Keep me')
+    await userEvent.click(screen.getByRole('tab', { name: 'Poll' }))
+    // As a post, a poll goes to the group of the page (PL-02).
+    expect(router.replace).toHaveBeenLastCalledWith('/submit?community=defi&type=poll', {
+      scroll: false,
+    })
+    // Loaded now, the focus goes to where a poll starts (WCAG 2.4.3).
+    const question = await screen.findByRole('textbox', { name: 'Question' })
+    await vi.waitFor(() => expect(question).toHaveFocus())
+    expect(screen.queryByRole('textbox', { name: 'Title' })).toBeNull()
+    await userEvent.type(question, 'Rates?')
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Text' }))
+    expect(title()).toHaveValue('Keep me')
+    await userEvent.click(screen.getAllByRole('tab', { name: 'Poll' })[0]!)
+    expect(await screen.findByRole('textbox', { name: 'Question' })).toHaveValue('Rates?')
+    // Already there, the poll editor takes the focus on its tab.
+    await vi.waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Poll', selected: true })).toHaveFocus(),
+    )
+  })
+
+  it('goes from the poll to the thesis and back through their tabs', async () => {
+    renderWithIntl(<SubmitEditor type="POLL" community={DEFI} storageKey={KEY} />)
+    await screen.findByRole('textbox', { name: 'Question' })
+    await userEvent.click(screen.getByRole('tab', { name: 'Thesis' }))
+    expect(router.replace).toHaveBeenLastCalledWith('/submit?type=thesis', { scroll: false })
+    await vi.waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Thesis', selected: true })).toBeInTheDocument(),
+    )
+    await userEvent.click(screen.getByRole('tab', { name: 'Poll' }))
+    expect(router.replace).toHaveBeenLastCalledWith('/submit?community=defi&type=poll', {
+      scroll: false,
+    })
+    expect(await screen.findByRole('textbox', { name: 'Question' })).toBeVisible()
+  })
+
+  it('asks before leaving with a poll written (PL-12)', async () => {
+    renderWithIntl(<SubmitEditor type="POLL" community={DEFI} storageKey={KEY} />)
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Option 1' }), 'Yes')
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
   })
 
   it('opens on the thesis editor from the URL', async () => {

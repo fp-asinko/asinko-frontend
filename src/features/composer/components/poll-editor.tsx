@@ -58,6 +58,9 @@ const POST_ERRORS = ['community', 'invalid', 'invalidCommunity', 'ownProfileOnly
 
 const blankOption = () => ({ label: '', description: '' })
 
+/** From how many characters a field says how many are left: near its limit, not always. */
+const nearLimit = (max: number) => Math.floor(max * 0.8)
+
 /**
  * The poll's editor (specs/poll-create PL-02 to PL-12): the question, its options (2 to 6, each
  * with an optional description), how long it stays open, and the community. How it works is fixed
@@ -117,6 +120,12 @@ export function PollEditor({
       draftRef.current = null
     }
   }, [draftRef, getValues])
+
+  // On arrival the focus goes where the person starts, the question, as the thesis's (WCAG
+  // 2.4.3): loaded later than the tab's click, the page's own move would find nothing yet.
+  useEffect(() => {
+    setFocus('question')
+  }, [setFocus])
 
   const full = fields.length >= POLL_LIMITS.maxOptions
   const complete = Boolean(
@@ -234,7 +243,7 @@ export function PollEditor({
           </Field>
 
           {/* The options (PL-04, PL-05): a group with its name, each field says its number. */}
-          <fieldset className="flex flex-col gap-3">
+          <fieldset aria-describedby={`${ids}-options-error`} className="flex flex-col gap-3">
             <legend className="mb-2 type-small font-semibold">{t('poll.options.legend')}</legend>
             <ol className="flex flex-col gap-3">
               {fields.map((field, index) => {
@@ -256,7 +265,7 @@ export function PollEditor({
                           {...register(`options.${index}.label`)}
                           aria-invalid={Boolean(labelError) || undefined}
                           aria-required
-                          aria-describedby={`${ids}-option-${field.id}-error`}
+                          aria-describedby={`${ids}-option-${field.id}-count ${ids}-option-${field.id}-error`}
                           className={cn(FIELD_BOX, 'h-11')}
                         />
                         {fields.length > POLL_LIMITS.minOptions && (
@@ -270,16 +279,24 @@ export function PollEditor({
                           </button>
                         )}
                       </div>
-                      <FieldError
-                        id={`${ids}-option-${field.id}-error`}
-                        errors={said(labelError)}
-                        className="type-meta"
-                      />
+                      <div className="flex gap-2 px-1 type-meta">
+                        <FieldError
+                          id={`${ids}-option-${field.id}-error`}
+                          errors={said(labelError)}
+                        />
+                        <Counter
+                          id={`${ids}-option-${field.id}-count`}
+                          length={options[index]?.label.length ?? 0}
+                          max={POLL_LIMITS.label}
+                        />
+                      </div>
                     </Field>
                     {showDescription ? (
+                      // Indented under its option: not one more option. What is typed stays dark,
+                      // apart from the gray placeholder. 16px, or iOS zooms in on it.
                       <Field
                         data-invalid={Boolean(descriptionError) || undefined}
-                        className="gap-1"
+                        className="gap-1 pl-4"
                       >
                         <FieldLabel htmlFor={`${ids}-description-${field.id}`} className="sr-only">
                           {t('poll.options.description', { n })}
@@ -289,21 +306,27 @@ export function PollEditor({
                           placeholder={t('poll.options.descriptionPlaceholder')}
                           {...register(`options.${index}.description`)}
                           aria-invalid={Boolean(descriptionError) || undefined}
-                          aria-describedby={`${ids}-description-${field.id}-error`}
+                          aria-describedby={`${ids}-description-${field.id}-count ${ids}-description-${field.id}-error`}
                           className={cn(FIELD_BOX, 'h-10')}
                         />
-                        <FieldError
-                          id={`${ids}-description-${field.id}-error`}
-                          errors={said(descriptionError)}
-                          className="type-meta"
-                        />
+                        <div className="flex gap-2 px-1 type-meta">
+                          <FieldError
+                            id={`${ids}-description-${field.id}-error`}
+                            errors={said(descriptionError)}
+                          />
+                          <Counter
+                            id={`${ids}-description-${field.id}-count`}
+                            length={options[index]?.description?.length ?? 0}
+                            max={POLL_LIMITS.description}
+                          />
+                        </div>
                       </Field>
                     ) : (
                       <button
                         type="button"
                         onClick={() => describe(field.id)}
                         aria-label={t('poll.options.addDescriptionTo', { n })}
-                        className="inline-flex h-6 w-fit tap items-center gap-1 rounded-full px-1 type-meta font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                        className="ml-4 inline-flex h-6 w-fit tap items-center gap-1 rounded-full px-1 type-meta font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
                       >
                         <PlusIcon aria-hidden className="size-3" />
                         {t('poll.options.addDescription')}
@@ -314,12 +337,14 @@ export function PollEditor({
               })}
             </ol>
             <FieldError
+              id={`${ids}-options-error`}
               errors={said(optionErrors?.root?.message ?? optionErrors?.message)}
               className="type-meta"
             />
             {full ? (
               // Instead of the button, why there is no more (PL-15).
-              <p className="type-meta text-muted-foreground">
+              // Said when it replaces the button, not only shown (PL-15).
+              <p role="status" className="type-meta text-muted-foreground">
                 {t('poll.options.max', { max: POLL_LIMITS.maxOptions })}
               </p>
             ) : (
@@ -428,5 +453,25 @@ export function PollEditor({
         </div>
       </Tabs>
     </form>
+  )
+}
+
+/**
+ * How many characters are written of how many, once near the limit (an option's, a description's):
+ * the excess shows while typing, not only on publishing. Red past it. Empty before, so the row
+ * keeps no room and the field's description reads nothing.
+ */
+function Counter({ id, length, max }: { id: string; length: number; max: number }) {
+  const t = useTranslations('composer')
+  return (
+    <span
+      id={id}
+      className={cn(
+        'ml-auto shrink-0 tabular-nums',
+        length > max ? 'font-bold text-destructive' : 'text-muted-foreground',
+      )}
+    >
+      {length >= nearLimit(max) ? t('fields.counter', { count: length, max }) : null}
+    </span>
   )
 }

@@ -13,7 +13,7 @@
 - [x] **T4 (S)** `create-poll.schema.ts` (`POLL_LIMITS`, `POLL_DURATIONS`, repetidas). Tests: límites, 2 y 6 opciones, repetidas con mayúsculas y espacios, descripción vacía. → PL-03 a PL-06
 - [x] **T5 (M)** `createPollAs` en `composer-api.ts` y `create-poll.action.ts`: el `userId` sale de la sesión; también arma `closesAt`, `ON_VOTE` y `allowVoteChange: false`. Tests: input inválido, sin sesión, body enviado, mapeo de errores. → PL-08, PL-09, PL-10
 - [x] **T6 (L)** `PollEditor` + `PollOptionsField`: pregunta, opciones (agregar, quitar, foco), descripción desplegable, duración, aviso fijo, publicar y error. Guarda lo escrito en local y no muestra Borradores. Tests: `poll-editor.test.tsx` (cada criterio, foco y teclado). → PL-02 a PL-07, PL-09, PL-12
-- [ ] **T7 (M)** Pestaña Encuesta: `CreateFormat`/`SubmitType` suman `poll`, `SubmitEditor` lo monta diferido y guarda su comunidad. Tests: `format-tabs.test.tsx` y `submit-editor.test.tsx`. → PL-01
+- [x] **T7 (M)** Pestaña Encuesta: `CreateFormat`/`SubmitType` suman `poll`, `SubmitEditor` lo monta diferido y guarda su comunidad. Tests: `format-tabs.test.tsx` y `submit-editor.test.tsx`. → PL-01
 - [ ] **T8 (M)** Fila de formatos con scroll en mobile (máscara, `data-end`, la elegida a la vista). Tests: unitario del `data-end` y e2e a 360 px en en, es y pt. → PL-01b
 - [ ] **T9 (S)** Ícono de encuesta en la caja de publicar, con `HoverHint`. Test: `composer-placeholder.test.tsx` y que entre a 360 px. → PL-14b
 - [ ] **T10 (S)** Textos en `messages/` (en, es, pt). Se suma `composer.poll` a `CLIENT_NAMESPACES`. → PL-15

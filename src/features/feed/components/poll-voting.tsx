@@ -225,7 +225,8 @@ export function PollVoting({
                     )}
                     {/* Its description under it, gray and regular, inside the same button: the
                         screen reader reads it as part of the option (specs/poll-create PL-13). */}
-                    <span className="flex min-w-0 flex-col">
+                    {/* Its own wrap, not only the card's: a long word or a link never leaves the box. */}
+                    <span className="flex min-w-0 flex-col wrap-anywhere">
                       <span className={cn('min-w-0', text)}>{option.label}</span>
                       {/* A space between them: "Yes Above…", not "YesAbove…" (design-system.md). */}
                       {option.description && ' '}

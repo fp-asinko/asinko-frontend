@@ -15,7 +15,7 @@ import type { PreviewAction } from './body-tabs'
 import type { CreateFormat } from './format-tabs'
 import { PostEditor } from './post-editor'
 import type { ThesisAuthor } from './thesis-confirm'
-import { EditorSkeleton } from './submit-editor-skeleton'
+import { EditorSkeleton, PollEditorSkeleton } from './submit-editor-skeleton'
 
 // The thesis editor, at the first time its tab is chosen (specs/thesis-create TC-19).
 const ThesisEditor = dynamic(
@@ -25,11 +25,21 @@ const ThesisEditor = dynamic(
     loading: EditorSkeleton,
   },
 )
+// The poll editor, the same way (specs/poll-create § 2).
+const PollEditor = dynamic(() => import('./poll-editor').then((mod) => arriving(mod.PollEditor)), {
+  ssr: false,
+  loading: PollEditorSkeleton,
+})
 
 /** A handle's slug: $BTC is BTC and #macro is macro. */
 const slugOf = (handle: string) => handle.slice(1)
 
-type PostFormat = Exclude<CreateFormat, 'THESIS'>
+type PostFormat = Exclude<CreateFormat, 'THESIS' | 'POLL'>
+/** Which editor is shown: the post's, the thesis's or the poll's. */
+type Editor = 'post' | 'thesis' | 'poll'
+
+const editorOf = (type: CreateFormat): Editor =>
+  type === 'THESIS' ? 'thesis' : type === 'POLL' ? 'poll' : 'post'
 
 /**
  * The editors on their page (specs/submit-page SU-03 to SU-05, specs/thesis-create § 2): the
@@ -66,9 +76,12 @@ export function SubmitEditor({
 }) {
   const router = useRouter()
   const locale = useLocale() as Locale
-  const [thesis, setThesis] = useState(type === 'THESIS')
+  const [shown, setShown] = useState<Editor>(editorOf(type))
+  const thesis = shown === 'thesis'
+  const poll = shown === 'poll'
   // Mounted at the first visit to its tab, and kept.
   const [thesisOpened, setThesisOpened] = useState(type === 'THESIS')
+  const [pollOpened, setPollOpened] = useState(type === 'POLL')
   // The URL carries all three: changing one keeps the others (RA-04).
   const where = useRef<{
     community: string | null
@@ -82,9 +95,12 @@ export function SubmitEditor({
   // Each tab its own place (SU-13): the URL shows the open one's. The thesis starts clean, with
   // only an asset of the URL (TC-02), unless the page was opened on it.
   const thesisCommunity = type === 'THESIS' || community?.handle.startsWith('$') ? community : null
+  const pollCommunity = community
   const places = useRef({
     post: { community: community?.slug ?? null, related: related.map(slugOf) },
     thesis: { community: thesisCommunity?.slug ?? null },
+    // A poll goes to a group or the own channel, as a post (PL-02): not an asset of the URL alone.
+    poll: { community: pollCommunity?.slug ?? null },
   })
   function follow(next: Partial<typeof where.current>) {
     where.current = { ...where.current, ...next }
@@ -92,10 +108,12 @@ export function SubmitEditor({
   }
   const postWritten = useRef<(() => boolean) | null>(null)
   const thesisWritten = useRef<(() => boolean) | null>(null)
+  const pollWritten = useRef<(() => boolean) | null>(null)
   const [discarding, setDiscarding] = useState(false)
 
   const postBox = useRef<HTMLDivElement>(null)
   const thesisBox = useRef<HTMLDivElement>(null)
+  const pollBox = useRef<HTMLDivElement>(null)
   // The format asked from the thesis's tabs: the post's editor takes it (each ask is new).
   const [postFormat, setPostFormat] = useState<{ format: PostFormat } | null>(null)
   // A draft chosen in one editor's list that belongs to the other (specs/thesis-drafts TD-03).
@@ -109,13 +127,25 @@ export function SubmitEditor({
     )
   }
   function showThesis() {
-    setThesis(true)
+    setShown('thesis')
     setThesisOpened(true)
     follow({ type: 'thesis', ...places.current.thesis, related: [] })
     focusTab(thesisBox)
   }
+  function showPoll() {
+    setShown('poll')
+    setPollOpened(true)
+    follow({ type: 'poll', ...places.current.poll, related: [] })
+    focusTab(pollBox)
+  }
+  /** Another format asked from the thesis's or the poll's tabs. */
+  function showFormat(format: Exclude<CreateFormat, 'THESIS'> | Exclude<CreateFormat, 'POLL'>) {
+    if (format === 'POLL') showPoll()
+    else if (format === 'THESIS') showThesis()
+    else showPost(format)
+  }
   function showPost(format: PostFormat) {
-    setThesis(false)
+    setShown('post')
     setPostFormat({ format })
     follow({
       type: format === 'TEXT' ? undefined : (format.toLowerCase() as SubmitType),
@@ -132,16 +162,16 @@ export function SubmitEditor({
     else router.push('/')
   }
   function cancel() {
-    const written = postWritten.current?.() || thesisWritten.current?.()
+    const written = postWritten.current?.() || thesisWritten.current?.() || pollWritten.current?.()
     if (written) setDiscarding(true)
     else leave()
   }
 
   return (
     <>
-      <div ref={postBox} hidden={thesis}>
+      <div ref={postBox} hidden={thesis || poll}>
         <PostEditor
-          type={type === 'THESIS' ? 'TEXT' : type}
+          type={type === 'THESIS' || type === 'POLL' ? 'TEXT' : type}
           community={community}
           storageKey={storageKey}
           draftRef={postWritten}
@@ -158,6 +188,7 @@ export function SubmitEditor({
             follow({ related: places.current.post.related })
           }}
           onThesis={showThesis}
+          onPoll={showPoll}
           formatRequest={postFormat}
           draftRequest={postDraft}
           onOpenThesisDraft={(draft) => {
@@ -175,7 +206,7 @@ export function SubmitEditor({
             author={author}
             draftRef={thesisWritten}
             onCancel={cancel}
-            onFormat={showPost}
+            onFormat={showFormat}
             onCommunityChange={(next) => {
               places.current.thesis.community = next?.slug ?? null
               follow({ community: places.current.thesis.community })
@@ -188,6 +219,22 @@ export function SubmitEditor({
               setPostDraft({ draft })
             }}
             onPublished={(username) => router.push(`${communityPath('user', username)}?tab=theses`)}
+          />
+        </div>
+      )}
+      {pollOpened && (
+        <div ref={pollBox} hidden={!poll}>
+          <PollEditor
+            community={pollCommunity}
+            draftRef={pollWritten}
+            onCancel={cancel}
+            onFormat={showFormat}
+            onCommunityChange={(next) => {
+              places.current.poll.community = next?.slug ?? null
+              follow({ community: places.current.poll.community })
+            }}
+            // To the new poll's page (PL-11).
+            onPublished={(path) => router.push(path)}
           />
         </div>
       )}

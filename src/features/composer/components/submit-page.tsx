@@ -32,7 +32,7 @@ type SearchParams = Record<string, string | string[] | undefined>
 /** The page's query: user input, checked; anything odd is left out (SU-01). */
 const querySchema = z.object({
   community: z.string().min(1).max(64).optional().catch(undefined),
-  type: z.enum(['text', 'link', 'image', 'thought', 'thesis']).optional().catch(undefined),
+  type: z.enum(['text', 'link', 'image', 'thought', 'poll', 'thesis']).optional().catch(undefined),
   // The thesis a new one answers (specs/thesis-agree AG-11): its id, or nothing.
   counter: z.uuid().optional().catch(undefined),
 })
@@ -134,9 +134,11 @@ export async function SubmitPage({
         ? 'IMAGE'
         : query.type === 'thought'
           ? 'THOUGHT'
-          : query.type === 'thesis'
-            ? 'THESIS'
-            : 'TEXT'
+          : query.type === 'poll'
+            ? 'POLL'
+            : query.type === 'thesis'
+              ? 'THESIS'
+              : 'TEXT'
   // The related ones of the URL that exist and can be tagged: groups and assets (RA-04). Beside
   // them, the assets for the thesis: the viewer's interests, then the popular (FS-04).
   const [relatedFound, suggested, counter] = await Promise.all([

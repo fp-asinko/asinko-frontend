@@ -111,6 +111,7 @@ export function PostEditor({
   onPublished,
   onCommunityChange,
   onThesis,
+  onPoll,
   formatRequest = null,
   onOpenThesisDraft,
   draftRequest = null,
@@ -140,6 +141,8 @@ export function PostEditor({
   onCommunityChange?: (community: CommunityOption | null) => void
   /** The Thesis tab: the page shows the thesis editor (specs/thesis-create TC-01). */
   onThesis?: () => void
+  /** The poll's tab: another editor, the page swaps them (specs/poll-create PL-01). */
+  onPoll?: () => void
   /** A thesis's draft chosen in this editor's list: the page opens it in the thesis editor. */
   onOpenThesisDraft?: (draft: SavedDraft) => void
   /** A post's draft chosen in the thesis editor's list: this editor opens it (each ask is new). */
@@ -523,6 +526,8 @@ export function PostEditor({
           } else if (next === 'THESIS') {
             // Another editor: the page swaps them (specs/thesis-create § 2).
             onThesis?.()
+          } else if (next === 'POLL') {
+            onPoll?.()
           }
         }}
         className="flex flex-1 flex-col gap-0"

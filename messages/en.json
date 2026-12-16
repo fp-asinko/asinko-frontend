@@ -1111,6 +1111,7 @@
       "text": "Text",
       "link": "Link",
       "image": "Image",
+      "poll": "Poll",
       "thought": "Thought",
       "thesis": "Thesis"
     },
