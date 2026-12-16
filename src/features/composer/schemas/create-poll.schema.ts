@@ -1,14 +1,13 @@
 import { z } from 'zod'
 
 /**
- * A poll's limits (specs/poll-create PL-03 to PL-05). The question and the number of options are
- * the backend's (POST /polls, E03); an option's and a description's are ours until the backend says
- * its own (Q6).
+ * A poll's limits (specs/poll-create PL-03 to PL-05), all the backend's (POST /polls, E03). An
+ * option's and a description's are its columns' (`VarChar(120)` and `VarChar(300)`, Q6).
  */
 export const POLL_LIMITS = {
   question: 300,
-  label: 80,
-  description: 140,
+  label: 120,
+  description: 300,
   minOptions: 2,
   maxOptions: 6,
 } as const

@@ -7,12 +7,14 @@ import { PROFILES, summary } from './fixtures/users'
 import type { MockResponse } from './types'
 
 // Creating a poll (E03 `POST /api/v1/polls`, specs/poll-create PL-16), for the demo viewer.
-// Validates as the contract says; what it does not say (the length of an option and of its
-// description, Q6) is not checked here. Created polls live in this process's memory.
+// Validates as the backend does (asinko-app `api/v1/polls/route.ts`). Created polls live in this
+// process's memory.
 
 const QUESTION_MAX = 300
 const OPTIONS_MIN = 2
 const OPTIONS_MAX = 6
+const LABEL_MAX = 120
+const DESCRIPTION_MAX = 300
 const VISIBILITIES = ['ALWAYS', 'ON_VOTE', 'ON_CLOSE'] as const
 
 /** The ids of created polls and of their options, apart from every fixture's (fixtures/ids.ts). */
@@ -35,8 +37,12 @@ function parseOptions(raw: unknown): OptionInput[] | null {
   const options: OptionInput[] = []
   for (const each of raw) {
     const { label, description } = (each ?? {}) as Record<string, unknown>
-    if (typeof label !== 'string' || !label.trim()) return null
-    if (description !== undefined && description !== null && typeof description !== 'string') {
+    if (typeof label !== 'string' || !label.trim() || label.length > LABEL_MAX) return null
+    if (
+      description !== undefined &&
+      description !== null &&
+      (typeof description !== 'string' || description.length > DESCRIPTION_MAX)
+    ) {
       return null
     }
     options.push({ label: label.trim(), description: description?.trim() || null })

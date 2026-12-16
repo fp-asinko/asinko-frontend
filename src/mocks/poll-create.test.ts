@@ -114,6 +114,11 @@ describe('createPoll (POST /api/v1/polls)', () => {
       'a description that is not text',
       { options: [{ label: 'Yes', description: 3 }, { label: 'No' }] },
     ],
+    ['an option over 120 characters', { options: [{ label: 'a'.repeat(121) }, { label: 'No' }] }],
+    [
+      'a description over 300 characters',
+      { options: [{ label: 'Yes', description: 'a'.repeat(301) }, { label: 'No' }] },
+    ],
     ['an unknown visibility', { resultsVisibility: 'SOMETIMES' }],
     ['a past closing date', { closesAt: '2020-01-01T00:00:00.000Z' }],
     ['allowVoteChange that is not a boolean', { allowVoteChange: 'no' }],

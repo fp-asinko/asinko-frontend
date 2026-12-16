@@ -99,6 +99,20 @@ Decisión del 2026-10-21: estas propuestas se implementan en el backend en una f
 | --- | --- | --- |
 | [P-030: logros](proposals/P-030-logros.md) | La tarjeta "Logros" en la columna derecha del perfil y la página `/user/{username}/achievements`, con 16 logros en cuatro grupos | `profile-achievements` |
 
+### P-066: Los largos de una opción de encuesta en el contrato
+
+**Estado:** implementada en el backend, falta en el contrato (2026-12-16). `specs/poll-create` Q6 (MVP-135).
+
+**Endpoint:** `POST /api/v1/polls` (E03).
+
+**Motivo:** el contrato dice el largo de `question` (≤300), pero no el de una opción ni el de su descripción. El código de `asinko-app` (`dev`) los corta en 120 y 300, el largo de sus columnas (`PollOption.label VarChar(120)`, `description VarChar(300)`), con `422 VALIDATION_ERROR`. El formulario usa esos límites: si cambian, el front avisa tarde, al publicar.
+
+**Cambio:** solo de documentación, en el body de E03:
+
+```
+options (array de 2 a 6 objetos { label (≤120), description? (≤300) })
+```
+
 ## Por verificar con datos reales
 
 Lo que necesita sesión, contra `dev` con una cuenta de prueba (la lista del backend del 2026-11-25):
@@ -110,6 +124,8 @@ Lo que necesita sesión, contra `dev` con una cuenta de prueba (la lista del bac
 - [x] registrarse con nombre visible en un solo `POST /users`: `@signup_check_1130` quedó titulado "Signup Check" (2026-11-30);
 - [x] notificaciones con dos cuentas: una mención en un comentario y la actualización de una tesis votada con las flechas llegan a la campana y abren su lugar (2026-12-06; la respuesta a un comentario, el 2026-12-03);
 - [x] `following` propio con favoritos primero, `onboarding/suggestions?users=0` (8 grupos) y `GET /assets?symbols=` con los precios de la columna (2026-11-29).
+- [ ] crear una encuesta en un grupo y en el canal propio, con descripción en una opción: llega a `/poll/{id}`, se ve en el feed del grupo y se puede votar y comentar (`specs/poll-create` T16);
+- [x] `GET /polls/{id}/comments` con `?q=` y `?sort=`: los atiende igual que en un post (`commentHandlers("POLL")`). Una búsqueda sin coincidencias da 0 comentarios y `new`/`old` invierten el orden (2026-12-16, sin sesión).
 
 ## Formato de una propuesta
 

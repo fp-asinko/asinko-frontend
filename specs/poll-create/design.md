@@ -47,7 +47,7 @@ Sigue el patrón de la tesis (`specs/thesis-create § 2`):
 
 ```ts
 // Form: what the person writes
-export const POLL_LIMITS = { question: 300, label: 80, description: 140, min: 2, max: 6 } // Q6: label y description, a confirmar
+export const POLL_LIMITS = { question: 300, label: 120, description: 300, min: 2, max: 6 } // los del backend (Q6)
 export const POLL_DURATIONS = [1, 3, 7, 14, 30] as const
 
 createPollFormSchema = z.object({
@@ -56,8 +56,8 @@ createPollFormSchema = z.object({
   options: z
     .array(
       z.object({
-        label: z.string().trim().min(1).max(80),
-        description: z.string().trim().max(140).optional(), // '' → undefined
+        label: z.string().trim().min(1).max(120),
+        description: z.string().trim().max(300).optional(), // '' → undefined
       }),
     )
     .min(2)
@@ -111,8 +111,8 @@ createPollFormSchema = z.object({
 
 - `POST /api/v1/polls` (`kind: 'contract'`, `implemented: true`): valida el body con el esquema del contrato y responde `201` con un `Poll` nuevo (`voteCount: null` por ser `ON_VOTE`).
   - Si no valida (pregunta vacía o de más de 300, menos de 2 o más de 6 opciones, una opción vacía, una visibilidad desconocida, un cierre pasado), responde `422 VALIDATION_ERROR`. Una comunidad que no existe, `422 INVALID_COMMUNITY`; otro usuario, `403`.
-  - Como un post, solo acepta el canal personal propio (Q5, a confirmar).
-  - No controla el largo de una opción ni de su descripción: el contrato no lo dice (Q6).
+  - Como un post, solo acepta el canal personal propio (Q5, como el backend).
+  - Una opción de más de 120 caracteres o una descripción de más de 300, `422 VALIDATION_ERROR` (Q6, como el backend).
 - La encuesta nueva se guarda en `CREATED_POLLS` (`fixtures/polls.ts`), así que `GET /polls/:id`, votar, el feed de su grupo y el de quien la creó la devuelven. No entra en el Explorar de otras cuentas: los e2e crean encuestas en el mismo servidor y, primeras en cada feed, rompían los tests de otras pantallas (T15). El mock crea con la cuenta de la sesión (`mockCaller`), no siempre con el usuario demo. Sus ids usan los espacios 12 (encuesta) y 13 (opciones) de `fixtures/ids.ts`.
 
 ## 8. Presupuesto de JS

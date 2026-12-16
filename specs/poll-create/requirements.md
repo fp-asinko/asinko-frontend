@@ -1,6 +1,6 @@
 # Crear encuestas — Requirements
 
-> **Estado:** borrador, 2026-12-15. Juan cerró Q4, Q7 y Q8 el mismo día. Faltan Q5 y Q6, con Eugenio, y la aprobación del PO y del lead técnico.
+> **Estado:** borrador, 2026-12-15. Juan cerró Q4, Q7 y Q8 el mismo día. Q5 y Q6 se respondieron el 2026-12-16 con el código del backend (`asinko-app` dev). Falta la aprobación del PO y del lead técnico.
 > **Ticket:** MVP-135 ("[ID 16] Polls UI (create + vote)"). Votar ya funciona en el feed (`specs/home` H-15, `specs/poll-pie`). Lo que falta es **crearlas**.
 > **Fuente:**
 >
@@ -73,8 +73,8 @@
 
 ## Preguntas abiertas
 
-- **Q5. ¿Encuesta en el canal personal?** El contrato pide `communityId`. Hay que confirmar con Eugenio si acepta el canal personal, como los posts.
-- **Q6. Largos de opción y descripción.** El contrato no los dice. Propuesta: opción de 80 caracteres y descripción de 140, a confirmar con Eugenio. Si el backend no tiene límite, quedan como límites nuestros, como el de los thoughts.
+- **Q5. ¿Encuesta en el canal personal?** El contrato pide `communityId`. **Respondida (2026-12-16, código de `asinko-app` dev):** sí, con las mismas reglas que un post (`requirePublishTarget`): solo el canal propio; otro, `403 PERSONAL_CHANNEL_OWNER_ONLY`.
+- **Q6. Largos de opción y descripción.** El contrato no los dice. Proponíamos 80 y 140. **Respondida (2026-12-16, código de `asinko-app` dev):** el backend corta en 120 para la opción y 300 para la descripción (el largo de sus columnas), con `422 VALIDATION_ERROR`. Usamos esos. Falta sumarlos al contrato (`proposals.md`).
 
 ## Fuera de alcance
 
@@ -87,4 +87,4 @@
 ## Dependencias
 
 - `POST /api/v1/polls` en `asinko-app` dev. Se verifica con `pnpm api:smoke`, que solo hace `GET`, así que la creación se prueba a mano contra dev.
-- Q5 y Q6, con Eugenio.
+- Q5 y Q6: respondidas con el código del backend. Los largos de Q6 pasan al contrato con Eugenio.

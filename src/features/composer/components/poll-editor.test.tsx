@@ -140,12 +140,13 @@ describe('PollEditor (specs/poll-create PL-02 to PL-12)', () => {
 
   it('counts an option near its limit, and its excess while typing', async () => {
     renderEditor()
-    await userEvent.type(option(1), 'a'.repeat(63))
-    expect(screen.queryByText('63/80')).toBeNull()
+    await userEvent.click(option(1))
+    await userEvent.paste('a'.repeat(95))
+    expect(screen.queryByText('95/120')).toBeNull()
     await userEvent.type(option(1), 'a')
-    expect(screen.getByText('64/80')).toBeInTheDocument()
-    await userEvent.type(option(1), 'a'.repeat(17))
-    expect(screen.getByText('81/80')).toHaveClass('text-destructive')
+    expect(screen.getByText('96/120')).toBeInTheDocument()
+    await userEvent.paste('a'.repeat(25))
+    expect(screen.getByText('121/120')).toHaveClass('text-destructive')
   })
 
   it('counts the question against its limit (PL-03)', async () => {
