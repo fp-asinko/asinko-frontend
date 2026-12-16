@@ -19,18 +19,21 @@ const inApp = (response: { body?: unknown }, type: string) =>
   )?.inApp
 
 describe('notification preferences mock (P-058)', () => {
-  it('starts with the eight types and the backend’s defaults per channel (2026-12-10)', () => {
+  it('starts with the six types and the backend’s defaults per channel (backend-answer-1215 BA-07)', () => {
     const response = getNotificationPreferences(context())
     expect(response.status).toBe(200)
     const { preferences } = response.body as { preferences: unknown[] }
-    expect(preferences).toHaveLength(8)
+    expect(preferences).toHaveLength(6)
     expect(preferences).toEqual(
       expect.arrayContaining([
         { type: 'MENTION', inApp: true, email: true, push: true },
         { type: 'NEW_FOLLOWER', inApp: true, email: true, push: false },
-        { type: 'FOLLOWED_THESIS_RESOLVED', inApp: true, email: false, push: false },
+        { type: 'CONTENT_MILESTONE', inApp: true, email: true, push: false },
       ]),
     )
+    const types = preferences.map((each) => (each as { type: string }).type)
+    expect(types).not.toContain('THESIS_UPDATE')
+    expect(types).not.toContain('FOLLOWED_THESIS_RESOLVED')
   })
 
   it('saves push on its own and keeps the other channels', () => {

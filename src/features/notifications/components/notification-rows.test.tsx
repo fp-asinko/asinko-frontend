@@ -57,8 +57,6 @@ describe('NotificationRows (NC-05 to NC-07)', () => {
     ['mention', {}, '@maria mentioned you in a post'],
     ['mentionComment', {}, '@maria mentioned you in a comment'],
     ['mentionThesis', {}, '@maria mentioned you in a thesis'],
-    ['thesisUpdate', {}, '@maria posted an update on a thesis you voted on or answered'],
-    ['thesisUpdate', { symbol: 'BTC' }, '@maria posted an update on their $BTC thesis'],
     ['thesisCorrect', { actor: null, symbol: 'BTC' }, 'Your $BTC thesis was resolved: Correct'],
     ['thesisIncorrect', { actor: null }, 'Your thesis was resolved: Incorrect'],
     ['thesisDisputed', { actor: null }, 'Your thesis is Disputed'],
@@ -66,7 +64,6 @@ describe('NotificationRows (NC-05 to NC-07)', () => {
     ['priceAlert', { actor: null, symbol: 'BTC', price: 90000 }, '$BTC reached $90,000'],
     // specs/backend-answer-1210: the new types (BN-08 to BN-10) and the grouped ones (BN-06).
     ['reply', { count: 5 }, '5 replies to your comment, the latest from @maria'],
-    ['thesisUpdate', { count: 3, symbol: 'BTC' }, '@maria posted 3 updates on their $BTC thesis'],
     ['newFollower', {}, '@maria started following you'],
     ['newFollower', { others: ['juan'], count: 2 }, '@maria and @juan started following you'],
     [
@@ -96,18 +93,6 @@ describe('NotificationRows (NC-05 to NC-07)', () => {
       { actor: null, milestone: { threshold: 1000, metric: 'pollVotes', on: 'poll' } },
       'Your poll reached 1,000 votes',
     ],
-    [
-      'followedThesisCorrect',
-      { actor: null, symbol: 'BTC' },
-      'A $BTC thesis you voted on or answered was resolved: Correct',
-    ],
-    [
-      'followedThesisIncorrect',
-      { actor: null },
-      'A thesis you voted on or answered was resolved: Incorrect',
-    ],
-    ['followedThesisDisputed', { actor: null }, 'A thesis you voted on or answered is Disputed'],
-    ['followedThesisCancelled', { actor: null }, 'A thesis you voted on or answered was Cancelled'],
   ])('says what happened: %s', (kind, over, text) => {
     renderWithIntl(rows(item({ kind, ...over })))
     expect(screen.getByRole('link')).toHaveTextContent(text)

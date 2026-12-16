@@ -43,10 +43,8 @@ function contentPath(kind: ContentKind, id: string, title: string | null): strin
 const ABOUT_CONTENT = new Set<RawNotification['type']>([
   'COMMENT_REPLY',
   'MENTION',
-  'THESIS_UPDATE',
   'THESIS_RESOLVED',
   'CONTENT_MILESTONE',
-  'FOLLOWED_THESIS_RESOLVED',
 ])
 
 /**
@@ -72,9 +70,7 @@ function hrefOf(raw: RawNotification, username: string | null, postTitle: string
       return raw.payload.contentType === 'comment'
         ? null
         : contentPath(raw.payload.contentType, raw.payload.contentId, title)
-    case 'THESIS_UPDATE':
     case 'THESIS_RESOLVED':
-    case 'FOLLOWED_THESIS_RESOLVED':
       return thesisPath(raw.payload.thesisId)
     case 'PRICE_ALERT_TRIGGERED':
       return communityPath('asset', raw.payload.assetSymbol)
@@ -92,13 +88,6 @@ const RESOLVED = {
   CANCELLED: 'thesisCancelled',
 } as const
 
-const FOLLOWED = {
-  CORRECT: 'followedThesisCorrect',
-  INCORRECT: 'followedThesisIncorrect',
-  DISPUTED: 'followedThesisDisputed',
-  CANCELLED: 'followedThesisCancelled',
-} as const
-
 function kindOf(raw: RawNotification): NotificationKind {
   switch (raw.type) {
     case 'COMMENT_REPLY':
@@ -106,8 +95,6 @@ function kindOf(raw: RawNotification): NotificationKind {
     case 'MENTION':
       if (raw.payload.contentType === 'comment') return 'mentionComment'
       return raw.payload.contentType === 'thesis' ? 'mentionThesis' : 'mention'
-    case 'THESIS_UPDATE':
-      return 'thesisUpdate'
     case 'THESIS_RESOLVED':
       return RESOLVED[raw.payload.state]
     case 'PRICE_ALERT_TRIGGERED':
@@ -116,16 +103,13 @@ function kindOf(raw: RawNotification): NotificationKind {
       return 'newFollower'
     case 'CONTENT_MILESTONE':
       return 'milestone'
-    case 'FOLLOWED_THESIS_RESOLVED':
-      return FOLLOWED[raw.payload.state]
   }
 }
 
 /** Who did it when the backend has no actor for it: a deleted account keeps its name in the payload. */
 function usernameOf(raw: RawNotification): string | null {
   if (raw.type === 'COMMENT_REPLY' || raw.type === 'MENTION') return raw.payload.byUsername
-  if (raw.type === 'NEW_FOLLOWER') return raw.payload.followerUsername
-  return raw.type === 'THESIS_UPDATE' ? raw.payload.authorUsername : null
+  return raw.type === 'NEW_FOLLOWER' ? raw.payload.followerUsername : null
 }
 
 /** A backend notification as its row shows it (P-056, A2). */

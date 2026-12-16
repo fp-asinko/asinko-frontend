@@ -75,11 +75,6 @@ export const notificationSchema = z.discriminatedUnion('type', [
   }),
   z.object({
     ...base,
-    type: z.literal('THESIS_UPDATE'),
-    payload: z.object({ thesisId: z.uuid(), authorUsername: z.string().min(1) }),
-  }),
-  z.object({
-    ...base,
     type: z.literal('THESIS_RESOLVED'),
     payload: z.object({ thesisId: z.uuid(), state: resolvedState }),
   }),
@@ -111,17 +106,15 @@ export const notificationSchema = z.discriminatedUnion('type', [
       commentId: z.uuid().optional(),
     }),
   }),
-  // A6: a thesis you voted on or answered was resolved. Its author gets THESIS_RESOLVED instead.
-  z.object({
-    ...base,
-    type: z.literal('FOLLOWED_THESIS_RESOLVED'),
-    payload: z.object({ thesisId: z.uuid(), state: resolvedState }),
-  }),
 ])
 
 export type RawNotification = z.infer<typeof notificationSchema>
 
-/** The types this version knows: any other is ignored, as the backend asks (E07). */
+/**
+ * The types this version knows: any other is ignored, as the backend asks (E07). THESIS_UPDATE and
+ * FOLLOWED_THESIS_RESOLVED left on 2026-12-15 (specs/backend-answer-1215 BA-06): until the backend
+ * stops sending them, they are ignored like any unknown type.
+ */
 export const NOTIFICATION_TYPES: ReadonlySet<string> = new Set(
   notificationSchema.options.map((option) => option.shape.type.value),
 )

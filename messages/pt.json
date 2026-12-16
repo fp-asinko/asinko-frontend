@@ -1635,18 +1635,13 @@
       "mention": "<b>{user}</b> mencionou você em um post",
       "mentionComment": "<b>{user}</b> mencionou você em um comentário",
       "mentionThesis": "<b>{user}</b> mencionou você em uma tese",
-      "thesisUpdate": "<b>{user}</b> publicou {count, plural, one {uma atualização} other {# atualizações}} em {hasSymbol, select, yes {sua tese de {symbol}} other {uma tese em que você votou ou que você respondeu}}",
       "thesisCorrect": "Sua tese{hasSymbol, select, yes { de {symbol}} other {}} foi resolvida: <b>Certa</b>",
       "thesisIncorrect": "Sua tese{hasSymbol, select, yes { de {symbol}} other {}} foi resolvida: <b>Errada</b>",
       "thesisDisputed": "Sua tese{hasSymbol, select, yes { de {symbol}} other {}} está <b>Em disputa</b>",
       "thesisCancelled": "Sua tese{hasSymbol, select, yes { de {symbol}} other {}} foi <b>Cancelada</b>",
       "priceAlert": "<b>{symbol}</b> chegou a {price}",
       "newFollower": "{group, select, two {<b>{user}</b> e <b>{second}</b> começaram} many {<b>{user}</b>, <b>{second}</b> e {rest, plural, one {mais # pessoa} other {mais # pessoas}} começaram} some {<b>{user}</b> e {rest, plural, one {mais # pessoa} other {mais # pessoas}} começaram} other {<b>{user}</b> começou}} a seguir você",
-      "milestone": "{on, select, post {Seu post} poll {Sua enquete} thesis {Sua tese} other {Seu comentário}} chegou a <b>{metric, select, pollVotes {{threshold, plural, one {# voto} other {# votos}}} other {{threshold, plural, one {# voto positivo} other {# votos positivos}}}}</b>",
-      "followedThesisCorrect": "Uma tese{hasSymbol, select, yes { de {symbol}} other {}} em que você votou ou que você respondeu foi resolvida: <b>Certa</b>",
-      "followedThesisIncorrect": "Uma tese{hasSymbol, select, yes { de {symbol}} other {}} em que você votou ou que você respondeu foi resolvida: <b>Errada</b>",
-      "followedThesisDisputed": "Uma tese{hasSymbol, select, yes { de {symbol}} other {}} em que você votou ou que você respondeu está <b>Em disputa</b>",
-      "followedThesisCancelled": "Uma tese{hasSymbol, select, yes { de {symbol}} other {}} em que você votou ou que você respondeu foi <b>Cancelada</b>"
+      "milestone": "{on, select, post {Seu post} poll {Sua enquete} thesis {Sua tese} other {Seu comentário}} chegou a <b>{metric, select, pollVotes {{threshold, plural, one {# voto} other {# votos}}} other {{threshold, plural, one {# voto positivo} other {# votos positivos}}}}</b>"
     },
     "markAll": {
       "button": "Marcar todas como lidas",
@@ -1687,17 +1682,9 @@
           "name": "Conquistas",
           "description": "Quando seus posts, teses ou comentários chegam a um número de votos."
         },
-        "thesisUpdate": {
-          "name": "Atualizações",
-          "description": "Quando o autor de uma tese em que você votou ou que você respondeu publica uma atualização."
-        },
         "thesisResolved": {
           "name": "Resultado das suas teses",
           "description": "Quando uma tese sua é resolvida: é o seu histórico."
-        },
-        "followedThesis": {
-          "name": "Teses em que você votou ou que respondeu",
-          "description": "Quando uma tese em que você votou ou que você respondeu é resolvida."
         },
         "priceAlert": {
           "name": "Alertas de preço",

@@ -18,9 +18,7 @@ const allOn = {
   mention: true,
   newFollower: true,
   milestone: true,
-  thesisUpdate: true,
   thesisResolved: true,
-  followedThesis: true,
   priceAlert: true,
 }
 /** The three channels the backend sends since 2026-12-10 (specs/backend-answer-1210 BN-13). */
@@ -36,7 +34,6 @@ describe('notification preferences (specs/notification-settings, P-058)', () => 
         pref('THESIS_RESOLVED', false),
         pref('NEW_FOLLOWER', false),
         pref('CONTENT_MILESTONE', false),
-        pref('FOLLOWED_THESIS_RESOLVED', false),
       ),
     )
     expect(await getPreferences('u1')).toEqual({
@@ -47,7 +44,6 @@ describe('notification preferences (specs/notification-settings, P-058)', () => 
         thesisResolved: false,
         newFollower: false,
         milestone: false,
-        followedThesis: false,
       },
     })
     expect(api.apiRequest).toHaveBeenCalledWith(
@@ -60,7 +56,14 @@ describe('notification preferences (specs/notification-settings, P-058)', () => 
   })
 
   it('takes a type it does not send as on, and ignores one it does not know (NS-04)', async () => {
-    api.apiRequest.mockResolvedValue(listOf(pref('DIRECT_MESSAGE', false)))
+    // The two the front no longer knows (specs/backend-answer-1215 BA-06), until the backend drops them.
+    api.apiRequest.mockResolvedValue(
+      listOf(
+        pref('DIRECT_MESSAGE', false),
+        pref('THESIS_UPDATE', false),
+        pref('FOLLOWED_THESIS_RESOLVED', false),
+      ),
+    )
     expect(await getPreferences('u1')).toEqual({ ok: true, data: allOn })
     expect(api.dropped).not.toHaveBeenCalled()
   })

@@ -4,7 +4,6 @@ import {
   BellRingIcon,
   CircleCheckIcon,
   CircleXIcon,
-  MegaphoneIcon,
   ReplyIcon,
   ScaleIcon,
   TrophyIcon,
@@ -22,7 +21,6 @@ const ICONS: Record<NotificationKind, LucideIcon> = {
   mention: AtSignIcon,
   mentionComment: AtSignIcon,
   mentionThesis: AtSignIcon,
-  thesisUpdate: MegaphoneIcon,
   thesisCorrect: CircleCheckIcon,
   thesisIncorrect: CircleXIcon,
   thesisDisputed: ScaleIcon,
@@ -30,10 +28,6 @@ const ICONS: Record<NotificationKind, LucideIcon> = {
   priceAlert: BellRingIcon,
   newFollower: UserPlusIcon,
   milestone: TrophyIcon,
-  followedThesisCorrect: CircleCheckIcon,
-  followedThesisIncorrect: CircleXIcon,
-  followedThesisDisputed: ScaleIcon,
-  followedThesisCancelled: BanIcon,
 }
 
 /**

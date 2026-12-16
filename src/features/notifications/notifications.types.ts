@@ -4,7 +4,6 @@ export type NotificationKind =
   | 'mention'
   | 'mentionComment'
   | 'mentionThesis'
-  | 'thesisUpdate'
   | 'thesisCorrect'
   | 'thesisIncorrect'
   | 'thesisDisputed'
@@ -12,10 +11,6 @@ export type NotificationKind =
   | 'priceAlert'
   | 'newFollower'
   | 'milestone'
-  | 'followedThesisCorrect'
-  | 'followedThesisIncorrect'
-  | 'followedThesisDisputed'
-  | 'followedThesisCancelled'
 
 export type NotificationItem = {
   id: string
@@ -55,9 +50,7 @@ export const PREFERENCE_TYPES = [
   'mention',
   'newFollower',
   'milestone',
-  'thesisUpdate',
   'thesisResolved',
-  'followedThesis',
   'priceAlert',
 ] as const
 

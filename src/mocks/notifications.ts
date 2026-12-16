@@ -33,7 +33,6 @@ const pollComment = COMMENTS_BY_CONTENT[poll.id]![0]!
 const argued = thesisOf('federico')
 const against = COMMENTS_BY_CONTENT[argued.id]!.find((each) => each.side === 'CONTRA')!
 const own = THESES.find((each) => each.creator?.username === 'demo') ?? thesisOf('maria')
-const voted = THESES.find((each) => each.state === 'INCORRECT') ?? own
 
 const postTarget = (excerpt: string | null = null): Target => ({
   kind: 'post',
@@ -168,28 +167,6 @@ const SEEDS: { seed: Seed; at: string; since?: string; unread?: boolean }[] = [
       payload: { thesisId: own.id, state: 'CORRECT' },
       actor: null,
       target: thesisTarget(own),
-    },
-  },
-  {
-    at: daysAgo(1),
-    seed: {
-      type: 'FOLLOWED_THESIS_RESOLVED',
-      payload: { thesisId: voted.id, state: 'INCORRECT' },
-      actor: null,
-      target: thesisTarget(voted),
-    },
-  },
-  {
-    // Grouped: three updates of the same thesis, all by its author.
-    at: daysAgo(2),
-    since: daysAgo(3),
-    seed: {
-      type: 'THESIS_UPDATE',
-      payload: { thesisId: argued.id, authorUsername: 'federico' },
-      actor: person('federico'),
-      actors: [person('federico')],
-      count: 3,
-      target: thesisTarget(argued),
     },
   },
   {

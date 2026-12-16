@@ -2,18 +2,16 @@ import { z } from 'zod'
 
 /**
  * What each account wants to be told, per type and channel (P-058, implemented 2026-12-10,
- * specs/backend-answer-1210). The types are the notifications' own names (E07): the backend always
- * sends these eight.
+ * specs/backend-answer-1210). The types are the notifications' own names (E07). THESIS_UPDATE and
+ * FOLLOWED_THESIS_RESOLVED left on 2026-12-15 (specs/backend-answer-1215): six remain.
  */
 export const NOTIFICATION_PREFERENCE_TYPES = [
   'COMMENT_REPLY',
   'MENTION',
-  'THESIS_UPDATE',
   'THESIS_RESOLVED',
   'PRICE_ALERT_TRIGGERED',
   'NEW_FOLLOWER',
   'CONTENT_MILESTONE',
-  'FOLLOWED_THESIS_RESOLVED',
 ] as const
 
 export type NotificationPreferenceType = (typeof NOTIFICATION_PREFERENCE_TYPES)[number]

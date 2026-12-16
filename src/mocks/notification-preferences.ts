@@ -7,7 +7,7 @@ import { sessionCaller } from './auth'
 import type { MockContext, MockResponse } from './types'
 
 // P-058 (implemented 2026-12-10, specs/backend-answer-1210): each account's choices in this
-// process's memory, so a test with its own account never sees another's. Always the eight types,
+// process's memory, so a test with its own account never sees another's. Always the six types (two left on 2026-12-15, specs/backend-answer-1215),
 // with the three channels; a type nobody touched has the backend's defaults.
 
 type Channels = Pick<RawNotificationPreference, 'inApp' | 'email' | 'push'>
@@ -20,10 +20,8 @@ const DEFAULTS: Record<NotificationPreferenceType, Channels> = {
   MENTION: { inApp: true, email: true, push: true },
   THESIS_RESOLVED: { inApp: true, email: true, push: true },
   PRICE_ALERT_TRIGGERED: { inApp: true, email: true, push: true },
-  THESIS_UPDATE: { inApp: true, email: true, push: false },
   NEW_FOLLOWER: { inApp: true, email: true, push: false },
   CONTENT_MILESTONE: { inApp: true, email: true, push: false },
-  FOLLOWED_THESIS_RESOLVED: { inApp: true, email: false, push: false },
 }
 
 const SAVED = new Map<string, Map<NotificationPreferenceType, Channels>>()

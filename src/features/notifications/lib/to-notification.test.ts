@@ -122,34 +122,15 @@ describe('toNotification (specs/notifications-center NC-06, NC-12; specs/backend
     expect(grouped.actor?.username).toBe('maria')
   })
 
-  it('leads a thesis update to the thesis, with how many it groups', () => {
-    const payload = { thesisId: id(3), authorUsername: 'maria' }
-    expect(
-      map({ type: 'THESIS_UPDATE', payload, actor: maria, count: 3, target: target('thesis') }),
-    ).toMatchObject({
-      kind: 'thesisUpdate',
-      actor: { username: 'maria' },
-      count: 3,
-      symbol: 'BTC',
-      href: `/thesis/${id(3)}`,
-    })
-  })
-
   it.each([
-    ['CORRECT', 'thesisCorrect', 'followedThesisCorrect'],
-    ['INCORRECT', 'thesisIncorrect', 'followedThesisIncorrect'],
-    ['DISPUTED', 'thesisDisputed', 'followedThesisDisputed'],
-    ['CANCELLED', 'thesisCancelled', 'followedThesisCancelled'],
-  ])('says how a thesis ended, its own or one voted on (BN-10): %s', (state, own, followed) => {
+    ['CORRECT', 'thesisCorrect'],
+    ['INCORRECT', 'thesisIncorrect'],
+    ['DISPUTED', 'thesisDisputed'],
+    ['CANCELLED', 'thesisCancelled'],
+  ])('says how your thesis ended: %s', (state, kind) => {
     const payload = { thesisId: id(3), state }
-    const resolved = { payload, target: target('thesis') }
-    expect(map({ type: 'THESIS_RESOLVED', ...resolved })).toMatchObject({
-      kind: own,
-      actor: null,
-      href: `/thesis/${id(3)}`,
-    })
-    expect(map({ type: 'FOLLOWED_THESIS_RESOLVED', ...resolved })).toMatchObject({
-      kind: followed,
+    expect(map({ type: 'THESIS_RESOLVED', payload, target: target('thesis') })).toMatchObject({
+      kind,
       actor: null,
       symbol: 'BTC',
       href: `/thesis/${id(3)}`,

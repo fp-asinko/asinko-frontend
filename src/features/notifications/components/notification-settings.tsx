@@ -13,7 +13,7 @@ import type { PreferenceType, Preferences } from '../notifications.types'
 
 const GROUPS = [
   { id: 'activity', types: ['reply', 'mention', 'newFollower', 'milestone'] },
-  { id: 'theses', types: ['thesisUpdate', 'thesisResolved', 'followedThesis'] },
+  { id: 'theses', types: ['thesisResolved'] },
   { id: 'market', types: ['priceAlert'] },
 ] as const satisfies readonly { id: string; types: readonly PreferenceType[] }[]
 

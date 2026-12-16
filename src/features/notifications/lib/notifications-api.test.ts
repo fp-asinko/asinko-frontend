@@ -27,11 +27,11 @@ const thesisTarget = {
   side: 'CONTRA',
   excerpt: null,
 }
-const update = {
+const resolved = {
   ...shape,
   id: id(1),
-  type: 'THESIS_UPDATE',
-  payload: { thesisId: id(3), authorUsername: 'maria' },
+  type: 'THESIS_RESOLVED',
+  payload: { thesisId: id(3), state: 'CORRECT' },
   readAt: null,
   target: { ...thesisTarget, side: null },
 }
@@ -55,7 +55,7 @@ describe('getNotifications (specs/notifications-center)', () => {
   beforeEach(() => vi.resetAllMocks())
 
   it('asks for all of them or only the unread, with the cursor', async () => {
-    api.apiRequest.mockResolvedValue(pageOf(update))
+    api.apiRequest.mockResolvedValue(pageOf(resolved))
     expect(await getNotifications('all')).toMatchObject({
       ok: true,
       data: { items: [{ id: id(1), read: false }], nextCursor: 'c2' },
@@ -66,18 +66,31 @@ describe('getNotifications (specs/notifications-center)', () => {
   })
 
   it('ignores an unknown type without a report, and reports a broken one (NC-08)', async () => {
-    const unknown = { ...update, type: 'DIRECT_MESSAGE', payload: {} }
-    api.apiRequest.mockResolvedValue(pageOf(unknown, update))
+    const unknown = { ...resolved, type: 'DIRECT_MESSAGE', payload: {} }
+    api.apiRequest.mockResolvedValue(pageOf(unknown, resolved))
     expect(await getNotifications('all')).toMatchObject({ data: { items: [{ id: id(1) }] } })
     expect(api.dropped).not.toHaveBeenCalled()
 
-    api.apiRequest.mockResolvedValue(pageOf({ ...update, payload: {} }, null, update))
+    api.apiRequest.mockResolvedValue(pageOf({ ...resolved, payload: {} }, null, resolved))
     expect(await getNotifications('all')).toMatchObject({ data: { items: [{ id: id(1) }] } })
     expect(api.dropped).toHaveBeenCalledWith(2, expect.any(Array))
   })
 
+  it('ignores the two types the backend is taking away, without a report (backend-answer-1215 BA-06)', async () => {
+    const update = {
+      ...resolved,
+      id: id(6),
+      type: 'THESIS_UPDATE',
+      payload: { thesisId: id(3), authorUsername: 'maria' },
+    }
+    const followed = { ...resolved, id: id(7), type: 'FOLLOWED_THESIS_RESOLVED' }
+    api.apiRequest.mockResolvedValue(pageOf(update, followed, resolved))
+    expect(await getNotifications('all')).toMatchObject({ data: { items: [{ id: id(1) }] } })
+    expect(api.dropped).not.toHaveBeenCalled()
+  })
+
   it('takes the side of a thesis’s argument from its target, without asking (BN-03)', async () => {
-    api.apiRequest.mockResolvedValue(pageOf(argument, update))
+    api.apiRequest.mockResolvedValue(pageOf(argument, resolved))
     expect(await getNotifications('all')).toMatchObject({
       data: {
         items: [

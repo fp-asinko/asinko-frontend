@@ -14,12 +14,10 @@ vi.mock('../lib/preferences-api', () => deps)
 const prefs = {
   reply: true,
   mention: false,
-  thesisUpdate: true,
   thesisResolved: true,
   priceAlert: true,
   newFollower: true,
   milestone: true,
-  followedThesis: true,
 }
 const failure = { ok: false, errorKey: 'api.errors.UNAVAILABLE' }
 const FAILED = { ok: false, error: 'api.errors.UNAVAILABLE' }

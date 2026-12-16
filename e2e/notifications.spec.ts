@@ -129,11 +129,12 @@ test.describe('notifications (specs/notifications-center)', () => {
     await openPanel(page)
     await expect(rows(page)).toHaveCount(19)
     await panel(page).getByRole('button', { name: 'Load more' }).scrollIntoViewIfNeeded()
-    await expect(rows(page)).toHaveCount(29)
+    // Two fewer since the backend took away two types (specs/backend-answer-1215 BA-07).
+    await expect(rows(page)).toHaveCount(27)
     await expect(panel(page).getByRole('button', { name: 'Load more' })).toHaveCount(0)
   })
 
-  test('says the new types and leads each to its place (specs/backend-answer-1210 BN-08 to BN-10)', async ({
+  test('says the new types and leads each to its place (specs/backend-answer-1210 BN-08, BN-09)', async ({
     page,
   }) => {
     await openPanel(page)
@@ -146,12 +147,6 @@ test.describe('notifications (specs/notifications-center)', () => {
     await expect(
       rows(page).getByRole('link', { name: /Your comment reached 5 upvotes/ }),
     ).toHaveAttribute('href', /^\/en\/thesis\/[\w-]+\?side=contra#comment-[\w-]+$/)
-    await expect(
-      rows(page).getByRole('link', {
-        name: /thesis you voted on or answered was resolved: Incorrect/,
-      }),
-    ).toHaveAttribute('href', /^\/en\/thesis\/[\w-]+$/)
-    await expect(rows(page).getByRole('link', { name: /posted 3 updates/ })).toBeVisible()
     // Its thesis is gone: the row says it, without a link (BN-03).
     const gone = rows(page).filter({ hasText: /mentioned you in a thesis/ })
     await expect(gone).toBeVisible()
@@ -236,7 +231,7 @@ test.describe('notifications (specs/notifications-center)', () => {
             name: /^(Notification preferences|Preferencias de notificaciones|Preferências de notificações)$/,
           })
           .click()
-        await expect(page.getByRole('dialog').getByRole('switch')).toHaveCount(8)
+        await expect(page.getByRole('dialog').getByRole('switch')).toHaveCount(6)
         const box = (await page.getByRole('dialog').boundingBox())!
         expect(box.width).toBe(360)
         expect(

@@ -16,12 +16,10 @@ vi.mock('@/components/organisms/toaster/notify', () => ({ notify: deps.notify })
 const ON = {
   reply: true,
   mention: true,
-  thesisUpdate: true,
   thesisResolved: true,
   priceAlert: true,
   newFollower: true,
   milestone: true,
-  followedThesis: true,
 }
 const FAILED = { ok: false, error: 'api.errors.UNAVAILABLE' }
 const mentions = () => screen.getByRole('switch', { name: 'Mentions' })
@@ -40,12 +38,10 @@ describe('NotificationSettings (specs/notification-settings)', () => {
     expect(
       within(activity).getByRole('switch', { name: 'Milestones' }),
     ).toHaveAccessibleDescription('When your posts, theses or comments reach a number of votes.')
-    // specs/backend-answer-1210 BN-12: the three new types, with only the in-app switch (Q3).
+    // specs/backend-answer-1215 BA-06: the theses keep only their resolution.
     const theses = screen.getByRole('region', { name: 'Theses' })
-    expect(within(theses).getAllByRole('switch')).toHaveLength(3)
-    expect(
-      within(theses).getByRole('switch', { name: 'Theses you voted on or answered' }),
-    ).toBeChecked()
+    expect(within(theses).getAllByRole('switch')).toHaveLength(1)
+    expect(within(theses).getByRole('switch', { name: 'Your theses’ results' })).toBeChecked()
     expect(mentions()).toHaveAccessibleDescription(
       'When someone mentions you in a post, a thesis or a comment.',
     )
