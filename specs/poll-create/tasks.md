@@ -16,7 +16,9 @@
 - [x] **T7 (M)** Pestaña Encuesta: `CreateFormat`/`SubmitType` suman `poll`, `SubmitEditor` lo monta diferido y guarda su comunidad. Tests: `format-tabs.test.tsx` y `submit-editor.test.tsx`. → PL-01
 - [x] **T8 (M)** Fila de formatos con scroll en mobile (máscara, `data-end`, la elegida a la vista). Tests: unitario del `data-end` y e2e a 360 px en en, es y pt. → PL-01b
 - [x] **T9 (S)** Ícono de encuesta en la caja de publicar, con `HoverHint`. Test: `composer-placeholder.test.tsx` y que entre a 360 px. → PL-14b
-- [ ] **T10 (S)** Textos en `messages/` (en, es, pt). Se suma `composer.poll` a `CLIENT_NAMESPACES`. → PL-15
+- [x] **T10 (S)** Textos en `messages/` (en, es, pt). Se suma `composer.poll` a `CLIENT_NAMESPACES`. → PL-15
+  - Hecho con T5, T6 y T9: `composer.type.poll`, `composer.poll.*` y `feed.composer.poll` con su globo. `composer` ya estaba entero en `CLIENT_NAMESPACES`, así que no hubo que sumar nada. Verificado: las tres lenguas con las mismas claves (`messages.test.ts`) y cada clave usada por el editor, el esquema y la action existe.
+  - **TODO(i18n):** los textos en es y pt los escribió el asistente ("tú" y "você"); faltan aprobar por el PO antes del merge.
 
 ## La página
 
