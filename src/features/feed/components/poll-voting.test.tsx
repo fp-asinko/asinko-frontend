@@ -46,7 +46,9 @@ function renderPoll(
       allowVoteChange={poll.allowVoteChange}
       closing="Closes in 3 days"
       commentsLabel="Comments"
-      detail={detail}
+      onPage={
+        detail ? { comments: <a href="#comments">Comments</a>, box: 'comment-box' } : undefined
+      }
     />
   )
   return renderWithIntl(
@@ -76,7 +78,7 @@ describe('PollVoting (H-13, H-15)', () => {
     expect(screen.getByRole('button', { name: 'Yes Above the 2021 high' })).toBeInTheDocument()
     // Without one, only its label: no empty line.
     const no = screen.getByRole('button', { name: 'No' })
-    expect(no.querySelector('[data-description]')).toBeNull()
+    expect(no.querySelectorAll('span.text-muted-foreground')).toHaveLength(0)
   })
 
   it('offers each option as a button and reveals the results after voting', async () => {

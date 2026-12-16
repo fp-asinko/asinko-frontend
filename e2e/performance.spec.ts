@@ -54,6 +54,8 @@ test.describe('JavaScript budget', () => {
     '/en/create-group',
     // specs/thesis-detail TD-19: a thesis's page
     '/en/thesis/00000000-0000-4000-8000-000000009001',
+    // specs/poll-create PL-22: a poll's page
+    '/en/poll/00000000-0000-4000-8000-000000005001',
     // specs/post-create-detail PC-19
     '/en/post/00000000-0000-4000-8000-000000004001/whales-accumulated-48-000-btc-in-two-weeks',
     // specs/search SR-28: All, a tab, an asset's results and the empty search (which loads the panel)

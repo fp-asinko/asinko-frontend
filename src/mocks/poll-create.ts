@@ -3,7 +3,7 @@ import { DEMO_USER } from './demo-user'
 import { communityById, communitySummary } from './fixtures/communities'
 import { mockId } from './fixtures/ids'
 import { CREATED_POLLS } from './fixtures/polls'
-import { summary } from './fixtures/users'
+import { PROFILES, summary } from './fixtures/users'
 import type { MockResponse } from './types'
 
 // Creating a poll (E03 `POST /api/v1/polls`, specs/poll-create PL-16), for the demo viewer.
@@ -44,19 +44,25 @@ function parseOptions(raw: unknown): OptionInput[] | null {
   return options
 }
 
-/** The demo viewer as a poll's creator: only what the contract sends (id, username, photo). */
-function author() {
-  const { id, username, avatarUrl } = summary(DEMO_USER.username)
+/** The caller as a poll's creator: only what the contract sends (id, username, photo). */
+function creatorOf(username: string) {
+  const { id, avatarUrl } = summary(username)
   return { id, username, avatarUrl }
 }
 
-export function createPoll(body: unknown): MockResponse {
+/**
+ * The caller is the demo user, or the account of a mocked session (e2e/fixtures signUp, as a
+ * thesis's): an e2e publishes as its own account, out of the demo user's feeds.
+ */
+export function createPoll(body: unknown, caller: string = DEMO_USER.id): MockResponse {
   const input = (body ?? {}) as Record<string, unknown>
-  if (input.userId !== DEMO_USER.id) return error(403, 'USER_MISMATCH')
+  if (input.userId !== caller) return error(403, 'USER_MISMATCH')
+  const creator = PROFILES.find((each) => each.id === caller)
+  if (!creator) return error(403, 'PROFILE_REQUIRED')
   const community = typeof input.communityId === 'string' ? communityById(input.communityId) : null
   if (!community) return error(422, 'INVALID_COMMUNITY')
   // As a post's (Q5, to confirm with the backend): only the viewer's own personal channel.
-  if (community.type === 'PERSONAL_CHANNEL' && community.slug !== DEMO_USER.username) {
+  if (community.type === 'PERSONAL_CHANNEL' && community.slug !== creator.username) {
     return error(403, 'PERSONAL_CHANNEL_OWNER_ONLY')
   }
 
@@ -100,7 +106,7 @@ export function createPoll(body: unknown): MockResponse {
     totalVotes: hidden ? null : 0,
     commentCount: 0,
     viewerOptionId: null,
-    creator: author(),
+    creator: creatorOf(creator.username),
     creatorType: 'USER',
     publishedAt: now,
     createdAt: now,

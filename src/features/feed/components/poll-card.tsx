@@ -10,6 +10,7 @@ import { pollImageRoute } from '@/lib/share-image/share-metadata'
 import { cn } from '@/lib/utils'
 import type { PollItem } from '../feed.types'
 import { CARD_ACTION } from './card-action'
+import { COMMENT_BOX } from './comment-box'
 import { CardByline } from './card-byline'
 import { CommentCount } from './comment-count'
 import { FeedReasonLine } from './feed-reason-line'
@@ -44,6 +45,14 @@ export function PollCard({
   const detail = variant === 'detail'
   const Title = detail ? 'h1' : 'h2'
   const path = pollPath(poll.id)
+  // Same as a post's (P-006): the compact count, and the full sentence for screen readers.
+  const commentsLabel = (
+    <>
+      <MessageCircleIcon aria-hidden className="size-4" />
+      {/* It goes up with each comment sent from the card (specs/card-comment CC-03). */}
+      <CommentCount base={poll.commentCount} />
+    </>
+  )
   // A card opens its poll anywhere on it, as a post's (PL-18, CardLink); its options, Join, the
   // comments and Share keep their own click. The poll's own page is a plain article.
   const Card = detail ? 'article' : CardLink
@@ -54,9 +63,10 @@ export function PollCard({
         // What the impressions read: which poll, and the path that opens it (specs/explore-v1).
         'data-content-id': poll.id,
         'data-content-path': path,
-        // group/card: its options turn white on the hover's gray (PollVoting).
+        // On the hover's gray, its gray options turn white, or they would vanish into it; not the
+        // one highlighted from the pie (PollVoting). Here, on the server: no code in every feed.
         className:
-          'group/card transition-colors duration-150 ease-out hover:bg-surface sm:rounded-2xl md:my-1 md:px-3',
+          'transition-colors duration-150 ease-out hover:bg-surface sm:rounded-2xl md:my-1 md:px-3 [&:hover_[data-options]>li:not([data-active])>*]:bg-card',
       }
   const format = useFormatter()
   const now = useNow()
@@ -138,7 +148,18 @@ export function PollCard({
         allowVoteChange={poll.allowVoteChange}
         closing={closing}
         seeAll={<SeeAllComments href={path} />}
-        detail={detail}
+        onPage={
+          detail
+            ? {
+                comments: (
+                  <a href="#comments" className={CARD_ACTION}>
+                    {commentsLabel}
+                  </a>
+                ),
+                box: COMMENT_BOX,
+              }
+            : undefined
+        }
         // As a post's (PL-21): the share window with the poll's image.
         share={
           <ShareButton
@@ -151,14 +172,7 @@ export function PollCard({
             <span className="sr-only sm:not-sr-only">{tc('share')}</span>
           </ShareButton>
         }
-        commentsLabel={
-          // Same as a post's (P-006): the compact count, and the full sentence for screen readers.
-          <>
-            <MessageCircleIcon aria-hidden className="size-4" />
-            {/* It goes up with each comment sent from the card (specs/card-comment CC-03). */}
-            <CommentCount base={poll.commentCount} />
-          </>
-        }
+        commentsLabel={commentsLabel}
       />
     </Card>
   )

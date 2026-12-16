@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DEMO_USER } from './demo-user'
 import { COMMUNITIES, PERSONAL_CHANNELS } from './fixtures/communities'
 import { pollById } from './fixtures/polls'
+import { PROFILES } from './fixtures/users'
 import { MOCK_ROUTES } from './handlers'
 import { createPoll } from './poll-create'
 import type { MockContext } from './types'
@@ -62,11 +63,40 @@ describe('createPoll (POST /api/v1/polls)', () => {
     expect(first?.content.id).toBe(id)
   })
 
+  it("shows another account's poll in its group's feed, never in the demo user's Home", async () => {
+    const maria = PROFILES.find((each) => each.username === 'maria')!
+    const { id } = (await createPoll({ ...valid, userId: maria.id }, maria.id)).body as Created
+    type Feed = { items: Array<{ kind: string; content: { id: string } }> }
+    const ids = (feed: unknown) => (feed as Feed).items.map((item) => item.content?.id)
+    const home = (await call('GET', '/api/v1/feed/explore')).body
+    expect(ids(home)).not.toContain(id)
+    const group = (await call('GET', '/api/v1/feed/explore', { query: { community: 'macro' } }))
+      .body
+    expect(ids(group)).toContain(id)
+  })
+
   it('rejects another user (403) and an unknown community (422)', async () => {
     expect((await createPoll({ ...valid, userId: 'someone-else' })).status).toBe(403)
     expect(
       await createPoll({ ...valid, communityId: '00000000-0000-4000-8000-999999999999' }),
     ).toMatchObject({ status: 422, body: { error: { code: 'INVALID_COMMUNITY' } } })
+  })
+
+  it('creates as the account of the session, in its own name (an e2e, out of the demo feeds)', async () => {
+    const maria = PROFILES.find((each) => each.username === 'maria')!
+    const result = await createPoll({ ...valid, userId: maria.id }, maria.id)
+    expect(result).toMatchObject({ status: 201, body: { creator: { username: 'maria' } } })
+    // Its own personal channel, never the demo user's.
+    const own = PERSONAL_CHANNELS.find((each) => each.slug === 'maria')!
+    expect(
+      (await createPoll({ ...valid, userId: maria.id, communityId: own.id }, maria.id)).status,
+    ).toBe(201)
+    const demo = PERSONAL_CHANNELS.find((each) => each.slug === DEMO_USER.username)!
+    expect(
+      (await createPoll({ ...valid, userId: maria.id, communityId: demo.id }, maria.id)).status,
+    ).toBe(403)
+    // The demo user's id from another session is not theirs.
+    expect((await createPoll(valid, maria.id)).status).toBe(403)
   })
 
   it('allows only the viewer own personal channel', async () => {

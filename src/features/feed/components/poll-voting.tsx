@@ -9,8 +9,6 @@ import { votePoll } from '../actions/vote-poll.action'
 import type { PollItem, PollResults } from '../feed.types'
 import { pollConsensus } from '../lib/poll-consensus'
 import { pieColors } from '../lib/poll-pie'
-import { CARD_ACTION } from './card-action'
-import { COMMENT_BOX } from './comment-box'
 import { CommentsToggle } from './comments-toggle'
 import { PIE_SWATCHES, PollPie } from './poll-pie'
 
@@ -32,10 +30,11 @@ type Props = Pick<
   /** "See all comments" under them, rendered by the card (SeeAllComments). */
   seeAll?: ReactNode
   /**
-   * The poll's own page (specs/poll-create PL-17): its comments are below, so the count points to
-   * them and "Tell us why" goes to their box, as a post's page does.
+   * The poll's own page (specs/poll-create PL-17): the card's link to the comments below, in place
+   * of the panel, and the id of their box, where "Tell us why" goes, as a post's page does. From
+   * the server: every feed carries this code, and the profile is at its JS budget (seo.md).
    */
-  detail?: boolean
+  onPage?: { comments: ReactNode; box: string }
   /** Share, after the comments (PL-21), rendered by the card. */
   share?: ReactNode
 }
@@ -62,7 +61,7 @@ export function PollVoting({
   closing,
   commentsLabel,
   seeAll,
-  detail = false,
+  onPage,
   share,
   ...initial
 }: Props) {
@@ -175,9 +174,9 @@ export function PollVoting({
               <button
                 type="button"
                 onClick={() =>
-                  detail
+                  onPage
                     ? // The comment box, which opens on focus (specs/post-detail-refresh PD-02).
-                      document.getElementById(COMMENT_BOX)?.focus()
+                      document.getElementById(onPage.box)?.focus()
                     : setCommentsRequest((count) => count + 1)
                 }
                 className="mt-2.5 inline-flex h-8 tap items-center gap-1.5 rounded-full bg-muted px-3 type-action outline-none hover:bg-muted-hover focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -193,7 +192,11 @@ export function PollVoting({
         {withPie && (
           <PollPie options={ordered} active={active} onActive={setActive} className="self-center" />
         )}
-        <ul data-revealed={revealed || undefined} className="flex min-w-0 flex-1 flex-col gap-2">
+        <ul
+          data-options
+          data-revealed={revealed || undefined}
+          className="flex min-w-0 flex-1 flex-col gap-2"
+        >
           {ordered.map((option) => {
             const mine = option.id === shown.viewerOptionId
             const leading = option.share !== null && top > 0 && option.share === top
@@ -247,7 +250,7 @@ export function PollVoting({
                       {/* A space between them: "Yes Above…", not "YesAbove…" (design-system.md). */}
                       {option.description && ' '}
                       {option.description && (
-                        <span data-description className="type-small text-muted-foreground">
+                        <span className="type-small text-muted-foreground">
                           {option.description}
                         </span>
                       )}
@@ -314,10 +317,8 @@ export function PollVoting({
               // A locked option does not press in: nothing happens when tapped.
               // HR-09: a gray box, no border, like Reddit; the fill darkens it to the share.
               'tap relative block w-full overflow-hidden rounded-lg bg-surface px-3.5 py-2.5 text-left type-ui font-medium transition-colors duration-150 aria-disabled:active:scale-100',
-              // White on the card's hover gray, or it would vanish into it (PL-18, CardLink).
-              'group-hover/card:bg-card',
               // Its slice highlighted in the pie, and the other way round (PP-04).
-              active === option.id && 'bg-muted group-hover/card:bg-muted',
+              active === option.id && 'bg-muted',
             )
             const highlight = withPie
               ? {
@@ -326,7 +327,8 @@ export function PollVoting({
                 }
               : {}
             return (
-              <li key={option.id} {...highlight}>
+              // data-active: the card's hover paints the others white, never this one (PollCard).
+              <li key={option.id} data-active={active === option.id || undefined} {...highlight}>
                 {asButtons ? (
                   <button
                     type="button"
@@ -366,11 +368,7 @@ export function PollVoting({
       )}
 
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-        {detail ? (
-          <a href="#comments" className={CARD_ACTION}>
-            {commentsLabel}
-          </a>
-        ) : (
+        {onPage?.comments ?? (
           <CommentsToggle kind="poll" id={id} openRequest={commentsRequest} seeAll={seeAll}>
             {commentsLabel}
           </CommentsToggle>

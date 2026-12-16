@@ -175,11 +175,19 @@ const FEED: RawContentFeedItem[] = [
  * The feed with its theses, read on each request: one written or cancelled with mocks shows as it
  * is, and `canCancel` is the caller's (specs/thesis-detail TD-20).
  */
-function feedWithTheses(accessToken: string | null | undefined): RawContentFeedItem[] {
+function feedWithTheses(
+  accessToken: string | null | undefined,
+  communityId?: string,
+): RawContentFeedItem[] {
+  const caller = mockCaller(accessToken)
   return [
     ...FEED,
-    // Polls created with POST /polls: the newest, first (specs/poll-create PL-14).
-    ...CREATED_POLLS.map((content) => ({ kind: 'POLL' as const, content })),
+    // Polls created with POST /polls, the newest first (specs/poll-create PL-14): in their group's
+    // feed, and elsewhere only for whoever created them. One made by an e2e account stays out of
+    // the Home the other tests count (as theses made by them stay out of every feed).
+    ...CREATED_POLLS.filter(
+      (poll) => poll.communityId === communityId || poll.creator?.id === caller,
+    ).map((content) => ({ kind: 'POLL' as const, content })),
     ...feedTheses().map((content) => ({
       kind: 'THESIS' as const,
       content: asSeenBy(content, accessToken),
@@ -1051,7 +1059,7 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
       const community = query.community ? communityBySlug(query.community) : undefined
       // A community's feed has no reason: only the Home's Explore says why (specs/explore-v1).
       const items = community
-        ? feedWithTheses(accessToken)
+        ? feedWithTheses(accessToken, community.id)
             .filter((item) => item.content.communityId === community.id)
             .map((item) => ({
               ...item,
@@ -1194,7 +1202,7 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
         resultsVisibility: 'ON_VOTE',
       },
     },
-    handler: ({ body }) => createPoll(body),
+    handler: ({ body, accessToken }) => createPoll(body, mockCaller(accessToken)),
   },
   {
     method: 'GET',

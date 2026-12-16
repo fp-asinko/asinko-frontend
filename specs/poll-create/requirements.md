@@ -67,9 +67,9 @@
 
 ### Calidad
 
-- [ ] **PL-15** Textos en en, es y pt. A 360 px sin scroll horizontal y con todo usable con teclado: agregar y quitar opciones mueve el foco a un lugar lógico. Axe sin violaciones en claro y oscuro. El presupuesto de JS (243 KB) se respeta: el formulario va en el chunk diferido del editor, como los demás.
+- [ ] **PL-15** Textos en en, es y pt. A 360 px sin scroll horizontal y con todo usable con teclado: agregar y quitar opciones mueve el foco a un lugar lógico. Axe sin violaciones en claro y oscuro. El presupuesto de JS (244 KB desde esta spec) se respeta: el formulario va en el chunk diferido del editor, como los demás.
 - [ ] **PL-16** El mock de `POST /api/v1/polls` crea la encuesta con la forma del contrato y simula `422`. Con `API_MOCKS=true`, la encuesta nueva aparece en el feed y su página abre con `GET /polls/{id}`.
-- [ ] **PL-22** La página de la encuesta entra en `e2e/performance.spec.ts` y respeta los 243 KB. Se dibuja en el servidor: solo votar, comentar y compartir son cliente.
+- [ ] **PL-22** La página de la encuesta entra en `e2e/performance.spec.ts` y respeta el presupuesto de JS (244 KB desde esta spec; ver `seo.md` § Historial). Se dibuja en el servidor: solo votar, comentar y compartir son cliente.
 
 ## Preguntas abiertas
 
