@@ -1321,6 +1321,27 @@
       }
     },
     "poll": {
+      "question": {
+        "label": "Question",
+        "placeholder": "What do you want to ask the community? *"
+      },
+      "options": {
+        "legend": "Options",
+        "label": "Option {n}",
+        "placeholder": "Option {n} *",
+        "remove": "Remove option {n}",
+        "description": "Description of option {n}",
+        "descriptionPlaceholder": "A short description (optional)",
+        "addDescription": "Add a description",
+        "addDescriptionTo": "Add a description to option {n}",
+        "add": "Add option",
+        "max": "Up to {max} options"
+      },
+      "duration": {
+        "label": "Duration",
+        "days": "{count, plural, one {# day} other {# days}}"
+      },
+      "rules": "Results show once you vote. Votes can't be changed.",
       "errors": {
         "questionRequired": "Write your question",
         "questionTooLong": "Keep the question within {max} characters",
@@ -1330,7 +1351,8 @@
         "descriptionTooLong": "Keep the description within {max} characters",
         "optionsMin": "Add at least {min} options",
         "optionsMax": "Up to {max} options",
-        "duration": "Choose how long the poll stays open"
+        "duration": "Choose how long the poll stays open",
+        "general": "Could not publish your poll. Try again."
       }
     }
   },

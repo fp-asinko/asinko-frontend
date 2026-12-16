@@ -1321,6 +1321,27 @@
       }
     },
     "poll": {
+      "question": {
+        "label": "Pregunta",
+        "placeholder": "¿Qué quieres preguntarle a la comunidad? *"
+      },
+      "options": {
+        "legend": "Opciones",
+        "label": "Opción {n}",
+        "placeholder": "Opción {n} *",
+        "remove": "Quitar la opción {n}",
+        "description": "Descripción de la opción {n}",
+        "descriptionPlaceholder": "Una descripción breve (opcional)",
+        "addDescription": "Agregar una descripción",
+        "addDescriptionTo": "Agregar una descripción a la opción {n}",
+        "add": "Agregar opción",
+        "max": "Hasta {max} opciones"
+      },
+      "duration": {
+        "label": "Duración",
+        "days": "{count, plural, one {# día} other {# días}}"
+      },
+      "rules": "Los resultados se ven al votar. El voto no se puede cambiar.",
       "errors": {
         "questionRequired": "Escribe tu pregunta",
         "questionTooLong": "La pregunta puede tener hasta {max} caracteres",
@@ -1330,7 +1351,8 @@
         "descriptionTooLong": "La descripción puede tener hasta {max} caracteres",
         "optionsMin": "Agrega al menos {min} opciones",
         "optionsMax": "Hasta {max} opciones",
-        "duration": "Elige cuánto tiempo queda abierta la encuesta"
+        "duration": "Elige cuánto tiempo queda abierta la encuesta",
+        "general": "No se pudo publicar tu encuesta. Inténtalo de nuevo."
       }
     }
   },

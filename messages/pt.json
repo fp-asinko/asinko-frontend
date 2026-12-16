@@ -1321,6 +1321,27 @@
       }
     },
     "poll": {
+      "question": {
+        "label": "Pergunta",
+        "placeholder": "O que você quer perguntar à comunidade? *"
+      },
+      "options": {
+        "legend": "Opções",
+        "label": "Opção {n}",
+        "placeholder": "Opção {n} *",
+        "remove": "Remover a opção {n}",
+        "description": "Descrição da opção {n}",
+        "descriptionPlaceholder": "Uma descrição curta (opcional)",
+        "addDescription": "Adicionar uma descrição",
+        "addDescriptionTo": "Adicionar uma descrição à opção {n}",
+        "add": "Adicionar opção",
+        "max": "Até {max} opções"
+      },
+      "duration": {
+        "label": "Duração",
+        "days": "{count, plural, one {# dia} other {# dias}}"
+      },
+      "rules": "Os resultados aparecem quando você vota. O voto não pode ser alterado.",
       "errors": {
         "questionRequired": "Escreva sua pergunta",
         "questionTooLong": "A pergunta pode ter até {max} caracteres",
@@ -1330,7 +1351,8 @@
         "descriptionTooLong": "A descrição pode ter até {max} caracteres",
         "optionsMin": "Adicione pelo menos {min} opções",
         "optionsMax": "Até {max} opções",
-        "duration": "Escolha por quanto tempo a enquete fica aberta"
+        "duration": "Escolha por quanto tempo a enquete fica aberta",
+        "general": "Não foi possível publicar sua enquete. Tente novamente."
       }
     }
   },
