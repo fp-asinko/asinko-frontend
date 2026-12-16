@@ -57,6 +57,17 @@ describe('ComposerPlaceholder (H-09; specs/submit-page SU-02, Q1)', () => {
     )
   })
 
+  it('opens the poll form from its icon, after the thesis (specs/poll-create PL-14b)', () => {
+    renderWithIntl(<ComposerPlaceholder viewerName="demo" communitySlug="defi" />)
+    const poll = screen.getByRole('link', { name: 'Poll' })
+    expect(poll).toHaveAttribute('href', '/submit?community=defi&type=poll')
+    const formats = screen
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('aria-label'))
+      .filter(Boolean)
+    expect(formats.slice(3, 5)).toEqual(['Thesis', 'Poll'])
+  })
+
   it('keeps Live, Duel and Portfolio as coming soon, in that order (CR-05)', () => {
     renderWithIntl(<ComposerPlaceholder viewerName="demo" />)
     const soon = ['Live', 'Duel', 'Portfolio']

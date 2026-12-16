@@ -57,7 +57,7 @@ test.describe('Composer box in one row', () => {
     })
   }
 
-  test('stays two rows on a phone, the prompt whole, the seven formats and Publish in (CR-02, CR-05)', async ({
+  test('stays two rows on a phone, the prompt whole, the eight formats and Publish in (CR-02, CR-05, specs/poll-create PL-14b)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 360, height: 740 })
@@ -73,6 +73,14 @@ test.describe('Composer box in one row', () => {
     await expect(
       page.getByRole('main').getByRole('link', { name: 'Thought', exact: true }),
     ).toBeVisible()
+    // The poll, after the thesis (specs/poll-create PL-14b).
+    const thesis = (await page
+      .getByRole('main')
+      .getByRole('link', { name: 'Thesis' })
+      .boundingBox())!
+    const poll = page.getByRole('main').getByRole('link', { name: 'Poll' })
+    await expect(poll).toHaveAttribute('href', '/en/submit?type=poll')
+    expect((await poll.boundingBox())!.x).toBeGreaterThanOrEqual(thesis.x + thesis.width)
     // Publish inside the box, after the last format (Portfolio: Thought goes first, 2026-10-27).
     const last = (await page
       .getByRole('main')
@@ -83,6 +91,19 @@ test.describe('Composer box in one row', () => {
     expect(pub.x + pub.width).toBeLessThanOrEqual(360)
     expect(await noOverflow(page)).toBe(true)
   })
+
+  // Spanish and Portuguese have the longest Publish: 38px over at 360px with 32px icons (PL-14b).
+  for (const locale of ['es', 'pt'] as const) {
+    test(`fits the eight formats and Publish at 360px in ${locale} (specs/poll-create PL-14b)`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 360, height: 740 })
+      await page.goto(`/${locale}`)
+      const pub = (await publish(page).boundingBox())!
+      expect(pub.x + pub.width).toBeLessThanOrEqual(360)
+      expect(await noOverflow(page)).toBe(true)
+    })
+  }
 
   for (const theme of ['light', 'dark'] as const) {
     test(`keeps the longest prompt (Portuguese) in the row, and stays accessible in ${theme} (CR-04)`, async ({

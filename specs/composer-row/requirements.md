@@ -14,7 +14,7 @@
 ### Cambio con el PO (2026-10-24)
 
 - [x] **CR-05** Suman tres formatos "Próximamente", como Tesis y Live (opacidad baja, aviso al tocarlos): **Duelo** (dos espadas cruzadas), **Portfolio** (gráfico de barras, Q2) y **Thought** (comillas). Quedan 7 íconos.
-- [x] **CR-06** Con 7 íconos, la caja es **una fila solo si entra**: mide su propio ancho (container query) y, si no alcanza para el texto entero, vuelve a las dos filas (tablet, escritorio chico y teléfono). Reemplaza el "desde `sm`" de CR-01 (Q3). En el teléfono los íconos miden 32 px para que entren con Publicar.
+- [x] **CR-06** Con 7 íconos, la caja es **una fila solo si entra**: mide su propio ancho (container query) y, si no alcanza para el texto entero, vuelve a las dos filas (tablet, escritorio chico y teléfono). Reemplaza el "desde `sm`" de CR-01 (Q3). En el teléfono los íconos miden 32 px para que entren con Publicar. **Desde `specs/poll-create` PL-14b (2026-12-16):** con la encuesta son 8 íconos y a 32 px se pasaban hasta 38 px en español; en el teléfono miden 28 px, pegados (siguen por encima de los 24 px de WCAG 2.5.8). Desde `sm`, 36 px.
 
 ## Fuera de alcance
 

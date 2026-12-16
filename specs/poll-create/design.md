@@ -24,7 +24,7 @@ Sigue el patrón de la tesis (`specs/thesis-create § 2`):
 
 - `PollEditor` es su propio componente. `SubmitEditor` lo carga con `next/dynamic` la primera vez que se elige su pestaña y lo deja montado, oculto, al cambiar de formato.
 - Cambiar entre formatos no pierde lo escrito. Cada editor guarda su propia comunidad (`places.current.poll`).
-- `CreateFormat` suma `'POLL'` y `SubmitType` suma `'poll'`, así que `?type=poll` abre el formato. Q8: el ícono de la caja de publicar es un link a esa URL.
+- `CreateFormat` suma `'POLL'` y `SubmitType` suma `'poll'`, así que `?type=poll` abre el formato. Q8: el ícono de la caja de publicar es un link a esa URL. Es `ChartBarIcon`, como su pestaña, y va después de Tesis. Con él son 8 íconos: en el teléfono pasan de 32 a 28 px y sin espacio entre ellos para entrar con Publicar a 360 px (a 32 px se pasaban 38 px en español; Juan, 2026-12-16; nota en `specs/composer-row` CR-06).
 - Formulario con `react-hook-form` + `zodResolver(createPollFormSchema)`. Las opciones son un `useFieldArray`.
 - Campos con la caja rellena de los formularios de crear (`FIELD_BOX`, `design-system.md`): `bg-surface`, sin línea, con borde al escribir o en rojo con error. Rótulos como el título de un post: ocultos (`sr-only`) y dichos por el placeholder ("Opción 2 *"), con la `legend` "Opciones" y "Duración" visibles. **Pendiente (revisión de UI, 2026-12-15):** `design-system.md` pide rótulo visible en los campos rellenos sin borde; el título del post ya usa este patrón. Que lo decida el PO para los dos.
 - La opción y la descripción muestran cuántos caracteres llevan desde el 80 % de su límite, en rojo si lo pasan: el exceso se ve al escribir, no recién al publicar.
