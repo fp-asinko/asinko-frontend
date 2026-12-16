@@ -257,23 +257,53 @@ test.describe('Page to create a post', () => {
     })
   }
 
-  test('the five formats and Drafts share the row at 360px, in each language (SF-10)', async ({
+  test('the six formats scroll in their row at 360px and Drafts stays beside it, in each language (SF-10, specs/poll-create PL-01b)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 360, height: 800 })
-    for (const [locale, path, name] of [
-      ['en', '/en/submit', 'Drafts'],
-      ['es', '/es/submit', 'Borradores'],
-      ['pt', '/pt/submit', 'Rascunhos'],
+    for (const [locale, path, name, poll] of [
+      ['en', '/en/submit', 'Drafts', 'Poll'],
+      ['es', '/es/submit', 'Borradores', 'Encuesta'],
+      ['pt', '/pt/submit', 'Rascunhos', 'Enquete'],
     ] as const) {
       await page.goto(path)
-      const tabs = (await page.getByRole('main').getByRole('tablist').first().boundingBox())!
-      const last = (await page.getByRole('main').getByRole('tab').nth(4).boundingBox())!
-      const drafts = (await page.getByRole('main').getByRole('button', { name }).boundingBox())!
-      expect(last.x + last.width, locale).toBeLessThanOrEqual(drafts.x)
-      expect(tabs.x + tabs.width, locale).toBeLessThanOrEqual(360)
+      const main = page.getByRole('main')
+      const row = main.getByRole('tablist').first()
+      const tabs = (await row.boundingBox())!
+      const drafts = (await main.getByRole('button', { name }).boundingBox())!
+      // The row ends before Drafts, and nothing leaves the page.
+      expect(tabs.x + tabs.width, locale).toBeLessThanOrEqual(drafts.x)
       expect(drafts.x + drafts.width, locale).toBeLessThanOrEqual(360)
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+        locale,
+      ).toBeLessThanOrEqual(0)
+      // Every format is reached: the last one, scrolled into view, shows whole. Scrolled as a swipe
+      // or the focus does: Playwright's scrollIntoViewIfNeeded only looks at the page, and the tab,
+      // cut by the row but inside the 360px, already counts as in view.
+      const last = row.getByRole('tab').last()
+      await last.evaluate((tab) => tab.scrollIntoView({ block: 'nearest', inline: 'end' }))
+      await expect(row, locale).toHaveAttribute('data-end', '')
+      const box = (await last.boundingBox())!
+      // Up to a pixel: the row scrolls by whole pixels, the tabs end in fractions (pt, 0.34px).
+      expect(box.x + box.width, locale).toBeLessThanOrEqual(tabs.x + tabs.width + 1)
+      await main.getByRole('tab', { name: poll }).click()
+      await expect(main.getByRole('tab', { name: poll, selected: true }), locale).toBeVisible()
     }
+  })
+
+  test('opens on the last format with it in view, without the fade (specs/poll-create PL-01b)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 800 })
+    await page.goto('/pt/publicar?type=thesis')
+    const main = page.getByRole('main')
+    const row = main.getByRole('tablist').first()
+    const chosen = main.getByRole('tab', { name: 'Tese', selected: true })
+    await expect(chosen).toBeVisible()
+    await expect(row).toHaveAttribute('data-end', '')
+    const [list, tab] = [(await row.boundingBox())!, (await chosen.boundingBox())!]
+    expect(tab.x + tab.width).toBeLessThanOrEqual(list.x + list.width + 1)
   })
 
   test('a thesis shows no related ones in the right column (RA-08)', async ({ page, isMobile }) => {

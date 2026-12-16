@@ -104,6 +104,8 @@ test.describe('Post with an image', () => {
         [dialog, ...dialog.querySelectorAll('*')].some(
           (element) =>
             element.clientWidth > 1 && // not the 1px screen-reader-only texts
+            // nor the row of formats, which scrolls on phones on purpose (specs/poll-create PL-01b)
+            element.getAttribute('role') !== 'tablist' &&
             element.scrollWidth > element.clientWidth + 1 &&
             getComputedStyle(element).overflowX !== 'visible',
         ),

@@ -521,6 +521,24 @@
  * content of a Suspense or a deferred component, where its skeleton was. Without a box of its own
  * (the layout does not change); its children fade, only opacity. Again when a new key remounts it.
  */
+/*
+ * A row that scrolls sideways when it does not fit, as Reddit's tabs (the create page's formats,
+ * specs/poll-create PL-01b): no bar, and its right edge fades out while there is more to see. The
+ * row marks `data-end` once its last item shows whole (an IntersectionObserver): then no fade.
+ */
+@utility scroll-row {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  &:not([data-end]) {
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), #0000);
+  }
+}
+
 @utility arrive {
   display: contents;
   & > * {

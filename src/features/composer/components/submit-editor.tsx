@@ -136,7 +136,9 @@ export function SubmitEditor({
     setShown('poll')
     setPollOpened(true)
     follow({ type: 'poll', ...places.current.poll, related: [] })
-    focusTab(pollBox)
+    // The first time, the editor arrives later and takes the focus to its question itself: moving
+    // it here too raced with that, the winner the one that came last (specs/poll-create).
+    if (pollOpened) focusTab(pollBox)
   }
   /** Another format asked from the thesis's or the poll's tabs. */
   function showFormat(format: Exclude<CreateFormat, 'THESIS'> | Exclude<CreateFormat, 'POLL'>) {
