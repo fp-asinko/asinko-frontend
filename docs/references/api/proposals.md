@@ -2,11 +2,11 @@
 
 > Lo que el front necesita y el contrato de la API no tiene. Cada propuesta se mockea en `src/mocks/` con esta forma exacta (ver [`api-integration.md`](../../ai-guidelines/api-integration.md)) y se le pasa al backend para implementarla. Cuando el backend la implementa y el front la adopta, sale de este archivo (queda en el historial de git) y pasa al snapshot del contrato.
 
-**Actualizado el 2026-12-12** (respuesta del 2026-12-10). La última respuesta del backend es la del 2026-12-10 ([`responses/2026-12-10-backend.md`](responses/2026-12-10-backend.md)): el detalle de cada notificación (P-056, P-057), las preferencias (P-058) y la arquitectura (P-061, con A1–A7) se adoptaron (`specs/backend-answer-1210`) y salieron de acá. Queda:
+**Actualizado el 2026-12-16** (respuesta del 2026-12-15, [`responses/2026-12-15-backend.md`](responses/2026-12-15-backend.md)): implementó P-060, P-062, P-063, P-064 y P-065. P-062 no pedía nada al front y salió de acá; P-063, los headers del límite de pedidos, la adopta `specs/rate-limit-ip` y pasó al snapshot (`README.md § Convenciones`). P-060, P-064 y P-065 siguen acá hasta adoptarlas. La respuesta anterior, del 2026-12-10 ([`responses/2026-12-10-backend.md`](responses/2026-12-10-backend.md)): el detalle de cada notificación (P-056, P-057), las preferencias (P-058) y la arquitectura (P-061, con A1–A7) se adoptaron (`specs/backend-answer-1210`) y salieron de acá. Queda:
 
-- **Nueva, sin responder (2026-12-07):** si sos miembro de cada grupo de la búsqueda (P-060), para "Unirse" en los resultados y en su columna derecha (`specs/search`). P-059 queda reservada para los anuncios de AdSense (`specs/adsense`, en pausa).
-- **Nueva, sin responder (2026-12-12):** la descripción de cada grupo de la búsqueda (P-064), para mostrarlos como Reddit (`specs/search-groups`). P-063 queda para el límite de pedidos (rama `docs/rate-limit-proposal`).
-- **Nueva, sin responder (2026-12-14):** los temas del onboarding en el idioma de la persona (P-065, `specs/onboarding`). No bloquea.
+- **Implementada (2026-12-15), falta adoptarla:** si sos miembro de cada grupo de la búsqueda (P-060), para "Unirse" en los resultados y en su columna derecha (`specs/search`). P-059 queda reservada para los anuncios de AdSense (`specs/adsense`, en pausa).
+- **Implementada (2026-12-15), falta adoptarla:** la descripción de cada grupo de la búsqueda (P-064), para mostrarlos como Reddit (`specs/search-groups`).
+- **Implementada (2026-12-15), falta adoptarla:** los temas del onboarding en el idioma de la persona (P-065, `specs/onboarding`): `GET /interests?locale=`.
 - **Lo que hace el backend más adelante:** anuncios (P-031, con MVP-208 en el sprint MVP-7, ahora también entre los argumentos de una tesis) e historial de precios (P-046, con el plan pago de Twelve Data). Mockeados.
 - **Espera una decisión de producto:** glosario (P-032, en backlog), "Abierto a" (P-026), las marcas por comunidad (P-023), la fórmula de `best` (P-014), cuánto dura el bloqueo del username de una cuenta borrada (hoy no vence) y el texto de los Términos para "18 años o más" (P-033).
 - **Configuración de Supabase, avisa el backend:** la contraseña de 8 o más (P-033) y la recuperación de la contraseña con SMTP propio (P-050).
@@ -318,22 +318,6 @@ Decisión del 2026-10-21: estas propuestas se implementan en el backend en una f
 - `null` sin sesión o si no sos miembro.
 - Mientras el backend no lo mande, el front no muestra "Unirse" ni en las filas ni en la columna derecha: no sabe si sos miembro.
 - Las personas no necesitan nada nuevo: la columna muestra su nombre, su @usuario y su precisión, que ya vienen.
-
-### P-062: Límites de la búsqueda contra el abuso
-
-**Estado:** propuesta (2026-12-09). Sale de la revisión de seguridad de la búsqueda antes de cerrar `specs/search`.
-
-**Endpoint:** `GET /api/v1/search` (MVP-193).
-
-**Motivo:** la búsqueda es pública, sin sesión, y el panel la llama mientras se escribe. Es el endpoint más barato de llamar y de los más caros de responder: cualquiera puede pedirle a la base búsquedas lentas en un loop. El front ya valida lo suyo (texto de hasta 100 caracteres sin caracteres de control, cursor con formato, una pausa de 200 ms entre teclas), pero una llamada directa al backend no pasa por ahí.
-
-**Cambio** (nada cambia en la respuesta; son límites del lado del backend):
-
-- **Escapar los comodines.** Si la coincidencia usa `LIKE`/`ILIKE`, `%`, `_` y `\` en `q` se escapan: hoy `q=%%%%` o `q=____` podrían forzar recorridos completos. Se buscan como texto.
-- **Largo máximo de `q`: 100 caracteres**, como el front. Lo que sobra se recorta (sin error, como el resto de lo inválido).
-- **Tope del offset del cursor** en `asset`, `community` y `user` (por ejemplo, 1.000 resultados: 50 páginas). El cursor es un offset: uno fabricado con un número enorme hace que la base cuente filas hasta ahí. Pasado el tope, `nextCursor: null`.
-- **Índices para "contiene"** (por ejemplo `pg_trgm` sobre símbolo, nombre, slug y username) si todavía no los hay: sin ellos, cada búsqueda recorre las tablas completas.
-- **Límite de pedidos (a decidir con el front).** Hoy todos los pedidos llegan desde el servidor del front, así que el backend ve una sola IP. Dos caminos: el front limita en su borde (firewall de Vercel sobre la búsqueda y sus actions), o el front reenvía la IP real del usuario en un header firmado y el backend limita por ella, con `429 RATE_LIMITED` y `retryAfter`. El front ya traduce ese `429`.
 
 ### P-064: `description` en los grupos de la búsqueda
 

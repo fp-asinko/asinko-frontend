@@ -13,6 +13,7 @@ El `README.md` del contrato vive en el repo de docs del backend (`financeshowoff
 - **Error**: `{ "error": { "code": string, "message": string, ...extra } }`. `500` → `INTERNAL`; violación de unicidad → `409 CONFLICT`.
 - **Lista**: `{ "items": T[], "nextCursor": string | null }`. Cursor opaco (base64 de `createdAt|id`), 20 por página.
 - **404 siempre, nunca 403** cuando el recurso existe pero el viewer no lo puede ver.
+- **Límite de pedidos** (README § Rate limiting del backend, 2026-12-15): `GET /search` y toda escritura con sesión, 60 por minuto. Cuenta al usuario con sesión; sin sesión, la IP de `X-Asinko-Client-IP` si llega con un `X-Asinko-Front-Key` válido, y si no la de la conexión (IPv6 por su `/64`). Pasado el límite, `429 RATE_LIMITED` con `retryAfter` (ISO 8601). Los headers los manda el front (`specs/rate-limit-ip`).
 - **`userId` explícito** en toda escritura, comparado contra la sesión (`403 USER_MISMATCH`). Escrituras de una cuenta borrada: `403 ACCOUNT_DELETED` (no está en el contrato).
 
 ## Dominios
