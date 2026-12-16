@@ -314,8 +314,10 @@ export function PollVoting({
               // A locked option does not press in: nothing happens when tapped.
               // HR-09: a gray box, no border, like Reddit; the fill darkens it to the share.
               'tap relative block w-full overflow-hidden rounded-lg bg-surface px-3.5 py-2.5 text-left type-ui font-medium transition-colors duration-150 aria-disabled:active:scale-100',
+              // White on the card's hover gray, or it would vanish into it (PL-18, CardLink).
+              'group-hover/card:bg-card',
               // Its slice highlighted in the pie, and the other way round (PP-04).
-              active === option.id && 'bg-muted',
+              active === option.id && 'bg-muted group-hover/card:bg-muted',
             )
             const highlight = withPie
               ? {

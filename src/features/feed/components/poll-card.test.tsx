@@ -8,7 +8,8 @@ import { PollCard } from './poll-card'
 
 vi.mock('@/lib/communities/join-community.action', () => ({ joinCommunity: vi.fn() }))
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
-vi.mock('../actions/load-comments-preview.action', () => ({ loadCommentsPreview: vi.fn() }))
+const preview = vi.hoisted(() => ({ loadCommentsPreview: vi.fn() }))
+vi.mock('../actions/load-comments-preview.action', () => preview)
 vi.mock('../actions/vote-post.action', () => ({ votePost: vi.fn() }))
 vi.mock('../actions/vote-comment.action', () => ({ voteComment: vi.fn() }))
 vi.mock('../actions/vote-thesis.action', () => ({ voteThesis: vi.fn() }))
@@ -22,8 +23,32 @@ describe('PollCard (H-13)', () => {
     const article = screen.getByRole('article')
     expect(article.firstElementChild).toContainElement(line)
     expect(article).toHaveAttribute('data-content-id', poll.id)
-    // A poll has no page to open yet: no path.
-    expect(article).not.toHaveAttribute('data-content-path')
+    expect(article).toHaveAttribute('data-content-path', `/poll/${poll.id}`)
+  })
+
+  it('opens its page from its question (specs/poll-create PL-18)', () => {
+    const poll = pollItem()
+    renderWithIntl(<PollCard poll={poll} />)
+    expect(screen.getByRole('link', { name: poll.question })).toHaveAttribute(
+      'href',
+      `/poll/${poll.id}`,
+    )
+    // The whole card too, as a post's: the article has no link role, the title is the keyboard's way.
+    expect(screen.getByRole('heading', { level: 2, name: poll.question })).toBeInTheDocument()
+  })
+
+  it('leads "See all comments" to its page, no longer coming soon (PL-18)', async () => {
+    preview.loadCommentsPreview.mockResolvedValue({
+      ok: true,
+      data: { preview: <p>First comment</p>, empty: false },
+    })
+    const poll = pollItem()
+    renderWithIntl(<PollCard poll={poll} />)
+    await userEvent.click(screen.getByRole('button', { name: /comment/i }))
+    expect(await screen.findByRole('link', { name: 'See all comments' })).toHaveAttribute(
+      'href',
+      `/poll/${poll.id}`,
+    )
   })
 
   it('offers "⋯" to feature it only on your own profile (specs/backend-answer-1020 BA-04)', () => {

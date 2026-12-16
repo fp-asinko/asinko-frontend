@@ -1,8 +1,10 @@
 import { ChartBarIcon, ForwardIcon, MessageCircleIcon } from 'lucide-react'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
+import { CardLink } from '@/components/molecules/card-link'
 import { ShareButton } from '@/components/molecules/share-button'
 import { FeatureMenu } from '@/components/organisms/featured'
+import { Link } from '@/i18n/navigation'
 import { pollPath } from '@/lib/polls/paths'
 import { pollImageRoute } from '@/lib/share-image/share-metadata'
 import { cn } from '@/lib/utils'
@@ -42,6 +44,20 @@ export function PollCard({
   const detail = variant === 'detail'
   const Title = detail ? 'h1' : 'h2'
   const path = pollPath(poll.id)
+  // A card opens its poll anywhere on it, as a post's (PL-18, CardLink); its options, Join, the
+  // comments and Share keep their own click. The poll's own page is a plain article.
+  const Card = detail ? 'article' : CardLink
+  const cardProps = detail
+    ? {}
+    : {
+        href: path,
+        // What the impressions read: which poll, and the path that opens it (specs/explore-v1).
+        'data-content-id': poll.id,
+        'data-content-path': path,
+        // group/card: its options turn white on the hover's gray (PollVoting).
+        className:
+          'group/card transition-colors duration-150 ease-out hover:bg-surface sm:rounded-2xl md:my-1 md:px-3',
+      }
   const format = useFormatter()
   const now = useNow()
   const closing = poll.isClosed
@@ -51,16 +67,14 @@ export function PollCard({
       : null
 
   return (
-    <article
+    <Card
+      {...(cardProps as { href: string })}
       // The text where a post's is: 12px inside, 4px clear of the lines between cards (PostCard).
       className={cn(
-        'px-4 py-4.5 wrap-anywhere md:py-5.5',
-        // Its page, as a post's: the column's edges.
-        detail ? 'md:px-0' : 'md:my-1 md:px-3',
+        'px-4 py-4.5 wrap-anywhere md:px-0 md:py-5.5',
+        'className' in cardProps && cardProps.className,
       )}
       aria-labelledby={`poll-${poll.id}`}
-      // Seen in the impressions; a poll has no page to open yet (specs/explore-v1).
-      data-content-id={detail ? undefined : poll.id}
     >
       {/* Why Explore shows it (specs/explore-v1): a card's, never the poll's own page. */}
       {!detail && poll.reason && <FeedReasonLine reason={poll.reason} />}
@@ -99,7 +113,18 @@ export function PollCard({
         tabIndex={-1}
         className="type-post-title font-medium outline-none"
       >
-        {poll.question}
+        {detail ? (
+          poll.question
+        ) : (
+          // The way into the poll's page for the keyboard and screen readers (PL-18): a 24px target
+          // on the 22px line, as a post's title.
+          <Link
+            href={path}
+            className="-mb-0.5 inline-block rounded-sm pb-0.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            {poll.question}
+          </Link>
+        )}
       </Title>
 
       <PollVoting
@@ -112,8 +137,7 @@ export function PollCard({
         isClosed={poll.isClosed}
         allowVoteChange={poll.allowVoteChange}
         closing={closing}
-        // Polls have no page yet: "Coming soon".
-        seeAll={<SeeAllComments />}
+        seeAll={<SeeAllComments href={path} />}
         detail={detail}
         // As a post's (PL-21): the share window with the poll's image.
         share={
@@ -136,6 +160,6 @@ export function PollCard({
           </>
         }
       />
-    </article>
+    </Card>
   )
 }
