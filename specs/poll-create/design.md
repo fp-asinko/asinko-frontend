@@ -29,7 +29,7 @@ Sigue el patrón de la tesis (`specs/thesis-create § 2`):
 - Campos con la caja rellena de los formularios de crear (`FIELD_BOX`, `design-system.md`): `bg-surface`, sin línea, con borde al escribir o en rojo con error. Cada campo lleva su rótulo visible.
 - Cada opción es una fila con su número, su texto y un botón "×" (`aria-label`: "Quitar opción 3"). Debajo va el link "+ Agregar descripción", que despliega el campo de la descripción (`Collapsible`, para que no ocupe lugar si no se usa).
 - **Foco:** al agregar una opción, va a su campo. Al quitarla, va al campo de la anterior, o a "+ Agregar opción" si era la primera.
-- **Duración:** un `Select` de shadcn con 1, 3, 7, 14 y 30 días, 7 por defecto. Se manda en días (`durationDays`); `closesAt` lo calcula la action con la hora del servidor (`addDays(new Date(), days)`, `date-fns`).
+- **Duración:** un `Select` de shadcn con 1, 3, 7, 14 y 30 días, 7 por defecto. Se manda en días (`durationDays`); `closesAt` lo calcula la action con la hora del servidor: ahora más esa cantidad de días de 24 h. No se usa `date-fns`: no está instalado y sumar días son dos líneas.
 - **Sin borradores:** el botón Borradores no aparece en este formato. Lo escrito se guarda en `localStorage` con `use-local-draft`, como el post antes de guardarlo, y se borra al publicar o descartar.
 - **Publicar:** `createPoll(values)` y, si sale bien, `router.push(pollPath(id))`.
 

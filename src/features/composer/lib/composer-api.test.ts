@@ -4,8 +4,9 @@ import { COMMUNITIES } from '@/mocks/fixtures/communities'
 import { MOCK_ROUTES } from '@/mocks/handlers'
 import type { MockRoute } from '@/mocks/types'
 import { createDraft } from '@/mocks/drafts'
+import { pollById } from '@/mocks/fixtures/polls'
 import { findPost } from '@/mocks/posting'
-import { createPostAs, listCommunityOptions } from './composer-api'
+import { createPollAs, createPostAs, listCommunityOptions } from './composer-api'
 
 // The real client against the mock routes; a route left out reaches a fetch that always fails.
 const state = vi.hoisted(() => ({ routes: [] as readonly MockRoute[] }))
@@ -165,5 +166,60 @@ describe('createPostAs (PC-10)', () => {
         related: [],
       }),
     ).toMatchObject({ ok: false, code: 'USER_MISMATCH' })
+  })
+})
+
+describe('createPollAs (specs/poll-create PL-08)', () => {
+  beforeEach(() => {
+    state.routes = MOCK_ROUTES
+  })
+
+  const closesAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+
+  it('publishes with the fixed settings and answers only its id (Q3)', async () => {
+    const result = await createPollAs(
+      DEMO_USER.id,
+      {
+        communityId: defi.id,
+        question: 'Where do stablecoin yields go?',
+        options: [
+          { label: 'Up', description: 'Lending demand keeps growing' },
+          { label: 'Down', description: undefined },
+        ],
+        durationDays: 7,
+      },
+      closesAt,
+    )
+    if (!result.ok) throw new Error('expected ok')
+    expect(result.data).toEqual({ id: expect.any(String) })
+    const poll = pollById(result.data.id)!
+    expect(poll).toMatchObject({
+      question: 'Where do stablecoin yields go?',
+      resultsVisibility: 'ON_VOTE',
+      allowVoteChange: false,
+      closesAt: closesAt.toISOString(),
+    })
+    // An option without a description goes without one.
+    expect(poll.options.map(({ label, description }) => ({ label, description }))).toEqual([
+      { label: 'Up', description: 'Lending demand keeps growing' },
+      { label: 'Down', description: null },
+    ])
+  })
+
+  it("answers the backend's failure as it is, for the action to say it", async () => {
+    const result = await createPollAs(
+      DEMO_USER.id,
+      {
+        communityId: '00000000-0000-4000-8000-999999999999',
+        question: 'Q',
+        options: [
+          { label: 'A', description: undefined },
+          { label: 'B', description: undefined },
+        ],
+        durationDays: 1,
+      },
+      closesAt,
+    )
+    expect(result).toMatchObject({ ok: false, code: 'INVALID_COMMUNITY' })
   })
 })

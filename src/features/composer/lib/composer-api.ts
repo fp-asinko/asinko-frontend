@@ -1,8 +1,9 @@
 import { mentionOf } from '@/lib/communities/paths'
 import 'server-only'
 import { apiRequest, paginatedSchema, type ApiResult } from '@/lib/api'
-import { communitySchema, postSchema, type RawCommunity } from '@/lib/api/contract'
+import { communitySchema, pollSchema, postSchema, type RawCommunity } from '@/lib/api/contract'
 import type { CommunityKind, CommunityOption } from '../composer.types'
+import type { CreatePollInput } from '../schemas/create-poll.schema'
 import type { CreatePostInput } from '../schemas/create-post.schema'
 import { relatedCommunityIds } from './related-communities'
 
@@ -30,6 +31,39 @@ export async function createPostAs(
     schema: postSchema,
   })
   return result.ok ? { ok: true, data: { id: result.data.id, title: result.data.title } } : result
+}
+
+/**
+ * How every poll works (specs/poll-create Q3): its results show once the viewer votes, and a vote
+ * cannot be changed. Fixed: the form does not offer them.
+ */
+export const POLL_SETTINGS = { resultsVisibility: 'ON_VOTE', allowVoteChange: false } as const
+
+/**
+ * Publishes a poll (E03 `POST /polls`, PL-08). The userId always comes from the server session;
+ * `closesAt`, from the server's clock (the action). An option without a description goes without
+ * one. Answers only the new poll's id, for its page.
+ */
+export async function createPollAs(
+  userId: string,
+  { durationDays: _, options, ...input }: CreatePollInput,
+  closesAt: Date,
+): Promise<ApiResult<{ id: string }>> {
+  const result = await apiRequest({
+    method: 'POST',
+    path: '/api/v1/polls',
+    body: {
+      userId,
+      ...input,
+      options: options.map(({ label, description }) =>
+        description ? { label, description } : { label },
+      ),
+      closesAt: closesAt.toISOString(),
+      ...POLL_SETTINGS,
+    },
+    schema: pollSchema,
+  })
+  return result.ok ? { ok: true, data: { id: result.data.id } } : result
 }
 
 /** Its mention: an asset's symbol from its name, never from its slug (backend 2026-10-20). */
