@@ -1,0 +1,27 @@
+import 'server-only'
+import { cache } from 'react'
+import { z } from 'zod'
+import { apiRequest, invalidInput, type ApiResult } from '@/lib/api'
+import { pollSchema } from '@/lib/api/contract'
+import { getViewer } from '@/lib/session'
+import type { PollItem } from '../feed.types'
+import { toPollItem } from './mappers'
+
+const ENDPOINT = 'GET /api/v1/polls/:id'
+
+/** Poll ids are uuids: anything else is not found without asking the backend. */
+const pollIdSchema = z.uuid()
+
+/**
+ * The poll of its page (specs/poll-create PL-17, PL-19). The id is checked before the request.
+ * Never throws: the page turns NOT_FOUND and INVALID into notFound() and anything else into
+ * error.tsx. Cached per request: the metadata, the page and its share image ask for the same poll.
+ */
+export const getPoll = cache(async function getPoll(id: string): Promise<ApiResult<PollItem>> {
+  if (!pollIdSchema.safeParse(id).success) return invalidInput(ENDPOINT)
+  const [result, viewer] = await Promise.all([
+    apiRequest({ method: 'GET', path: '/api/v1/polls/:id', params: { id }, schema: pollSchema }),
+    getViewer(),
+  ])
+  return result.ok ? { ok: true, data: toPollItem(result.data, viewer !== null) } : result
+})
