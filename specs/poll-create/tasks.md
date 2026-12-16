@@ -31,6 +31,13 @@
 
 - [x] **T15 (M)** e2e `e2e/poll-create.spec.ts`, mobile y desktop: crear desde la caja del Home, llegar a la página, votar y comentar; 404; axe en claro y oscuro. Además, `/poll/{id}` en `performance.spec.ts`. → PL-11, PL-14, PL-15, PL-22
 - [ ] **T16 (S)** Probar a mano contra el backend de dev (Juan, con su login). Anotar Q5 y Q6 en `proposals.md` si hace falta. Verificar que `GET /polls/{id}/comments` respeta `?q=` y `?sort=` (design § 5); si no, propuesta. Actualizar `seo.md` con lo medido.
+  - Hecho sin sesión (2026-12-16):
+    - Q5 y Q6 respondidas con el código de `asinko-app` dev. Los largos pasan a 120 y 300 y P-066 los pide en el contrato.
+    - `?q=` y `?sort=` funcionan contra dev.
+    - La página de una encuesta real de dev se ve bien a 360 y 1280, con su imagen para compartir. A 360 la etiqueta POLL queda solo con el ícono, como THESIS. `seo.md` ya tiene lo medido en T15.
+  - Falta, con el login de Juan:
+    - crear una encuesta en un grupo y en el canal propio;
+    - votar y comentar.
 
 ## Mapa criterio → test
 

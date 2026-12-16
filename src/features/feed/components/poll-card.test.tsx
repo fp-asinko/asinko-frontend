@@ -73,7 +73,8 @@ describe('PollCard (H-13)', () => {
       />,
     )
     const join = screen.getByRole('button', { name: /join/i })
-    const badge = screen.getByText('Poll')
+    // The word sits in its own span, inside the badge.
+    const badge = screen.getByText('Poll').parentElement!
     const rule = badge.parentElement!.querySelector('[data-separator]')!
     const follows = Node.DOCUMENT_POSITION_FOLLOWING
     expect(join.compareDocumentPosition(rule) & follows).toBeTruthy()
@@ -176,5 +177,13 @@ describe('PollCard (H-13)', () => {
     // No Explore reason and no impression on its own page.
     expect(screen.queryByText('Popular in Argentina')).toBeNull()
     expect(article).not.toHaveAttribute('data-content-id')
+  })
+
+  it('keeps POLL for screen readers when only its icon shows, on its page (T16)', () => {
+    const { unmount } = renderWithIntl(<PollCard poll={pollItem()} variant="detail" />)
+    expect(screen.getByText('Poll')).toHaveClass('sr-only')
+    unmount()
+    renderWithIntl(<PollCard poll={pollItem()} />)
+    expect(screen.getByText('Poll')).not.toHaveClass('sr-only')
   })
 })

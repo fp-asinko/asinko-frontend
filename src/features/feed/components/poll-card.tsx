@@ -100,7 +100,9 @@ export function PollCard({
             badge={
               <span className="inline-flex min-h-6 shrink-0 items-center gap-1.25 type-action font-extrabold text-muted-foreground uppercase">
                 <ChartBarIcon aria-hidden className="size-3.5" />
-                {t('badge')}
+                {/* On its page, only the icon on phones, as a thesis's: with Back and Join, the
+                    word left the group's handle no room at 360 px (T16). */}
+                <span className={cn(detail && 'sr-only sm:not-sr-only')}>{t('badge')}</span>
               </span>
             }
           />
