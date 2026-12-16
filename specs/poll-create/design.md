@@ -82,7 +82,7 @@ createPollFormSchema = z.object({
 
 ## 5. La página de la encuesta
 
-- `app/[locale]/poll/[id]/page.tsx`, fuera de `(main)` y sin `loading.tsx`, como `/thesis` (PL-19). La columna derecha es la del detalle de post (`@right/poll/[id]` reexporta la de `post`).
+- `app/[locale]/poll/[id]/page.tsx`, fuera de `(main)` y sin `loading.tsx`, como `/thesis` (PL-19). La columna derecha es la del detalle de post y de tesis: `@right/poll/[id]` es una copia de la de `thesis` con `getPoll` (dónde se publicó). No reexporta la de `post`, que lee `getPost`.
 - `getPoll(id)` en `feed/lib/poll-api.ts`:
   1. Valida el id (`z.uuid()`; inválido → `invalidInput`).
   2. Llama a `GET /api/v1/polls/:id`.
@@ -90,8 +90,12 @@ createPollFormSchema = z.object({
 - `resolvePollRoute`: `NOT_FOUND` o `INVALID` → `notFound()`; cualquier otro fallo → `getOrThrow`.
 - `PollDetail` arma:
   1. `PollCard` con `variant="detail"`: la pregunta como `<h1>` y sin link, y `leading={<BackButton />}`.
-  2. `RecordView` (vistos recientemente, `kind: 'poll'`).
-  3. Los comentarios.
+  2. Los comentarios.
+
+  **Sin `RecordView` (2026-12-16):** "Vistos recientemente" muestra el puntaje de cada ítem con la flecha de voto, y una encuesta no tiene puntaje. Sumarla pide decidir qué número mostrar: queda para otra spec.
+
+- **Compartir (PL-21):** `PollVoting` recibe `share`, que la tarjeta dibuja después de los comentarios: el `ShareButton` de los posts con `pollPath(id)` y la imagen `pollImageRoute(id)`, en el feed y en la página. En la página (`detail`), el número de comentarios es un link a `#comments` y el botón de la nota (`feed.poll.note.cta`) lleva el foco a la caja para comentar, como en un post.
+- **Descripción e imagen (PL-20):** `pollSummary(options, max)` une las opciones con " · " y corta en una opción entera con "…": 160 caracteres para la descripción y 70 para la línea de la imagen.
 - **Comentarios:** `PostComments` hoy recibe `postId`. Pasa a recibir `target: CommentTarget` (`{ kind: 'post' | 'poll', id }`). `getCommentTree` ya entiende `poll`. La encuesta tiene lo mismo que un post: orden y búsqueda. `searchComments` recibe el `target` y busca en `/polls/{id}/comments?q=`. El contrato documenta `?q=` (P-014) y `?sort=` solo para posts, y el código del backend no estuvo a mano para confirmarlo: se verifica contra dev en T16. Si dev ignora `?q=` en encuestas, va a `proposals.md`. Un orden ignorado solo deja el del backend; una búsqueda ignorada mostraría todos los comentarios como resultado. El mock suma la búsqueda de encuestas y devuelve también los comentarios escritos en los mocks (antes leía solo los fixtures, así que un comentario nuevo no aparecía en la encuesta).
 - **Tarjeta del feed (PL-18):** `PollCard` se envuelve en `CardLink` hacia `pollPath(id)`, como `PostCard`. Votar queda por encima del link (`relative z-10`, igual que los votos de un post). `SeeAllComments` recibe `href`.
 - **SEO (PL-20):** `pollMetadata` con el título, la descripción (las opciones unidas con " · ", cortadas a 160 caracteres), `buildAlternates` y `shareImage(pollImagePath(locale, id), question)`. `opengraph-image.tsx` reusa la plantilla de post con la pregunta como título.

@@ -1,5 +1,6 @@
-import { screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { FeaturedMenuContext } from '@/components/organisms/featured'
 import { renderWithIntl } from '@/test/render-with-intl'
 import { pollItem } from '../feed-items.fixture'
@@ -113,5 +114,42 @@ describe('PollCard (H-13)', () => {
     renderWithIntl(<PollCard poll={pollItem({ commentCount: 12_400 })} />)
     const button = screen.getByRole('button', { name: '12,400 comments' })
     expect(button).toHaveTextContent('12.4K')
+  })
+
+  describe('sharing', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    it("shares the link to its page, as a post's (specs/poll-create PL-21)", async () => {
+      // A phone: the system's sheet, which gets the link itself.
+      vi.stubGlobal(
+        'matchMedia',
+        (query: string) =>
+          ({ matches: query === '(pointer: coarse)', addEventListener() {} }) as never,
+      )
+      const share = vi.fn().mockResolvedValue(undefined)
+      vi.stubGlobal('navigator', { ...navigator, share })
+      const poll = pollItem()
+      renderWithIntl(<PollCard poll={poll} />)
+      await userEvent.click(screen.getByRole('button', { name: 'Share' }))
+      expect(share).toHaveBeenCalledWith({ url: `${location.origin}/en/poll/${poll.id}` })
+    })
+  })
+
+  it('is its own page in detail: the question as h1, its back button first, the comments below (PL-17)', () => {
+    const poll = pollItem({ reason: { type: 'country', countryCode: 'AR' } })
+    renderWithIntl(
+      <PollCard poll={poll} variant="detail" leading={<button type="button">Back</button>} />,
+    )
+    expect(screen.getByRole('heading', { level: 1, name: poll.question })).toBeInTheDocument()
+    const article = screen.getByRole('article')
+    expect(within(article).getAllByRole('button')[0]).toHaveAccessibleName('Back')
+    // The comment count points to the section below; no panel opens.
+    expect(screen.getByRole('link', { name: /comment/i })).toHaveAttribute('href', '#comments')
+    expect(screen.queryByRole('button', { expanded: false, name: /comment/i })).toBeNull()
+    // No Explore reason and no impression on its own page.
+    expect(screen.queryByText('Popular in Argentina')).toBeNull()
+    expect(article).not.toHaveAttribute('data-content-id')
   })
 })

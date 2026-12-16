@@ -30,7 +30,10 @@ const hidden = pollItem({
   ],
 })
 
-function renderPoll(poll: PollItem = hidden, { viewerName }: { viewerName?: string } = {}) {
+function renderPoll(
+  poll: PollItem = hidden,
+  { viewerName, detail }: { viewerName?: string; detail?: boolean } = {},
+) {
   const ui = (
     <PollVoting
       id={poll.id}
@@ -43,6 +46,7 @@ function renderPoll(poll: PollItem = hidden, { viewerName }: { viewerName?: stri
       allowVoteChange={poll.allowVoteChange}
       closing="Closes in 3 days"
       commentsLabel="Comments"
+      detail={detail}
     />
   )
   return renderWithIntl(
@@ -409,6 +413,17 @@ describe('PollVoting (H-13, H-15)', () => {
         'true',
       )
       expect(await screen.findByText('First comment')).toBeInTheDocument()
+    })
+
+    it("goes to the comment box from the note on the poll's page (specs/poll-create PL-17)", async () => {
+      renderPoll(pollItem({ viewerOptionId: 'b' }), { detail: true })
+      const box = document.createElement('textarea')
+      box.id = 'comment-box'
+      document.body.append(box)
+      await userEvent.click(screen.getByRole('button', { name: 'Tell us why' }))
+      expect(box).toHaveFocus()
+      expect(screen.getByRole('link', { name: 'Comments' })).toHaveAttribute('href', '#comments')
+      box.remove()
     })
 
     it('has no note before voting nor below 5 votes (R1-Q1)', () => {

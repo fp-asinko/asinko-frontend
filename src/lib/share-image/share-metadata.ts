@@ -31,3 +31,9 @@ export const thesisImageRoute = (id: string) => `/thesis/${id}/opengraph-image/c
 
 /** A thesis's own image in a language (specs/thesis-detail TD-11). */
 export const thesisImagePath = (locale: string, id: string) => `/${locale}${thesisImageRoute(id)}`
+
+/** A poll's own image, without the locale (specs/poll-create PL-20): the share window's. */
+export const pollImageRoute = (id: string) => `/poll/${id}/opengraph-image/card`
+
+/** A poll's own image in a language (specs/poll-create PL-20). */
+export const pollImagePath = (locale: string, id: string) => `/${locale}${pollImageRoute(id)}`

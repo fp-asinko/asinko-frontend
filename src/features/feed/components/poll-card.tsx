@@ -1,7 +1,13 @@
-import { ChartBarIcon, MessageCircleIcon } from 'lucide-react'
+import { ChartBarIcon, ForwardIcon, MessageCircleIcon } from 'lucide-react'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
+import type { ReactNode } from 'react'
+import { ShareButton } from '@/components/molecules/share-button'
 import { FeatureMenu } from '@/components/organisms/featured'
+import { pollPath } from '@/lib/polls/paths'
+import { pollImageRoute } from '@/lib/share-image/share-metadata'
+import { cn } from '@/lib/utils'
 import type { PollItem } from '../feed.types'
+import { CARD_ACTION } from './card-action'
 import { CardByline } from './card-byline'
 import { CommentCount } from './comment-count'
 import { FeedReasonLine } from './feed-reason-line'
@@ -10,21 +16,32 @@ import { SeeAllComments } from './see-all-comments'
 
 /**
  * Poll card of the prototype (H-13): byline, question and the POLL badge on the server; options,
- * results and voting in PollVoting, the client leaf (H-15).
+ * results and voting in PollVoting, the client leaf (H-15). The `detail` variant is the poll's own
+ * page (specs/poll-create PL-17): the question is the h1, its back button leads the header, and the
+ * comment count points to the comments below.
  */
 export function PollCard({
   poll,
+  variant = 'card',
+  leading,
   feedCommunity,
   menu = false,
 }: {
   poll: PollItem
+  variant?: 'card' | 'detail'
+  /** Before the header, as a post's page: its back button. */
+  leading?: ReactNode
   /** The community the feed is filtered by: no join button for it (CP-07). */
   feedCommunity?: string
   /** "⋯" to feature it, on your own profile (specs/backend-answer-1020 BA-04). */
   menu?: boolean
 }) {
   const t = useTranslations('feed.poll')
+  const tc = useTranslations('feed.card')
   const tf = useTranslations('featured')
+  const detail = variant === 'detail'
+  const Title = detail ? 'h1' : 'h2'
+  const path = pollPath(poll.id)
   const format = useFormatter()
   const now = useNow()
   const closing = poll.isClosed
@@ -36,14 +53,19 @@ export function PollCard({
   return (
     <article
       // The text where a post's is: 12px inside, 4px clear of the lines between cards (PostCard).
-      className="px-4 py-4.5 wrap-anywhere md:my-1 md:px-3 md:py-5.5"
+      className={cn(
+        'px-4 py-4.5 wrap-anywhere md:py-5.5',
+        // Its page, as a post's: the column's edges.
+        detail ? 'md:px-0' : 'md:my-1 md:px-3',
+      )}
       aria-labelledby={`poll-${poll.id}`}
       // Seen in the impressions; a poll has no page to open yet (specs/explore-v1).
-      data-content-id={poll.id}
+      data-content-id={detail ? undefined : poll.id}
     >
-      {/* Why Explore shows it (specs/explore-v1). */}
-      {poll.reason && <FeedReasonLine reason={poll.reason} />}
-      <div className="mb-2 flex items-center gap-2.5">
+      {/* Why Explore shows it (specs/explore-v1): a card's, never the poll's own page. */}
+      {!detail && poll.reason && <FeedReasonLine reason={poll.reason} />}
+      <div className={cn('flex items-center gap-2.5', detail ? 'mb-3.5' : 'mb-2')}>
+        {leading}
         <div className="min-w-0 flex-1">
           <CardByline
             author={poll.author}
@@ -71,14 +93,14 @@ export function PollCard({
       </div>
 
       {/* The community avatar moved to the header (specs/community-first § 1). */}
-      <h2
+      <Title
         id={`poll-${poll.id}`}
         // Focus target when the join button disappears (CF-14); not in the tab order.
         tabIndex={-1}
         className="type-post-title font-medium outline-none"
       >
         {poll.question}
-      </h2>
+      </Title>
 
       <PollVoting
         id={poll.id}
@@ -92,6 +114,19 @@ export function PollCard({
         closing={closing}
         // Polls have no page yet: "Coming soon".
         seeAll={<SeeAllComments />}
+        detail={detail}
+        // As a post's (PL-21): the share window with the poll's image.
+        share={
+          <ShareButton
+            href={path}
+            post={{ title: poll.question, preview: pollImageRoute(poll.id) }}
+            className={cn(CARD_ACTION, 'min-w-8 justify-center')}
+          >
+            <ForwardIcon aria-hidden className="size-4" />
+            {/* Its name in phones too, where only the icon shows. */}
+            <span className="sr-only sm:not-sr-only">{tc('share')}</span>
+          </ShareButton>
+        }
         commentsLabel={
           // Same as a post's (P-006): the compact count, and the full sentence for screen readers.
           <>

@@ -9,6 +9,8 @@ import { votePoll } from '../actions/vote-poll.action'
 import type { PollItem, PollResults } from '../feed.types'
 import { pollConsensus } from '../lib/poll-consensus'
 import { pieColors } from '../lib/poll-pie'
+import { CARD_ACTION } from './card-action'
+import { COMMENT_BOX } from './comment-box'
 import { CommentsToggle } from './comments-toggle'
 import { PIE_SWATCHES, PollPie } from './poll-pie'
 
@@ -29,6 +31,13 @@ type Props = Pick<
   commentsLabel: ReactNode
   /** "See all comments" under them, rendered by the card (SeeAllComments). */
   seeAll?: ReactNode
+  /**
+   * The poll's own page (specs/poll-create PL-17): its comments are below, so the count points to
+   * them and "Tell us why" goes to their box, as a post's page does.
+   */
+  detail?: boolean
+  /** Share, after the comments (PL-21), rendered by the card. */
+  share?: ReactNode
 }
 
 /**
@@ -53,6 +62,8 @@ export function PollVoting({
   closing,
   commentsLabel,
   seeAll,
+  detail = false,
+  share,
   ...initial
 }: Props) {
   const t = useTranslations('feed.poll')
@@ -163,7 +174,12 @@ export function PollVoting({
               <p className="mt-1 type-ui text-muted-foreground">{note.question}</p>
               <button
                 type="button"
-                onClick={() => setCommentsRequest((count) => count + 1)}
+                onClick={() =>
+                  detail
+                    ? // The comment box, which opens on focus (specs/post-detail-refresh PD-02).
+                      document.getElementById(COMMENT_BOX)?.focus()
+                    : setCommentsRequest((count) => count + 1)
+                }
                 className="mt-2.5 inline-flex h-8 tap items-center gap-1.5 rounded-full bg-muted px-3 type-action outline-none hover:bg-muted-hover focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 <MessageCircleIcon aria-hidden className="size-3.5" />
@@ -348,9 +364,16 @@ export function PollVoting({
       )}
 
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <CommentsToggle kind="poll" id={id} openRequest={commentsRequest} seeAll={seeAll}>
-          {commentsLabel}
-        </CommentsToggle>
+        {detail ? (
+          <a href="#comments" className={CARD_ACTION}>
+            {commentsLabel}
+          </a>
+        ) : (
+          <CommentsToggle kind="poll" id={id} openRequest={commentsRequest} seeAll={seeAll}>
+            {commentsLabel}
+          </CommentsToggle>
+        )}
+        {share}
         {/* Each part is a whole message (no string concatenation); the dots are decorative. */}
         <p className="ml-auto flex flex-wrap gap-x-1.5 type-action font-medium text-muted-foreground">
           {footer.map((part, index) => (
