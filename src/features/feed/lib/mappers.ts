@@ -139,20 +139,17 @@ export function toPostItem(post: RawPost, mentions: MentionLookup, signedIn = fa
   }
 }
 
-export function toPollItem(poll: RawPoll, signedIn = false): PollItem {
+/** The part of a poll a vote changes (the vote endpoint answers the whole poll). */
+export function toPollResults(poll: RawPoll): PollResults {
   const total = poll.totalVotes
   const resultsVisible = poll.options.every((option) => option.voteCount !== null) && total !== null
   return {
-    kind: 'poll',
-    id: poll.id,
-    question: poll.question,
+    // An option's description is not shown (specs/poll-create Q9).
     options: [...poll.options]
       .sort((a, b) => a.position - b.position)
       .map((option) => ({
         id: option.id,
         label: option.label,
-        // Blank is none: no empty line under the label (PL-13).
-        description: option.description?.trim() || null,
         votes: option.voteCount,
         share:
           resultsVisible && option.voteCount !== null
@@ -163,8 +160,22 @@ export function toPollItem(poll: RawPoll, signedIn = false): PollItem {
       })),
     totalVotes: total,
     viewerOptionId: poll.viewerOptionId,
-    allowVoteChange: poll.allowVoteChange,
     resultsVisible,
+  }
+}
+
+export function toPollItem(poll: RawPoll, mentions: MentionLookup, signedIn = false): PollItem {
+  // Blank is none; its mentions marked as a post's body (specs/poll-create Q9, P-067).
+  const description = poll.description?.trim()
+    ? markMentions(poll.description, poll.entities, mentions)
+    : null
+  return {
+    kind: 'poll',
+    id: poll.id,
+    question: poll.question,
+    description,
+    ...toPollResults(poll),
+    allowVoteChange: poll.allowVoteChange,
     resultsVisibility: poll.resultsVisibility,
     isClosed: poll.isClosed,
     closesAt: poll.closesAt,
@@ -173,12 +184,6 @@ export function toPollItem(poll: RawPoll, signedIn = false): PollItem {
     community: toCardCommunity(poll.community, signedIn),
     publishedAt: poll.publishedAt,
   }
-}
-
-/** The part of a poll a vote changes (the vote endpoint answers the whole poll). */
-export function toPollResults(poll: RawPoll): PollResults {
-  const { options, totalVotes, viewerOptionId, resultsVisible } = toPollItem(poll)
-  return { options, totalVotes, viewerOptionId, resultsVisible }
 }
 
 /**
@@ -283,14 +288,14 @@ export function toFeedItem(
   if (item.kind === 'THESIS') return { ...toThesisItem(item.content, signedIn), reason }
   // A thought is a post with its own card (specs/thoughts): toPostItem reads its type.
   return item.kind === 'POLL'
-    ? { ...toPollItem(item.content, signedIn), reason }
+    ? { ...toPollItem(item.content, mentions, signedIn), reason }
     : { ...toPostItem(item.content, mentions, signedIn), reason }
 }
 
 /** The mentions of a page that need a community slug to link: $ and #, not @ (lookupMentions). */
 export function mentionEntities(items: readonly RawFeedItem[]): RawEntity[] {
   return items.flatMap((item) =>
-    item.kind === 'POST' || item.kind === 'THOUGHT'
+    item.kind === 'POST' || item.kind === 'THOUGHT' || item.kind === 'POLL'
       ? (item.content.entities ?? []).filter((entity) => entity.type !== 'MENTION')
       : [],
   )

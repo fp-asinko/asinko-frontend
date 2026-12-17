@@ -82,8 +82,6 @@ export type PostItem = {
 export type PollOption = {
   id: string
   label: string
-  /** A short text under the label, set by the poll's author (specs/poll-create PL-13); null without one. */
-  description: string | null
   /** null while the results are hidden from the viewer. */
   votes: number | null
   /** 0–1, null while hidden. */
@@ -94,6 +92,11 @@ export type PollItem = {
   kind: 'poll'
   id: string
   question: string
+  /**
+   * Context under the question, Markdown with its mentions marked as a post's body (specs/poll-create
+   * Q9, P-067); null without one.
+   */
+  description: string | null
   options: PollOption[]
   totalVotes: number | null
   viewerOptionId: string | null

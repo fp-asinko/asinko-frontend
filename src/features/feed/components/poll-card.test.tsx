@@ -97,8 +97,8 @@ describe('PollCard (H-13)', () => {
       resultsVisible: false,
       totalVotes: null,
       options: [
-        { id: 'a', label: 'Yes', description: null, votes: null, share: null },
-        { id: 'b', label: 'No', description: null, votes: null, share: null },
+        { id: 'a', label: 'Yes', votes: null, share: null },
+        { id: 'b', label: 'No', votes: null, share: null },
       ],
     })
     renderWithIntl(<PollCard poll={hidden} />)

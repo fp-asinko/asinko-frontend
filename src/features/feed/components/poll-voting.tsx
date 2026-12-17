@@ -242,19 +242,8 @@ export function PollVoting({
                         )}
                       />
                     )}
-                    {/* Its description under it, gray and regular, inside the same button: the
-                        screen reader reads it as part of the option (specs/poll-create PL-13). */}
-                    {/* Its own wrap, not only the card's: a long word or a link never leaves the box. */}
-                    <span className="flex min-w-0 flex-col wrap-anywhere">
-                      <span className={cn('min-w-0', text)}>{option.label}</span>
-                      {/* A space between them: "Yes Above…", not "YesAbove…" (design-system.md). */}
-                      {option.description && ' '}
-                      {option.description && (
-                        <span className="type-small text-muted-foreground">
-                          {option.description}
-                        </span>
-                      )}
-                    </span>
+                    {/* Its own wrap, not only the card's: a long word never leaves the box. */}
+                    <span className={cn('min-w-0 wrap-anywhere', text)}>{option.label}</span>
                     {mine &&
                       // FC-24: the viewer's avatar on their vote, whether it leads or not; it pops
                       // on the tap. Without a known viewer (no provider), the check of FC-22.

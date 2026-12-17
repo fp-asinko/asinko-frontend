@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import type { RawPost } from '@/lib/api/contract'
 import { COMMUNITIES } from '@/mocks/fixtures/communities'
+import { extractEntities } from '@/mocks/fixtures/entities'
 import { POLLS } from '@/mocks/fixtures/polls'
 import { POSTS } from '@/mocks/fixtures/posts'
 import { THESES } from '@/mocks/fixtures/theses'
@@ -119,7 +120,7 @@ describe('toPostItem', () => {
 
 describe('toPollItem', () => {
   it('computes each option share when results are visible', () => {
-    const poll = toPollItem(POLLS[0]!)
+    const poll = toPollItem(POLLS[0]!, communities)
     expect(poll.resultsVisible).toBe(true)
     const total = poll.options.reduce((sum, option) => sum + (option.votes ?? 0), 0)
     expect(poll.totalVotes).toBe(total)
@@ -127,13 +128,13 @@ describe('toPollItem', () => {
   })
 
   it('hides the results until voting (ON_VOTE)', () => {
-    const poll = toPollItem(POLLS[1]!)
+    const poll = toPollItem(POLLS[1]!, communities)
     expect(poll.resultsVisible).toBe(false)
     expect(poll.options.every((option) => option.share === null)).toBe(true)
   })
 
   it('takes its community from the content (P-004)', () => {
-    expect(toPollItem(POLLS[0]!).community).toMatchObject({
+    expect(toPollItem(POLLS[0]!, communities).community).toMatchObject({
       slug: 'btc',
       name: '$BTC',
       handle: '$BTC',
@@ -145,19 +146,22 @@ describe('toPollItem', () => {
     expect(toFeedItem({ kind: 'POST', content: post(2) }, communities)?.kind).toBe('post')
   })
 
-  it('passes each option description, none when blank (specs/poll-create PL-13)', () => {
-    const withBlank = {
-      ...POLLS[0]!,
-      options: POLLS[0]!.options.map((option, index) =>
-        index === 1 ? { ...option, description: '   ' } : option,
-      ),
-    }
-    expect(toPollItem(withBlank).options.map((option) => option.description)).toEqual([
-      'A new all-time high after the halving',
-      null,
-      null,
-      'A bear market like 2022',
-    ])
+  it('marks the mentions of its description, as a post body (specs/poll-create Q9, P-067)', () => {
+    const description = 'Will $BTC hold? Talk it over in #trading-on-chain.'
+    const poll = toPollItem(
+      { ...POLLS[0]!, description, entities: extractEntities(description) },
+      communities,
+    )
+    expect(poll.description).toContain('[$BTC](asinko:asset/BTC)')
+    expect(poll.description).toContain('[#trading-on-chain](asinko:community/trading-on-chain)')
+  })
+
+  it("has no description when blank or not sent, and drops the options' (Q9)", () => {
+    expect(toPollItem({ ...POLLS[0]!, description: '   ' }, communities).description).toBeNull()
+    const { description: _unused, ...without } = { ...POLLS[0]!, description: null }
+    expect(toPollItem(without, communities).description).toBeNull()
+    expect(POLLS[0]!.options.some((option) => option.description)).toBe(true)
+    expect(toPollItem(POLLS[0]!, communities).options[0]).not.toHaveProperty('description')
   })
 
   it('treats a poll with no votes as 0% each', () => {
@@ -166,7 +170,7 @@ describe('toPollItem', () => {
       totalVotes: 0,
       options: POLLS[0]!.options.map((option) => ({ ...option, voteCount: 0 })),
     }
-    expect(toPollItem(empty).options.every((option) => option.share === 0)).toBe(true)
+    expect(toPollItem(empty, communities).options.every((option) => option.share === 0)).toBe(true)
   })
 })
 
@@ -212,6 +216,17 @@ describe('mentionEntities (BC-02)', () => {
     expect(entities.length).toBeGreaterThan(0)
     expect(entities.every((entity) => entity.type !== 'MENTION')).toBe(true)
     expect(mentionEntities([{ kind: 'POST', content: { ...post(1), entities: [] } }])).toEqual([])
+  })
+
+  it("takes them from a poll's description too (P-067)", () => {
+    const description = 'Will $BTC hold?'
+    const entities = mentionEntities([
+      {
+        kind: 'POLL',
+        content: { ...POLLS[0]!, description, entities: extractEntities(description) },
+      },
+    ])
+    expect(entities.map((entity) => entity.raw)).toEqual(['$BTC'])
   })
 })
 

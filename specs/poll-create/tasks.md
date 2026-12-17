@@ -44,7 +44,8 @@
 
 Va antes de terminar T16: Juan prueba contra dev la versión nueva.
 
-- [ ] **T17 (S)** Contrato y mapper: `pollSchema` suma `description` y `entities` (opcionales, P-067); `PollItem.description` con las menciones marcadas; `PollOption` pierde `description` y `PollVoting` deja de dibujarla. Tests: `mappers.test.ts` (con y sin descripción, menciones, sin el campo) y `poll-voting.test.tsx`. → PL-13
+- [x] **T17 (S)** Contrato y mapper: `pollSchema` suma `description` y `entities` (opcionales, P-067); `PollItem.description` con las menciones marcadas; `PollOption` pierde `description` y `PollVoting` deja de dibujarla. Tests: `mappers.test.ts` (con y sin descripción, menciones, sin el campo) y `poll-voting.test.tsx`. → PL-13
+  - Hecho (2026-12-17): `toPollItem` recibe el lookup de menciones, como `toPostItem`; los resultados salen a `toPollResults`, que usa votar sin lookup. `mentionEntities` suma las encuestas y `getPoll` resuelve las menciones de la descripción como `getPost`. Sin `description` del backend, `null`. 1101 tests de feed, mocks, composer y perfil.
 - [ ] **T18 (S)** Mock: `POST /polls` acepta, guarda y devuelve `description` (con `entities: []`, como los posts); `422` con más de 2000. Tests: `fixtures.test.ts` y el caso `422`. → PL-16
 - [ ] **T19 (M)** Crear: `create-poll.schema.ts` (`description` hasta 2000, opciones sin descripción), la action manda `description` si tiene texto, y el editor suma la caja de la descripción con la barra de formato, las sugerencias y el contador. Se van el botón y el campo de la descripción de cada opción. Tests: `create-poll.schema.test.ts`, `create-poll.action.test.ts`, `poll-editor.test.tsx` (foco y teclado incluidos). → PL-05, PL-08
 - [ ] **T20 (S)** Verla: `PollCard` con la descripción (6 líneas y "Ver más" en el feed, completa en la página) y `pollMetadata` con su texto plano. Tests: `poll-card.test.tsx` y `poll-route-page.test.tsx`. → PL-13, PL-17, PL-20

@@ -5,7 +5,8 @@ import { apiRequest, invalidInput, type ApiResult } from '@/lib/api'
 import { pollSchema } from '@/lib/api/contract'
 import { getViewer } from '@/lib/session'
 import type { PollItem } from '../feed.types'
-import { toPollItem } from './mappers'
+import { mentionEntities, toPollItem } from './mappers'
+import { lookupMentions } from './mention-lookup'
 
 const ENDPOINT = 'GET /api/v1/polls/:id'
 
@@ -23,5 +24,9 @@ export const getPoll = cache(async function getPoll(id: string): Promise<ApiResu
     apiRequest({ method: 'GET', path: '/api/v1/polls/:id', params: { id }, schema: pollSchema }),
     getViewer(),
   ])
-  return result.ok ? { ok: true, data: toPollItem(result.data, viewer !== null) } : result
+  if (!result.ok) return result
+
+  // The description's $ and # mentions (P-067), as a post's page: one that fails stays plain text.
+  const mentions = await lookupMentions(mentionEntities([{ kind: 'POLL', content: result.data }]))
+  return { ok: true, data: toPollItem(result.data, mentions, viewer !== null) }
 })

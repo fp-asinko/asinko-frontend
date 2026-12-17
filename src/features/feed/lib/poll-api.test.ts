@@ -34,8 +34,8 @@ describe('getPoll (specs/poll-create PL-17, PL-19)', () => {
     state.viewer = { id: 'viewer', username: 'demo' }
   })
 
-  it('maps the poll of its page, its options in order with their descriptions', async () => {
-    const poll = POLLS.find((each) => each.options.some((option) => option.description))!
+  it('maps the poll of its page, its options in order', async () => {
+    const poll = POLLS[0]!
     const result = await getPoll(poll.id)
     expect(result).toMatchObject({
       ok: true,
@@ -46,7 +46,8 @@ describe('getPoll (specs/poll-create PL-17, PL-19)', () => {
     expect(result.data.options.map((option) => option.id)).toEqual(
       sorted.map((option) => option.id),
     )
-    expect(result.data.options.some((option) => option.description)).toBe(true)
+    // Without a description from the backend, none (P-067).
+    expect(result.data.description).toBeNull()
   })
 
   it('checks the id before the network, and passes a missing one as NOT_FOUND', async () => {

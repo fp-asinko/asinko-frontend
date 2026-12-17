@@ -78,10 +78,13 @@ export const pollSchema = z.object({
   communityId: z.uuid(),
   community: communitySummarySchema,
   question: z.string(),
+  /** P-067 (proposed): Markdown under the question. Optional until the backend sends it. */
+  description: z.string().nullable().optional(),
   options: z.array(
     z.object({
       id: z.uuid(),
       label: z.string(),
+      /** Still sent by the backend; the front no longer shows it (specs/poll-create Q9). */
       description: z.string().nullable(),
       position: z.number().int(),
       /** null while results are hidden from the viewer (resultsVisibility). */
@@ -100,6 +103,8 @@ export const pollSchema = z.object({
   creatorType: z.enum(['USER', 'SYSTEM']),
   publishedAt: z.iso.datetime(),
   createdAt: z.iso.datetime(),
+  /** P-067: the description's mentions, as a post's body. */
+  entities: z.array(entitySchema).optional(),
 })
 
 export type RawComment = {
