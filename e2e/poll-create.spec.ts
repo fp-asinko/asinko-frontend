@@ -6,7 +6,7 @@ import { main, signUp } from './fixtures/theses'
 // an account of its own (signUp), in #latam, which no other e2e reads: the new poll goes first in
 // the feeds it reaches. Voting and commenting are the demo user's, on a poll of the fixtures.
 
-/** The $BTC poll of the fixtures, with descriptions on two of its options. */
+/** The $BTC poll of the fixtures, without a description: its options describe its page. */
 const BTC_POLL = '00000000-0000-4000-8000-000000005001'
 const BTC_QUESTION = 'Where does $BTC close 2026?'
 
@@ -36,16 +36,18 @@ test.describe('Create a poll', () => {
     await expect(page).toHaveURL(/\/en\/submit\?community=latam&type=poll$/)
     await main(page).getByRole('textbox', { name: 'Question' }).fill(question)
 
-    // Two options to start, a third added with the focus on it, and a description (PL-03, PL-04).
+    // Its description, Markdown with a mention (Q9, PL-05); none per option.
+    await main(page)
+      .getByRole('textbox', { name: 'Description (optional)' })
+      .fill('Inflation keeps **falling**. What does #macro think?')
+    await expect(main(page).getByRole('button', { name: /Add a description/ })).toHaveCount(0)
+
+    // Two options to start, and a third added with the focus on it (PL-03, PL-04).
     await option(page, 1).fill('Yes, 100 bps or more')
     await option(page, 2).fill('A smaller cut')
     await main(page).getByRole('button', { name: 'Add option' }).click()
     await expect(option(page, 3)).toBeFocused()
     await option(page, 3).fill('No cut')
-    await main(page).getByRole('button', { name: 'Add a description to option 1' }).click()
-    await main(page)
-      .getByRole('textbox', { name: 'Description of option 1' })
-      .fill('Inflation keeps falling')
 
     // Seven days by default; three chosen (PL-05).
     const duration = main(page).getByRole('radiogroup', { name: 'Duration' })
@@ -55,19 +57,33 @@ test.describe('Create a poll', () => {
 
     await main(page).getByRole('button', { name: 'Publish' }).click()
 
-    // Its page (PL-11, PL-17): the question as the h1, the options with their description, and
-    // when it closes. Results show once voted (ON_VOTE).
+    // Its page (PL-11, PL-17): the question as the h1, its description with its mention as a link
+    // and its plain text as the meta description (PL-20), and when it closes. Results show once
+    // voted (ON_VOTE).
     await expect(page).toHaveURL(/\/en\/poll\/[0-9a-f-]{36}$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(question)
-    await expect(main(page).getByText('Inflation keeps falling')).toBeVisible()
+    await expect(main(page).getByText('falling', { exact: true })).toHaveJSProperty(
+      'tagName',
+      'STRONG',
+    )
+    await expect(main(page).getByRole('link', { name: 'macro', exact: true })).toHaveAttribute(
+      'href',
+      '/en/hub/macro',
+    )
+    await expect(page.locator('head meta[name="description"]')).toHaveAttribute(
+      'content',
+      'Inflation keeps falling. What does #macro think?',
+    )
     await expect(main(page).getByText('Closes in 3 days')).toBeVisible()
     await expect(main(page).getByRole('region', { name: /comment/i })).toBeVisible()
+    await expectNoA11yViolations(page)
     const path = new URL(page.url()).pathname
 
-    // First in its group, and its card opens the page (PL-14, PL-18).
+    // First in its group, with its description, and its card opens the page (PL-13, PL-14, PL-18).
     await page.goto('/en/hub/latam')
     const card = main(page).getByRole('article').first()
     await expect(card).toContainText(question)
+    await expect(card).toContainText('Inflation keeps falling.')
     await card.getByRole('link', { name: question }).click()
     await expect(page).toHaveURL(path)
   })
@@ -159,8 +175,10 @@ test.describe('Poll page', () => {
       await expect(main(page).getByRole('textbox', { name: 'Pregunta' })).toBeVisible()
       await main(page).getByRole('button', { name: 'Agregar opción' }).click()
       await main(page)
-        .getByRole('button', { name: 'Agregar una descripción a la opción 1' })
-        .click()
+        .getByRole('textbox', { name: 'Descripción (opcional)' })
+        .fill(
+          'Una descripción de prueba con un #grupo que no existe y una_palabra_muy_larga_sin_espacios_que_no_tiene_que_ensanchar_la_pantalla',
+        )
       expect(await overflow()).toBeLessThanOrEqual(0)
       await expectNoA11yViolations(page)
     })
