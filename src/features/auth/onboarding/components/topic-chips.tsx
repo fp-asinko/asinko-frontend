@@ -27,7 +27,7 @@ export function TopicChips({
         {topics.map((topic) => (
           <label
             key={topic.slug}
-            className="group inline-flex h-10 tap items-center gap-1.5 rounded-full border border-input px-4 type-action hover:bg-muted has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+            className="group inline-flex min-h-10 max-w-full tap items-center gap-1.5 rounded-full border border-input px-4 type-action hover:bg-muted has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
           >
             <input
               type="checkbox"
@@ -38,7 +38,7 @@ export function TopicChips({
             />
             <CheckIcon aria-hidden className="hidden size-4 group-has-checked:block" />
             {/* The backend's name, in the page's language (P-065, backend-answer-1215 BA-04). */}
-            {topic.name}
+            <span className="min-w-0 py-2 wrap-anywhere">{topic.name}</span>
           </label>
         ))}
       </div>

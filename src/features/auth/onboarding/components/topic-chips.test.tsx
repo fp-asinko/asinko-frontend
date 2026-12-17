@@ -19,4 +19,11 @@ describe('TopicChips', () => {
     expect(screen.getByRole('checkbox', { name: 'Cripto' })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: 'Tema nuevo' })).not.toBeChecked()
   })
+
+  it('wraps a long name from the backend, so it never widens the page at 360 px', () => {
+    const name = 'A'.repeat(80)
+    renderWithIntl(<TopicChips topics={[{ slug: 'long', name }]} picked={[]} name="topics" />)
+    expect(screen.getByText(name)).toHaveClass('wrap-anywhere')
+    expect(screen.getByRole('checkbox', { name })).toBeInTheDocument()
+  })
 })
