@@ -1,6 +1,7 @@
 import type { RawPoll } from '@/lib/api/contract'
 import { DEMO_USER } from './demo-user'
 import { communityById, communitySummary } from './fixtures/communities'
+import { extractEntities } from './fixtures/entities'
 import { mockId } from './fixtures/ids'
 import { CREATED_POLLS } from './fixtures/polls'
 import { PROFILES, summary } from './fixtures/users'
@@ -8,13 +9,16 @@ import type { MockResponse } from './types'
 
 // Creating a poll (E03 `POST /api/v1/polls`, specs/poll-create PL-16), for the demo viewer.
 // Validates as the backend does (asinko-app `api/v1/polls/route.ts`). Created polls live in this
-// process's memory.
+// process's memory. The poll's `description` is a proposal (P-067, specs/poll-create Q9): the real
+// backend ignores it until it is built.
 
 const QUESTION_MAX = 300
 const OPTIONS_MIN = 2
 const OPTIONS_MAX = 6
 const LABEL_MAX = 120
 const DESCRIPTION_MAX = 300
+/** P-067: the poll's own description, Markdown. */
+const POLL_DESCRIPTION_MAX = 2000
 const VISIBILITIES = ['ALWAYS', 'ON_VOTE', 'ON_CLOSE'] as const
 
 /** The ids of created polls and of their options, apart from every fixture's (fixtures/ids.ts). */
@@ -76,6 +80,16 @@ export function createPoll(body: unknown, caller: string = DEMO_USER.id): MockRe
   if (!question || question.length > QUESTION_MAX) return invalid()
   const options = parseOptions(input.options)
   if (!options) return invalid()
+  // P-067: optional; blank is none.
+  const description = input.description
+  if (
+    description !== undefined &&
+    description !== null &&
+    (typeof description !== 'string' || description.length > POLL_DESCRIPTION_MAX)
+  ) {
+    return invalid()
+  }
+  const text = description?.trim() || null
   const visibility = VISIBILITIES.find((each) => each === input.resultsVisibility)
   if (!visibility) return invalid()
   if (input.allowVoteChange !== undefined && typeof input.allowVoteChange !== 'boolean') {
@@ -98,6 +112,7 @@ export function createPoll(body: unknown, caller: string = DEMO_USER.id): MockRe
     communityId: community.id,
     community: communitySummary(community.slug),
     question,
+    description: text,
     options: options.map((option, index) => ({
       id: mockId(CREATED_POLL_OPTION_NAMESPACE, created * 10 + index),
       label: option.label,
@@ -116,6 +131,8 @@ export function createPoll(body: unknown, caller: string = DEMO_USER.id): MockRe
     creatorType: 'USER',
     publishedAt: now,
     createdAt: now,
+    // Its mentions resolved, as the fixtures' posts (P-001): they link on the card and the page.
+    entities: text ? extractEntities(text) : [],
   }
   CREATED_POLLS.unshift(poll)
   return { status: 201, body: poll }

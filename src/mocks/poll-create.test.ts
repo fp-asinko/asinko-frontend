@@ -15,7 +15,8 @@ const valid = {
   userId: DEMO_USER.id,
   communityId: macro.id,
   question: 'Does the Fed cut again in March?',
-  options: [{ label: ' Yes ', description: ' Inflation keeps cooling ' }, { label: 'No' }],
+  description: ' Inflation keeps cooling. What does #macro think? ',
+  options: [{ label: ' Yes ' }, { label: 'No' }],
   closesAt: new Date(Date.now() + 7 * 24 * 3600_000).toISOString(),
   allowVoteChange: false,
   resultsVisibility: 'ON_VOTE',
@@ -30,6 +31,8 @@ function call(method: string, path: string, context: Partial<MockContext> = {}) 
 type Created = {
   id: string
   question: string
+  description: string | null
+  entities: Array<{ type: string; raw: string; position: [number, number] }>
   options: Array<{ label: string; description: string | null; voteCount: number | null }>
   totalVotes: number | null
   allowVoteChange: boolean
@@ -43,13 +46,31 @@ describe('createPoll (POST /api/v1/polls)', () => {
     const poll = result.body as Created
     expect(poll.question).toBe('Does the Fed cut again in March?')
     expect(poll.options.map(({ label, description }) => ({ label, description }))).toEqual([
-      { label: 'Yes', description: 'Inflation keeps cooling' },
+      { label: 'Yes', description: null },
       { label: 'No', description: null },
     ])
     expect(poll.options.every((option) => option.voteCount === null)).toBe(true)
     expect(poll.totalVotes).toBeNull()
     expect(poll.allowVoteChange).toBe(false)
     expect(poll.creator.username).toBe(DEMO_USER.username)
+  })
+
+  it('keeps its description, trimmed, with its mentions resolved (P-067, specs/poll-create Q9)', async () => {
+    const poll = (await createPoll(valid)).body as Created
+    expect(poll.description).toBe('Inflation keeps cooling. What does #macro think?')
+    const [macroMention] = poll.entities
+    expect(macroMention).toMatchObject({ type: 'COMMUNITY', raw: '#macro' })
+    expect(poll.description!.slice(...macroMention!.position)).toBe('#macro')
+  })
+
+  it.each([
+    ['without one', {}],
+    ['blank', { description: '   ' }],
+    ['null', { description: null }],
+  ])('has no description %s', async (_, change) => {
+    const { description: _unused, ...without } = valid
+    const poll = (await createPoll({ ...without, ...change })).body as Created
+    expect(poll).toMatchObject({ description: null, entities: [] })
   })
 
   it('keeps it in memory: GET /polls/:id answers it and the Explore feed shows it first', async () => {
@@ -111,14 +132,16 @@ describe('createPoll (POST /api/v1/polls)', () => {
     ['seven options', { options: Array.from({ length: 7 }, (_, i) => ({ label: `O${i}` })) }],
     ['an empty option', { options: [{ label: 'Yes' }, { label: ' ' }] }],
     [
-      'a description that is not text',
+      'an option description that is not text',
       { options: [{ label: 'Yes', description: 3 }, { label: 'No' }] },
     ],
     ['an option over 120 characters', { options: [{ label: 'a'.repeat(121) }, { label: 'No' }] }],
     [
-      'a description over 300 characters',
+      'an option description over 300 characters',
       { options: [{ label: 'Yes', description: 'a'.repeat(301) }, { label: 'No' }] },
     ],
+    ['a poll description over 2000 characters', { description: 'a'.repeat(2001) }],
+    ['a poll description that is not text', { description: 3 }],
     ['an unknown visibility', { resultsVisibility: 'SOMETIMES' }],
     ['a past closing date', { closesAt: '2020-01-01T00:00:00.000Z' }],
     ['allowVoteChange that is not a boolean', { allowVoteChange: 'no' }],

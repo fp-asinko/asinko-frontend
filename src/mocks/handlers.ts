@@ -1193,10 +1193,8 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
         userId: DEMO_USER.id,
         communityId: COMMUNITIES.find((each) => each.slug === 'macro')!.id,
         question: 'Does the Fed cut again in March?',
-        options: [
-          { label: 'Yes, 25 bps', description: 'Inflation keeps cooling' },
-          { label: 'No change' },
-        ],
+        description: 'Inflation keeps cooling. What does #macro think?',
+        options: [{ label: 'Yes, 25 bps' }, { label: 'No change' }],
         closesAt: '2099-01-01T00:00:00.000Z',
         allowVoteChange: false,
         resultsVisibility: 'ON_VOTE',
