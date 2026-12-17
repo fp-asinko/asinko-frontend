@@ -5,6 +5,7 @@
 **Actualizado el 2026-12-23** (respuesta del 2026-12-23, [`responses/2026-12-23-backend.md`](responses/2026-12-23-backend.md)): implementó `best` con el intervalo de Wilson (P-014), el slug en CamelCase (P-068) y los widgets de un grupo con sus imágenes (P-028, P-029), y el front las adoptó (`specs/backend-answer-1223`); salieron de acá. La respuesta del front está en [`respuesta-2026-12-23.md`](respuesta-2026-12-23.md). La anterior, del 2026-12-15 ([`responses/2026-12-15-backend.md`](responses/2026-12-15-backend.md)): implementó P-060, P-062, P-063, P-064 y P-065, y el front ya las adoptó. P-062 no pedía nada al front; P-063, los headers del límite de pedidos, la adopta `specs/rate-limit-ip` (`README.md § Convenciones`); P-060, P-064 y P-065, `specs/backend-answer-1215`, que también saca `THESIS_UPDATE` y `FOLLOWED_THESIS_RESOLVED` (segunda parte de la respuesta). La respuesta del front está en [`respuesta-2026-12-15.md`](respuesta-2026-12-15.md). La anterior, del 2026-12-10 ([`responses/2026-12-10-backend.md`](responses/2026-12-10-backend.md)): el detalle de cada notificación (P-056, P-057), las preferencias (P-058) y la arquitectura (P-061, con A1–A7) se adoptaron (`specs/backend-answer-1210`) y salieron de acá. Queda:
 
 - **Reservada:** P-059, para los anuncios de AdSense (`specs/adsense`, en pausa).
+- **Propuesta nueva (2026-12-17):** la descripción de una encuesta (P-067, `specs/poll-create`). El front deja de usar la descripción de cada opción (P-066).
 - **Lo que hace el backend más adelante:** anuncios (P-031, con MVP-208 en el sprint MVP-7, ahora también entre los argumentos de una tesis) e historial de precios (P-046, con el plan pago de Twelve Data). Mockeados.
 - **Espera una decisión de producto:** glosario (P-032, en backlog), "Abierto a" (P-026), las marcas por comunidad (P-023), cuánto dura el bloqueo del username de una cuenta borrada (hoy no vence) y el texto de los Términos para "18 años o más" (P-033).
 - **Configuración de Supabase, avisa el backend:** la contraseña de 8 o más (P-033) y la recuperación de la contraseña con SMTP propio (P-050).
@@ -99,19 +100,47 @@ Decisión del 2026-10-21: estas propuestas se implementan en el backend en una f
 | --- | --- | --- |
 | [P-030: logros](proposals/P-030-logros.md) | La tarjeta "Logros" en la columna derecha del perfil y la página `/user/{username}/achievements`, con 16 logros en cuatro grupos | `profile-achievements` |
 
-### P-066: Los largos de una opción de encuesta en el contrato
+### P-066: El largo de una opción de encuesta en el contrato
 
 **Estado:** implementada en el backend, falta en el contrato (2026-12-16). `specs/poll-create` Q6 (MVP-135).
 
 **Endpoint:** `POST /api/v1/polls` (E03).
 
-**Motivo:** el contrato dice el largo de `question` (≤300), pero no el de una opción ni el de su descripción. El código de `asinko-app` (`dev`) los corta en 120 y 300, el largo de sus columnas (`PollOption.label VarChar(120)`, `description VarChar(300)`), con `422 VALIDATION_ERROR`. El formulario usa esos límites: si cambian, el front avisa tarde, al publicar.
+**Motivo:** el contrato dice el largo de `question` (≤300), pero no el de una opción. El código de `asinko-app` (`dev`) la corta en 120, el largo de su columna (`PollOption.label VarChar(120)`), con `422 VALIDATION_ERROR`. El formulario usa ese límite: si cambia, el front avisa tarde, al publicar.
 
 **Cambio:** solo de documentación, en el body de E03:
 
 ```
 options (array de 2 a 6 objetos { label (≤120), description? (≤300) })
 ```
+
+- **El front no usa la descripción de una opción** (PO, 2026-12-17): no hace falta para elegir entre opciones cortas. El formulario no la manda, y si una encuesta ya la trae, no se muestra. El backend puede dejar el campo como está.
+
+### P-067: La descripción de una encuesta
+
+**Estado:** propuesta (2026-12-17). Se mockea con el cambio de `specs/poll-create` (MVP-135).
+
+**Endpoints:** `POST /api/v1/polls` y el recurso `Poll` (E03): `GET /polls/{id}`, `PUT /polls/{id}/vote` y la encuesta dentro del feed.
+
+**Motivo:** una pregunta de 300 caracteres no alcanza para dar contexto: el dato que la motiva, un link, qué cuenta como "sí" (PO, 2026-12-17). Como en las encuestas de Reddit, la encuesta suma un texto opcional debajo de la pregunta. Hoy `Poll` solo tiene `question`, y `Content` no tiene cuerpo.
+
+**Cambio:**
+
+```
+POST /api/v1/polls
+{ …, "description"?: string }        // opcional, ≤ 2000, markdown
+
+Poll
+{ …, "question": "string",
+     "description": "string | null",  // null si no tiene
+     … }
+```
+
+- **Markdown, como el `body` de un post**, con las mismas menciones `$ # @` resueltas como `entities` (P-001). El front lo muestra con el mismo componente que el cuerpo de un post (solo en el servidor, con la lista blanca de `security.md`).
+- **Hasta 2000 caracteres**, con `422 VALIDATION_ERROR` si se pasa. Es una propuesta: si prefieren otro número, el front lo toma.
+- `""` o solo espacios se guarda como `null`.
+- En el feed, la tarjeta muestra el comienzo y la página `/poll/{id}`, el texto completo. Las dos leen el mismo campo.
+- No se edita: como la pregunta y las opciones, queda fija al publicar.
 
 ## Por verificar con datos reales
 
@@ -124,7 +153,7 @@ Lo que necesita sesión, contra `dev` con una cuenta de prueba (la lista del bac
 - [x] registrarse con nombre visible en un solo `POST /users`: `@signup_check_1130` quedó titulado "Signup Check" (2026-11-30);
 - [x] notificaciones con dos cuentas: una mención en un comentario y la actualización de una tesis votada con las flechas llegan a la campana y abren su lugar (2026-12-06; la respuesta a un comentario, el 2026-12-03);
 - [x] `following` propio con favoritos primero, `onboarding/suggestions?users=0` (8 grupos) y `GET /assets?symbols=` con los precios de la columna (2026-11-29).
-- [ ] crear una encuesta en un grupo y en el canal propio, con descripción en una opción: llega a `/poll/{id}`, se ve en el feed del grupo y se puede votar y comentar (`specs/poll-create` T16);
+- [ ] crear una encuesta en un grupo y en el canal propio: llega a `/poll/{id}`, se ve en el feed del grupo y se puede votar y comentar (`specs/poll-create` T16);
 - [x] `GET /polls/{id}/comments` con `?q=` y `?sort=`: los atiende igual que en un post (`commentHandlers("POLL")`). Una búsqueda sin coincidencias da 0 comentarios y `new`/`old` invierten el orden (2026-12-16, sin sesión).
 
 ## Formato de una propuesta
