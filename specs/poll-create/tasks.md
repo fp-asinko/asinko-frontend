@@ -1,6 +1,6 @@
 # Crear encuestas — Tasks
 
-> Orden de implementación. Cada tarea incluye sus tests. Borrador, 2026-12-15.
+> Orden de implementación. Cada tarea incluye sus tests. Borrador, 2026-12-15. T17 a T22: revisión del 2026-12-17 (Q9).
 
 ## Datos
 
@@ -32,24 +32,36 @@
 - [x] **T15 (M)** e2e `e2e/poll-create.spec.ts`, mobile y desktop: crear desde la caja del Home, llegar a la página, votar y comentar; 404; axe en claro y oscuro. Además, `/poll/{id}` en `performance.spec.ts`. → PL-11, PL-14, PL-15, PL-22
 - [ ] **T16 (S)** Probar a mano contra el backend de dev (Juan, con su login). Anotar Q5 y Q6 en `proposals.md` si hace falta. Verificar que `GET /polls/{id}/comments` respeta `?q=` y `?sort=` (design § 5); si no, propuesta. Actualizar `seo.md` con lo medido.
   - Hecho sin sesión (2026-12-16):
-    - Q5 y Q6 respondidas con el código de `asinko-app` dev. Los largos pasan a 120 y 300 y P-066 los pide en el contrato.
+    - Q5 y Q6 respondidas con el código de `asinko-app` dev. Los largos pasan a 120 y 300 y P-066 los pide en el contrato. Desde Q9, solo se usa el de la opción.
     - `?q=` y `?sort=` funcionan contra dev.
     - La página de una encuesta real de dev se ve bien a 360 y 1280, con su imagen para compartir. A 360 la etiqueta POLL queda solo con el ícono, como THESIS. `seo.md` ya tiene lo medido en T15.
-  - Falta, con el login de Juan:
-    - crear una encuesta en un grupo y en el canal propio;
+  - Con el login de Juan (2026-12-17), antes de seguir: la descripción va en la encuesta y no en cada opción (Q9, T17 a T22).
+  - Falta, con el login de Juan, después de T22:
+    - crear una encuesta en un grupo y en el canal propio (contra dev, sin descripción hasta P-067);
     - votar y comentar.
+
+## Revisión: la descripción de la encuesta (Q9, 2026-12-17)
+
+Va antes de terminar T16: Juan prueba contra dev la versión nueva.
+
+- [ ] **T17 (S)** Contrato y mapper: `pollSchema` suma `description` y `entities` (opcionales, P-067); `PollItem.description` con las menciones marcadas; `PollOption` pierde `description` y `PollVoting` deja de dibujarla. Tests: `mappers.test.ts` (con y sin descripción, menciones, sin el campo) y `poll-voting.test.tsx`. → PL-13
+- [ ] **T18 (S)** Mock: `POST /polls` acepta, guarda y devuelve `description` (con `entities: []`, como los posts); `422` con más de 2000. Tests: `fixtures.test.ts` y el caso `422`. → PL-16
+- [ ] **T19 (M)** Crear: `create-poll.schema.ts` (`description` hasta 2000, opciones sin descripción), la action manda `description` si tiene texto, y el editor suma la caja de la descripción con la barra de formato, las sugerencias y el contador. Se van el botón y el campo de la descripción de cada opción. Tests: `create-poll.schema.test.ts`, `create-poll.action.test.ts`, `poll-editor.test.tsx` (foco y teclado incluidos). → PL-05, PL-08
+- [ ] **T20 (S)** Verla: `PollCard` con la descripción (6 líneas y "Ver más" en el feed, completa en la página) y `pollMetadata` con su texto plano. Tests: `poll-card.test.tsx` y `poll-route-page.test.tsx`. → PL-13, PL-17, PL-20
+- [ ] **T21 (S)** Textos en en, es y pt: el rótulo y el placeholder de la descripción; se borran los de la descripción de una opción. `TODO(i18n)` en es y pt, como T10. → PL-15
+- [ ] **T22 (M)** e2e `poll-create.spec.ts` con una descripción, en la tarjeta y en la página; `performance.spec.ts`; `ui-reviewer`. → PL-05, PL-13, PL-15, PL-22
 
 ## Mapa criterio → test
 
-| Criterio             | Test                                                                   |
-| -------------------- | ---------------------------------------------------------------------- |
-| PL-01, PL-01b        | `format-tabs.test.tsx`, `submit-editor.test.tsx`, `e2e/submit.spec.ts` |
-| PL-02 a PL-07, PL-12 | `poll-editor.test.tsx`, `create-poll.schema.test.ts`                   |
-| PL-08 a PL-10        | `create-poll.action.test.ts`                                           |
-| PL-11, PL-14, PL-17  | `e2e/poll-create.spec.ts`                                              |
-| PL-13                | `poll-voting.test.tsx`, `mappers.test.ts`                              |
-| PL-14b               | `composer-placeholder.test.tsx`                                        |
-| PL-15, PL-22         | `e2e/poll-create.spec.ts` (axe), `performance.spec.ts`                 |
-| PL-16                | `src/mocks/fixtures.test.ts`                                           |
-| PL-18                | `poll-card.test.tsx`                                                   |
-| PL-19 a PL-21        | `poll-api.test.ts`, `e2e/poll-create.spec.ts`                          |
+| Criterio             | Test                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| PL-01, PL-01b        | `format-tabs.test.tsx`, `submit-editor.test.tsx`, `e2e/submit.spec.ts`                  |
+| PL-02 a PL-07, PL-12 | `poll-editor.test.tsx`, `create-poll.schema.test.ts`, `e2e/poll-create.spec.ts` (PL-05) |
+| PL-08 a PL-10        | `create-poll.action.test.ts`                                                            |
+| PL-11, PL-14, PL-17  | `e2e/poll-create.spec.ts`                                                               |
+| PL-13                | `poll-card.test.tsx`, `mappers.test.ts`, `e2e/poll-create.spec.ts`                      |
+| PL-14b               | `composer-placeholder.test.tsx`                                                         |
+| PL-15, PL-22         | `e2e/poll-create.spec.ts` (axe), `performance.spec.ts`                                  |
+| PL-16                | `src/mocks/fixtures.test.ts`                                                            |
+| PL-18                | `poll-card.test.tsx`                                                                    |
+| PL-19 a PL-21        | `poll-api.test.ts`, `e2e/poll-create.spec.ts`                                           |

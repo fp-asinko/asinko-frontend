@@ -133,6 +133,7 @@ POST /api/v1/polls
 Poll
 { …, "question": "string",
      "description": "string | null",  // null si no tiene
+     "entities": Entity[],            // las menciones de description, como las del body de un post
      … }
 ```
 
