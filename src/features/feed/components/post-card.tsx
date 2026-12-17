@@ -22,20 +22,14 @@ import { FeedReasonLine } from './feed-reason-line'
 import { FadeImage } from '@/components/ui/fade-image'
 import { CommentCount } from './comment-count'
 import { CommentsToggle } from './comments-toggle'
+import { isLongBody } from '../lib/long-body'
 import { PostMarkdown } from './post-markdown'
 import { RelatedPills } from './related-pills'
 import { SeeAllComments } from './see-all-comments'
 import { VoteControl } from './vote-control'
 
-/** Bodies longer than this get "See more" (6 lines at 15px in the 748px column, roughly). */
-const LONG_BODY = 420
-
 /** The card's image width per layout: shared by the image and its blurred fill (one download). */
 const IMAGE_SIZES = '(min-width: 1024px) 732px, (min-width: 768px) calc(100vw - 300px), 100vw'
-
-function isLong(body: string) {
-  return body.length > LONG_BODY || body.split('\n').length > 6
-}
 
 /**
  * Post card of the prototype (H-12), a Server Component: byline, title (17/700), body (15px,
@@ -216,7 +210,7 @@ export function PostCard({
               “
             </span>
           )}
-          {!detail && isLong(post.body) ? (
+          {!detail && isLongBody(post.body) ? (
             <>
               <div className="line-clamp-6 group-has-[details[open]]/body:line-clamp-none">
                 <PostMarkdown>{post.body}</PostMarkdown>

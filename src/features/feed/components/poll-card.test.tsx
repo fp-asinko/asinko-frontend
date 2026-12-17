@@ -186,4 +186,46 @@ describe('PollCard (H-13)', () => {
     renderWithIntl(<PollCard poll={pollItem()} />)
     expect(screen.getByText('Poll')).not.toHaveClass('sr-only')
   })
+
+  describe('its description (specs/poll-create Q9, PL-13)', () => {
+    const long = Array.from({ length: 10 }, (_, i) => `Line ${i + 1}`).join('\n\n')
+
+    it('shows it under the question as Markdown, with its mentions as links', () => {
+      renderWithIntl(
+        <PollCard
+          poll={pollItem({
+            description: 'The **halving** is done. Ask [#macro](asinko:community/macro).',
+          })}
+        />,
+      )
+      const question = screen.getByRole('heading', { name: 'Where does $BTC close 2026?' })
+      const strong = screen.getByText('halving')
+      expect(strong.tagName).toBe('STRONG')
+      expect(
+        question.compareDocumentPosition(strong) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+      expect(screen.getByRole('link', { name: 'macro' })).toHaveAttribute('href', '/hub/macro')
+      expect(screen.queryByText('See more')).toBeNull()
+    })
+
+    it('clamps a long one in a feed and opens it with See more, without JavaScript', async () => {
+      renderWithIntl(<PollCard poll={pollItem({ description: long })} />)
+      const toggle = screen.getByText('See more')
+      expect(toggle.closest('details')).not.toHaveAttribute('open')
+      await userEvent.click(toggle)
+      expect(toggle.closest('details')).toHaveAttribute('open')
+    })
+
+    it('shows it whole on its page', () => {
+      renderWithIntl(<PollCard poll={pollItem({ description: long })} variant="detail" />)
+      expect(screen.getByText('Line 10')).toBeInTheDocument()
+      expect(screen.queryByText('See more')).toBeNull()
+    })
+
+    it('adds nothing without one', () => {
+      renderWithIntl(<PollCard poll={pollItem({ description: null })} />)
+      expect(screen.queryByText('See more')).toBeNull()
+      expect(document.querySelector('.group\\/body')).toBeNull()
+    })
+  })
 })

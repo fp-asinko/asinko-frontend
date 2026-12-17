@@ -11,6 +11,7 @@ import { pollImagePath, shareImage } from '@/lib/share-image/share-metadata'
 import type { PollItem } from '../feed.types'
 import { getPoll } from '../lib/poll-api'
 import { pollSummary } from '../lib/poll-summary'
+import { postExcerpt } from '../lib/post-excerpt'
 import { commentsQuerySchema } from '../schemas/comments-query.schema'
 import { CommentThread } from './comment-thread'
 import { PollCard } from './poll-card'
@@ -22,7 +23,7 @@ const DESCRIPTION_MAX = 160
 
 /**
  * Title, description, canonical, hreflang and share image of a poll's page (specs/poll-create
- * PL-20): the question, and its options as the description. A poll that does not resolve gets no
+ * PL-20): the question, and its description or else its options as the description. A poll that does not resolve gets no
  * metadata: the page is a 404.
  */
 export async function pollMetadata(id: string, rawLocale: string): Promise<Metadata> {
@@ -31,7 +32,10 @@ export async function pollMetadata(id: string, rawLocale: string): Promise<Metad
   if (!result.ok) return {}
   const poll = result.data
   const title = poll.question
-  const description = pollSummary(poll.options, DESCRIPTION_MAX)
+  // Its own description as plain text when it has one (Q9); else its options, "Yes · No · Maybe".
+  const description =
+    (poll.description && postExcerpt(poll.description)) ||
+    pollSummary(poll.options, DESCRIPTION_MAX)
   // The page's openGraph replaces the layout's: the site's name goes again (specs/share-preview).
   const site = await getTranslations({ locale, namespace: 'metadata' })
   const image = shareImage(pollImagePath(locale, poll.id), title)

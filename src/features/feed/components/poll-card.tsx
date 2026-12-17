@@ -9,12 +9,14 @@ import { pollPath } from '@/lib/polls/paths'
 import { pollImageRoute } from '@/lib/share-image/share-metadata'
 import { cn } from '@/lib/utils'
 import type { PollItem } from '../feed.types'
+import { isLongBody } from '../lib/long-body'
 import { CARD_ACTION } from './card-action'
 import { COMMENT_BOX } from './comment-box'
 import { CardByline } from './card-byline'
 import { CommentCount } from './comment-count'
 import { FeedReasonLine } from './feed-reason-line'
 import { PollVoting } from './poll-voting'
+import { PostMarkdown } from './post-markdown'
 import { SeeAllComments } from './see-all-comments'
 
 /**
@@ -138,6 +140,28 @@ export function PollCard({
           </Link>
         )}
       </Title>
+
+      {/* Its description (specs/poll-create Q9, PL-13), as a post's body: Markdown on the server,
+          6 lines and a native "See more" in a feed, whole on its page. */}
+      {poll.description && (
+        <div className={cn('group/body type-post-body', detail ? 'mt-3' : 'mt-1.5')}>
+          {!detail && isLongBody(poll.description) ? (
+            <>
+              <div className="line-clamp-6 group-has-[details[open]]/body:line-clamp-none">
+                <PostMarkdown>{poll.description}</PostMarkdown>
+              </div>
+              <details className="group/more mt-1">
+                <summary className="inline-flex min-h-6 w-fit cursor-pointer list-none items-center rounded-sm type-action text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+                  <span className="group-open/more:hidden">{tc('seeMore')}</span>
+                  <span className="hidden group-open/more:inline">{tc('seeLess')}</span>
+                </summary>
+              </details>
+            </>
+          ) : (
+            <PostMarkdown className={detail ? 'gap-4' : undefined}>{poll.description}</PostMarkdown>
+          )}
+        </div>
+      )}
 
       <PollVoting
         id={poll.id}
