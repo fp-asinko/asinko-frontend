@@ -2,11 +2,9 @@
 
 > Lo que el front necesita y el contrato de la API no tiene. Cada propuesta se mockea en `src/mocks/` con esta forma exacta (ver [`api-integration.md`](../../ai-guidelines/api-integration.md)) y se le pasa al backend para implementarla. Cuando el backend la implementa y el front la adopta, sale de este archivo (queda en el historial de git) y pasa al snapshot del contrato.
 
-**Actualizado el 2026-12-16** (respuesta del 2026-12-15, [`responses/2026-12-15-backend.md`](responses/2026-12-15-backend.md)): implementó P-060, P-062, P-063, P-064 y P-065. P-062 no pedía nada al front y salió de acá; P-063, los headers del límite de pedidos, la adopta `specs/rate-limit-ip` y pasó al snapshot (`README.md § Convenciones`). P-060, P-064 y P-065 siguen acá hasta adoptarlas. La respuesta anterior, del 2026-12-10 ([`responses/2026-12-10-backend.md`](responses/2026-12-10-backend.md)): el detalle de cada notificación (P-056, P-057), las preferencias (P-058) y la arquitectura (P-061, con A1–A7) se adoptaron (`specs/backend-answer-1210`) y salieron de acá. Queda:
+**Actualizado el 2026-12-17** (respuesta del 2026-12-15, [`responses/2026-12-15-backend.md`](responses/2026-12-15-backend.md)): implementó P-060, P-062, P-063, P-064 y P-065, y el front ya las adoptó. P-062 no pedía nada al front; P-063, los headers del límite de pedidos, la adopta `specs/rate-limit-ip` (`README.md § Convenciones`); P-060, P-064 y P-065, `specs/backend-answer-1215`, que también saca `THESIS_UPDATE` y `FOLLOWED_THESIS_RESOLVED` (segunda parte de la respuesta). La respuesta del front está en [`respuesta-2026-12-15.md`](respuesta-2026-12-15.md). La anterior, del 2026-12-10 ([`responses/2026-12-10-backend.md`](responses/2026-12-10-backend.md)): el detalle de cada notificación (P-056, P-057), las preferencias (P-058) y la arquitectura (P-061, con A1–A7) se adoptaron (`specs/backend-answer-1210`) y salieron de acá. Queda:
 
-- **Implementada (2026-12-15), falta adoptarla:** si sos miembro de cada grupo de la búsqueda (P-060), para "Unirse" en los resultados y en su columna derecha (`specs/search`). P-059 queda reservada para los anuncios de AdSense (`specs/adsense`, en pausa).
-- **Implementada (2026-12-15), falta adoptarla:** la descripción de cada grupo de la búsqueda (P-064), para mostrarlos como Reddit (`specs/search-groups`).
-- **Implementada (2026-12-15), falta adoptarla:** los temas del onboarding en el idioma de la persona (P-065, `specs/onboarding`): `GET /interests?locale=`.
+- **Reservada:** P-059, para los anuncios de AdSense (`specs/adsense`, en pausa).
 - **Lo que hace el backend más adelante:** anuncios (P-031, con MVP-208 en el sprint MVP-7, ahora también entre los argumentos de una tesis) e historial de precios (P-046, con el plan pago de Twelve Data). Mockeados.
 - **Espera una decisión de producto:** glosario (P-032, en backlog), "Abierto a" (P-026), las marcas por comunidad (P-023), la fórmula de `best` (P-014), cuánto dura el bloqueo del username de una cuenta borrada (hoy no vence) y el texto de los Términos para "18 años o más" (P-033).
 - **Configuración de Supabase, avisa el backend:** la contraseña de 8 o más (P-033) y la recuperación de la contraseña con SMTP propio (P-050).
@@ -54,8 +52,13 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 | P-051 a P-053 "Tus intereses"   | Una página por sección, favoritos del backend, sugeridos por tamaño y precios en un pedido.                       | `backend-answer-1125` |
 | P-054 tesis vencida sin precio  | `EXPIRED` se ve "Esperando resultado" y su autor no ve el formulario de actualizaciones; el `409 THESIS_NOT_OPEN` se dice. | `backend-answer-1210` |
 | P-056, P-057 qué muestra un aviso | `actor`, `target`, `actors`, `count` y `updatedAt` del backend: ya no se pide el lado de un comentario; el título, solo el de un Thought. Agrupados y los tres tipos nuevos (A2, A5, A6). | `backend-answer-1210` |
-| P-058 preferencias              | Contra el backend: los 8 tipos; solo "En la app" hasta los mails (fase C).                                         | `backend-answer-1210` |
+| P-058 preferencias              | Contra el backend: las filas son los tipos que manda (6 desde el 2026-12-15); solo "En la app" hasta los mails (fase C).                                         | `backend-answer-1210` |
 | P-061 arquitectura              | Aceptada con A1–A7 ([`notifications.md`](notifications.md)). El contador con `ETag` (A3) va en una spec aparte.     | `backend-answer-1210` |
+| P-060 miembro en la búsqueda    | "Unirse" en los grupos de los resultados solo si no sos miembro, con el campo obligatorio.                      | `backend-answer-1215` |
+| P-062 límites de la búsqueda    | Nada que cambiar en el front.                                                                                      | —                     |
+| P-063 límite de pedidos         | `X-Asinko-Front-Key` y `X-Asinko-Client-IP` en cada pedido; `API_FRONT_KEY` obligatoria en producción.             | `rate-limit-ip`       |
+| P-064 descripción en la búsqueda | Contra el backend, obligatoria (puede ser `null`).                                                                | `backend-answer-1215` |
+| P-065 temas en el idioma        | `GET /interests?locale=`: el nombre del backend reemplaza nuestra traducción por `slug`.                          | `backend-answer-1215` |
 | Slugs de activo en minúscula    | Fixtures con `btc`, `brk-b`; menciones y páginas de activo por su símbolo, nunca por el slug.                      | `backend-answer-1125` |
 | P-034 Explore vacío con sesión  | Lo corrigió el backend (era el filtro de idioma); el front no cambia.                                              | —                     |
 | P-036 borrar una cuenta         | Implementado en el backend; el front no tiene "Borrar la cuenta" todavía.                                          | —                     |
@@ -296,64 +299,6 @@ Decisión del 2026-10-21: estas propuestas se implementan en el backend en una f
 **Motivo:** el widget de Imágenes (P-028). También sirve para el banner y el avatar del grupo cuando exista "Editar comunidad".
 
 **Cambio:** el mismo flujo de URL firmada que `POST /uploads/post-image` (P-013): JPEG, PNG, WebP o GIF (nunca SVG), hasta 5 MB. Solo moderadores de esa comunidad (`403 NOT_MODERATOR`).
-
-### P-060: `viewerMembership` en los grupos de la búsqueda
-
-**Estado:** propuesta (2026-12-07), mockeada. Pasada al backend en Jira MVP-193 (2026-12-07).
-
-**Endpoint:** `GET /api/v1/search` (MVP-193), arreglo `communities`.
-
-**Motivo:** en los resultados, un grupo se puede unir ahí mismo con "Unirse" (`specs/search` SR-18), como en las tarjetas del feed. Sin saber si ya sos miembro, a un miembro le saldría "Unirse". Lo usan dos lugares de la página de resultados (`/search`, `/buscar`, `/busca`):
-
-- **Las filas del centro:** la pestaña Grupos, de a 20 con `type=community`, y en mobile la sección Grupos de Todo.
-- **La columna derecha** (desde 1024 px, como Reddit, PO 2026-12-07): una tarjeta con hasta 5 grupos y 5 personas que coinciden, cada grupo con "Unirse" y "Ver más" a su pestaña. Sale de la vista previa (`GET /search?q=` sin `type`), que ya trae grupos y personas: no hace falta un endpoint nuevo, solo este campo.
-
-**Cambio:** cada grupo suma `viewerMembership`, como en `GET /communities/{slug}`:
-
-```
-"communities": [{ "id", "slug", "name", "type", "avatarUrl", "memberCount",
-                  "viewerMembership": "MEMBER" | "MODERATOR" | "PRINCIPAL_MODERATOR" | null }]
-```
-
-- `null` sin sesión o si no sos miembro.
-- Mientras el backend no lo mande, el front no muestra "Unirse" ni en las filas ni en la columna derecha: no sabe si sos miembro.
-- Las personas no necesitan nada nuevo: la columna muestra su nombre, su @usuario y su precisión, que ya vienen.
-
-### P-064: `description` en los grupos de la búsqueda
-
-**Estado:** propuesta (2026-12-12), mockeada con `API_MOCKS=true`. `specs/search-groups` (MVP-414).
-
-**Endpoint:** `GET /api/v1/search` (MVP-193), arreglo `communities`, con `type=community` y sin `type`.
-
-**Motivo:** los grupos de los resultados se muestran como las comunidades de la búsqueda de Reddit, con su descripción debajo del nombre (PO, 2026-12-12): completa en la pestaña Grupos y cortada a dos líneas en la columna derecha y en Todo. Sin ella, para saber de qué se trata un grupo hay que abrirlo. El front no la pide grupo por grupo a `GET /communities/{slug}`: serían hasta 20 pedidos más por página.
-
-**Cambio:** cada grupo suma `description`, el mismo valor que `GET /communities/{slug}`:
-
-```
-"communities": [{ "id", "slug", "name", "type", "avatarUrl", "memberCount",
-                  "description": string | null }]
-```
-
-- `null` si el grupo no tiene. El front la muestra como texto plano (sin Markdown ni links) y la corta en pantalla: no hace falta recortarla en el backend.
-- Mientras el backend no la mande, la fila sale sin descripción: contra `dev` no se ve, porque un mock no conoce la de un grupo real.
-
-### P-065: Los temas del onboarding en el idioma de la persona
-
-**Estado:** propuesta (2026-12-14). `specs/onboarding` (MVP-152). No bloquea: mientras tanto, el front traduce los temas que conoce por su `slug`.
-
-**Endpoint:** `GET /api/v1/interests`.
-
-**Motivo:** el sitio está en inglés, español y portugués, y los temas llegan solo en español ("Acciones", "Índices", "Inteligencia artificial"). Un tema nuevo que el front no conoce se vería en español en las tres versiones.
-
-**Cambio:** `?locale=en|es|pt`, con `name` en ese idioma; sin `locale` (o con uno desconocido), en español como hoy.
-
-```
-GET /api/v1/interests?locale=en
-{ "items": [{ "slug": "stocks", "name": "Stocks" }, { "slug": "ai", "name": "Artificial intelligence" }] }
-```
-
-- El `slug` no cambia con el idioma: es lo que se manda en `interests=` de las sugerencias.
-- El orden puede seguir siendo alfabético por `name` en ese idioma.
 
 ## Por verificar con datos reales
 

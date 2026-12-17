@@ -58,7 +58,7 @@ Union discriminada por `kind`:
 ## Búsqueda
 
 ### `GET /api/v1/search`
-**Público** (MVP-193, en `dev` de `asinko-app`; snapshot del 2026-12-06, `specs/search`).
+**Público** (MVP-193, en `dev` de `asinko-app`; snapshot del 2026-12-06, `specs/search`; `description`, `viewerMembership` y los límites, respuesta del 2026-12-15, `specs/backend-answer-1215`).
 
 **Query params** (todos opcionales; lo inválido se ignora, **nunca devuelve error**):
 
@@ -75,7 +75,9 @@ Union discriminada por `kind`:
 ```
 {
   "assets": Asset[],                // el mismo shape que GET /assets
-  "communities": [{ "id", "slug", "name", "type", "avatarUrl", "memberCount" }],
+  "communities": [{ "id", "slug", "name", "type", "avatarUrl", "memberCount",
+                    "description": string | null,
+                    "viewerMembership": "MEMBER" | "MODERATOR" | "PRINCIPAL_MODERATOR" | null }],
   "users": [{ "id", "username", "displayName", "avatarUrl", "accuracyRate" }],
   "content": FeedItem[],            // mismo shape que el feed
   "nextCursor": string | null       // solo con type
@@ -89,3 +91,5 @@ Union discriminada por `kind`:
 - **Qué entra:** grupos `USER_PUBLIC`, `SYSTEM_GEO` y `SYSTEM_CATEGORY` (no los de activos ni los canales personales); perfiles públicos y no borrados; con sesión, sin los usuarios bloqueados en cualquier dirección.
 - `displayName` es `null` si coincide con el username.
 - Los prefijos `$ # @` no los interpreta el backend: los saca el front.
+- **Grupos:** `description` completa, sin recortar, y `viewerMembership` como en `GET /communities/{slug}`: `null` sin sesión o si no sos miembro. Con y sin `type=community`.
+- **Límites:** `%`, `_` y `\` se buscan literales; `q` se corta en 100 caracteres, sin error; activos, grupos y personas llegan hasta 1.000 resultados (50 páginas) y después `nextCursor: null`. El contenido no tiene tope. 60 búsquedas por minuto (`README.md § Convenciones`).

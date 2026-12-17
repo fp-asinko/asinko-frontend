@@ -1,6 +1,6 @@
 # Adoptar la respuesta del backend del 2026-12-15 — Requirements
 
-> **Estado:** aprobado por el PO el 2026-12-16 ("apruebo con las recomendaciones"), con las recomendaciones de Q1 a Q4.
+> **Estado:** aprobado por el PO el 2026-12-16 ("apruebo con las recomendaciones"), con las recomendaciones de Q1 a Q4. **Implementado el 2026-12-17.** Queda BA-12 a medias: el snapshot de E07 se reemplaza cuando el backend mande el contrato nuevo (por ahora lleva una nota).
 > **Fuente:** `docs/references/api/responses/2026-12-15-backend.md`. La primera parte responde P-060, P-062, P-063, P-064 y P-065, y la segunda cambia los tipos de notificación. Lo verificamos contra `dev` el 2026-12-16 sin sesión: la búsqueda ya manda `description` y `viewerMembership`, y `GET /interests?locale=pt` responde en portugués. P-062 y P-063 ya se adoptaron en `specs/rate-limit-ip`.
 
 ## Objetivo
@@ -38,31 +38,31 @@ Adoptar lo que el backend implementó para la búsqueda y el onboarding, y sacar
 
 ### Búsqueda (P-060, P-064)
 
-- [ ] **BA-01** En el esquema de `GET /search`, cada grupo trae `description` y `viewerMembership` como obligatorios: string o `null`, y una membresía o `null`. Se borran los comentarios de "proposal", y el mock sigue igual.
-- [ ] **BA-02** Contra `dev` (`API_MOCKS=missing` o `false`), los grupos de los resultados muestran su descripción y "Unirse" según la membresía real (`specs/search-groups`).
+- [x] **BA-01** En el esquema de `GET /search`, cada grupo trae `description` y `viewerMembership` como obligatorios: string o `null`, y una membresía o `null`. Se borran los comentarios de "proposal", y el mock sigue igual.
+- [x] **BA-02** Contra `dev` (`API_MOCKS=missing` o `false`), los grupos de los resultados muestran su descripción y "Unirse" según la membresía real (`specs/search-groups`).
 
 ### Temas (P-065, Q3)
 
-- [ ] **BA-03** `GET /interests` se pide con `?locale=` del idioma de la página (`en`, `es` o `pt`). Las sugerencias siguen mandando el `slug`.
-- [ ] **BA-04** El chip muestra el `name` del backend. Se borra `onboarding.topics` de los tres archivos de mensajes y su uso en `topic-chips.tsx`.
-- [ ] **BA-05** El mock responde en el idioma pedido, con los nombres del backend (tabla de su respuesta, § 5), y en español sin `locale`.
+- [x] **BA-03** `GET /interests` se pide con `?locale=` del idioma de la página (`en`, `es` o `pt`). Las sugerencias siguen mandando el `slug`.
+- [x] **BA-04** El chip muestra el `name` del backend. Se borra `onboarding.topics` de los tres archivos de mensajes y su uso en `topic-chips.tsx`.
+- [x] **BA-05** El mock responde en el idioma pedido, con los nombres del backend (tabla de su respuesta, § 5), y en español sin `locale`.
 
 ### Los dos tipos que se van (Q1)
 
-- [ ] **BA-06** La campana ya no conoce `THESIS_UPDATE` ni `FOLLOWED_THESIS_RESOLVED`. Salen del esquema del contrato, del mapper (`to-notification.ts`), de las filas (texto e ícono) y de los mensajes en los tres idiomas. Si la API todavía los manda, se ignoran sin reporte a Sentry, como cualquier tipo desconocido (NC-08).
-- [ ] **BA-07** Los mocks de notificaciones y de preferencias ya no los devuelven, y las preferencias traen 6 tipos.
-- [ ] **BA-08** Las actualizaciones de una tesis no cambian: se siguen publicando y mostrando en la tesis. Solo dejan de avisar.
+- [x] **BA-06** La campana ya no conoce `THESIS_UPDATE` ni `FOLLOWED_THESIS_RESOLVED`. Salen del esquema del contrato, del mapper (`to-notification.ts`), de las filas (texto e ícono) y de los mensajes en los tres idiomas. Si la API todavía los manda, se ignoran sin reporte a Sentry, como cualquier tipo desconocido (NC-08).
+- [x] **BA-07** Los mocks de notificaciones y de preferencias ya no los devuelven, y las preferencias traen 6 tipos.
+- [x] **BA-08** Las actualizaciones de una tesis no cambian: se siguen publicando y mostrando en la tesis. Solo dejan de avisar.
 
 ### Preferencias desde el `GET` (Q2)
 
-- [ ] **BA-09** Las filas son los tipos que manda el backend y que el front sabe nombrar, en el orden del front. Un tipo conocido que no llega no se muestra, y uno desconocido tampoco. Un grupo vacío no se muestra.
-- [ ] **BA-10** Un `PATCH` con un tipo que el backend ya no acepta (`422`) muestra el error de siempre y deja el interruptor como estaba.
+- [x] **BA-09** Las filas son los tipos que manda el backend y que el front sabe nombrar, en el orden del front. Un tipo conocido que no llega no se muestra, y uno desconocido tampoco. Un grupo vacío no se muestra.
+- [x] **BA-10** Un `PATCH` con un tipo que el backend ya no acepta (`422`) muestra el error de siempre y deja el interruptor como estaba.
 
 ### Documentación
 
-- [ ] **BA-11** `proposals.md`: P-060, P-064 y P-065 salen y pasan a "adoptadas", igual que las anteriores.
-- [ ] **BA-12** El snapshot de E07 (`docs/references/api/E07-notificaciones-y-mensajeria.md`) se actualiza cuando el backend mande el contrato con los dos tipos fuera. Mientras tanto, una nota dice que se van.
-- [ ] **BA-13** Una respuesta al backend (`docs/references/api/respuesta-2026-12-15.md`) contesta sus cinco pedidos:
+- [x] **BA-11** `proposals.md`: P-060, P-064 y P-065 salen y pasan a "adoptadas", igual que las anteriores.
+- [x] **BA-12** El snapshot de E07 (`docs/references/api/E07-notificaciones-y-mensajeria.md`) se actualiza cuando el backend mande el contrato con los dos tipos fuera. Mientras tanto, una nota dice que se van.
+- [x] **BA-13** Una respuesta al backend (`docs/references/api/respuesta-2026-12-15.md`) contesta sus cinco pedidos:
   - los headers ya salen en dev, si `API_FRONT_KEY` está cargada en el Vercel de dev (`specs/rate-limit-ip`, tarea 7);
   - las tres diferencias de nombres de temas (Q3);
   - no dependíamos de los dos tipos en ningún otro lugar;
@@ -71,8 +71,8 @@ Adoptar lo que el backend implementó para la búsqueda y el onboarding, y sacar
 
 ### Calidad
 
-- [ ] **BA-14** `pnpm api:smoke` pasa contra `dev` con el esquema de búsqueda obligatorio y con `GET /interests?locale=`.
-- [ ] **BA-15** Los e2e de notificaciones, preferencias, búsqueda y onboarding pasan en mobile y desktop. El peso de las páginas no crece (`e2e/performance.spec.ts`): se borran mensajes y código, nada se suma.
+- [x] **BA-14** `pnpm api:smoke` pasa contra `dev` con el esquema de búsqueda obligatorio y con `GET /interests?locale=`.
+- [x] **BA-15** Los e2e de notificaciones, preferencias, búsqueda y onboarding pasan en mobile y desktop. El peso de las páginas no crece (`e2e/performance.spec.ts`): se borran mensajes y código, nada se suma.
 
 ## Fuera de alcance
 

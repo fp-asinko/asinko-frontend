@@ -205,14 +205,15 @@ Comunidades donde la persona no está, nunca canales personales, de más miembro
 
 Con `interests` (slugs de `GET /interests`, separados por coma): las comunidades con esas etiquetas, las de los activos de esas clases (`crypto` trae $BTC, $ETH…) y la del país de la persona. Las personas son las que más publicaron en esas comunidades en los últimos 90 días; si no alcanza, las más seguidas. Solo perfiles públicos, nunca uno mismo, a quien ya sigue ni alguien con un bloqueo de por medio.
 
-### `GET /api/v1/interests`
+### `GET /api/v1/interests?locale=`
 **Auth:** no requerida.
 
 ```jsonc
-{ "items": [{ "slug": "crypto", "name": "Crypto" }] }
+// GET /api/v1/interests?locale=en
+{ "items": [{ "slug": "stocks", "name": "Stocks" }, { "slug": "ai", "name": "Artificial intelligence" }] }
 ```
 
-Los temas para elegir en el onboarding (MVP-152, 2026-10-22): las mismas etiquetas que usa Explore para saber qué comunidades se parecen. Alfabéticos por `name`. El `name` viene **solo en español** (P-065 pide el idioma).
+Los temas para elegir en el onboarding (MVP-152, 2026-10-22): las mismas etiquetas que usa Explore para saber qué comunidades se parecen. `locale` acepta `es`, `en` y `pt`; sin él, o con otro valor, en español. Alfabéticos por `name` en ese idioma. El `slug` no cambia con el idioma. Un tema sin traducción viene en español (respuesta del 2026-12-15, `specs/backend-answer-1215`).
 
 Al terminar o saltear el onboarding: `PATCH /users/{userId}` con `{ "onboardingCompleted": true }`. Los intereses elegidos no se guardan.
 

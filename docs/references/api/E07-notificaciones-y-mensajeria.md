@@ -1,5 +1,7 @@
 # API — E07 Notificaciones
 
+> **Se van `THESIS_UPDATE` y `FOLLOWED_THESIS_RESOLVED`** (decisión del backend del 2026-12-15, segunda parte de [`responses/2026-12-15-backend.md`](responses/2026-12-15-backend.md)). Cuando se despliegue, `GET /notifications` deja de devolverlos, las preferencias traen 6 tipos y un `PATCH` con alguno de los dos responde `422 VALIDATION_ERROR`. Las actualizaciones de una tesis siguen; solo dejan de avisar. El front ya no los muestra (`specs/backend-answer-1215`). Este snapshot se reemplaza cuando el backend mande el contrato nuevo.
+
 **Spec:** `product/specs/E07-notificaciones-y-mensajeria.md` · **Schema:** `Notification` (`plan/schema-v1.prisma`)
 
 ---
