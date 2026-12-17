@@ -1,13 +1,14 @@
 import { z } from 'zod'
 
 /**
- * A poll's limits (specs/poll-create PL-03 to PL-05), all the backend's (POST /polls, E03). An
- * option's and a description's are its columns' (`VarChar(120)` and `VarChar(300)`, Q6).
+ * A poll's limits (specs/poll-create PL-03 to PL-05). The question's and an option's are the
+ * backend's (POST /polls, E03; `VarChar(120)` for an option, Q6); the description's is proposed
+ * (P-067, Q9).
  */
 export const POLL_LIMITS = {
   question: 300,
+  description: 2000,
   label: 120,
-  description: 300,
   minOptions: 2,
   maxOptions: 6,
 } as const
@@ -26,13 +27,6 @@ const pollOptionSchema = z.object({
     .trim()
     .min(1, { message: 'composer.poll.errors.optionRequired' })
     .max(POLL_LIMITS.label, { message: 'composer.poll.errors.optionTooLong' }),
-  /** Optional: blank is none, and none is not sent (PL-05). */
-  description: z
-    .string()
-    .trim()
-    .max(POLL_LIMITS.description, { message: 'composer.poll.errors.descriptionTooLong' })
-    .optional()
-    .transform((description) => description || undefined),
 })
 
 /**
@@ -49,6 +43,13 @@ export const createPollSchema = z
       .trim()
       .min(1, { message: 'composer.poll.errors.questionRequired' })
       .max(POLL_LIMITS.question, { message: 'composer.poll.errors.questionTooLong' }),
+    /** The poll's context, Markdown (Q9, PL-05). Optional: blank is none, and none is not sent. */
+    description: z
+      .string()
+      .trim()
+      .max(POLL_LIMITS.description, { message: 'composer.poll.errors.descriptionTooLong' })
+      .optional()
+      .transform((description) => description || undefined),
     options: z
       .array(pollOptionSchema)
       .min(POLL_LIMITS.minOptions, { message: 'composer.poll.errors.optionsMin' })
@@ -76,7 +77,7 @@ export const createPollSchema = z
     })
   })
 
-/** What the form holds: an option's description as typed, '' included. */
+/** What the form holds: the description as typed, '' included. */
 export type CreatePollForm = z.input<typeof createPollSchema>
 /** What the action sends on (before its date and fixed settings). */
 export type CreatePollInput = z.output<typeof createPollSchema>

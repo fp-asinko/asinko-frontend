@@ -10,7 +10,8 @@ const COMMUNITY = '00000000-0000-4000-8000-000000001001'
 const valid = {
   communityId: COMMUNITY,
   question: 'Does the Fed cut again in March?',
-  options: [{ label: 'Yes', description: 'Inflation keeps cooling' }, { label: 'No' }],
+  description: 'Inflation keeps cooling',
+  options: [{ label: 'Yes' }, { label: 'No' }],
   durationDays: 7,
 }
 const failure = (code: string, errorKey = `api.errors.${code}`) => ({
@@ -56,10 +57,8 @@ describe('createPoll (specs/poll-create PL-08 to PL-10)', () => {
       {
         communityId: COMMUNITY,
         question: 'Does the Fed cut again in March?',
-        options: [
-          { label: 'Yes', description: 'Inflation keeps cooling' },
-          { label: 'No', description: undefined },
-        ],
+        description: 'Inflation keeps cooling',
+        options: [{ label: 'Yes' }, { label: 'No' }],
         durationDays: 7,
       },
       expect.any(Date),

@@ -11,6 +11,7 @@ vi.mock('../actions/create-poll.action', () => ({ createPoll: actions.createPoll
 vi.mock('../actions/search-communities.action', () => ({
   searchCommunities: actions.searchCommunities,
 }))
+vi.mock('@/lib/mentions/search-mentions.action', () => ({ searchMentions: vi.fn() }))
 
 const MACRO: CommunityOption = {
   id: '00000000-0000-4000-8000-000000001002',
@@ -36,6 +37,7 @@ function renderEditor({ community = MACRO as CommunityOption | null, signedIn = 
 }
 
 const question = () => screen.getByRole('textbox', { name: 'Question' })
+const description = () => screen.getByRole('textbox', { name: 'Description (optional)' })
 const option = (n: number) => screen.getByRole('textbox', { name: `Option ${n}` })
 const options = () => screen.queryAllByRole('textbox', { name: /^Option \d$/ })
 const publish = () => screen.getByRole('button', { name: 'Publish' })
@@ -109,13 +111,49 @@ describe('PollEditor (specs/poll-create PL-02 to PL-12)', () => {
     expect(screen.queryByRole('button', { name: /^Remove option/ })).not.toBeInTheDocument()
   })
 
-  it('opens an option description on demand and focuses it (PL-05)', async () => {
+  it('offers the poll a description under the question, and none per option (Q9, PL-05)', () => {
     renderEditor()
-    expect(screen.queryByRole('textbox', { name: 'Description of option 1' })).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: 'Add a description to option 1' }))
-    const description = screen.getByRole('textbox', { name: 'Description of option 1' })
-    await vi.waitFor(() => expect(description).toHaveFocus())
-    expect(screen.getByRole('button', { name: 'Add a description to option 2' })).toBeVisible()
+    expect(description()).toHaveValue('')
+    expect(description()).not.toHaveAttribute('aria-required')
+    expect(
+      question().compareDocumentPosition(description()) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Add a description/ })).toBeNull()
+  })
+
+  it('formats the description with its toolbar and with Ctrl+B, as a post body', async () => {
+    renderEditor()
+    await userEvent.type(description(), 'rates')
+    ;(description() as HTMLTextAreaElement).setSelectionRange(0, 5)
+    await userEvent.keyboard('{Control>}b{/Control}')
+    expect(description()).toHaveValue('**rates**')
+    await userEvent.click(screen.getByRole('button', { name: 'Quote' }))
+    expect(description()).toHaveValue('> **rates**')
+  })
+
+  it('counts the description near its 2000, and says its excess (P-067)', async () => {
+    renderEditor()
+    await userEvent.click(description())
+    await userEvent.paste('a'.repeat(1599))
+    expect(screen.queryByText('1599/2000')).toBeNull()
+    await userEvent.type(description(), 'a')
+    expect(screen.getByText('1600/2000')).toBeInTheDocument()
+    await userEvent.paste('a'.repeat(401))
+    expect(screen.getByText('2001/2000')).toHaveClass('text-destructive')
+    await fill()
+    await userEvent.click(publish())
+    expect(
+      await screen.findByText('Keep the description within 2000 characters'),
+    ).toBeInTheDocument()
+    expect(description()).toHaveAttribute('aria-invalid', 'true')
+    expect(actions.createPoll).not.toHaveBeenCalled()
+  })
+
+  it('asks before leaving with only a description written', async () => {
+    const { draftRef } = renderEditor()
+    expect(draftRef.current?.()).toBe(false)
+    await userEvent.type(description(), 'Context')
+    expect(draftRef.current?.()).toBe(true)
   })
 
   it('says what each field needs when published with something missing (WCAG 3.3.1)', async () => {
@@ -155,24 +193,18 @@ describe('PollEditor (specs/poll-create PL-02 to PL-12)', () => {
     expect(screen.getByText('6/300')).toBeInTheDocument()
   })
 
-  it('publishes what was written, the description only where written, and goes to its page (PL-08, PL-11)', async () => {
+  it('publishes what was written, its description included, and goes to its page (PL-08, PL-11)', async () => {
     const { onPublished } = renderEditor()
     await fill()
-    await userEvent.click(screen.getByRole('button', { name: 'Add a description to option 1' }))
-    await userEvent.type(
-      screen.getByRole('textbox', { name: 'Description of option 1' }),
-      'Inflation keeps cooling',
-    )
+    await userEvent.type(description(), 'Inflation keeps cooling')
     await userEvent.click(screen.getByRole('radio', { name: '14 days' }))
     expect(publish()).not.toHaveAttribute('aria-disabled')
     await userEvent.click(publish())
     expect(actions.createPoll).toHaveBeenCalledWith({
       communityId: MACRO.id,
       question: 'Does the Fed cut again in March?',
-      options: [
-        { label: 'Yes', description: 'Inflation keeps cooling' },
-        { label: 'No', description: undefined },
-      ],
+      description: 'Inflation keeps cooling',
+      options: [{ label: 'Yes' }, { label: 'No' }],
       durationDays: 14,
     })
     await vi.waitFor(() => expect(onPublished).toHaveBeenCalledWith('/poll/new-poll'))

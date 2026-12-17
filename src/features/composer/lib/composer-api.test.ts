@@ -182,10 +182,8 @@ describe('createPollAs (specs/poll-create PL-08)', () => {
       {
         communityId: defi.id,
         question: 'Where do stablecoin yields go?',
-        options: [
-          { label: 'Up', description: 'Lending demand keeps growing' },
-          { label: 'Down', description: undefined },
-        ],
+        description: 'Lending demand on #defi keeps growing',
+        options: [{ label: 'Up' }, { label: 'Down' }],
         durationDays: 7,
       },
       closesAt,
@@ -199,11 +197,28 @@ describe('createPollAs (specs/poll-create PL-08)', () => {
       allowVoteChange: false,
       closesAt: closesAt.toISOString(),
     })
-    // An option without a description goes without one.
+    // The poll's description goes (P-067); its options, only their labels (Q9).
+    expect(poll.description).toBe('Lending demand on #defi keeps growing')
     expect(poll.options.map(({ label, description }) => ({ label, description }))).toEqual([
-      { label: 'Up', description: 'Lending demand keeps growing' },
+      { label: 'Up', description: null },
       { label: 'Down', description: null },
     ])
+  })
+
+  it('sends no description when the poll has none', async () => {
+    const result = await createPollAs(
+      DEMO_USER.id,
+      {
+        communityId: defi.id,
+        question: 'Rates?',
+        description: undefined,
+        options: [{ label: 'Up' }, { label: 'Down' }],
+        durationDays: 1,
+      },
+      closesAt,
+    )
+    if (!result.ok) throw new Error('expected ok')
+    expect(pollById(result.data.id)!.description).toBeNull()
   })
 
   it("answers the backend's failure as it is, for the action to say it", async () => {
@@ -212,10 +227,8 @@ describe('createPollAs (specs/poll-create PL-08)', () => {
       {
         communityId: '00000000-0000-4000-8000-999999999999',
         question: 'Q',
-        options: [
-          { label: 'A', description: undefined },
-          { label: 'B', description: undefined },
-        ],
+        description: undefined,
+        options: [{ label: 'A' }, { label: 'B' }],
         durationDays: 1,
       },
       closesAt,

@@ -5,10 +5,8 @@ import { createPollSchema, POLL_DURATIONS, POLL_LIMITS } from './create-poll.sch
 const valid = {
   communityId: '00000000-0000-4000-8000-000000002001',
   question: ' Does the Fed cut again in March? ',
-  options: [
-    { label: ' Yes ', description: ' Inflation keeps cooling ' },
-    { label: 'No', description: '' },
-  ],
+  description: ' Inflation keeps cooling. What does #macro think? ',
+  options: [{ label: ' Yes ' }, { label: 'No' }],
   durationDays: 7,
 }
 
@@ -24,16 +22,28 @@ const options = (count: number) =>
   Array.from({ length: count }, (_, i) => ({ label: `Option ${i + 1}` }))
 
 describe('createPollSchema (specs/poll-create PL-03 to PL-06)', () => {
-  it('trims the texts and drops a blank description', () => {
+  it('trims the texts, the description included (Q9)', () => {
     expect(createPollSchema.parse(valid)).toEqual({
       communityId: valid.communityId,
       question: 'Does the Fed cut again in March?',
-      options: [
-        { label: 'Yes', description: 'Inflation keeps cooling' },
-        { label: 'No', description: undefined },
-      ],
+      description: 'Inflation keeps cooling. What does #macro think?',
+      options: [{ label: 'Yes' }, { label: 'No' }],
       durationDays: 7,
     })
+  })
+
+  it('drops a blank or missing description: none is sent (PL-05)', () => {
+    expect(createPollSchema.parse({ ...valid, description: '   ' }).description).toBeUndefined()
+    const { description: _unused, ...without } = valid
+    expect(createPollSchema.parse(without).description).toBeUndefined()
+  })
+
+  it('takes no description per option (Q9)', () => {
+    const parsed = createPollSchema.parse({
+      ...valid,
+      options: [{ label: 'Yes', description: 'Above' }, { label: 'No' }],
+    })
+    expect(parsed.options[0]).toEqual({ label: 'Yes' })
   })
 
   it('asks for a community', () => {
@@ -88,11 +98,12 @@ describe('createPollSchema (specs/poll-create PL-03 to PL-06)', () => {
     })
   })
 
-  it('keeps a description within its limit (PL-05)', () => {
-    const long = 'a'.repeat(POLL_LIMITS.description + 1)
-    expect(
-      errors({ ...valid, options: [{ label: 'Yes', description: long }, { label: 'No' }] }),
-    ).toEqual({ 'options.0.description': 'composer.poll.errors.descriptionTooLong' })
+  it('keeps the description within its 2000 characters (PL-05, P-067)', () => {
+    expect(POLL_LIMITS.description).toBe(2000)
+    expect(errors({ ...valid, description: 'a'.repeat(2000) })).toEqual({})
+    expect(errors({ ...valid, description: 'a'.repeat(2001) })).toEqual({
+      description: 'composer.poll.errors.descriptionTooLong',
+    })
   })
 
   it('takes only the offered durations (PL-06, Q2)', () => {

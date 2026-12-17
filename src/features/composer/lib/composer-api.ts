@@ -41,7 +41,7 @@ export const POLL_SETTINGS = { resultsVisibility: 'ON_VOTE', allowVoteChange: fa
 
 /**
  * Publishes a poll (E03 `POST /polls`, PL-08). The userId always comes from the server session;
- * `closesAt`, from the server's clock (the action). An option without a description goes without
+ * `closesAt`, from the server's clock (the action). A poll without a description goes without
  * one. Answers only the new poll's id, for its page.
  */
 export async function createPollAs(
@@ -55,9 +55,9 @@ export async function createPollAs(
     body: {
       userId,
       ...input,
-      options: options.map(({ label, description }) =>
-        description ? { label, description } : { label },
-      ),
+      // Only the label: an option's description is not used (specs/poll-create Q9). The poll's
+      // own, in `input`, goes when it has text (P-067); until then, the backend ignores it.
+      options: options.map(({ label }) => ({ label })),
       closesAt: closesAt.toISOString(),
       ...POLL_SETTINGS,
     },

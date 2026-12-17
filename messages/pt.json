@@ -1328,15 +1328,15 @@
         "label": "Pergunta",
         "placeholder": "O que você quer perguntar à comunidade? *"
       },
+      "description": {
+        "label": "Descrição (opcional)",
+        "placeholder": "Adicione contexto: o dado por trás, um link, o que conta como sim (opcional)"
+      },
       "options": {
         "legend": "Opções",
         "label": "Opção {n}",
         "placeholder": "Opção {n} *",
         "remove": "Remover a opção {n}",
-        "description": "Descrição da opção {n}",
-        "descriptionPlaceholder": "Uma descrição curta (opcional)",
-        "addDescription": "Adicionar uma descrição",
-        "addDescriptionTo": "Adicionar uma descrição à opção {n}",
         "add": "Adicionar opção",
         "max": "Até {max} opções"
       },

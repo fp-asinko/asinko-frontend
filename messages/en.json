@@ -1328,15 +1328,15 @@
         "label": "Question",
         "placeholder": "What do you want to ask the community? *"
       },
+      "description": {
+        "label": "Description (optional)",
+        "placeholder": "Add context: the data behind it, a link, what counts as yes (optional)"
+      },
       "options": {
         "legend": "Options",
         "label": "Option {n}",
         "placeholder": "Option {n} *",
         "remove": "Remove option {n}",
-        "description": "Description of option {n}",
-        "descriptionPlaceholder": "A short description (optional)",
-        "addDescription": "Add a description",
-        "addDescriptionTo": "Add a description to option {n}",
         "add": "Add option",
         "max": "Up to {max} options"
       },

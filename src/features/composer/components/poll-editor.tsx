@@ -3,14 +3,17 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { InfoIcon, PlusIcon, XIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useEffect, useId, useState, type RefObject } from 'react'
+import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { ChoiceGroup } from '@/components/molecules/choice-group'
+import { applyFormat, FormatToolbar, formatShortcut } from '@/components/molecules/format-toolbar'
+import { MentionField } from '@/components/molecules/mention-assist'
 import { useAuthGate } from '@/components/organisms/auth-gate'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Tabs } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
+import { searchMentions } from '@/lib/mentions/search-mentions.action'
 import { pollPath } from '@/lib/polls/paths'
 import { cn } from '@/lib/utils'
 import { createPoll } from '../actions/create-poll.action'
@@ -24,8 +27,9 @@ import {
   type CreatePollInput,
   type PollDuration,
 } from '../schemas/create-poll.schema'
+import { BodyTabs } from './body-tabs'
 import { CommunityPicker } from './community-picker'
-import { ACTIONS_BAR, FIELD_BOX, PILL } from './editor-styles'
+import { ACTIONS_BAR, BARE, FIELD_BOX, PILL } from './editor-styles'
 import { FormatTabs, type CreateFormat } from './format-tabs'
 import { ProfileReach } from './profile-reach'
 
@@ -56,14 +60,17 @@ const POLL_ERRORS = [
 ] as const
 const POST_ERRORS = ['community', 'invalid', 'invalidCommunity', 'ownProfileOnly'] as const
 
-const blankOption = () => ({ label: '', description: '' })
+const blankOption = () => ({ label: '' })
+
+/** BodyTabs asks what to preview; a poll has no preview (its card is not a post's, design § 2). */
+const noPreview = () => null
 
 /** From how many characters a field says how many are left: near its limit, not always. */
 const nearLimit = (max: number) => Math.floor(max * 0.8)
 
 /**
- * The poll's editor (specs/poll-create PL-02 to PL-12): the question, its options (2 to 6, each
- * with an optional description), how long it stays open, and the community. How it works is fixed
+ * The poll's editor (specs/poll-create PL-02 to PL-12): the question, its optional description
+ * (Q9), its options (2 to 6), how long it stays open, and the community. How it works is fixed
  * and said under the duration (Q3). There are no poll drafts in the backend: leaving with something
  * written asks first (the page's discard dialog), and nothing is kept in the browser.
  */
@@ -90,14 +97,13 @@ export function PollEditor({
   const { openGate } = useAuthGate()
   const [chosen, setChosen] = useState<CommunityOption | null>(community)
   const [serverError, setServerError] = useState<string | null>(null)
-  // The options whose description field is open (by their field id): an empty one opens on demand.
-  const [describing, setDescribing] = useState<ReadonlySet<string>>(new Set())
 
   const form = useForm<CreatePollForm, unknown, CreatePollInput>({
     resolver: zodResolver(createPollSchema),
     defaultValues: {
       communityId: community?.id ?? '',
       question: '',
+      description: '',
       options: [blankOption(), blankOption()],
       durationDays: DEFAULT_POLL_DURATION,
     },
@@ -106,14 +112,18 @@ export function PollEditor({
   })
   const { register, control, handleSubmit, setError, setFocus, getValues, formState } = form
   const { fields, append, remove } = useFieldArray({ control, name: 'options' })
-  const [question = '', options = []] = useWatch({ control, name: ['question', 'options'] })
+  const [question = '', description = '', options = []] = useWatch({
+    control,
+    name: ['question', 'description', 'options'],
+  })
 
   useEffect(() => {
     draftRef.current = () => {
       const values = getValues()
       return Boolean(
         values.question.trim() ||
-        values.options.some((option) => option.label.trim() || option.description?.trim()),
+        values.description?.trim() ||
+        values.options.some((option) => option.label.trim()),
       )
     }
     return () => {
@@ -141,15 +151,9 @@ export function PollEditor({
   }
   function removeOption(index: number) {
     if (fields.length <= POLL_LIMITS.minOptions) return
-    const id = fields[index]?.id
     remove(index)
-    if (id) setDescribing((open) => new Set([...open].filter((each) => each !== id)))
     // To the option before, or to the one now first: never lost on the page (WCAG 2.4.3).
     requestAnimationFrame(() => setFocus(`options.${Math.max(0, index - 1)}.label`))
-  }
-  function describe(fieldId: string) {
-    setDescribing((open) => new Set(open).add(fieldId))
-    requestAnimationFrame(() => document.getElementById(`${ids}-description-${fieldId}`)?.focus())
   }
 
   async function publish(values: CreatePollInput) {
@@ -165,7 +169,13 @@ export function PollEditor({
     }
     for (const [field, keys] of Object.entries(result.fieldErrors ?? {})) {
       const key = keys?.[0]
-      if (key && (field === 'communityId' || field === 'question' || field === 'options')) {
+      if (
+        key &&
+        (field === 'communityId' ||
+          field === 'question' ||
+          field === 'description' ||
+          field === 'options')
+      ) {
         setError(field, { message: key })
       }
     }
@@ -184,6 +194,10 @@ export function PollEditor({
   }
   const said = (message: string | undefined) => (message ? [{ message: say(message) }] : undefined)
   const optionErrors = formState.errors.options
+  const descriptionError = formState.errors.description?.message
+  // The description's field, for the format toolbar and the $ # @ suggestions (as a post's body).
+  const descriptionField = register('description')
+  const descriptionRef = useRef<HTMLTextAreaElement | null>(null)
 
   return (
     <form
@@ -242,16 +256,53 @@ export function PollEditor({
             </div>
           </Field>
 
-          {/* The options (PL-04, PL-05): a group with its name, each field says its number. */}
+          {/* The description (Q9, PL-05): a post body's box, its toolbar and $ # @ suggestions,
+              without Preview. Optional: its placeholder says so. */}
+          <Field data-invalid={Boolean(descriptionError) || undefined} className="gap-1">
+            <FieldLabel htmlFor={`${ids}-description`} className="sr-only">
+              {t('poll.description.label')}
+            </FieldLabel>
+            <BodyTabs draft={noPreview} toolbar={<FormatToolbar fieldRef={descriptionRef} />}>
+              <div className="relative">
+                <Textarea
+                  id={`${ids}-description`}
+                  placeholder={t('poll.description.placeholder')}
+                  {...descriptionField}
+                  ref={(element) => {
+                    descriptionField.ref(element)
+                    descriptionRef.current = element
+                  }}
+                  // Ctrl/⌘ + B, I and K format the chosen text, as in a post's body.
+                  onKeyDown={(event) => {
+                    const kind = formatShortcut(event)
+                    if (!kind) return
+                    event.preventDefault()
+                    applyFormat(event.currentTarget, kind)
+                  }}
+                  aria-invalid={Boolean(descriptionError) || undefined}
+                  aria-describedby={`${ids}-description-count ${ids}-description-error`}
+                  className={cn(BARE, 'min-h-24 resize-none text-base leading-[1.55] md:text-base')}
+                />
+                <MentionField fieldRef={descriptionRef} search={searchMentions} />
+              </div>
+            </BodyTabs>
+            <div className="flex gap-2 px-1 type-meta">
+              <FieldError id={`${ids}-description-error`} errors={said(descriptionError)} />
+              <Counter
+                id={`${ids}-description-count`}
+                length={description.length}
+                max={POLL_LIMITS.description}
+              />
+            </div>
+          </Field>
+
+          {/* The options (PL-04): a group with its name, each field says its number. */}
           <fieldset aria-describedby={`${ids}-options-error`} className="flex flex-col gap-3">
             <legend className="mb-2 type-small font-semibold">{t('poll.options.legend')}</legend>
             <ol className="flex flex-col gap-3">
               {fields.map((field, index) => {
                 const n = index + 1
                 const labelError = optionErrors?.[index]?.label?.message
-                const descriptionError = optionErrors?.[index]?.description?.message
-                const showDescription =
-                  describing.has(field.id) || Boolean(options[index]?.description?.trim())
                 return (
                   <li key={field.id} className="flex flex-col gap-1.5">
                     <Field data-invalid={Boolean(labelError) || undefined} className="gap-1">
@@ -291,47 +342,6 @@ export function PollEditor({
                         />
                       </div>
                     </Field>
-                    {showDescription ? (
-                      // Indented under its option: not one more option. What is typed stays dark,
-                      // apart from the gray placeholder. 16px, or iOS zooms in on it.
-                      <Field
-                        data-invalid={Boolean(descriptionError) || undefined}
-                        className="gap-1 pl-4"
-                      >
-                        <FieldLabel htmlFor={`${ids}-description-${field.id}`} className="sr-only">
-                          {t('poll.options.description', { n })}
-                        </FieldLabel>
-                        <Input
-                          id={`${ids}-description-${field.id}`}
-                          placeholder={t('poll.options.descriptionPlaceholder')}
-                          {...register(`options.${index}.description`)}
-                          aria-invalid={Boolean(descriptionError) || undefined}
-                          aria-describedby={`${ids}-description-${field.id}-count ${ids}-description-${field.id}-error`}
-                          className={cn(FIELD_BOX, 'h-10')}
-                        />
-                        <div className="flex gap-2 px-1 type-meta">
-                          <FieldError
-                            id={`${ids}-description-${field.id}-error`}
-                            errors={said(descriptionError)}
-                          />
-                          <Counter
-                            id={`${ids}-description-${field.id}-count`}
-                            length={options[index]?.description?.length ?? 0}
-                            max={POLL_LIMITS.description}
-                          />
-                        </div>
-                      </Field>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => describe(field.id)}
-                        aria-label={t('poll.options.addDescriptionTo', { n })}
-                        className="ml-4 inline-flex h-6 w-fit tap items-center gap-1 rounded-full px-1 type-meta font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-                      >
-                        <PlusIcon aria-hidden className="size-3" />
-                        {t('poll.options.addDescription')}
-                      </button>
-                    )}
                   </li>
                 )
               })}
@@ -457,7 +467,7 @@ export function PollEditor({
 }
 
 /**
- * How many characters are written of how many, once near the limit (an option's, a description's):
+ * How many characters are written of how many, once near the limit (an option's, the description's):
  * the excess shows while typing, not only on publishing. Red past it. Empty before, so the row
  * keeps no room and the field's description reads nothing.
  */
