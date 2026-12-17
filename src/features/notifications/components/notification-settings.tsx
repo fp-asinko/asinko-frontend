@@ -60,7 +60,7 @@ export function NotificationSettings() {
     busy(type, false)
     if (result?.ok) {
       // Only this one: another switch may be saving its own.
-      show(type, result.data[type])
+      show(type, result.data[type] ?? inApp)
       notify({ message: t('saved'), kind: 'success' })
     } else {
       show(type, !inApp)
@@ -89,9 +89,14 @@ export function NotificationSettings() {
       />
     )
   }
+  // Only the types the backend sends; a group left without any is not shown (BA-09).
+  const shown = GROUPS.map((group) => ({
+    id: group.id,
+    types: group.types.filter((type) => preferences[type] !== undefined),
+  })).filter((group) => group.types.length > 0)
   return (
     <div className="arrive pb-4">
-      {GROUPS.map((group) => (
+      {shown.map((group) => (
         <section key={group.id} aria-labelledby={`settings-${group.id}`}>
           <h3
             id={`settings-${group.id}`}
@@ -105,7 +110,7 @@ export function NotificationSettings() {
                 key={type}
                 name={t(`types.${type}.name`)}
                 description={t(`types.${type}.description`)}
-                checked={preferences[type]}
+                checked={preferences[type] === true}
                 disabled={saving.has(type)}
                 onChange={(inApp) => void change(type, inApp)}
               />

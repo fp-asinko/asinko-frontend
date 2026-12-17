@@ -74,6 +74,11 @@ describe('NotificationSettings (specs/notification-settings)', () => {
   it.each([
     ['an error', () => Promise.resolve(FAILED)],
     ['no connection', () => Promise.reject(new Error('offline'))],
+    // A type the backend no longer takes (422, specs/backend-answer-1215 BA-10).
+    [
+      'a type it no longer takes',
+      () => Promise.resolve({ ok: false, error: 'api.errors.INVALID' }),
+    ],
   ])('goes back and says it with %s (NS-08)', async (_name, answer) => {
     deps.setPreference.mockImplementation(answer)
     renderWithIntl(<NotificationSettings />)
@@ -85,6 +90,17 @@ describe('NotificationSettings (specs/notification-settings)', () => {
       }),
     )
     expect(screen.getByRole('switch', { name: 'Price alerts' })).not.toBeChecked()
+  })
+
+  it('shows only the types the backend sends, without an empty group (backend-answer-1215 BA-09)', async () => {
+    const { thesisResolved: _resolved, priceAlert: _alert, ...activity } = ON
+    deps.loadPreferences.mockResolvedValue({ ok: true, data: { ...activity, mention: false } })
+    renderWithIntl(<NotificationSettings />)
+    expect(await screen.findByRole('region', { name: 'Activity' })).toBeInTheDocument()
+    expect(screen.getAllByRole('switch')).toHaveLength(4)
+    expect(screen.queryByRole('region', { name: 'Theses' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Market' })).toBeNull()
+    expect(mentions()).not.toBeChecked()
   })
 
   it('works from the keyboard', async () => {

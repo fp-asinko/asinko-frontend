@@ -56,5 +56,8 @@ export const PREFERENCE_TYPES = [
 
 export type PreferenceType = (typeof PREFERENCE_TYPES)[number]
 
-/** Whether each type shows in the app: only that channel for now (Q1, email with MVP-147). */
-export type Preferences = Record<PreferenceType, boolean>
+/**
+ * Whether each type shows in the app: only that channel for now (Q1, email with MVP-147). Only the
+ * types the backend sends and the front can name (specs/backend-answer-1215 Q2, BA-09).
+ */
+export type Preferences = Partial<Record<PreferenceType, boolean>>

@@ -21,14 +21,18 @@ const BACKEND_TYPE: Record<PreferenceType, NotificationPreferenceType> = {
 }
 
 /**
- * The backend's list as the panel shows it (NS-04): a type it does not send is on (MVP-211), and
- * one this version does not know is ignored.
+ * The backend's list as the panel shows it (specs/backend-answer-1215 Q2, BA-09): the types it
+ * sends that this version can name. One it does not send is not shown, and one this version does
+ * not know is ignored: it has no name or explanation in the three languages.
  */
 function toPreferences(items: readonly unknown[]): Preferences {
   const valid = keepValidItems(items, notificationPreferenceSchema, ENDPOINT)
   const inApp = new Map(valid.map((each) => [each.type, each.inApp]))
   return Object.fromEntries(
-    PREFERENCE_TYPES.map((type) => [type, inApp.get(BACKEND_TYPE[type]) ?? true]),
+    PREFERENCE_TYPES.flatMap((type) => {
+      const on = inApp.get(BACKEND_TYPE[type])
+      return on === undefined ? [] : [[type, on]]
+    }),
   ) as Preferences
 }
 
