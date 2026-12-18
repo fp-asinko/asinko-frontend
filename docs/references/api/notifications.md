@@ -1,6 +1,8 @@
 # Notificaciones: tipos y arquitectura
 
 > **2026-12-15:** el backend sacó `THESIS_UPDATE` y `FOLLOWED_THESIS_RESOLVED`, descartó `THESIS_CANCELLED`, `REPORT_RESOLVED` y `POLL_CLOSED`, y sumó tipos nuevos todavía sin API ([`responses/2026-12-15-backend.md`](responses/2026-12-15-backend.md), segunda parte). Las tablas de abajo son las del 2026-12-07.
+>
+> **2026-12-17:** el backend sumó `THESIS_VOTE`, los escalones de votos de una tesis, y `CONTENT_MILESTONE` dejó de generarse para tesis ([`responses/2026-12-17-backend.md`](responses/2026-12-17-backend.md); forma en [`E07`](E07-notificaciones-y-mensajeria.md)). El front lo adoptó en `specs/backend-answer-1217`.
 
 > **Aceptada el 2026-12-10, con A1–A7:** ver [`responses/2026-12-10-backend.md`](responses/2026-12-10-backend.md). El front la adoptó en `specs/backend-answer-1210`; el contador con `ETag` (A3) va en una spec aparte.
 
@@ -40,7 +42,8 @@ Los nombres son la propuesta del front; los decide el backend.
 | `type` propuesto     | Cuándo                                                                                    | Quién lo recibe              | Lo crea | Agrupa                                    | Lleva a                 | Grupo     |
 | -------------------- | ----------------------------------------------------------------------------------------- | ---------------------------- | ------- | ----------------------------------------- | ----------------------- | --------- |
 | `NEW_FOLLOWER`       | Alguien empieza a seguir tu canal personal. Dejar de seguir y volver no lo repite         | El dueño del canal           | La API  | Sí, por día ("ana y 4 más te siguen")     | El perfil del seguidor  | Actividad |
-| `CONTENT_MILESTONE`  | Tu post, tesis o comentario llega a N votos positivos, o tu encuesta a N votos. Uno por umbral (propuesta: 10, 50, 100) | El autor                     | La API  | No: uno por umbral                        | El contenido            | Actividad |
+| `CONTENT_MILESTONE`  | Tu post o comentario llega a N votos positivos, o tu encuesta a N votos. Uno por umbral (propuesta: 10, 50, 100) | El autor                     | La API  | No: uno por umbral                        | El contenido            | Actividad |
+| `THESIS_VOTE`        | Tu tesis llega a N votos con las flechas, a favor y en contra sumados (1, 5, 10, 25… 10000). Uno por escalón (2026-12-17) | El autor                     | La API  | No: uno por escalón                       | La tesis                | Tesis     |
 | `DIRECT_MESSAGE`     | Te llega un mensaje directo                                                               | El destinatario              | La API  | Sí, por conversación mientras no se lea   | La conversación         | Mensajes  |
 
 ### Candidatos (sin decidir, para no olvidarlos)

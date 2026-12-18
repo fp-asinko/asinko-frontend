@@ -1,6 +1,6 @@
 # API — E07 Notificaciones
 
-> **Se van `THESIS_UPDATE` y `FOLLOWED_THESIS_RESOLVED`** (decisión del backend del 2026-12-15, segunda parte de [`responses/2026-12-15-backend.md`](responses/2026-12-15-backend.md)). Cuando se despliegue, `GET /notifications` deja de devolverlos, las preferencias traen 6 tipos y un `PATCH` con alguno de los dos responde `422 VALIDATION_ERROR`. Las actualizaciones de una tesis siguen; solo dejan de avisar. El front ya no los muestra (`specs/backend-answer-1215`). Este snapshot se reemplaza cuando el backend mande el contrato nuevo.
+> **Se van `THESIS_UPDATE` y `FOLLOWED_THESIS_RESOLVED`, y llega `THESIS_VOTE`** (backend, 2026-12-15 y 2026-12-17: [`responses/2026-12-15-backend.md`](responses/2026-12-15-backend.md), segunda parte, y [`responses/2026-12-17-backend.md`](responses/2026-12-17-backend.md)). Está en una rama de la API sin desplegar en `dev`. Cuando se despliegue, `GET /notifications` deja de devolver los dos tipos y sus avisos se borran; las preferencias traen 7 tipos (`THESIS_RESOLVED`, `PRICE_ALERT_TRIGGERED`, `MENTION`, `COMMENT_REPLY`, `NEW_FOLLOWER`, `CONTENT_MILESTONE` y `THESIS_VOTE`, en ese orden), y un `PATCH` con alguno de los dos quitados responde `422 VALIDATION_ERROR`. Las actualizaciones de una tesis siguen; solo dejan de avisar. El front ya no los muestra (`specs/backend-answer-1215`) y muestra `THESIS_VOTE` (`specs/backend-answer-1217`). Este snapshot se reemplaza cuando el backend mande el contrato nuevo; mientras tanto, `THESIS_VOTE` sigue la forma del documento del 17/12 (§ `THESIS_VOTE`).
 
 **Spec:** `product/specs/E07-notificaciones-y-mensajeria.md` · **Schema:** `Notification` (`plan/schema-v1.prisma`)
 
@@ -34,6 +34,18 @@ Al día con `asinko-app` `dev` (`19a4644`, 2026-12-02):
 - `parentContentType` es `post`, `poll` o `thesis`. `PRICE_ALERT_TRIGGERED` todavía no se genera.
 - **Un `type` desconocido se ignora:** se van a sumar tipos (MVP-213).
 - El payload trae ids y un username; el detalle se propone en P-056.
+
+### `THESIS_VOTE` (2026-12-17, sin desplegar)
+
+Avisa al autor cuando su tesis llega a un escalón de votos con las flechas, a favor y en contra sumados: 1, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000 y 10000. No cuenta el voto del autor ni el cambio de sentido de un voto. Cada escalón avisa una sola vez; si un voto salta varios, solo el más alto. No se agrupa.
+
+| Campo     | Valor                                                                                                    |
+| --------- | -------------------------------------------------------------------------------------------------------- |
+| `payload` | `{ "threshold": 5, "metric": "VOTES", "contentType": "thesis", "contentId": "uuid" }`                    |
+| `actor`   | `null`                                                                                                   |
+| `target`  | La tesis: `kind: "thesis"`, `title` es el claim y `assetSymbol` el activo (`null` en una cualitativa)    |
+
+Preferencias por defecto: en la app sí, mail sí, push no (como `CONTENT_MILESTONE`). Desde el mismo despliegue, **`CONTENT_MILESTONE` no se genera para tesis**: `contentType` es `post`, `poll` o `comment`. Los de tesis que ya existen siguen en la campana hasta que venzan, y un escalón ya avisado como `CONTENT_MILESTONE` no se repite como `THESIS_VOTE`.
 
 ### `GET /api/v1/notifications/{id}`
 **Auth:** requerida. Una notificación propia; `403` si es de otra persona. El front no lo usa.

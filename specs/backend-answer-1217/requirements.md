@@ -40,33 +40,33 @@ Sumar a la campana y a las preferencias el aviso nuevo `THESIS_VOTE`, y responde
 
 ### El aviso (Q1, Q2)
 
-- [ ] **TV-01** El contrato conoce `THESIS_VOTE`, con su `payload` (`threshold`, `metric: "VOTES"`, `contentType: "thesis"` y `contentId`), `actor: null` y `target` con la tesis. Uno que no cumple la forma se descarta y se reporta, como cualquier aviso roto (`keepValidItems`).
-- [ ] **TV-02** La fila dice "Your $BTC thesis reached **5 votes**", con el trofeo, o "Your thesis reached **5 votes**" sin activo. Debajo va el claim de la tesis. Singular con 1 ("1 vote"). En los tres idiomas.
-- [ ] **TV-03** La fila lleva a la página de la tesis. Si la tesis ya no existe (`target: null`), no lleva a ningún lado, como los otros avisos sobre un contenido.
-- [ ] **TV-04** Un `CONTENT_MILESTONE` de una tesis sigue mostrándose como hoy ("Your thesis reached 5 upvotes").
+- [x] **TV-01** El contrato conoce `THESIS_VOTE`, con su `payload` (`threshold`, `metric: "VOTES"`, `contentType: "thesis"` y `contentId`), `actor: null` y `target` con la tesis. Uno que no cumple la forma se descarta y se reporta, como cualquier aviso roto (`keepValidItems`).
+- [x] **TV-02** La fila dice "Your $BTC thesis reached **5 votes**", con el trofeo, o "Your thesis reached **5 votes**" sin activo. Debajo va el claim de la tesis. Singular con 1 ("1 vote"). En los tres idiomas.
+- [x] **TV-03** La fila lleva a la página de la tesis. Si la tesis ya no existe (`target: null`), no lleva a ningún lado, como los otros avisos sobre un contenido.
+- [x] **TV-04** Un `CONTENT_MILESTONE` de una tesis sigue mostrándose como hoy ("Your thesis reached 5 upvotes").
 
 ### Preferencias (Q3, Q4)
 
-- [ ] **TV-05** Si el `GET` de preferencias trae `THESIS_VOTE`, se ve el interruptor "Votes on your theses" en el grupo "Tesis", después de "Your theses' results". Prenderlo o apagarlo manda el `PATCH` con `THESIS_VOTE`, como los demás.
-- [ ] **TV-06** Si no lo trae (el backend todavía no desplegó), no se ve: no cambia nada de lo que hay hoy (`specs/backend-answer-1215` BA-09).
-- [ ] **TV-07** La explicación de "Milestones" nombra posts, encuestas y comentarios, no tesis, en los tres idiomas.
+- [x] **TV-05** Si el `GET` de preferencias trae `THESIS_VOTE`, se ve el interruptor "Votes on your theses" en el grupo "Tesis", después de "Your theses' results". Prenderlo o apagarlo manda el `PATCH` con `THESIS_VOTE`, como los demás.
+- [x] **TV-06** Si no lo trae (el backend todavía no desplegó), no se ve: no cambia nada de lo que hay hoy (`specs/backend-answer-1215` BA-09).
+- [x] **TV-07** La explicación de "Milestones" nombra posts, encuestas y comentarios, no tesis, en los tres idiomas.
 
 ### Mocks
 
-- [ ] **TV-08** El mock de la campana trae dos avisos `THESIS_VOTE`, uno con activo y uno sin él, y el de preferencias, los 7 tipos en el orden del backend.
+- [x] **TV-08** El mock de la campana trae dos avisos `THESIS_VOTE`, uno con activo y uno sin él, y el de preferencias, los 7 tipos en el orden del backend.
 
 ### Documentación y respuesta
 
-- [ ] **TV-09** El snapshot de E07 (`docs/references/api/E07-notificaciones-y-mensajeria.md`) y `docs/references/api/notifications.md` suman `THESIS_VOTE` y sacan las notas de "se van" de los dos tipos quitados, si el backend ya desplegó.
-- [ ] **TV-10** Una respuesta al backend (`docs/references/api/respuesta-2026-12-17.md`) les dice:
+- [x] **TV-09** El snapshot de E07 (`docs/references/api/E07-notificaciones-y-mensajeria.md`) y `docs/references/api/notifications.md` suman `THESIS_VOTE` y sacan las notas de "se van" de los dos tipos quitados, si el backend ya desplegó.
+- [x] **TV-10** Una respuesta al backend (`docs/references/api/respuesta-2026-12-17.md`) les dice:
   - que el front ya no usa los dos tipos quitados y pueden desplegar;
   - que `THESIS_VOTE` entra con esta spec, y que hasta entonces se ignora;
   - lo que decidimos en Q5, Q6 y Q7.
 
 ### Calidad
 
-- [ ] **TV-11** Los e2e de notificaciones (panel y preferencias) pasan en mobile y desktop, con axe, y verifican la fila nueva y su interruptor.
-- [ ] **TV-12** El peso de las páginas queda dentro de los 243 KB (`e2e/performance.spec.ts`). Ver el riesgo en `design.md § 5`.
+- [x] **TV-11** Los e2e de notificaciones (panel y preferencias) pasan en mobile y desktop, con axe, y verifican la fila nueva y su interruptor.
+- [x] **TV-12** El peso de las páginas queda dentro de los 243 KB (`e2e/performance.spec.ts`). Ver el riesgo en `design.md § 5`.
 
 ## Fuera de alcance
 

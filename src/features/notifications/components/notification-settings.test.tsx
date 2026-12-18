@@ -38,16 +38,29 @@ describe('NotificationSettings (specs/notification-settings)', () => {
     expect(
       within(activity).getByRole('switch', { name: 'Milestones' }),
     ).toHaveAccessibleDescription('When your posts, polls or comments reach a number of votes.')
-    // specs/backend-answer-1215 BA-06: the theses keep only their resolution.
+    // specs/backend-answer-1215 BA-06: the theses keep only their resolution. And without
+    // `thesisVote` in the GET (ON has none), its switch is not there (backend-answer-1217 TV-06).
     const theses = screen.getByRole('region', { name: 'Theses' })
     expect(within(theses).getAllByRole('switch')).toHaveLength(1)
     expect(within(theses).getByRole('switch', { name: 'Your theses’ results' })).toBeChecked()
+    expect(screen.queryByRole('switch', { name: 'Votes on your theses' })).not.toBeInTheDocument()
     expect(mentions()).toHaveAccessibleDescription(
       'When someone mentions you in a post, a thesis or a comment.',
     )
     expect(mentions()).toBeChecked()
     expect(screen.getByRole('switch', { name: 'Price alerts' })).not.toBeChecked()
   })
+
+  it.each([
+    ['es', 'Hitos', 'Cuando tus posts, encuestas o comentarios llegan a un número de votos.'],
+    ['pt', 'Conquistas', 'Quando seus posts, enquetes ou comentários chegam a um número de votos.'],
+  ] as const)(
+    'says the milestones are for posts, polls and comments in %s (backend-answer-1217 TV-07)',
+    async (locale, name, description) => {
+      renderWithIntl(<NotificationSettings />, { locale })
+      expect(await screen.findByRole('switch', { name })).toHaveAccessibleDescription(description)
+    },
+  )
 
   it('says it when it cannot load them, and tries again (NS-06)', async () => {
     deps.loadPreferences.mockResolvedValueOnce(FAILED)
