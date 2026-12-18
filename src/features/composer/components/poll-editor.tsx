@@ -280,20 +280,28 @@ export function PollEditor({
                     applyFormat(event.currentTarget, kind)
                   }}
                   aria-invalid={Boolean(descriptionError) || undefined}
-                  aria-describedby={`${ids}-description-count ${ids}-description-error`}
+                  aria-describedby={`${ids}-description-help ${ids}-description-count ${ids}-description-error`}
                   className={cn(BARE, 'min-h-24 resize-none text-base leading-[1.55] md:text-base')}
                 />
                 <MentionField fieldRef={descriptionRef} search={searchMentions} />
               </div>
             </BodyTabs>
+            {/* As a post's body: it takes Markdown, and says so (ui-reviewer, 2026-12-17). */}
             <div className="flex gap-2 px-1 type-meta">
-              <FieldError id={`${ids}-description-error`} errors={said(descriptionError)} />
+              <p id={`${ids}-description-help`} className="text-muted-foreground">
+                {t('fields.bodyHelp')}
+              </p>
               <Counter
                 id={`${ids}-description-count`}
                 length={description.length}
                 max={POLL_LIMITS.description}
               />
             </div>
+            <FieldError
+              id={`${ids}-description-error`}
+              errors={said(descriptionError)}
+              className="px-1 type-meta"
+            />
           </Field>
 
           {/* The options (PL-04): a group with its name, each field says its number. */}

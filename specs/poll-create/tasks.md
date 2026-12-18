@@ -55,7 +55,9 @@ Va antes de terminar T16: Juan prueba contra dev la versión nueva.
 - [x] **T21 (S)** Textos en en, es y pt: el rótulo y el placeholder de la descripción; se borran los de la descripción de una opción. `TODO(i18n)` en es y pt, como T10. → PL-15
   - Adelantado en T19: `composer.poll.description.label` y `.placeholder` en los tres idiomas; se borraron `options.description`, `descriptionPlaceholder`, `addDescription` y `addDescriptionTo`. `errors.descriptionTooLong` sigue, ahora para la de la encuesta. La tarjeta no suma textos: "See more" y "See less" son los de un post (`feed.card`).
   - **TODO(i18n):** el rótulo y el placeholder en es y pt los escribió el asistente ("tú" y "você"), como los de T10: faltan aprobar por el PO antes del merge.
-- [ ] **T22 (M)** e2e `poll-create.spec.ts` con una descripción, en la tarjeta y en la página, y la `meta description` de la página; `performance.spec.ts`; `ui-reviewer`. → PL-05, PL-13, PL-15, PL-22
+- [x] **T22 (M)** e2e `poll-create.spec.ts` con una descripción, en la tarjeta y en la página, y la `meta description` de la página; `performance.spec.ts`; `ui-reviewer`. → PL-05, PL-13, PL-15, PL-22
+  - Hecho (2026-12-17): el e2e crea con una descripción con negrita y `#macro` y la verifica en la página (negrita, link al grupo, `meta description` en texto plano, axe) y en la tarjeta del grupo. 24/24 de `poll-create` y `poll-pie`. Pesos en `seo.md`: el Home, 239,9 KB; un grupo, 242,7; el perfil, 243,0; una encuesta, 240,0; crear post, 232,8.
+  - `ui-reviewer`: el esqueleto de la encuesta no tenía la caja de la descripción (la página saltaba al llegar el editor); ahora tiene sus 154 px y la línea de ayuda. Debajo de la descripción va "Admite Markdown", como el cuerpo de un post. Quedan como estaban: el rótulo oculto (pendiente del PO desde T6) y la altura fija de la caja.
 
 ## Mapa criterio → test
 

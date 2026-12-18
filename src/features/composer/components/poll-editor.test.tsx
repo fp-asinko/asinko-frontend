@@ -121,6 +121,11 @@ describe('PollEditor (specs/poll-create PL-02 to PL-12)', () => {
     expect(screen.queryByRole('button', { name: /Add a description/ })).toBeNull()
   })
 
+  it('says the description takes Markdown, as a post body', () => {
+    renderEditor()
+    expect(description()).toHaveAccessibleDescription(/Supports Markdown/)
+  })
+
   it('formats the description with its toolbar and with Ctrl+B, as a post body', async () => {
     renderEditor()
     await userEvent.type(description(), 'rates')
