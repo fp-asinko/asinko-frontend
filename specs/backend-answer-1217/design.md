@@ -1,6 +1,6 @@
 # Adoptar los cambios de notificaciones del 2026-12-17 — Design
 
-> **Estado:** borrador, 2026-12-18. Sigue a `requirements.md` (Q1 a Q7 con sus recomendaciones).
+> **Estado:** aprobado por el PO el 2026-12-18.
 
 ## 1. Contrato (TV-01)
 

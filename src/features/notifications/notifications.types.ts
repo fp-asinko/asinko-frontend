@@ -11,11 +11,12 @@ export type NotificationKind =
   | 'priceAlert'
   | 'newFollower'
   | 'milestone'
+  | 'thesisVote'
 
 export type NotificationItem = {
   id: string
   kind: NotificationKind
-  /** Who did it last; null when nobody did (a thesis resolved, a price alert, a milestone). */
+  /** Who did it last; null when nobody did (a thesis resolved, a price alert, a milestone, votes). */
   actor: { username: string; avatarUrl: string | null } | null
   /** The others who did the same, newest first, after `actor`: at most two names (A2). */
   others: string[]
@@ -25,10 +26,10 @@ export type NotificationItem = {
   symbol: string | null
   /** The alert's price. */
   price: number | null
-  /** CONTENT_MILESTONE: which step, of what and on what. */
+  /** CONTENT_MILESTONE and THESIS_VOTE: which step, of what and on what. */
   milestone: {
     threshold: number
-    metric: 'upvotes' | 'pollVotes'
+    metric: 'upvotes' | 'pollVotes' | 'votes'
     on: 'post' | 'poll' | 'thesis' | 'comment'
   } | null
   /** What they wrote, or the title of where it is. */

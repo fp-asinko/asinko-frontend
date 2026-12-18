@@ -45,6 +45,7 @@ const ABOUT_CONTENT = new Set<RawNotification['type']>([
   'MENTION',
   'THESIS_RESOLVED',
   'CONTENT_MILESTONE',
+  'THESIS_VOTE',
 ])
 
 /**
@@ -72,6 +73,8 @@ function hrefOf(raw: RawNotification, username: string | null, postTitle: string
         : contentPath(raw.payload.contentType, raw.payload.contentId, title)
     case 'THESIS_RESOLVED':
       return thesisPath(raw.payload.thesisId)
+    case 'THESIS_VOTE':
+      return thesisPath(raw.payload.contentId)
     case 'PRICE_ALERT_TRIGGERED':
       return communityPath('asset', raw.payload.assetSymbol)
     case 'NEW_FOLLOWER':
@@ -79,6 +82,15 @@ function hrefOf(raw: RawNotification, username: string | null, postTitle: string
     default:
       return null
   }
+}
+
+const METRIC = { UPVOTES: 'upvotes', POLL_VOTES: 'pollVotes', VOTES: 'votes' } as const
+
+/** A step reached: a milestone's, or a thesis's votes (specs/backend-answer-1217), read the same. */
+function milestoneOf(raw: RawNotification): NotificationItem['milestone'] {
+  if (raw.type !== 'CONTENT_MILESTONE' && raw.type !== 'THESIS_VOTE') return null
+  const { threshold, metric, contentType } = raw.payload
+  return { threshold, metric: METRIC[metric], on: contentType }
 }
 
 const RESOLVED = {
@@ -103,6 +115,8 @@ function kindOf(raw: RawNotification): NotificationKind {
       return 'newFollower'
     case 'CONTENT_MILESTONE':
       return 'milestone'
+    case 'THESIS_VOTE':
+      return 'thesisVote'
   }
 }
 
@@ -119,7 +133,6 @@ export function toNotification(
 ): NotificationItem {
   const username = raw.actor?.username ?? usernameOf(raw)
   const alert = raw.type === 'PRICE_ALERT_TRIGGERED' ? raw.payload : null
-  const milestone = raw.type === 'CONTENT_MILESTONE' ? raw.payload : null
   return {
     id: raw.id,
     kind: kindOf(raw),
@@ -135,11 +148,7 @@ export function toNotification(
     count: raw.count,
     symbol: alert?.assetSymbol ?? raw.target?.assetSymbol ?? null,
     price: alert?.triggeredPrice ?? null,
-    milestone: milestone && {
-      threshold: milestone.threshold,
-      metric: milestone.metric === 'POLL_VOTES' ? 'pollVotes' : 'upvotes',
-      on: milestone.contentType,
-    },
+    milestone: milestoneOf(raw),
     detail: raw.target?.excerpt ?? raw.target?.title ?? null,
     href: hrefOf(raw, username, postTitle),
     read: raw.readAt !== null,

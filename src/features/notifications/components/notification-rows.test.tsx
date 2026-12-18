@@ -93,6 +93,17 @@ describe('NotificationRows (NC-05 to NC-07)', () => {
       { actor: null, milestone: { threshold: 1000, metric: 'pollVotes', on: 'poll' } },
       'Your poll reached 1,000 votes',
     ],
+    // specs/backend-answer-1217 TV-02: votes on a thesis, with its asset or without one.
+    [
+      'thesisVote',
+      { actor: null, symbol: 'BTC', milestone: { threshold: 5, metric: 'votes', on: 'thesis' } },
+      'Your $BTC thesis reached 5 votes',
+    ],
+    [
+      'thesisVote',
+      { actor: null, milestone: { threshold: 1, metric: 'votes', on: 'thesis' } },
+      'Your thesis reached 1 vote',
+    ],
   ])('says what happened: %s', (kind, over, text) => {
     renderWithIntl(rows(item({ kind, ...over })))
     expect(screen.getByRole('link')).toHaveTextContent(text)
@@ -137,6 +148,24 @@ describe('NotificationRows (NC-05 to NC-07)', () => {
       'milestone',
       { actor: null, milestone: { threshold: 1, metric: 'upvotes', on: 'post' } },
       'Seu post chegou a 1 voto positivo',
+    ],
+    [
+      'es',
+      'thesisVote',
+      { actor: null, symbol: 'BTC', milestone: { threshold: 5, metric: 'votes', on: 'thesis' } },
+      'Tu tesis de $BTC llegó a 5 votos',
+    ],
+    [
+      'es',
+      'thesisVote',
+      { actor: null, milestone: { threshold: 1, metric: 'votes', on: 'thesis' } },
+      'Tu tesis llegó a 1 voto',
+    ],
+    [
+      'pt',
+      'thesisVote',
+      { actor: null, symbol: 'BTC', milestone: { threshold: 25, metric: 'votes', on: 'thesis' } },
+      'Sua tese de $BTC chegou a 25 votos',
     ],
   ])('says it in %s: %s', (locale, kind, over, text) => {
     renderWithIntl(rows(item({ kind, ...over })), { locale })

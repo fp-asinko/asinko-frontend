@@ -1641,7 +1641,8 @@
       "thesisCancelled": "Your {hasSymbol, select, yes {{symbol} } other {}}thesis was <b>Cancelled</b>",
       "priceAlert": "<b>{symbol}</b> reached {price}",
       "newFollower": "{group, select, two {<b>{user}</b> and <b>{second}</b>} many {<b>{user}</b>, <b>{second}</b> and {rest, plural, one {# other} other {# others}}} some {<b>{user}</b> and {rest, plural, one {# other} other {# others}}} other {<b>{user}</b>}} started following you",
-      "milestone": "Your {on, select, post {post} poll {poll} thesis {thesis} other {comment}} reached <b>{metric, select, pollVotes {{threshold, plural, one {# vote} other {# votes}}} other {{threshold, plural, one {# upvote} other {# upvotes}}}}</b>"
+      "milestone": "Your {on, select, post {post} poll {poll} thesis {thesis} other {comment}} reached <b>{metric, select, pollVotes {{threshold, plural, one {# vote} other {# votes}}} other {{threshold, plural, one {# upvote} other {# upvotes}}}}</b>",
+      "thesisVote": "Your {hasSymbol, select, yes {{symbol} } other {}}thesis reached <b>{threshold, plural, one {# vote} other {# votes}}</b>"
     },
     "markAll": {
       "button": "Mark all as read",

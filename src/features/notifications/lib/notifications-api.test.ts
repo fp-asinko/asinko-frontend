@@ -89,6 +89,25 @@ describe('getNotifications (specs/notifications-center)', () => {
     expect(api.dropped).not.toHaveBeenCalled()
   })
 
+  it('takes a thesis’s votes, and reports a broken one (backend-answer-1217 TV-01)', async () => {
+    const votes = {
+      ...resolved,
+      id: id(8),
+      type: 'THESIS_VOTE',
+      payload: { threshold: 5, metric: 'VOTES', contentType: 'thesis', contentId: id(3) },
+    }
+    api.apiRequest.mockResolvedValue(pageOf(votes, resolved))
+    expect(await getNotifications('all')).toMatchObject({
+      data: { items: [{ id: id(8), kind: 'thesisVote' }, { id: id(1) }] },
+    })
+    expect(api.dropped).not.toHaveBeenCalled()
+
+    const broken = { ...votes, payload: { ...votes.payload, metric: 'UPVOTES' } }
+    api.apiRequest.mockResolvedValue(pageOf(broken, resolved))
+    expect(await getNotifications('all')).toMatchObject({ data: { items: [{ id: id(1) }] } })
+    expect(api.dropped).toHaveBeenCalledWith(1, expect.any(Array))
+  })
+
   it('takes the side of a thesis’s argument from its target, without asking (BN-03)', async () => {
     api.apiRequest.mockResolvedValue(pageOf(argument, resolved))
     expect(await getNotifications('all')).toMatchObject({

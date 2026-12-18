@@ -19,19 +19,28 @@ const inApp = (response: { body?: unknown }, type: string) =>
   )?.inApp
 
 describe('notification preferences mock (P-058)', () => {
-  it('starts with the six types and the backend’s defaults per channel (backend-answer-1215 BA-07)', () => {
+  it('starts with the seven types, in the backend’s order, with its defaults per channel (backend-answer-1217 TV-08)', () => {
     const response = getNotificationPreferences(context())
     expect(response.status).toBe(200)
     const { preferences } = response.body as { preferences: unknown[] }
-    expect(preferences).toHaveLength(6)
     expect(preferences).toEqual(
       expect.arrayContaining([
         { type: 'MENTION', inApp: true, email: true, push: true },
         { type: 'NEW_FOLLOWER', inApp: true, email: true, push: false },
         { type: 'CONTENT_MILESTONE', inApp: true, email: true, push: false },
+        { type: 'THESIS_VOTE', inApp: true, email: true, push: false },
       ]),
     )
     const types = preferences.map((each) => (each as { type: string }).type)
+    expect(types).toEqual([
+      'THESIS_RESOLVED',
+      'PRICE_ALERT_TRIGGERED',
+      'MENTION',
+      'COMMENT_REPLY',
+      'NEW_FOLLOWER',
+      'CONTENT_MILESTONE',
+      'THESIS_VOTE',
+    ])
     expect(types).not.toContain('THESIS_UPDATE')
     expect(types).not.toContain('FOLLOWED_THESIS_RESOLVED')
   })

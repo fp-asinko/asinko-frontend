@@ -1,6 +1,6 @@
 # Adoptar los cambios de notificaciones del 2026-12-17 — Requirements
 
-> **Estado:** borrador, 2026-12-18. Falta la aprobación del PO (Q1 a Q7).
+> **Estado:** aprobado por el PO el 2026-12-18 ("apruebo con las recomendaciones"), con las recomendaciones de Q1 a Q7.
 > **Jira:** MVP-502.
 > **Fuente:** `docs/references/api/responses/2026-12-17-backend.md` (el documento `cambios-notificaciones-2026-12-17.md` del backend), que sigue a su respuesta del 15/12 (`specs/backend-answer-1215`). El cambio de tipos está en una rama de la API sin desplegar: lo despliegan cuando les confirmemos que el front ya no usa los dos tipos quitados.
 

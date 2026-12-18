@@ -28,6 +28,8 @@ const ICONS: Record<NotificationKind, LucideIcon> = {
   priceAlert: BellRingIcon,
   newFollower: UserPlusIcon,
   milestone: TrophyIcon,
+  // A step reached, as a milestone (specs/backend-answer-1217 Q2).
+  thesisVote: TrophyIcon,
 }
 
 /**

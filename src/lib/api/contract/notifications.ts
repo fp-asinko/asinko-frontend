@@ -94,7 +94,8 @@ export const notificationSchema = z.discriminatedUnion('type', [
     payload: z.object({ followerUsername: z.string().min(1) }),
   }),
   // A5: your content reached a step of votes. On a comment, contentId is the content it is under
-  // and commentId the comment (asinko-app checkMilestones, 2026-12-11).
+  // and commentId the comment (asinko-app checkMilestones, 2026-12-11). Theses stopped making them
+  // on 2026-12-17 (THESIS_VOTE): `thesis` stays for the ones already made.
   z.object({
     ...base,
     type: z.literal('CONTENT_MILESTONE'),
@@ -104,6 +105,18 @@ export const notificationSchema = z.discriminatedUnion('type', [
       contentType: z.enum(['post', 'poll', 'thesis', 'comment']),
       contentId: z.uuid(),
       commentId: z.uuid().optional(),
+    }),
+  }),
+  // 2026-12-17 (specs/backend-answer-1217): the author's thesis reached a step of votes, for and
+  // against added up. No actor (several people cause it); the target is the thesis. Not grouped.
+  z.object({
+    ...base,
+    type: z.literal('THESIS_VOTE'),
+    payload: z.object({
+      threshold: z.number().int().min(1),
+      metric: z.literal('VOTES'),
+      contentType: z.literal('thesis'),
+      contentId: z.uuid(),
     }),
   }),
 ])

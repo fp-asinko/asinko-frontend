@@ -199,6 +199,39 @@ describe('toNotification (specs/notifications-center NC-06, NC-12; specs/backend
     })
   })
 
+  // specs/backend-answer-1217 TV-02 to TV-04.
+  it('says a thesis’s step of votes and leads to the thesis, with or without its asset', () => {
+    const payload = { threshold: 5, metric: 'VOTES', contentType: 'thesis', contentId: id(3) }
+    const claim = { ...target('thesis'), title: 'BTC closes the year above 150k', excerpt: null }
+    expect(map({ type: 'THESIS_VOTE', payload, target: claim })).toMatchObject({
+      kind: 'thesisVote',
+      actor: null,
+      symbol: 'BTC',
+      milestone: { threshold: 5, metric: 'votes', on: 'thesis' },
+      detail: 'BTC closes the year above 150k',
+      href: `/thesis/${id(3)}`,
+    })
+    const qualitative = { ...claim, assetSymbol: null }
+    expect(map({ type: 'THESIS_VOTE', payload, target: qualitative })).toMatchObject({
+      symbol: null,
+      href: `/thesis/${id(3)}`,
+    })
+  })
+
+  it('leads nowhere once the thesis is gone (TV-03)', () => {
+    const payload = { threshold: 5, metric: 'VOTES', contentType: 'thesis', contentId: id(3) }
+    expect(map({ type: 'THESIS_VOTE', payload, target: null }).href).toBeNull()
+  })
+
+  it('keeps a thesis’s old milestone as it was (TV-04)', () => {
+    const payload = { threshold: 10, metric: 'UPVOTES', contentType: 'thesis', contentId: id(3) }
+    expect(map({ type: 'CONTENT_MILESTONE', payload, target: target('thesis') })).toMatchObject({
+      kind: 'milestone',
+      milestone: { threshold: 10, metric: 'upvotes', on: 'thesis' },
+      href: `/thesis/${id(3)}`,
+    })
+  })
+
   it('leads a price alert to the asset, its symbol encoded', () => {
     const payload = { priceAlertId: id(4), assetSymbol: 'XAU/USD', triggeredPrice: 4100 }
     expect(map({ type: 'PRICE_ALERT_TRIGGERED', payload })).toMatchObject({

@@ -1641,7 +1641,8 @@
       "thesisCancelled": "Sua tese{hasSymbol, select, yes { de {symbol}} other {}} foi <b>Cancelada</b>",
       "priceAlert": "<b>{symbol}</b> chegou a {price}",
       "newFollower": "{group, select, two {<b>{user}</b> e <b>{second}</b> começaram} many {<b>{user}</b>, <b>{second}</b> e {rest, plural, one {mais # pessoa} other {mais # pessoas}} começaram} some {<b>{user}</b> e {rest, plural, one {mais # pessoa} other {mais # pessoas}} começaram} other {<b>{user}</b> começou}} a seguir você",
-      "milestone": "{on, select, post {Seu post} poll {Sua enquete} thesis {Sua tese} other {Seu comentário}} chegou a <b>{metric, select, pollVotes {{threshold, plural, one {# voto} other {# votos}}} other {{threshold, plural, one {# voto positivo} other {# votos positivos}}}}</b>"
+      "milestone": "{on, select, post {Seu post} poll {Sua enquete} thesis {Sua tese} other {Seu comentário}} chegou a <b>{metric, select, pollVotes {{threshold, plural, one {# voto} other {# votos}}} other {{threshold, plural, one {# voto positivo} other {# votos positivos}}}}</b>",
+      "thesisVote": "Sua tese{hasSymbol, select, yes { de {symbol}} other {}} chegou a <b>{threshold, plural, one {# voto} other {# votos}}</b>"
     },
     "markAll": {
       "button": "Marcar todas como lidas",

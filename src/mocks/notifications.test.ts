@@ -40,13 +40,13 @@ describe('the notifications mock (E07)', () => {
   })
 
   it('marks one, then all, for the caller only', () => {
-    expect(unread()).toBe(5)
+    expect(unread()).toBe(6)
     const { id } = page({ unreadOnly: 'true' }).items[0]!
     expect(readNotification({ ...context, params: { id } }).status).toBe(200)
-    expect(unread()).toBe(4)
-    expect(readAllNotifications(context).body).toEqual({ updatedCount: 4 })
+    expect(unread()).toBe(5)
+    expect(readAllNotifications(context).body).toEqual({ updatedCount: 5 })
     expect(page({ unreadOnly: 'true' }).items).toEqual([])
-    expect(countUnread({ ...context, accessToken: null }).body).toEqual({ count: 5 })
+    expect(countUnread({ ...context, accessToken: null }).body).toEqual({ count: 6 })
   })
 
   it('refuses another userId', () => {

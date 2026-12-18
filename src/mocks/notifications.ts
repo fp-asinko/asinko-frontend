@@ -161,6 +161,27 @@ const SEEDS: { seed: Seed; at: string; since?: string; unread?: boolean }[] = [
     },
   },
   {
+    // specs/backend-answer-1217: a thesis's step of votes, with its asset.
+    at: hoursAgo(6),
+    unread: true,
+    seed: {
+      type: 'THESIS_VOTE',
+      payload: { threshold: 5, metric: 'VOTES', contentType: 'thesis', contentId: own.id },
+      actor: null,
+      target: thesisTarget(own),
+    },
+  },
+  {
+    // And as a qualitative thesis says it: no asset (assetSymbol null).
+    at: daysAgo(2),
+    seed: {
+      type: 'THESIS_VOTE',
+      payload: { threshold: 1, metric: 'VOTES', contentType: 'thesis', contentId: own.id },
+      actor: null,
+      target: { ...thesisTarget(own), assetSymbol: null },
+    },
+  },
+  {
     at: daysAgo(1),
     seed: {
       type: 'THESIS_RESOLVED',
