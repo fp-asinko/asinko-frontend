@@ -41,7 +41,7 @@ test.describe('notifications (specs/notifications-center)', () => {
   }) => {
     const errors = collectConsoleErrors(page)
     await page.goto('/en')
-    await expect(bell(page)).toHaveAccessibleName(/, 5 unread$/)
+    await expect(bell(page)).toHaveAccessibleName(/, 6 unread$/)
     await bell(page).click()
     await expect(panel(page)).toBeVisible()
 
@@ -59,12 +59,12 @@ test.describe('notifications (specs/notifications-center)', () => {
     await expect(page.locator(new URL(page.url()).hash)).toBeInViewport()
     // The panel does not take focus back to the bell: the comment keeps it.
     await expect(page.locator(new URL(page.url()).hash)).toBeFocused()
-    await expect(bell(page)).toHaveAccessibleName(/, 4 unread$/)
+    await expect(bell(page)).toHaveAccessibleName(/, 5 unread$/)
     expect((await saved).ok()).toBe(true)
 
     // The navigation did not cancel it: the server knows.
     await page.reload()
-    await expect(bell(page)).toHaveAccessibleName(/, 4 unread$/)
+    await expect(bell(page)).toHaveAccessibleName(/, 5 unread$/)
     await bell(page).click()
     await expect(rows(page).first().getByRole('link')).toHaveAccessibleName(/^5 replies/)
     expect(errors).toEqual([])
@@ -109,7 +109,7 @@ test.describe('notifications (specs/notifications-center)', () => {
     await expect(panel(page)).toBeVisible()
     // The rest of the page is out of reach while the panel is open: the bell is read after it.
     await page.keyboard.press('Escape')
-    await expect(bell(page)).toHaveAccessibleName(/, 4 unread$/)
+    await expect(bell(page)).toHaveAccessibleName(/, 5 unread$/)
 
     await bell(page).click()
     await panel(page).getByRole('button', { name: 'Mark all as read' }).click()
@@ -129,8 +129,9 @@ test.describe('notifications (specs/notifications-center)', () => {
     await openPanel(page)
     await expect(rows(page)).toHaveCount(19)
     await panel(page).getByRole('button', { name: 'Load more' }).scrollIntoViewIfNeeded()
-    // Two fewer since the backend took away two types (specs/backend-answer-1215 BA-07).
-    await expect(rows(page)).toHaveCount(27)
+    // Two fewer since the backend took away two types (specs/backend-answer-1215 BA-07), and two
+    // more with a thesis's votes (specs/backend-answer-1217 TV-08).
+    await expect(rows(page)).toHaveCount(29)
     await expect(panel(page).getByRole('button', { name: 'Load more' })).toHaveCount(0)
   })
 
@@ -151,6 +152,41 @@ test.describe('notifications (specs/notifications-center)', () => {
     const gone = rows(page).filter({ hasText: /mentioned you in a thesis/ })
     await expect(gone).toBeVisible()
     await expect(gone.getByRole('link')).toHaveCount(0)
+  })
+
+  test('says a thesis’s votes, with or without its asset, and leads to it (specs/backend-answer-1217 TV-02, TV-03)', async ({
+    page,
+  }) => {
+    await openPanel(page)
+    const withAsset = rows(page).getByRole('link', { name: /Your \$\w+ thesis reached 5 votes/ })
+    await expect(withAsset).toHaveAccessibleName(/^Unread: /)
+    await expect(withAsset).toHaveAttribute('href', /^\/en\/thesis\/[\w-]+$/)
+    await expect(
+      rows(page).getByRole('link', { name: /Your thesis reached 1 vote\b/ }),
+    ).toHaveAttribute('href', /^\/en\/thesis\/[\w-]+$/)
+    await expectNoA11yViolations(page)
+  })
+
+  test('turns the votes on your theses off, and they stay off (specs/backend-answer-1217 TV-05)', async ({
+    page,
+  }) => {
+    await openPanel(page)
+    await panel(page).getByRole('button', { name: 'Notification preferences' }).click()
+    const settings = page.getByRole('dialog', { name: 'Notification preferences' })
+    const theses = settings.getByRole('region', { name: 'Theses' })
+    await expect(theses.getByRole('switch')).toHaveCount(2)
+    const votes = theses.getByRole('switch', { name: 'Votes on your theses' })
+    await expect(votes).toBeChecked()
+    await theses.getByText('Votes on your theses', { exact: true }).click()
+    await expect(votes).not.toBeChecked()
+    await expect(page.getByText('Preferences saved')).toBeVisible()
+
+    await page.keyboard.press('Escape')
+    await bell(page).click()
+    await expect(rows(page).first()).toBeVisible()
+    await panel(page).getByRole('button', { name: 'Notification preferences' }).click()
+    await expect(settings.getByRole('switch', { name: 'Votes on your theses' })).not.toBeChecked()
+    await expect(settings.getByRole('switch', { name: 'Your theses’ results' })).toBeChecked()
   })
 
   test('closes with Escape and gives the focus back to the bell', async ({ page }) => {
@@ -231,7 +267,7 @@ test.describe('notifications (specs/notifications-center)', () => {
             name: /^(Notification preferences|Preferencias de notificaciones|Preferências de notificações)$/,
           })
           .click()
-        await expect(page.getByRole('dialog').getByRole('switch')).toHaveCount(6)
+        await expect(page.getByRole('dialog').getByRole('switch')).toHaveCount(7)
         const box = (await page.getByRole('dialog').boundingBox())!
         expect(box.width).toBe(360)
         expect(
