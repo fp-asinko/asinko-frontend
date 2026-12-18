@@ -1,6 +1,6 @@
 # Adoptar la respuesta del backend del 2026-12-15 — Tasks
 
-> **Estado:** aprobado por el PO el 2026-12-16. Sin subtareas en Jira todavía.
+> **Estado:** aprobado por el PO el 2026-12-16. Jira: historia MVP-492; las tareas 1 a 6 son MVP-493 a MVP-498, en orden (finalizadas el 2026-12-18).
 
 | #   | Tarea                                                                                             | Criterios     | Test                                                                                                     | Tamaño | Depende | Estado |
 | --- | ------------------------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------- | ------ | ------- | ------ |
