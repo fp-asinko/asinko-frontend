@@ -1681,11 +1681,15 @@
         },
         "milestone": {
           "name": "Hitos",
-          "description": "Cuando tus posts, tesis o comentarios llegan a un número de votos."
+          "description": "Cuando tus posts, encuestas o comentarios llegan a un número de votos."
         },
         "thesisResolved": {
           "name": "Resultado de tus tesis",
           "description": "Cuando se resuelve una tesis tuya: es tu track record."
+        },
+        "thesisVote": {
+          "name": "Votos en tus tesis",
+          "description": "Cuando una tesis tuya llega a un número de votos."
         },
         "priceAlert": {
           "name": "Alertas de precio",

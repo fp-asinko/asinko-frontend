@@ -1681,11 +1681,15 @@
         },
         "milestone": {
           "name": "Milestones",
-          "description": "When your posts, theses or comments reach a number of votes."
+          "description": "When your posts, polls or comments reach a number of votes."
         },
         "thesisResolved": {
           "name": "Your theses’ results",
           "description": "When a thesis of yours is resolved: it’s your track record."
+        },
+        "thesisVote": {
+          "name": "Votes on your theses",
+          "description": "When a thesis of yours reaches a number of votes."
         },
         "priceAlert": {
           "name": "Price alerts",

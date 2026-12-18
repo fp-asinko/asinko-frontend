@@ -37,7 +37,7 @@ describe('NotificationSettings (specs/notification-settings)', () => {
     expect(within(activity).getByRole('switch', { name: 'New followers' })).toBeChecked()
     expect(
       within(activity).getByRole('switch', { name: 'Milestones' }),
-    ).toHaveAccessibleDescription('When your posts, theses or comments reach a number of votes.')
+    ).toHaveAccessibleDescription('When your posts, polls or comments reach a number of votes.')
     // specs/backend-answer-1215 BA-06: the theses keep only their resolution.
     const theses = screen.getByRole('region', { name: 'Theses' })
     expect(within(theses).getAllByRole('switch')).toHaveLength(1)
@@ -101,6 +101,21 @@ describe('NotificationSettings (specs/notification-settings)', () => {
     expect(screen.queryByRole('region', { name: 'Theses' })).toBeNull()
     expect(screen.queryByRole('region', { name: 'Market' })).toBeNull()
     expect(mentions()).not.toBeChecked()
+  })
+
+  it('shows the votes on your theses after their result, and saves them (backend-answer-1217 TV-05)', async () => {
+    deps.loadPreferences.mockResolvedValue({ ok: true, data: { ...ON, thesisVote: true } })
+    deps.setPreference.mockResolvedValue({ ok: true, data: { ...ON, thesisVote: false } })
+    renderWithIntl(<NotificationSettings />)
+    const theses = await screen.findByRole('region', { name: 'Theses' })
+    const [result, votes] = within(theses).getAllByRole('switch')
+    expect(result).toHaveAccessibleName('Your theses’ results')
+    expect(votes).toHaveAccessibleName('Votes on your theses')
+    expect(votes).toHaveAccessibleDescription('When a thesis of yours reaches a number of votes.')
+    expect(votes).toBeChecked()
+    await userEvent.click(votes!)
+    expect(deps.setPreference).toHaveBeenCalledExactlyOnceWith({ type: 'thesisVote', inApp: false })
+    await vi.waitFor(() => expect(votes).not.toBeChecked())
   })
 
   it('works from the keyboard', async () => {

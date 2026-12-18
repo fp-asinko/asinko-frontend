@@ -56,6 +56,29 @@ describe('notification preferences (specs/notification-settings, P-058)', () => 
     expect(api.dropped).not.toHaveBeenCalled()
   })
 
+  it('reads the votes on your theses, when it sends them (backend-answer-1217 TV-05, TV-06)', async () => {
+    api.apiRequest.mockResolvedValue(
+      listOf(pref('THESIS_RESOLVED', true), pref('THESIS_VOTE', false)),
+    )
+    expect(await getPreferences('u1')).toEqual({
+      ok: true,
+      data: { thesisResolved: true, thesisVote: false },
+    })
+    api.apiRequest.mockResolvedValue(listOf(pref('THESIS_RESOLVED', true)))
+    expect(await getPreferences('u1')).toEqual({ ok: true, data: { thesisResolved: true } })
+  })
+
+  it('saves the votes on your theses by their backend name', async () => {
+    api.apiRequest.mockResolvedValue(listOf(pref('THESIS_VOTE', false)))
+    await savePreference('u1', 'thesisVote', false)
+    expect(api.apiRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: 'PATCH',
+        body: { type: 'THESIS_VOTE', inApp: false },
+      }),
+    )
+  })
+
   it('drops and reports a broken item, and keeps the rest', async () => {
     api.apiRequest.mockResolvedValue(
       listOf(

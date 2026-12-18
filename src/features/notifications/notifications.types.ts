@@ -52,6 +52,7 @@ export const PREFERENCE_TYPES = [
   'newFollower',
   'milestone',
   'thesisResolved',
+  'thesisVote',
   'priceAlert',
 ] as const
 

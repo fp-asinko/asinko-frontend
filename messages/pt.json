@@ -1681,11 +1681,15 @@
         },
         "milestone": {
           "name": "Conquistas",
-          "description": "Quando seus posts, teses ou comentários chegam a um número de votos."
+          "description": "Quando seus posts, enquetes ou comentários chegam a um número de votos."
         },
         "thesisResolved": {
           "name": "Resultado das suas teses",
           "description": "Quando uma tese sua é resolvida: é o seu histórico."
+        },
+        "thesisVote": {
+          "name": "Votos nas suas teses",
+          "description": "Quando uma tese sua chega a um número de votos."
         },
         "priceAlert": {
           "name": "Alertas de preço",

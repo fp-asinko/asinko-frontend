@@ -18,6 +18,7 @@ const BACKEND_TYPE: Record<PreferenceType, NotificationPreferenceType> = {
   priceAlert: 'PRICE_ALERT_TRIGGERED',
   newFollower: 'NEW_FOLLOWER',
   milestone: 'CONTENT_MILESTONE',
+  thesisVote: 'THESIS_VOTE',
 }
 
 /**
