@@ -4,6 +4,7 @@
 
 **Actualizado el 2026-12-17** (respuesta del 2026-12-15, [`responses/2026-12-15-backend.md`](responses/2026-12-15-backend.md)): implementó P-060, P-062, P-063, P-064 y P-065, y el front ya las adoptó. P-062 no pedía nada al front; P-063, los headers del límite de pedidos, la adopta `specs/rate-limit-ip` (`README.md § Convenciones`); P-060, P-064 y P-065, `specs/backend-answer-1215`, que también saca `THESIS_UPDATE` y `FOLLOWED_THESIS_RESOLVED` (segunda parte de la respuesta). La respuesta del front está en [`respuesta-2026-12-15.md`](respuesta-2026-12-15.md). La anterior, del 2026-12-10 ([`responses/2026-12-10-backend.md`](responses/2026-12-10-backend.md)): el detalle de cada notificación (P-056, P-057), las preferencias (P-058) y la arquitectura (P-061, con A1–A7) se adoptaron (`specs/backend-answer-1210`) y salieron de acá. Queda:
 
+- **Nueva, sin mandar:** P-068, el slug de un grupo en CamelCase (2026-12-19).
 - **Reservada:** P-059, para los anuncios de AdSense (`specs/adsense`, en pausa).
 - **Lo que hace el backend más adelante:** anuncios (P-031, con MVP-208 en el sprint MVP-7, ahora también entre los argumentos de una tesis) e historial de precios (P-046, con el plan pago de Twelve Data). Mockeados.
 - **Espera una decisión de producto:** glosario (P-032, en backlog), "Abierto a" (P-026), las marcas por comunidad (P-023), la fórmula de `best` (P-014), cuánto dura el bloqueo del username de una cuenta borrada (hoy no vence) y el texto de los Términos para "18 años o más" (P-033).
@@ -67,11 +68,37 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 
 ## Pendientes, en orden de prioridad para el front
 
-1. **P-026: "Abierto a"** y **P-023: marcas por comunidad.** Esperan la decisión de producto. Los valores y la forma de abajo son lo que el front ya tiene hecho contra mocks; si cambian, se ajusta el mock.
-2. **`best` de los comentarios (P-014).** Espera la fórmula. El front ya manda `sort=best`.
-3. **P-031: anuncios.** Forma aceptada (2026-11-25); el backend los implementa con MVP-208. También `ads` en `GET /theses/{id}/comments`, para cada lado, uno arriba y uno cada 10 argumentos (P-039).
-4. **P-032: glosario.** En el backlog de producto. Mockeado.
-5. **P-046: historial de precios.** Lo implementa el backend con el plan pago de Twelve Data.
+1. **P-068: el slug de un grupo en CamelCase.** Nueva (2026-12-19), para mandar.
+2. **P-026: "Abierto a"** y **P-023: marcas por comunidad.** Esperan la decisión de producto. Los valores y la forma de abajo son lo que el front ya tiene hecho contra mocks; si cambian, se ajusta el mock.
+3. **`best` de los comentarios (P-014).** Espera la fórmula. El front ya manda `sort=best`.
+4. **P-031: anuncios.** Forma aceptada (2026-11-25); el backend los implementa con MVP-208. También `ads` en `GET /theses/{id}/comments`, para cada lado, uno arriba y uno cada 10 argumentos (P-039).
+5. **P-032: glosario.** En el backlog de producto. Mockeado.
+6. **P-046: historial de precios.** Lo implementa el backend con el plan pago de Twelve Data.
+
+### P-068: El slug de un grupo en CamelCase
+
+**Estado:** propuesta (2026-12-19, Juan). Sin mock todavía: el formulario de crear grupo (`specs/community-create`) cambia con su propia spec cuando el backend la acepte.
+
+**Endpoints:** `POST /api/v1/communities`, `PATCH /api/v1/communities/{slug}` (cambiar el slug) y `GET /api/v1/communities/{slug}` (E02). También las menciones `#` (`entities`) y la búsqueda.
+
+**Motivo:** hoy un grupo se crea con un slug en minúsculas con guiones (`group-one`, P-048). Proponemos CamelCase (`GroupOne`): se lee mejor como `#GroupOne` dentro de un texto, sin separadores. El nombre del grupo ("Group One") no cambia: sigue siendo libre.
+
+**Cambio:**
+
+1. **Formato** al crear y al cambiar el slug: de 3 a 30 caracteres, solo letras (`A-Z`, `a-z`) y dígitos, empezando con una letra: `^[A-Za-z][A-Za-z0-9]{2,29}$`. Sin guiones ni guiones bajos. Las mayúsculas no son obligatorias (no hay forma de validar dónde empieza una palabra): el formulario sugiere el CamelCase a partir del nombre ("Group One" → `GroupOne`). Otro formato: `422 INVALID_SLUG` con `error.field: "slug"`, como hoy.
+2. **Se guarda como se escribió y se compara sin distinguir mayúsculas,** como los usernames desde el 2026-11-25:
+   - `slug` devuelve lo que eligió quien lo creó (`GroupOne`), y el front lo muestra así (`#GroupOne`, el título de la página, los links).
+   - Si existe `GroupOne`, crear `groupone` o `GROUPONE` da `409 SLUG_TAKEN`. Lo mismo con un slug reservado en `SlugHistory`.
+   - `GET /communities/groupone` resuelve `GroupOne` y trae el `slug` con sus mayúsculas, así el front lleva a la URL de siempre (`/hub/GroupOne`).
+   - Una mención `#groupone` en un texto resuelve el mismo grupo.
+3. **Cambiar solo las mayúsculas** de su propio slug (`Groupone` → `GroupOne`) se permite y no cuenta como un cambio de slug: no reserva el viejo en `SlugHistory` ni toca `slugChangedAt`.
+4. **Los grupos que ya existen conservan su slug** (`meme-stocks`, `trading-on-chain`), como con P-048. La regla nueva rige al crear un grupo o al cambiarle el slug.
+5. **Fuera de esto:** los grupos de los activos (`btc`, `brk-b`) y los canales personales (su slug es el username). Los crea el sistema y no pasan por esta validación.
+
+**Preguntas para el backend:**
+
+- ¿Hoy la búsqueda (`search`) y la resolución de `#` en `entities` ya comparan el slug sin distinguir mayúsculas, o hace falta un índice nuevo (por ejemplo, sobre `lower(slug)`)?
+- ¿Algún slug de un grupo que ya existe chocaría con otro al compararlos sin mayúsculas? Hoy son todos en minúscula, así que no debería.
 
 ### P-026: "Abierto a"
 
