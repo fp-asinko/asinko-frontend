@@ -257,7 +257,9 @@ export function EditGroupDialog({
         {/* As the onboarding's steps (specs/edit-group-preview EGP-01): no bars, the title on the
             form's column and, from lg, a dark panel from top to bottom with the preview. */}
         <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-          <div className="flex min-h-0 flex-1 flex-col">
+          {/* min-w-0: a textarea grows with its text (field-sizing), and a long word would push
+              the panel out of the window. */}
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <div className="flex shrink-0 items-start gap-2 pt-5 pr-2 pl-5 sm:pt-6 sm:pl-6">
               <div className="min-w-0 pt-1">
                 <DialogTitle className="text-[1.75rem] leading-tight font-bold tracking-tight">

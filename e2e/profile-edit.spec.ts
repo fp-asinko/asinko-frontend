@@ -270,6 +270,12 @@ test.describe('Profile presentation', () => {
     await expect(dialog.getByText('How others see you')).toBeVisible()
     await dialog.getByRole('textbox', { name: 'Headline' }).fill('Rates and the Fed')
     await expect(preview).toContainText('Rates and the Fed')
+    // A long word in the bio grows its field (field-sizing): the panel stays in the window.
+    await dialog.getByRole('textbox', { name: 'About' }).fill(`https://${'x'.repeat(300)}.com`)
+    await expect(preview).toBeInViewport()
+    const bioBox = await dialog.getByRole('textbox', { name: 'About' }).boundingBox()
+    const panel = await preview.boundingBox()
+    expect(bioBox!.x + bioBox!.width).toBeLessThan(panel!.x)
     // One column beside the panel: About you goes under Profile.
     const profile = await dialog.getByRole('region', { name: 'Profile' }).boundingBox()
     const about = await dialog.getByRole('region', { name: 'About you' }).boundingBox()

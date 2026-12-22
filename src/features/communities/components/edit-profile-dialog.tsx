@@ -325,7 +325,9 @@ export function EditProfileDialog({
         {/* As the onboarding's steps (specs/edit-group-preview EGP-11): no bars nor lines, the
             title on the form's column and, from lg, a dark panel with the preview. */}
         <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-          <div className="flex min-h-0 flex-1 flex-col">
+          {/* min-w-0: a textarea grows with its text (field-sizing), and a long word would push
+              the panel out of the window. */}
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <div className="flex shrink-0 items-start gap-2 pt-5 pr-2 pl-5 sm:pt-6 sm:pl-6">
               <DialogTitle className="min-w-0 pt-1 text-[1.75rem] leading-tight font-bold tracking-tight">
                 {t('title')}
@@ -361,8 +363,9 @@ export function EditProfileDialog({
               <div hidden={cropping !== null} className="contents">
                 {/* Phones and tablets: small, over the form (EGP-11). */}
                 {preview('compact', 'shrink-0 lg:hidden')}
-                {/* Two columns from md, without the panel; one beside it from lg (EF-09, EGP-11). */}
-                <div className="flex flex-col gap-8 md:grid md:grid-cols-2 md:items-start md:gap-x-8 lg:flex">
+                {/* Two columns from md, without the panel; one beside it from lg (EF-09, EGP-11). Each as
+                    wide as its place: a long word in a textarea (field-sizing) would widen it. */}
+                <div className="flex flex-col gap-8 md:grid md:grid-cols-2 md:items-start md:gap-x-8 md:*:min-w-0 lg:flex lg:items-stretch">
                   <Section id={id('profile')} title={t('sections.profile')}>
                     <div className="flex flex-col gap-2">
                       <ProfileImages
