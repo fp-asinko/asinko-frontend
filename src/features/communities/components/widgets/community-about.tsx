@@ -3,12 +3,16 @@ import { useFormatter, useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { AsideCard } from '@/components/molecules/aside-card'
 import type { CommunityPage } from '../../communities.types'
+import { RulesToWidget } from './rules-to-widget'
 
 /**
  * "Community details", always first and not movable (specs/community-widgets CW-05): its name, its
  * description, its rules and website (PO, 2026-11-09: what creating and editing a group asks for),
  * when it was created, its members and that it is public. From the community itself: no widget
  * holds it.
+ *
+ * Its rules text only while the group has no Rules widget, which says them better (PO, 2026-12-22:
+ * they showed twice); a moderator turns the text into one from here.
  *
  * The description only where the group's header is not on screen (a post's detail): on the group's
  * page the header already shows it (PO, 2026-12-22: it showed twice).
@@ -55,6 +59,7 @@ export function CommunityAbout({
             {t('rules')}
           </h3>
           <p className="mt-1 type-small whitespace-pre-line text-muted-foreground">{page.rules}</p>
+          <RulesToWidget rules={page.rules} />
         </section>
       )}
       {page.mainUrl && (

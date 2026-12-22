@@ -4,9 +4,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { AuthGateProvider } from '@/components/organisms/auth-gate'
 import { JoinedProvider } from '@/components/organisms/join'
 import { renderWithIntl } from '@/test/render-with-intl'
+import type { CommunityWidget } from '../../communities.types'
 import { CommunityWidgets } from './community-widgets'
 import { BUTTONS, CALENDAR, COMMUNITIES, GROUP, IMAGES, RULES, TEXT } from './widgets.fixture'
 
+vi.mock('@/lib/communities/leave-community.action', () => ({ leaveCommunity: vi.fn() }))
+vi.mock('@/lib/communities/set-favorite.action', () => ({ setFavorite: vi.fn() }))
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
 vi.mock('@/lib/communities/join-community.action', () => ({ joinCommunity: vi.fn() }))
 
@@ -67,6 +70,25 @@ describe('CommunityWidgets (specs/community-widgets CW-05, CW-06)', () => {
     const about = card('Trading on-chain')
     expect(about).not.toHaveTextContent('Flows of wallets, exchanges and whales.')
     expect(about).toHaveTextContent('1,204 members')
+  })
+
+  it('details: without its rules text when a Rules widget says them (PO, 2026-12-22)', () => {
+    const tree = (widgets: CommunityWidget[]) => (
+      <AuthGateProvider signedIn>
+        <JoinedProvider>
+          <CommunityWidgets
+            page={{ ...GROUP, rules: 'Be kind, always.' }}
+            widgets={widgets}
+            markdown={(body) => <p>{body}</p>}
+            idPrefix="aside"
+          />
+        </JoinedProvider>
+      </AuthGateProvider>
+    )
+    const { rerender } = renderWithIntl(tree([TEXT]))
+    expect(card('Trading on-chain')).toHaveTextContent('Be kind, always.')
+    rerender(tree([TEXT, RULES]))
+    expect(card('Trading on-chain')).not.toHaveTextContent('Be kind, always.')
   })
 
   it('text: its Markdown, rendered by the page', () => {

@@ -14,7 +14,7 @@ vi.mock('../../../actions/find-widget-communities.action', () => ({
 }))
 vi.mock('../../../actions/upload-widget-image.action', () => ({ uploadWidgetImage: vi.fn() }))
 
-function renderDialog() {
+function renderDialog(rulesText?: string) {
   const onOpenChange = vi.fn()
   const onSaved = vi.fn()
   renderWithIntl(
@@ -26,6 +26,7 @@ function renderDialog() {
       communityId="00000000-0000-4000-8000-000000001009"
       widgets={[TEXT, BUTTONS]}
       onSaved={onSaved}
+      rulesText={rulesText}
     />,
   )
   return { onOpenChange, onSaved }
@@ -118,5 +119,18 @@ describe('EditWidgetsDialog (specs/community-widgets CW-08 to CW-12)', () => {
     )
     expect(rows()[1]).toHaveTextContent('Check its buttons')
     expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it('starts with the group rules as a new Rules widget, open in its form (PO, 2026-12-22)', async () => {
+    renderDialog('1. Be kind.\n2. No spam.')
+    expect(within(dialog()).getByRole('textbox', { name: 'Title' })).toHaveValue('Rules')
+    expect(
+      within(dialog())
+        .getAllByRole('textbox', { name: 'Rule' })
+        .map((box) => (box as HTMLInputElement).value),
+    ).toEqual(['Be kind.', 'No spam.'])
+    // Back drops it, as any new widget never finished.
+    await userEvent.click(button('Back'))
+    expect(rows()).toHaveLength(2)
   })
 })

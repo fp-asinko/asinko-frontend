@@ -58,10 +58,12 @@ export function CommunityWidgets({
   showDescription?: boolean
 }) {
   const t = useTranslations('communities.widgets')
+  // A Rules widget says them better: the text of the details card would repeat them (CW-05).
+  const about = widgets?.some((widget) => widget.type === 'RULES') ? { ...page, rules: null } : page
   return (
     <div className={className}>
       <div className="flex flex-col gap-3">
-        <CommunityAbout page={page} idPrefix={idPrefix} showDescription={showDescription} />
+        <CommunityAbout page={about} idPrefix={idPrefix} showDescription={showDescription} />
         {widgets === null && (
           <p className="rounded-xl border px-3.5 py-3 type-small text-muted-foreground">
             {t('loadError')}

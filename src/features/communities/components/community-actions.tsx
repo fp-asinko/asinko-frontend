@@ -187,7 +187,8 @@ export function CommunityActions({
  * `from` gets the focus back on closing.
  */
 export type OpenEditGroup = (field?: EditGroupField, from?: HTMLElement | null) => void
-export type OpenEditWidgets = (from: HTMLElement | null) => void
+/** With `rules`, the window starts with them as a new Rules widget (CW-05, PO 2026-12-22). */
+export type OpenEditWidgets = (from: HTMLElement | null, rules?: string) => void
 
 export const EditGroupContext = createContext<OpenEditGroup | null>(null)
 export const EditWidgetsContext = createContext<OpenEditWidgets | null>(null)

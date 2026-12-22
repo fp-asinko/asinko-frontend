@@ -40,9 +40,11 @@ export function EditWidgetsProvider({
   // since without its id (the page brought it back with one). 0: never opened, nothing loaded.
   const [session, setSession] = useState(0)
   const opener = useRef<HTMLElement | null>(null)
+  const [rulesText, setRulesText] = useState<string | undefined>()
 
-  function openFrom(from: HTMLElement | null) {
+  function openFrom(from: HTMLElement | null, rules?: string) {
     opener.current = from
+    setRulesText(rules)
     setLayout(window.matchMedia(DESKTOP).matches ? 'modal' : 'sheet')
     setSaved(false)
     setSession((count) => count + 1)
@@ -66,6 +68,7 @@ export function EditWidgetsProvider({
           widgets={widgets}
           onSaved={() => setSaved(true)}
           returnFocusTo={opener}
+          rulesText={rulesText}
         />
       )}
     </EditWidgetsContext>

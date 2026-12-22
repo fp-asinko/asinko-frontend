@@ -518,6 +518,7 @@
         "members": "{count, plural, one {# membro} other {# membros}}",
         "public": "Pública",
         "rules": "Regras",
+        "toWidget": "Transformar em widget",
         "newTab": "(abre em uma nova aba)"
       },
       "images": {

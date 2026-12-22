@@ -1,9 +1,16 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/render-with-intl'
+import { EditWidgetsContext } from '../community-actions'
 import { CommunityAbout } from './community-about'
 import { GROUP } from './widgets.fixture'
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
+vi.mock('@/lib/communities/join-community.action', () => ({ joinCommunity: vi.fn() }))
+vi.mock('@/lib/communities/leave-community.action', () => ({ leaveCommunity: vi.fn() }))
+vi.mock('@/lib/communities/set-favorite.action', () => ({ setFavorite: vi.fn() }))
+
+const RULES_TEXT = '1. Be kind.\n2. No spam.'
 
 describe('CommunityAbout (specs/community-widgets CW-05)', () => {
   it('says what the group is, when it was created, its members and that it is public', () => {
@@ -46,5 +53,23 @@ describe('CommunityAbout (specs/community-widgets CW-05)', () => {
   it('leaves out when it was created for a group of the system', () => {
     renderWithIntl(<CommunityAbout page={{ ...GROUP, createdAt: null }} idPrefix="x" />)
     expect(screen.queryByText(/Created/)).toBeNull()
+  })
+
+  it('lets a moderator turn its rules into a widget, from the rules (PO, 2026-12-22)', async () => {
+    const open = vi.fn()
+    renderWithIntl(
+      <EditWidgetsContext value={open}>
+        <CommunityAbout page={{ ...GROUP, rules: RULES_TEXT }} idPrefix="x" />
+      </EditWidgetsContext>,
+    )
+    const rules = screen.getByRole('region', { name: 'Rules' })
+    const turn = within(rules).getByRole('button', { name: 'Turn into a widget' })
+    await userEvent.click(turn)
+    expect(open).toHaveBeenCalledWith(turn, RULES_TEXT)
+  })
+
+  it('offers nothing to turn where the window is not: a visitor, or a post', () => {
+    renderWithIntl(<CommunityAbout page={{ ...GROUP, rules: RULES_TEXT }} idPrefix="x" />)
+    expect(screen.queryByRole('button', { name: 'Turn into a widget' })).toBeNull()
   })
 })

@@ -5,6 +5,8 @@ import { renderWithIntl } from '@/test/render-with-intl'
 import { GroupAboutFoldView } from './group-aside'
 import { GROUP, TEXT } from './widgets.fixture'
 
+vi.mock('@/lib/communities/leave-community.action', () => ({ leaveCommunity: vi.fn() }))
+vi.mock('@/lib/communities/set-favorite.action', () => ({ setFavorite: vi.fn() }))
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
 vi.mock('../../lib/community-api', () => ({ getCommunityPage: vi.fn() }))
 vi.mock('../../lib/widgets-api', () => ({ getWidgets: vi.fn() }))

@@ -103,6 +103,39 @@ export function newDraft(type: WidgetType): WidgetDraft {
   }
 }
 
+const L = WIDGET_LIMITS
+
+/** A rule from one line: a line too long for a title keeps its first sentence, the rest below. */
+function ruleFrom(line: string) {
+  if (line.length <= L.ruleTitle) return { title: line, description: '' }
+  const head = line.slice(0, L.ruleTitle)
+  const sentence = head.search(/[.!?]\s[^.!?]*$/)
+  const cut = sentence > 0 ? sentence + 1 : Math.max(head.lastIndexOf(' '), 1)
+  return {
+    title: line.slice(0, cut).trim(),
+    description: line.slice(cut).trim().slice(0, L.ruleDescription),
+  }
+}
+
+/**
+ * The group's rules text as a new Rules widget (specs/community-widgets CW-05, PO 2026-12-22): one
+ * rule a line, without its numbering or bullet. The moderator checks it in its form before Save.
+ */
+export function rulesDraft(text: string, title: string): WidgetDraft {
+  const rules = text
+    .split('\n')
+    .map((line) => line.replace(/^\s*(?:\d+\s*[.)-]|[-*•])\s*/, '').trim())
+    .filter(Boolean)
+    .slice(0, L.rules)
+    .map(ruleFrom)
+  return {
+    key: nextKey(),
+    title: title.slice(0, L.title),
+    type: 'RULES',
+    rules: rules.length > 0 ? rules : [{ title: '', description: '' }],
+  }
+}
+
 /** A draft as P-028's PUT takes it: a community by its id. */
 export function toInput(draft: WidgetDraft): Record<string, unknown> & { type: WidgetType } {
   const { key: _key, ...rest } = draft

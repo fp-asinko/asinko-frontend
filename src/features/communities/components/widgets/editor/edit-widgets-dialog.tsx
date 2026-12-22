@@ -36,6 +36,7 @@ import type { CommunityWidget } from '../../../communities.types'
 import {
   draftsReducer,
   newDraft,
+  rulesDraft,
   toDraft,
   toInput,
   type WidgetDraft,
@@ -81,6 +82,7 @@ export function EditWidgetsDialog({
   widgets,
   onSaved,
   returnFocusTo,
+  rulesText,
 }: {
   layout: 'sheet' | 'modal'
   open: boolean
@@ -90,15 +92,30 @@ export function EditWidgetsDialog({
   widgets: CommunityWidget[]
   onSaved: () => void
   returnFocusTo?: RefObject<HTMLElement | null>
+  /**
+   * The group's rules text, to start with it as a new Rules widget, open in its form (CW-05, PO
+   * 2026-12-22). Not when the group already has its 20 widgets.
+   */
+  rulesText?: string
 }) {
   const t = useTranslations('communities.widgets')
   const error = useWidgetError()
   const router = useRouter()
   const ids = useId()
   const formId = `${ids}-form`
-  const [drafts, dispatch] = useReducer(draftsReducer, widgets, (saved) => saved.map(toDraft))
-  const [view, setView] = useState<View>({ kind: 'list' })
-  const [dirty, setDirty] = useState(false)
+  const [fromRules] = useState(() =>
+    rulesText && widgets.length < WIDGET_LIMITS.widgets
+      ? rulesDraft(rulesText, t('about.rules'))
+      : null,
+  )
+  const [drafts, dispatch] = useReducer(draftsReducer, widgets, (saved) => [
+    ...saved.map(toDraft),
+    ...(fromRules ? [fromRules] : []),
+  ])
+  const [view, setView] = useState<View>(
+    fromRules ? { kind: 'edit', key: fromRules.key, isNew: true } : { kind: 'list' },
+  )
+  const [dirty, setDirty] = useState(fromRules !== null)
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [serverError, setServerError] = useState<string | null>(null)
@@ -114,7 +131,7 @@ export function EditWidgetsDialog({
   // Where the focus goes once the view changed (WCAG 2.4.3): into a form, its first field; back to
   // the list, the row's "Edit" (or "Add widget", or the title, when the row is gone). Set before the
   // change and read after it is drawn: a ref, not state.
-  const focusNext = useRef<'form' | 'list' | { edit: string } | null>(null)
+  const focusNext = useRef<'form' | 'list' | { edit: string } | null>(fromRules ? 'form' : null)
   useEffect(() => {
     const next = focusNext.current
     if (!next) return

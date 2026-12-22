@@ -1,7 +1,15 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { BUTTONS, CALENDAR, COMMUNITIES, IMAGES } from '../components/widgets/widgets.fixture'
-import { draftsReducer, newDraft, toDraft, toInput, type WidgetDraft } from './widget-drafts'
+import {
+  rulesDraft,
+  draftsReducer,
+  newDraft,
+  toDraft,
+  toInput,
+  type WidgetDraft,
+} from './widget-drafts'
+import { WIDGET_LIMITS } from '@/lib/api/contract/widgets'
 
 const titles = (drafts: WidgetDraft[]) => drafts.map((draft) => draft.title)
 const named = (title: string): WidgetDraft => ({ ...newDraft('TEXT'), title })
@@ -58,5 +66,46 @@ describe('widget drafts (specs/community-widgets CW-09, CW-10)', () => {
       'A',
     ])
     expect(draftsReducer(list, { type: 'move', key: 'nope', to: 0 })).toBe(list)
+  })
+})
+
+describe('rulesDraft (specs/community-widgets CW-05, PO 2026-12-22)', () => {
+  it('makes a rule of each line, without its numbering or bullet', () => {
+    const draft = rulesDraft('1. Be kind\n\n2) No spam\n- Data first\n• Cite sources', 'Rules')
+    expect(draft).toMatchObject({
+      type: 'RULES',
+      title: 'Rules',
+      rules: [
+        { title: 'Be kind', description: '' },
+        { title: 'No spam', description: '' },
+        { title: 'Data first', description: '' },
+        { title: 'Cite sources', description: '' },
+      ],
+    })
+  })
+
+  it('keeps the first sentence of a long line as its title, the rest as its description', () => {
+    const line = `Only pennystocks are allowed. ${'They are any stock under $5 in the last 14 days. '.repeat(2)}`
+    const draft = rulesDraft(`1. ${line}`, 'Rules')
+    if (draft.type !== 'RULES') throw new Error('not rules')
+    const rule = draft.rules[0]!
+    expect(rule.title.length).toBeLessThanOrEqual(WIDGET_LIMITS.ruleTitle)
+    expect(rule.title.endsWith('.')).toBe(true)
+    expect(`${rule.title} ${rule.description}`).toBe(line.trim())
+  })
+
+  it('cuts a long line without sentences at a space', () => {
+    const draft = rulesDraft('word '.repeat(40), 'Rules')
+    if (draft.type !== 'RULES') throw new Error('not rules')
+    expect(draft.rules[0]!.title.length).toBeLessThanOrEqual(WIDGET_LIMITS.ruleTitle)
+    expect(draft.rules[0]!.title.endsWith('word')).toBe(true)
+  })
+
+  it('takes up to the limit of rules, and an empty rule when there is no text', () => {
+    const many = Array.from({ length: 20 }, (_, index) => `Rule ${index}`).join('\n')
+    const draft = rulesDraft(many, 'Rules')
+    if (draft.type !== 'RULES') throw new Error('not rules')
+    expect(draft.rules).toHaveLength(WIDGET_LIMITS.rules)
+    expect(rulesDraft('  \n ', 'Rules')).toMatchObject({ rules: [{ title: '', description: '' }] })
   })
 })
