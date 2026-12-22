@@ -3,7 +3,7 @@
 import { CheckIcon, EllipsisIcon } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { useTranslations } from 'next-intl'
-import { createContext, use, useRef, useState, useTransition } from 'react'
+import { createContext, use, useId, useRef, useState, useTransition } from 'react'
 import { HoverHint } from '@/components/molecules/hover-hint'
 import { useAuthGate } from '@/components/organisms/auth-gate'
 import { JoinButton, useJoined } from '@/components/organisms/join'
@@ -68,19 +68,44 @@ export function CommunityActions({
   const [dialogMounted, setDialogMounted] = useState(false)
   const [error, setError] = useState(false)
   const [pending, startTransition] = useTransition()
+  // The principal moderator's reason, shown by tapping its check.
+  const [told, setTold] = useState(false)
+  const toldId = useId()
 
   const member = joined.has(slug) || (membership !== null && !joined.hasLeft(slug))
   const check = appearance === 'check'
 
   if (membership === 'PRINCIPAL_MODERATOR' && member) {
     if (check) {
-      // Not a button: nothing to do with it. The bubble and the name say why (HA-01b).
+      // Nothing to do but say why it cannot leave: on hover, its bubble; tapped (a phone, the
+      // keyboard), the same under it, until the focus leaves (HA-01b, 2026-12-22).
       return (
-        <HoverHint label={t('principalHint')} align="end">
-          <span role="img" aria-label={t('principalCheck')} className={ROUND}>
-            <CheckIcon aria-hidden />
+        <span className="relative inline-flex">
+          <HoverHint label={t('principalHint')} align="end">
+            <button
+              type="button"
+              aria-label={t('principalCheck')}
+              aria-expanded={told}
+              aria-controls={toldId}
+              onClick={() => setTold(!told)}
+              onBlur={() => setTold(false)}
+              className={ROUND}
+            >
+              <CheckIcon aria-hidden />
+            </button>
+          </HoverHint>
+          <span
+            id={toldId}
+            role="status"
+            className={
+              told
+                ? 'absolute top-full right-0 z-10 mt-1 rounded-md border bg-background px-2 py-1 type-meta whitespace-nowrap'
+                : 'sr-only'
+            }
+          >
+            {told ? t('principalHint') : ''}
           </span>
-        </HoverHint>
+        </span>
       )
     }
     return (

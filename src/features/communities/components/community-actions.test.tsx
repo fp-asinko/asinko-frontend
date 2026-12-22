@@ -98,12 +98,18 @@ describe('CommunityActions (specs/community-pages CP-05, CP-06)', () => {
     expect(await screen.findByRole('dialog', { name: 'Leave #macro?' })).toBeInTheDocument()
   })
 
-  it("shows a principal moderator's check, which says why it cannot leave (HA-01b)", () => {
+  it("shows a principal moderator's check, which says why it cannot leave when tapped (HA-01b)", async () => {
     renderActions('PRINCIPAL_MODERATOR', { appearance: 'check' })
-    expect(
-      screen.getByRole('img', { name: 'Moderator. Transfer the role to be able to leave.' }),
-    ).toBeInTheDocument()
-    expect(screen.queryByRole('button')).toBeNull()
+    const check = screen.getByRole('button', {
+      name: 'Moderator. Transfer the role to be able to leave.',
+    })
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+    await userEvent.click(check)
+    expect(check).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('status')).toHaveTextContent('Transfer the role to be able to leave.')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await userEvent.tab()
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 
   it('still offers to join in a header when not a member', () => {

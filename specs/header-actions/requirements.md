@@ -18,7 +18,8 @@
       y ocupa menos que "Unido" (PO, 2026-12-22). Su nombre accesible y su globo de ayuda dicen qué
       es y qué hace ("Sos miembro de #grupo. Tocá para salir"); tocarlo pide confirmación para salir,
       como hoy. Lo mismo al seguir un perfil o un activo ("Seguís a @persona"). Al moderador
-      principal, que no puede salir, el ✓ le explica por qué en el globo y no abre nada.
+      principal, que no puede salir, el ✓ le explica por qué en el globo y, al tocarlo (el teléfono
+      o el teclado, donde no hay globo), debajo, hasta que el foco se va; no abre nada (2026-12-22).
 - [x] **HA-02** El **"⋯"** trae **Agregar a favoritos** / **Quitar de favoritos** (solo miembros, como
       hoy: CP-06) y, para un moderador, un separador y **Editar grupo** y **Editar widgets**.
 - [x] **HA-03** Sin nada para mostrar (alguien que no es miembro ni moderador), el "⋯" no aparece.
