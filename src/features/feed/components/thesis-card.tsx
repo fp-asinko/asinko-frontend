@@ -2,6 +2,7 @@ import { ForwardIcon, MessagesSquareIcon } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { ShareButton } from '@/components/molecules/share-button'
+import { thesisImageRoute } from '@/lib/share-image/share-metadata'
 import { ThesisState } from '@/components/organisms/thesis-summary'
 import { ThesisBadge, ThesisClaim, ThesisTicket } from '@/components/organisms/thesis-ticket'
 import { Link } from '@/i18n/navigation'
@@ -169,7 +170,16 @@ export function ThesisCard({
           {format.number(argumentCount)}
         </Link>
         <span className="ml-auto md:ml-0">
-          <ShareButton href={thesis.path} className={cn(CARD_ACTION, 'min-w-8 justify-center')}>
+          <ShareButton
+            href={thesis.path}
+            // The share window, with the thesis' share image (specs/share-menu SM-09).
+            share={{
+              kind: 'thesis',
+              text: thesis.claim ?? '',
+              preview: thesisImageRoute(thesis.id),
+            }}
+            className={cn(CARD_ACTION, 'min-w-8 justify-center')}
+          >
             <ForwardIcon aria-hidden className="size-4" />
             <span className="sr-only sm:not-sr-only">{tc('share')}</span>
           </ShareButton>

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'rea
 import { XMark } from '@/components/ui/social-marks'
 import { TelegramMark, WhatsAppMark } from '@/components/ui/share-marks'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
-import { SHARE_TARGETS, shareTargetUrl, type ShareTarget } from './share-targets'
+import { SHARE_TARGETS, shareTargetUrl, type ShareKind, type ShareTarget } from './share-targets'
 
 const ICONS: Record<ShareTarget, ReactNode> = {
   x: <XMark />,
@@ -28,26 +28,29 @@ const LABEL = 'min-h-9 text-center'
 type State = 'idle' | 'copied' | 'failed'
 
 /**
- * The share window of a post (specs/share-menu SM-01 to SM-05): the image other apps will show,
- * and where to send it: copy the link (said on the button, and announced), X, WhatsApp, Telegram
- * and email, each on its own share page in a new tab. The focus starts on "Copy link" and goes back
- * to Share on closing.
+ * The share window (specs/share-menu SM-01 to SM-05, SM-09): the image other apps will show, for a
+ * post or a thesis, and where to send it: copy the link (said on the button, and announced), X,
+ * WhatsApp, Telegram and email, each on its own share page in a new tab. Its title says what is
+ * shared. The focus starts on "Copy link" and goes back to Share on closing.
  */
 export function ShareDialog({
   open,
   onOpenChange,
   url,
-  title,
+  kind,
+  text,
   preview,
   returnFocusTo,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** The post's full link. */
+  /** The full link. */
   url: string
-  title: string
-  /** The post's share image (specs/share-preview). */
-  preview: string
+  kind: ShareKind
+  /** What goes with the link to the networks, and the image's description. */
+  text: string
+  /** The share image (specs/share-preview), when there is one. */
+  preview?: string
   returnFocusTo: RefObject<HTMLButtonElement | null>
 }) {
   const t = useTranslations('share')
@@ -79,11 +82,13 @@ export function ShareDialog({
         className="gap-5 sm:max-w-md"
       >
         {/* Loose classes, not type-post-title: cn does not merge them with the base text-* (design-system.md). */}
-        <DialogTitle className="text-[1.0625rem] leading-[1.3] font-bold">{t('title')}</DialogTitle>
-        {!broken && (
+        <DialogTitle className="text-[1.0625rem] leading-[1.3] font-bold">
+          {t(`titles.${kind}`)}
+        </DialogTitle>
+        {preview && !broken && (
           <Image
             src={preview}
-            alt={title}
+            alt={text}
             width={1200}
             height={630}
             // The image route answers already sized: nothing to optimize.
@@ -103,7 +108,7 @@ export function ShareDialog({
           {SHARE_TARGETS.map((target) => (
             <a
               key={target}
-              href={shareTargetUrl(target, url, title)}
+              href={shareTargetUrl(target, url, text)}
               {...(target === 'email' ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
               className={OPTION}
             >

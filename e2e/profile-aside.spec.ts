@@ -45,7 +45,10 @@ test.describe("The profile's card, as Reddit's", () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.goto('/en/user/maria')
     await page.getByRole('main').getByRole('button', { name: 'Share profile' }).click()
-    await expect(page.getByText('Link copied').first()).toBeAttached()
+    // The share window, as a post's (specs/share-menu SM-09).
+    const dialog = page.getByRole('dialog', { name: 'Share profile' })
+    await dialog.getByRole('button', { name: 'Copy link' }).click()
+    await expect(dialog.getByRole('button', { name: 'Link copied' })).toBeVisible()
     expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/en\/user\/maria$/)
   })
 

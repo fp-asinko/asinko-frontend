@@ -169,7 +169,11 @@ function CommentItem({
         commentId={comment.id}
         lead={<CollapseButton />}
         actions={
-          <ShareButton href={`#${id}`} className={COMMENT_ACTION}>
+          <ShareButton
+            href={`#${id}`}
+            share={{ kind: 'comment', text: tcomments('shareText', { handle }) }}
+            className={COMMENT_ACTION}
+          >
             <ForwardIcon aria-hidden />
             {tcomments('share')}
           </ShareButton>

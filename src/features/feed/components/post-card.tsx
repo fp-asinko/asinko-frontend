@@ -330,7 +330,7 @@ export function PostCard({
             <ShareButton
               href={post.path}
               // The share window, with the image other apps will show (specs/share-menu).
-              post={{ title: post.title, preview: postImageRoute(post.id) }}
+              share={{ kind: 'post', text: post.title, preview: postImageRoute(post.id) }}
               className={cn(CARD_ACTION, 'min-w-8 justify-center')}
             >
               <ForwardIcon aria-hidden className="size-4" />

@@ -13,7 +13,8 @@ function renderDialog() {
       open
       onOpenChange={vi.fn()}
       url={URL_}
-      title="The Fed cuts"
+      kind="post"
+      text="The Fed cuts"
       preview="/en/post/1/opengraph-image/card"
       returnFocusTo={createRef()}
     />,
@@ -56,5 +57,24 @@ describe('ShareDialog (specs/share-menu SM-02 to SM-05)', () => {
     fireEvent.error(within(dialog).getByRole('img', { name: 'The Fed cuts' }))
     expect(within(dialog).queryByRole('img')).toBeNull()
     expect(within(dialog).getByRole('button', { name: 'Copy link' })).toBeInTheDocument()
+  })
+
+  it('says what it shares, and goes without an image when there is none (SM-09)', () => {
+    renderWithIntl(
+      <ShareDialog
+        open
+        onOpenChange={vi.fn()}
+        url="https://asinko.com/en/hub/macro"
+        kind="group"
+        text="#macro"
+        returnFocusTo={createRef()}
+      />,
+    )
+    const dialog = screen.getByRole('dialog', { name: 'Share group' })
+    expect(within(dialog).queryByRole('img')).toBeNull()
+    expect(within(dialog).getByRole('link', { name: 'X (opens in a new tab)' })).toHaveAttribute(
+      'href',
+      expect.stringContaining(encodeURIComponent('#macro')),
+    )
   })
 })

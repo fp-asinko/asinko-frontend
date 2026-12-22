@@ -161,7 +161,10 @@ test.describe('Comment threads', () => {
     await page.goto(FED_PATH)
     const top = comment(page, 'The dot plot shows')
     await top.getByRole('button', { name: 'Share' }).first().click()
-    await expect(top.getByRole('button', { name: 'Link copied' })).toBeVisible()
+    // The share window, as a post's (specs/share-menu SM-09).
+    const dialog = page.getByRole('dialog', { name: 'Share comment' })
+    await dialog.getByRole('button', { name: 'Copy link' }).click()
+    await expect(dialog.getByRole('button', { name: 'Link copied' })).toBeVisible()
     const link = await page.evaluate(() => navigator.clipboard.readText())
     expect(link).toMatch(
       /\/en\/post\/[\w-]+\/the-fed-cuts-25-bps-what-it-means-for-crypto#comment-/,
@@ -180,7 +183,7 @@ test.describe('Comment threads', () => {
   })
 
   test("in a phone, Share opens the system's sheet (CT-11)", async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'Desktop copies the link')
+    test.skip(!isMobile, 'Desktop opens the share window')
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'share', {
         value: (data: ShareData) => {

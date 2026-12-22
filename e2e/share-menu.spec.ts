@@ -77,13 +77,24 @@ test.describe('Share window', () => {
     await expect(share).toBeFocused()
   })
 
-  test("a comment's Share still copies its link (Q4)", async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  test('a comment and a group open the same window, without copying on Share (SM-09)', async ({
+    page,
+  }) => {
     await page.goto(FED_PATH)
     const comments = page.getByRole('region', { name: /comments/i })
     await comments.getByRole('button', { name: 'Share' }).first().click()
-    await expect(comments.getByRole('button', { name: 'Link copied' }).first()).toBeVisible()
-    await expect(page.getByRole('dialog')).toHaveCount(0)
+    const comment = page.getByRole('dialog', { name: 'Share comment' })
+    await expect(comment.getByRole('link', { name: 'WhatsApp (opens in a new tab)' })).toBeVisible()
+    await expect(comment.getByRole('img')).toHaveCount(0)
+    await page.keyboard.press('Escape')
+
+    await page.goto('/en/hub/macro')
+    await page.getByRole('main').getByRole('button', { name: 'Share group' }).click()
+    const group = page.getByRole('dialog', { name: 'Share group' })
+    await expect(group.getByRole('link', { name: 'X (opens in a new tab)' })).toHaveAttribute(
+      'href',
+      /hub%2Fmacro/,
+    )
   })
 
   for (const theme of ['light', 'dark'] as const) {

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { AuthGateProvider } from '@/components/organisms/auth-gate'
@@ -77,11 +77,13 @@ describe('Profile header (specs/community-pages CP-11, CP-12)', () => {
     expect(screen.getByText('Institutional')).toBeInTheDocument()
   })
 
-  it('shares the profile from the actions (specs/profile-aside PA-04)', async () => {
+  it('shares the profile from the actions, in the share window (PA-04, specs/share-menu SM-09)', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.assign(navigator, { clipboard: { writeText } })
     renderHeader(profile())
     await userEvent.click(screen.getByRole('button', { name: 'Share profile' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Share profile' }, { timeout: 8000 })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Copy link' }))
     expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/\/en\/user\/federico$/))
   })
 

@@ -3,6 +3,9 @@ export const SHARE_TARGETS = ['x', 'whatsapp', 'telegram', 'email'] as const
 
 export type ShareTarget = (typeof SHARE_TARGETS)[number]
 
+/** What the share window shares: its title says it (specs/share-menu SM-09). */
+export type ShareKind = 'post' | 'thesis' | 'group' | 'asset' | 'profile' | 'comment'
+
 /**
  * Each network's own share page, with the link and the title: no script of theirs is loaded
  * (SM-03). Email opens the mail app.

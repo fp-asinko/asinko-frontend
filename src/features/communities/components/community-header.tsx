@@ -129,6 +129,10 @@ export function CommunityHeader({
               too: the three headers alike (PO, 2026-10-28). */}
           <ShareButton
             href={profile ? `/user/${encodeURIComponent(profile.username)}` : page.path}
+            share={{
+              kind: profile ? 'profile' : page.kind === 'asset' ? 'asset' : 'group',
+              text: profile ? `@${profile.username}` : page.handle,
+            }}
             aria-label={
               profile ? t('profile.share') : t(page.kind === 'asset' ? 'shareAsset' : 'shareGroup')
             }

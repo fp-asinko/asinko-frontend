@@ -1070,7 +1070,8 @@
     "sent": "Comentario publicado.",
     "share": "Compartir",
     "collapse": "Cerrar el comentario de {handle}",
-    "expand": "Abrir el comentario de {handle}"
+    "expand": "Abrir el comentario de {handle}",
+    "shareText": "Comentario de {handle}"
   },
   "composer": {
     "community": {
@@ -1351,7 +1352,14 @@
   "share": {
     "copied": "Link copiado",
     "failed": "No se pudo copiar",
-    "title": "Compartir post",
+    "titles": {
+      "post": "Compartir post",
+      "thesis": "Compartir tesis",
+      "group": "Compartir grupo",
+      "asset": "Compartir activo",
+      "profile": "Compartir perfil",
+      "comment": "Compartir comentario"
+    },
     "close": "Cerrar",
     "copy": "Copiar link",
     "newTab": "(se abre en una pestaña nueva)",

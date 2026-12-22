@@ -23,9 +23,17 @@ Que Compartir en desktop abra una ventana con las formas de compartir un post, e
 - [x] **SM-07** La ventana se carga al primer uso (`next/dynamic`): el presupuesto de JS no sube.
 - [x] **SM-08** Textos en en, es y pt.
 
+- [x] **SM-09** _(PO, 2026-12-22: "todos los botones share que sean de link copied tienen que tener
+      el formato que usa el compartir post")._ Compartir abre **la misma ventana** en todos lados: un
+      comentario, una tesis y la cabecera de un grupo, un activo o un perfil. El título dice qué se
+      comparte ("Compartir grupo", "Compartir perfil"…). Lleva imagen solo lo que tiene la suya: un
+      post y una tesis (`specs/share-preview`). El texto que va con el link a las redes: el título
+      del post, el claim de la tesis, el handle del grupo o el activo, el @usuario, o "Comentario de
+      @usuario". En el teléfono, el menú del sistema, como hoy. Ya no hay ningún Compartir que copie
+      directo.
+
 ## Fuera de alcance
 
-- Compartir un **comentario**: sigue copiando su link (Q4).
 - Embeber, "crosspost" a otra comunidad, contar cuántas veces se compartió.
 - Instagram (no tiene página para compartir un link desde la web).
 
@@ -34,4 +42,4 @@ Que Compartir en desktop abra una ventana con las formas de compartir un post, e
 - **Q1. ¿Ventana o menú desplegable?** ¿Una ventana centrada con la vista previa (**recomendado**, es lo que pediste y deja ver la tarjeta) o un menú chico debajo del botón, como Reddit (más rápido, sin vista previa)?
 - **Q2. ¿Qué opciones?** ¿Copiar link, X, WhatsApp, Telegram y Email (**recomendado**: las que más se usan en finanzas y LATAM)? ¿Sumamos LinkedIn o Reddit?
 - **Q3. ¿Vista previa?** ¿Mostrar la imagen para compartir arriba de las opciones (**recomendado**: el usuario ve qué va a mandar) o solo las opciones?
-- **Q4. ¿Y los comentarios?** ¿Siguen copiando el link (**recomendado**: compartir un comentario es menos común y la ventana sería pesada para eso) o abren la misma ventana sin vista previa?
+- **Q4. ¿Y los comentarios?** ¿Siguen copiando el link (**recomendado**: compartir un comentario es menos común y la ventana sería pesada para eso) o abren la misma ventana sin vista previa? _Cambió con SM-09 (2026-12-22): la misma ventana, sin imagen._
