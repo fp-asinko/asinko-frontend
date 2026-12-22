@@ -173,23 +173,26 @@ test.describe('Home feed', () => {
   }) => {
     await page.setViewportSize({ width: 360, height: 800 })
     await page.goto('/en')
-    const inside = async (
-      trigger: ReturnType<Page['getByRole']>,
-      scope: ReturnType<Page['getByRole']>,
-    ) => {
+    const inside = async (trigger: ReturnType<Page['getByRole']>) => {
       await pressComingSoon(trigger)
-      const bubble = scope.getByRole('status').filter({ hasText: 'Coming soon' })
+      // Its own bubble, next to it: the one before may still be fading.
+      const bubble = trigger
+        .locator('xpath=..')
+        .getByRole('status')
+        .filter({ hasText: 'Coming soon' })
       await expect(bubble).toBeVisible()
       const box = (await bubble.boundingBox())!
       expect(box.x).toBeGreaterThanOrEqual(0)
       expect(box.x + box.width).toBeLessThanOrEqual(360)
       expect(box.y + box.height).toBeLessThanOrEqual(800)
     }
-    // Against the right edge: the top bar's search (the cards' Share works now).
-    const top = page.getByRole('banner')
-    await inside(top.getByRole('button', { name: 'Search' }), top)
-    const bar = page.getByRole('navigation', { name: 'Main navigation' })
-    await inside(bar.getByRole('button', { name: 'Search' }), bar)
+    // Near the right edge: the feed's Live tab, the last one, and the composer's last formats. The
+    // bars have none left: search works (specs/search), and the bell and the profile are real.
+    const main = page.getByRole('main')
+    const tabs = main.getByRole('navigation', { name: 'Feed' })
+    await inside(tabs.getByRole('button', { name: 'Live' }))
+    await inside(main.getByRole('button', { name: 'Duel' }))
+    await inside(main.getByRole('button', { name: 'Live' }).first())
   })
 
   test('a focused control is not hidden under the bottom bar (WCAG 2.4.11)', async ({ page }) => {
