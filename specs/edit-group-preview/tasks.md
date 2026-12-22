@@ -2,7 +2,7 @@
 
 - [x] **T1 (S)** `GroupPreview`: variante `size` con `cva` y el ✓ en lugar de "Joined"; sale la
       clave `joined`. Tests: las dos variantes y el ✓ (EGP-02, EGP-05, EGP-06).
-- [ ] **T2 (M)** `edit-group-dialog.tsx`: dos columnas desde `lg`, panel con la vista previa y la
+- [x] **T2 (M)** `edit-group-dialog.tsx`: dos columnas desde `lg`, panel con la vista previa y la
       versión chica arriba por debajo de `lg`; texto `previewLabel` en los tres idiomas. Tests: la
       vista previa sigue lo que se escribe, una imagen elegida y quitada (EGP-01 a EGP-04, EGP-07).
 - [ ] **T3 (S)** e2e en `community-edit.spec.ts`: la vista previa cambia al escribir en desktop y en

@@ -13,22 +13,22 @@
 
 ## Criterios de aceptación
 
-- [ ] **EGP-01** Desde `lg` (1024 px), la ventana es más ancha y tiene dos columnas: el formulario a
+- [x] **EGP-01** Desde `lg` (1024 px), la ventana es más ancha y tiene dos columnas: el formulario a
       la izquierda, con su propio scroll, y a la derecha un **panel oscuro** con la vista previa. El
       título, la ✕ y los botones Cancelar / Guardar quedan donde están, arriba y abajo de las dos.
-- [ ] **EGP-02** La vista previa es la de crear un grupo (`GroupPreview`, CG-08): banner, foto, handle,
+- [x] **EGP-02** La vista previa es la de crear un grupo (`GroupPreview`, CG-08): banner, foto, handle,
       nombre, descripción, reglas y dominio del sitio web. Cambia mientras escribís, y muestra la
       foto y el banner recortados antes de guardar, o el color del grupo si los quitaste.
-- [ ] **EGP-03** Arriba de la tarjeta, en el panel, una línea dice qué es ("Así lo ven los demás").
+- [x] **EGP-03** Arriba de la tarjeta, en el panel, una línea dice qué es ("Así lo ven los demás").
       La tarjeta queda fija mientras el formulario se mueve.
-- [ ] **EGP-04** Por debajo de `lg` (teléfono y tablet), la vista previa va **arriba del formulario y
+- [x] **EGP-04** Por debajo de `lg` (teléfono y tablet), la vista previa va **arriba del formulario y
       chica**: la foto, el handle, el nombre y la descripción en dos líneas, sin banner (el editor
       de imágenes, justo debajo, ya lo muestra). Se va con el scroll, como el resto del formulario.
 - [x] **EGP-05** La vista previa se ve como la cabecera de hoy: siendo moderador, la membresía es el
       ✓ redondo (`specs/header-actions` HA-01b), no la píldora "Joined". Lo mismo en crear un grupo.
-- [ ] **EGP-06** Un campo inválido no rompe la vista previa: un sitio web que no es un link no muestra
+- [x] **EGP-06** Un campo inválido no rompe la vista previa: un sitio web que no es un link no muestra
       dominio; un nombre vacío muestra las iniciales "#".
-- [ ] **EGP-07** La vista previa es decorativa para el lector de pantalla salvo su nombre (una
+- [x] **EGP-07** La vista previa es decorativa para el lector de pantalla salvo su nombre (una
       `section` con `aria-label`): no se anuncia en cada tecla. Todo con teclado, como hoy.
 - [ ] **EGP-08** Mobile first a 360 px sin scroll horizontal. Axe sin violaciones en claro y oscuro,
       con la ventana abierta en desktop y en el teléfono.

@@ -941,6 +941,7 @@
     "editGroup": {
       "button": "Editar grupo",
       "title": "Editar grupo",
+      "previewLabel": "Así lo ven los demás",
       "handle": "Handle",
       "handleNote": "El handle no se puede cambiar.",
       "save": "Guardar",

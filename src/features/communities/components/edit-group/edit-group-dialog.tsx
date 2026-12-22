@@ -17,6 +17,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
+import { toProfileLink } from '@/lib/profile-links'
 import { cn } from '@/lib/utils'
 import { updateGroup } from '../../actions/update-group.action'
 import { uploadGroupImage } from '../../actions/upload-group-image.action'
@@ -31,7 +32,7 @@ import {
   type EditGroupInput,
 } from '../../schemas/create-group.schema'
 import { GroupImageCropper } from '../create-group/group-image-cropper'
-import { NO_NAME } from '../create-group/group-preview'
+import { GroupPreview, NO_NAME } from '../create-group/group-preview'
 import { changeImageId, ProfileImages, type ProfileImageKind } from '../edit-profile-images'
 import { CountedField } from '../edit-profile-fields'
 
@@ -39,9 +40,12 @@ import { CountedField } from '../edit-profile-fields'
 const SHEET =
   'inset-0 flex h-dvh max-h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none p-0 pt-[env(safe-area-inset-top)] sm:max-w-none data-open:slide-in-from-bottom-10 data-open:zoom-in-100 data-closed:slide-out-to-bottom-10 data-closed:zoom-out-100'
 
-/** Desktop: a window near the top, one column; its body scrolls, never the page. */
+/**
+ * Desktop: a window near the top; its form scrolls, never the page. From lg, wider, with the
+ * preview beside the form (specs/edit-group-preview EGP-01).
+ */
 const MODAL =
-  'top-[8dvh] flex max-h-[84dvh] w-[calc(100%-2rem)] max-w-140 -translate-y-0 flex-col gap-0 rounded-2xl p-0 sm:max-w-140'
+  'top-[8dvh] flex max-h-[84dvh] w-[calc(100%-2rem)] max-w-140 -translate-y-0 flex-col gap-0 rounded-2xl p-0 sm:max-w-140 lg:max-w-240'
 
 const PILL =
   'inline-flex h-11 tap items-center rounded-full px-4 type-action font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:opacity-50 aria-disabled:active:scale-100 md:h-9'
@@ -125,6 +129,21 @@ export function EditGroupDialog({
     const key = kind === 'avatar' ? 'avatarUrl' : 'bannerUrl'
     return kind in pending ? (pending[kind]?.url ?? null) : group[key]
   }
+
+  // How the group will look, with what is written and the images chosen (EGP-02, EGP-06).
+  const preview = (size: 'full' | 'compact', className?: string) => (
+    <GroupPreview
+      size={size}
+      handle={group.slug}
+      name={name.trim()}
+      description={description.trim()}
+      rules={rules.trim()}
+      website={error('mainUrl') ? null : (toProfileLink(mainUrl)?.host ?? null)}
+      avatarUrl={shown('avatar')}
+      bannerUrl={shown('banner')}
+      className={className}
+    />
+  )
 
   function setImage(kind: ProfileImageKind, blob: Blob | null) {
     setPending((current) => {
@@ -240,65 +259,79 @@ export function EditGroupDialog({
             if (blocked) return event.preventDefault()
             void handleSubmit(save)(event)
           }}
-          className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pt-4 pb-6"
+          className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_22rem]"
         >
-          <ProfileImages
-            idPrefix={id('images')}
-            colorKey={group.slug}
-            name={name.trim() || NO_NAME}
-            shape="square"
-            avatar={shown('avatar')}
-            banner={shown('banner')}
-            onPick={(kind, file) => setCropping({ kind, file, source: URL.createObjectURL(file) })}
-            onRemove={(kind) => setImage(kind, null)}
-          />
-          <div className="flex flex-col gap-1">
-            <p className="type-action">{t('handle')}</p>
-            <p className="type-ui wrap-anywhere">{group.handle}</p>
-            <p className="type-meta text-muted-foreground">{t('handleNote')}</p>
+          <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pt-4 pb-6">
+            {/* Phones and tablets: small, over the form (EGP-04). */}
+            {preview('compact', 'shrink-0 lg:hidden')}
+            <ProfileImages
+              idPrefix={id('images')}
+              colorKey={group.slug}
+              name={name.trim() || NO_NAME}
+              shape="square"
+              avatar={shown('avatar')}
+              banner={shown('banner')}
+              onPick={(kind, file) =>
+                setCropping({ kind, file, source: URL.createObjectURL(file) })
+              }
+              onRemove={(kind) => setImage(kind, null)}
+            />
+            <div className="flex flex-col gap-1">
+              <p className="type-action">{t('handle')}</p>
+              <p className="type-ui wrap-anywhere">{group.handle}</p>
+              <p className="type-meta text-muted-foreground">{t('handleNote')}</p>
+            </div>
+            <CountedField
+              id={id('name')}
+              label={tFields('fields.name.label')}
+              max={NAME_MAX}
+              value={name}
+              field={register('name')}
+              error={error('name')}
+            />
+            <CountedField
+              id={id('description')}
+              label={tFields('fields.description.label')}
+              placeholder={tFields('fields.description.placeholder')}
+              max={DESCRIPTION_MAX}
+              value={description}
+              field={register('description')}
+              error={error('description')}
+              multiline
+            />
+            <CountedField
+              id={id('rules')}
+              label={tFields('fields.rules.label')}
+              placeholder={tFields('fields.rules.placeholder')}
+              max={RULES_MAX}
+              value={rules}
+              field={register('rules')}
+              error={error('rules')}
+              multiline
+            />
+            <CountedField
+              id={id('mainUrl')}
+              label={tFields('fields.mainUrl.label')}
+              placeholder={tFields('fields.mainUrl.placeholder')}
+              max={URL_MAX}
+              value={mainUrl}
+              field={register('mainUrl')}
+              error={error('mainUrl')}
+            />
+            {serverError && (
+              <p role="alert" className="type-small text-destructive">
+                {serverError}
+              </p>
+            )}
           </div>
-          <CountedField
-            id={id('name')}
-            label={tFields('fields.name.label')}
-            max={NAME_MAX}
-            value={name}
-            field={register('name')}
-            error={error('name')}
-          />
-          <CountedField
-            id={id('description')}
-            label={tFields('fields.description.label')}
-            placeholder={tFields('fields.description.placeholder')}
-            max={DESCRIPTION_MAX}
-            value={description}
-            field={register('description')}
-            error={error('description')}
-            multiline
-          />
-          <CountedField
-            id={id('rules')}
-            label={tFields('fields.rules.label')}
-            placeholder={tFields('fields.rules.placeholder')}
-            max={RULES_MAX}
-            value={rules}
-            field={register('rules')}
-            error={error('rules')}
-            multiline
-          />
-          <CountedField
-            id={id('mainUrl')}
-            label={tFields('fields.mainUrl.label')}
-            placeholder={tFields('fields.mainUrl.placeholder')}
-            max={URL_MAX}
-            value={mainUrl}
-            field={register('mainUrl')}
-            error={error('mainUrl')}
-          />
-          {serverError && (
-            <p role="alert" className="type-small text-destructive">
-              {serverError}
+
+          {/* From lg, a dark panel beside the form; the card stays while the form scrolls (EGP-01, Q1). */}
+          <aside className="hidden flex-col gap-3 bg-primary p-5 text-primary-foreground lg:flex dark:bg-surface dark:text-foreground">
+            <p aria-hidden className="type-action">
+              {t('previewLabel')}
             </p>
-          )}
+            {preview('full')}
+          </aside>
         </form>
 
         {/* Always at hand, out of the scroll, as "Edit profile". */}

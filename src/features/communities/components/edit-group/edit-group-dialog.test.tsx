@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/render-with-intl'
@@ -151,5 +151,48 @@ describe('EditGroupDialog (specs/community-edit)', () => {
     expect(onOpenChange).not.toHaveBeenCalled()
     await userEvent.click(await screen.findByRole('button', { name: 'Discard' }))
     expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  describe('preview (specs/edit-group-preview)', () => {
+    // Both are in the page; CSS shows one: the small one under lg, the panel from lg.
+    const previews = () => screen.getAllByRole('region', { name: 'Preview' })
+
+    it('shows the group as it is, small over the form and in the panel (EGP-01, EGP-04)', () => {
+      renderDialog(null, { mainUrl: 'https://example.com/about' })
+      const [small, full] = previews()
+      expect(small).toHaveClass('lg:hidden')
+      expect(full?.closest('aside')).toHaveClass('hidden', 'lg:flex')
+      expect(full?.closest('aside')).toHaveTextContent('How others see it')
+      for (const preview of [small, full]) {
+        expect(preview).toHaveTextContent('#options-flow')
+        expect(preview).toHaveTextContent('Calls and puts.')
+      }
+      expect(full).toHaveTextContent('example.com')
+    })
+
+    it('follows what is written (EGP-02, EGP-06)', async () => {
+      renderDialog()
+      await userEvent.clear(screen.getByRole('textbox', { name: 'Name' }))
+      await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Flow Club')
+      await userEvent.type(screen.getByRole('textbox', { name: 'Rules' }), 'No spam.')
+      await userEvent.type(screen.getByRole('textbox', { name: 'Website' }), 'not a link')
+      const full = previews()[1]!
+      expect(full).toHaveTextContent('Flow Club')
+      expect(within(full).getByText('No spam.')).toBeInTheDocument()
+      // Not a link: no domain.
+      expect(full).not.toHaveTextContent('not a link')
+    })
+
+    it('shows a chosen image before Save, and the color once it is removed (EGP-02)', async () => {
+      renderDialog(null, { bannerUrl: '/old-banner.webp' })
+      const banner = () => within(previews()[1]!).getByTestId('identity-banner')
+      expect(banner().querySelector('img')).toHaveAttribute(
+        'src',
+        expect.stringContaining('old-banner'),
+      )
+      await userEvent.click(screen.getByRole('button', { name: 'Change banner' }))
+      await userEvent.click(await screen.findByRole('menuitem', { name: 'Remove' }))
+      expect(banner()).toHaveAttribute('data-color')
+    })
   })
 })

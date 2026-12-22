@@ -11,7 +11,8 @@ import { cn } from '@/lib/utils'
  */
 export const NO_NAME = '##'
 
-const previewVariants = cva('overflow-hidden rounded-xl border bg-background', {
+// Its own text color: it may sit on a dark panel (specs/edit-group-preview EGP-03).
+const previewVariants = cva('overflow-hidden rounded-xl border bg-background text-foreground', {
   variants: {
     size: {
       full: '',
