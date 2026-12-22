@@ -72,6 +72,9 @@ describe('ShareDialog (specs/share-menu SM-02 to SM-05)', () => {
     )
     const dialog = screen.getByRole('dialog', { name: 'Share group' })
     expect(within(dialog).queryByRole('img')).toBeNull()
+    // Without an image, the text says what is shared, and the link shows without its scheme (SM-10).
+    expect(within(dialog).getByText('#macro')).toBeInTheDocument()
+    expect(within(dialog).getByText('asinko.com/en/hub/macro')).toBeInTheDocument()
     expect(within(dialog).getByRole('link', { name: 'X (opens in a new tab)' })).toHaveAttribute(
       'href',
       expect.stringContaining(encodeURIComponent('#macro')),

@@ -32,6 +32,12 @@ Que Compartir en desktop abra una ventana con las formas de compartir un post, e
       @usuario". En el teléfono, el menú del sistema, como hoy. Ya no hay ningún Compartir que copie
       directo.
 
+- [x] **SM-10** _(PO, 2026-12-22: "mejora como se ve el modal")._ La ventana, más limpia: título
+      grande con el texto que se comparte debajo cuando no hay imagen; las redes en círculos más
+      grandes; y el link en un campo gris redondeado, legible sin `https://`, con la píldora negra
+      **Copiar link** al costado (dice "Link copiado" y lo anuncia, como en SM-03). La X va a la
+      altura del título.
+
 ## Fuera de alcance
 
 - Embeber, "crosspost" a otra comunidad, contar cuántas veces se compartió.
