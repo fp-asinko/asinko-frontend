@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/render-with-intl'
 import { TEXT } from '../widgets.fixture'
-import { useOpenEditWidgets } from '../../community-actions'
+import { useOpenEditWidgets } from '../../moderation-context'
 import { EditWidgetsProvider } from './edit-widgets-provider'
 
 vi.mock('@/lib/communities/join-community.action', () => ({ joinCommunity: vi.fn() }))

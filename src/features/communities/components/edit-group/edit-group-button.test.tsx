@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/render-with-intl'
-import { useOpenEditGroupOptional } from '../community-actions'
+import { useOpenEditGroupOptional } from '../moderation-context'
 import { EditGroupPrompt, EditGroupProvider } from './edit-group-button'
 
 vi.mock('@/lib/communities/join-community.action', () => ({ joinCommunity: vi.fn() }))

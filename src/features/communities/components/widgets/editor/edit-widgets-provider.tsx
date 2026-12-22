@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic'
 import { useTranslations } from 'next-intl'
 import { useRef, useState, type ReactNode } from 'react'
 import type { CommunityWidget } from '../../../communities.types'
-import { EditWidgetsContext } from '../../community-actions'
+import { EditWidgetsContext } from '../../moderation-context'
 
 /** The window comes on first use: only a moderator ever opens it (seo.md). */
 export const loadEditWidgetsDialog = () =>

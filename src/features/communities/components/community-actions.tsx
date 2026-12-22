@@ -3,7 +3,7 @@
 import { CheckIcon, EllipsisIcon } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { useTranslations } from 'next-intl'
-import { createContext, use, useId, useRef, useState, useTransition } from 'react'
+import { useId, useRef, useState, useTransition } from 'react'
 import { HoverHint } from '@/components/molecules/hover-hint'
 import { useAuthGate } from '@/components/organisms/auth-gate'
 import { JoinButton, useJoined } from '@/components/organisms/join'
@@ -11,7 +11,8 @@ import { useRouter } from '@/i18n/navigation'
 import { joinCommunity } from '@/lib/communities/join-community.action'
 import { leaveCommunity } from '@/lib/communities/leave-community.action'
 import { cn } from '@/lib/utils'
-import type { CommunityPage, EditGroupField } from '../communities.types'
+import type { CommunityPage } from '../communities.types'
+import { useOpenEditGroupOptional, useOpenEditWidgets } from './moderation-context'
 
 // Loaded the first time someone wants to leave: most visits never open it (JS budget, seo.md).
 const LeaveDialog = dynamic(() => import('./leave-dialog').then((mod) => mod.LeaveDialog), {
@@ -203,29 +204,6 @@ export function CommunityActions({
       )}
     </div>
   )
-}
-
-/**
- * How the header's "⋯" opens a moderator's windows (specs/header-actions HA-02, HA-05). Here, not
- * with their providers: the "⋯" travels with every community page, and the providers only with a
- * moderator's group page; and not in a module of their own, which costs every page (HA-07, seo.md).
- * `from` gets the focus back on closing.
- */
-export type OpenEditGroup = (field?: EditGroupField, from?: HTMLElement | null) => void
-/** With `rules`, the window starts with them as a new Rules widget (CW-05, PO 2026-12-22). */
-export type OpenEditWidgets = (from: HTMLElement | null, rules?: string) => void
-
-export const EditGroupContext = createContext<OpenEditGroup | null>(null)
-export const EditWidgetsContext = createContext<OpenEditWidgets | null>(null)
-
-/** null outside a moderator's group page: nothing to open. */
-export function useOpenEditGroupOptional() {
-  return use(EditGroupContext)
-}
-
-/** null outside a moderator's group page: nothing to open. */
-export function useOpenEditWidgets() {
-  return use(EditWidgetsContext)
 }
 
 /**

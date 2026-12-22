@@ -4,7 +4,8 @@
 
 ```
 features/communities/components/
-├── community-actions.tsx        # también el "⋯" y los contextos de las ventanas (HA-07: un módulo menos)
+├── community-actions.tsx        # también el "⋯" (HA-07: un módulo menos)
+├── moderation-context.ts        # los contextos de las ventanas: los usa también la columna derecha, que es otra entrada
 ├── header-more-menu-popup.tsx   # diferido: el desplegable (DropdownMenu de shadcn)
 ├── community-actions.tsx        # sin la estrella: solo la membresía, como ✓ (HA-01b)
 ├── community-header.tsx         # orden HA-01; recibe el "⋯" armado

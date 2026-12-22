@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic'
 import { use, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from '@/i18n/navigation'
 import type { EditableGroup, EditGroupField } from '../../communities.types'
-import { EditGroupContext } from '../community-actions'
+import { EditGroupContext } from '../moderation-context'
 
 /** The window comes on first use: no group page pays for it in its first load (seo.md). */
 export const loadEditGroupDialog = () =>

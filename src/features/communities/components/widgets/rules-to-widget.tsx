@@ -2,7 +2,7 @@
 
 import { LayoutListIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useOpenEditWidgets } from '../community-actions'
+import { useOpenEditWidgets } from '../moderation-context'
 
 /**
  * Under the group's rules text, for its moderators: "Turn into a widget" opens "Edit widgets" with

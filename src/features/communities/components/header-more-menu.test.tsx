@@ -6,7 +6,8 @@ import { AuthGateProvider } from '@/components/organisms/auth-gate'
 import { JoinedProvider } from '@/components/organisms/join'
 import { renderWithIntl } from '@/test/render-with-intl'
 import type { CommunityPage } from '../communities.types'
-import { EditGroupContext, EditWidgetsContext, HeaderMoreMenu } from './community-actions'
+import { HeaderMoreMenu } from './community-actions'
+import { EditGroupContext, EditWidgetsContext } from './moderation-context'
 
 vi.mock('@/lib/communities/join-community.action', () => ({ joinCommunity: vi.fn() }))
 vi.mock('@/lib/communities/leave-community.action', () => ({ leaveCommunity: vi.fn() }))
