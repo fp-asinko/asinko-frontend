@@ -17,8 +17,8 @@ describe('FavoriteStar (specs/favorites)', () => {
     renderWithIntl(<FavoriteStar slug="maria" handle="@maria" initial={false} />)
     const star = screen.getByRole('button', { name: 'Add @maria to favorites' })
     expect(star).toHaveAttribute('aria-pressed', 'false')
-    // Empty: only on the row's hover or focus.
-    expect(star).toHaveClass('opacity-0', 'group-hover/row:opacity-100')
+    // Empty, and always there (PO, 2026-12-22).
+    expect(star).not.toHaveClass('opacity-0')
     await userEvent.click(star)
     expect(action.setFavorite).toHaveBeenCalledWith({ slug: 'maria', favorite: true })
     expect(
