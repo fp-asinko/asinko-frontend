@@ -18,6 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { AsinkoLogo } from '@/components/ui/asinko-logo'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
@@ -37,6 +38,7 @@ import { CountedField, CountryField } from './edit-profile-fields'
 import { changeImageId, ProfileImages, type ProfileImageKind } from './edit-profile-images'
 import { LinksField } from './edit-profile-links'
 import { OpenToField } from './edit-profile-open-to'
+import { ProfilePreview } from './profile-preview'
 
 /** The cropper (and its library) comes when an image is picked (seo.md). */
 const ImageCropper = dynamic(
@@ -58,7 +60,7 @@ const SHEET =
  * without scrolling (specs/profile-edit-flow EF-09); its body scrolls if not, never the page.
  */
 const MODAL =
-  'top-[8dvh] flex max-h-[84dvh] w-[calc(100%-2rem)] max-w-220 -translate-y-0 flex-col gap-0 rounded-2xl p-0 sm:max-w-220'
+  'top-[8dvh] flex max-h-[84dvh] w-[calc(100%-2rem)] max-w-220 -translate-y-0 flex-col gap-0 rounded-2xl p-0 sm:max-w-220 lg:max-w-240 lg:overflow-hidden'
 
 const PILL =
   'inline-flex h-11 tap items-center rounded-full px-4 type-action font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:opacity-50 aria-disabled:active:scale-100 md:h-9'
@@ -166,9 +168,9 @@ export function EditProfileDialog({
     mode: 'onChange',
   })
   const { register, handleSubmit, formState, control, setError } = form
-  const [displayName = '', headline = '', city = '', bio = ''] = useWatch({
+  const [displayName = '', headline = '', city = '', bio = '', countryCode = ''] = useWatch({
     control,
-    name: ['displayName', 'headline', 'city', 'bio'],
+    name: ['displayName', 'headline', 'city', 'bio', 'countryCode'],
   })
   // Each read on every render: react-hook-form only keeps what was read up to date, and a `||`
   // that stops at !isDirty would leave isValid unread, stale after the first change.
@@ -257,6 +259,36 @@ export function EditProfileDialog({
     setCropping(null)
   }
 
+  // How the profile will look, with what is written and the images saved (EGP-11).
+  const preview = (size: 'panel' | 'compact', className?: string) => (
+    <ProfilePreview
+      size={size}
+      username={profile.username}
+      displayName={displayName.trim()}
+      headline={headline.trim()}
+      city={city.trim()}
+      countryCode={countryCode}
+      bio={bio.trim()}
+      avatarUrl={images.avatar}
+      bannerUrl={images.banner}
+      className={className}
+    />
+  )
+
+  const close = (className: string) => (
+    <button
+      type="button"
+      aria-label={t('close')}
+      onClick={requestClose}
+      className={cn(
+        'inline-flex size-11 shrink-0 tap items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 md:size-9',
+        className,
+      )}
+    >
+      <XIcon aria-hidden className="size-5" />
+    </button>
+  )
+
   // Into the field a prompt or a step offered (PP-04, specs/profile-showcase PS-02), else the name.
   function initialFocus() {
     switch (field) {
@@ -290,195 +322,215 @@ export function EditProfileDialog({
         overlay="solid"
         className={modal ? MODAL : SHEET}
       >
-        {/* The title and ×; Cancel and Save wait in the footer (EF-06). */}
-        <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b pr-2 pl-4">
-          <DialogTitle className="min-w-0 truncate type-post-title">{t('title')}</DialogTitle>
-          {/* Gone while cropping: the cropper has its own Back, and two would read the same. */}
-          {!cropping && (
-            <button
-              type="button"
-              aria-label={t('close')}
-              onClick={requestClose}
-              className="ml-auto inline-flex size-11 tap items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 md:size-9"
-            >
-              <XIcon aria-hidden className="size-5" />
-            </button>
-          )}
-        </div>
-
-        <form
-          id={`${ids}-form`}
-          noValidate
-          onSubmit={(event) => {
-            // aria-disabled, not disabled: the focused button keeps the focus (WCAG 2.4.3).
-            if (blocked) return event.preventDefault()
-            void handleSubmit(save)(event)
-          }}
-          className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pt-4 pb-6"
-        >
-          {cropping && (
-            <ImageCropper
-              kind={cropping.kind}
-              file={cropping.file}
-              source={cropping.source}
-              onBack={stopCropping}
-              onApply={async ({ imageUrl, preview }) => {
-                const saved = await saveImage(cropping.kind, imageUrl, preview)
-                if (saved) stopCropping()
-                return saved
-              }}
-            />
-          )}
-          {/* Hidden, not gone, while cropping: what is written stays (PP-08). */}
-          <div hidden={cropping !== null} className="contents">
-            <div className="flex flex-col gap-5 md:grid md:grid-cols-2 md:items-start md:gap-x-8">
-              <Section id={id('profile')} title={t('sections.profile')}>
-                <div className="flex flex-col gap-2">
-                  <ProfileImages
-                    idPrefix={`${ids}-images`}
-                    colorKey={profile.username}
-                    avatar={images.avatar}
-                    banner={images.banner}
-                    onPick={(kind, file) => {
-                      if (imageBusy) return
-                      setCropping({ kind, file, source: URL.createObjectURL(file) })
-                    }}
-                    onRemove={(kind) => {
-                      if (imageBusy) return
-                      setRemoved(kind)
-                      setRemoving(kind)
-                    }}
-                  />
-                  {imageError && (
-                    <p role="alert" className="type-small text-destructive">
-                      {imageError}
-                    </p>
-                  )}
-                </div>
-                <CountedField
-                  id={id('displayName')}
-                  label={t('name')}
-                  max={DISPLAY_NAME_MAX}
-                  value={displayName}
-                  field={register('displayName')}
-                  error={error('displayName')}
-                />
-                <CountedField
-                  id={id('headline')}
-                  label={t('headline')}
-                  placeholder={t('headlinePlaceholder')}
-                  max={HEADLINE_MAX}
-                  value={headline}
-                  field={register('headline')}
-                  error={error('headline')}
-                />
-                <fieldset className="grid gap-3 sm:grid-cols-2">
-                  <legend className="mb-1.5 type-action">{t('location')}</legend>
-                  <CountryField id={id('countryCode')} field={register('countryCode')} />
-                  <CountedField
-                    id={id('city')}
-                    label={t('city')}
-                    max={CITY_MAX}
-                    value={city}
-                    field={register('city')}
-                    error={error('city')}
-                  />
-                </fieldset>
-              </Section>
-              <div className="flex flex-col gap-5 border-t pt-5 md:border-t-0 md:border-l md:pt-0 md:pl-8">
-                <Section id={id('about')} title={t('sections.about')}>
-                  <CountedField
-                    id={id('bio')}
-                    label={t('bio')}
-                    placeholder={t('bioPlaceholder')}
-                    max={BIO_MAX}
-                    value={bio}
-                    field={register('bio')}
-                    error={error('bio')}
-                    multiline
-                    alwaysCount
-                  />
-                  <OpenToField
-                    id={id('openTo')}
-                    field={register('openTo')}
-                    error={error('openTo')}
-                  />
-                </Section>
-                <Section
-                  id={id('links-title')}
-                  title={t('sections.links')}
-                  className="border-t pt-5"
-                >
-                  <div id={id('links')}>
-                    <LinksField
-                      control={control}
-                      register={register}
-                      errors={formState.errors.links}
-                      legendClassName="sr-only"
-                    />
-                  </div>
-                </Section>
-              </div>
+        {/* As the onboarding's steps (specs/edit-group-preview EGP-11): no bars nor lines, the
+            title on the form's column and, from lg, a dark panel with the preview. */}
+        <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="flex shrink-0 items-start gap-2 pt-5 pr-2 pl-5 sm:pt-6 sm:pl-6">
+              <DialogTitle className="min-w-0 pt-1 text-[1.75rem] leading-tight font-bold tracking-tight">
+                {t('title')}
+              </DialogTitle>
+              {/* Gone while cropping: the cropper has its own Back, and two would read the same. */}
+              {!cropping && close('ml-auto lg:hidden')}
             </div>
-            {serverError && (
-              <p role="alert" className="type-small text-destructive">
-                {serverError}
-              </p>
-            )}
-            {checklist && (
-              <div className="border-t pt-4">
-                {/* Shown, the button gives way to the line that says so: the focus goes to it. */}
-                {/* Read as it takes the focus: no live region, or it would be said twice. */}
-                <p
-                  tabIndex={-1}
-                  ref={checklistLine}
-                  className="type-small text-muted-foreground outline-none"
-                >
-                  {checklist === 'shown' ? t('checklistShown') : ''}
-                </p>
-                {checklist === 'hidden' && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      writeChecklistHidden(false)
-                      setChecklist('shown')
-                      // The profile behind the window shows it again.
-                      router.refresh()
-                    }}
-                    className="inline-flex h-11 tap items-center rounded-full bg-muted px-4 type-action outline-none hover:bg-muted-hover focus-visible:ring-3 focus-visible:ring-ring/50 md:h-9"
-                  >
-                    {t('showChecklist')}
-                  </button>
+
+            <form
+              id={`${ids}-form`}
+              noValidate
+              onSubmit={(event) => {
+                // aria-disabled, not disabled: the focused button keeps the focus (WCAG 2.4.3).
+                if (blocked) return event.preventDefault()
+                void handleSubmit(save)(event)
+              }}
+              className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 pt-5 pb-6 sm:px-6"
+            >
+              {cropping && (
+                <ImageCropper
+                  kind={cropping.kind}
+                  file={cropping.file}
+                  source={cropping.source}
+                  onBack={stopCropping}
+                  onApply={async ({ imageUrl, preview }) => {
+                    const saved = await saveImage(cropping.kind, imageUrl, preview)
+                    if (saved) stopCropping()
+                    return saved
+                  }}
+                />
+              )}
+              {/* Hidden, not gone, while cropping: what is written stays (PP-08). */}
+              <div hidden={cropping !== null} className="contents">
+                {/* Phones and tablets: small, over the form (EGP-11). */}
+                {preview('compact', 'shrink-0 lg:hidden')}
+                {/* Two columns from md, without the panel; one beside it from lg (EF-09, EGP-11). */}
+                <div className="flex flex-col gap-8 md:grid md:grid-cols-2 md:items-start md:gap-x-8 lg:flex">
+                  <Section id={id('profile')} title={t('sections.profile')}>
+                    <div className="flex flex-col gap-2">
+                      <ProfileImages
+                        idPrefix={`${ids}-images`}
+                        colorKey={profile.username}
+                        avatar={images.avatar}
+                        banner={images.banner}
+                        onPick={(kind, file) => {
+                          if (imageBusy) return
+                          setCropping({ kind, file, source: URL.createObjectURL(file) })
+                        }}
+                        onRemove={(kind) => {
+                          if (imageBusy) return
+                          setRemoved(kind)
+                          setRemoving(kind)
+                        }}
+                      />
+                      {imageError && (
+                        <p role="alert" className="type-small text-destructive">
+                          {imageError}
+                        </p>
+                      )}
+                    </div>
+                    <CountedField
+                      id={id('displayName')}
+                      label={t('name')}
+                      max={DISPLAY_NAME_MAX}
+                      value={displayName}
+                      field={register('displayName')}
+                      error={error('displayName')}
+                    />
+                    <CountedField
+                      id={id('headline')}
+                      label={t('headline')}
+                      placeholder={t('headlinePlaceholder')}
+                      max={HEADLINE_MAX}
+                      value={headline}
+                      field={register('headline')}
+                      error={error('headline')}
+                    />
+                    <fieldset className="grid gap-3 sm:grid-cols-2">
+                      <legend className="mb-1.5 type-action">{t('location')}</legend>
+                      <CountryField id={id('countryCode')} field={register('countryCode')} />
+                      <CountedField
+                        id={id('city')}
+                        label={t('city')}
+                        max={CITY_MAX}
+                        value={city}
+                        field={register('city')}
+                        error={error('city')}
+                      />
+                    </fieldset>
+                  </Section>
+                  <div className="flex flex-col gap-8">
+                    <Section id={id('about')} title={t('sections.about')}>
+                      <CountedField
+                        id={id('bio')}
+                        label={t('bio')}
+                        placeholder={t('bioPlaceholder')}
+                        max={BIO_MAX}
+                        value={bio}
+                        field={register('bio')}
+                        error={error('bio')}
+                        multiline
+                        alwaysCount
+                      />
+                      <OpenToField
+                        id={id('openTo')}
+                        field={register('openTo')}
+                        error={error('openTo')}
+                      />
+                    </Section>
+                    <Section id={id('links-title')} title={t('sections.links')}>
+                      <div id={id('links')}>
+                        <LinksField
+                          control={control}
+                          register={register}
+                          errors={formState.errors.links}
+                          legendClassName="sr-only"
+                        />
+                      </div>
+                    </Section>
+                  </div>
+                </div>
+                {serverError && (
+                  <p role="alert" className="type-small text-destructive">
+                    {serverError}
+                  </p>
+                )}
+                {checklist && (
+                  <div>
+                    {/* Shown, the button gives way to the line that says so: the focus goes to it. */}
+                    {/* Read as it takes the focus: no live region, or it would be said twice. */}
+                    <p
+                      tabIndex={-1}
+                      ref={checklistLine}
+                      className="type-small text-muted-foreground outline-none"
+                    >
+                      {checklist === 'shown' ? t('checklistShown') : ''}
+                    </p>
+                    {checklist === 'hidden' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          writeChecklistHidden(false)
+                          setChecklist('shown')
+                          // The profile behind the window shows it again.
+                          router.refresh()
+                        }}
+                        className="inline-flex h-11 tap items-center rounded-full bg-muted px-4 type-action outline-none hover:bg-muted-hover focus-visible:ring-3 focus-visible:ring-ring/50 md:h-9"
+                      >
+                        {t('showChecklist')}
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
-            )}
-          </div>
-        </form>
+            </form>
 
-        {/* Always at hand, out of the scroll (EF-06); the cropper has its own Back and Apply. */}
-        <div
-          hidden={cropping !== null}
-          className="flex shrink-0 justify-end gap-2 border-t px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
-        >
-          <button
-            type="button"
-            onClick={requestClose}
-            className={cn(PILL, 'bg-muted hover:bg-muted-hover')}
-          >
-            {t('cancel')}
-          </button>
-          <button
-            type="submit"
-            form={`${ids}-form`}
-            aria-disabled={blocked || undefined}
-            className={cn(PILL, 'bg-primary text-primary-foreground hover:bg-primary/85')}
-          >
-            {formState.isSubmitting ? t('saving') : t('save')}
-          </button>
-          {/* What the button says while saving, also announced (PP-08). */}
-          <span role="status" className="sr-only">
-            {formState.isSubmitting ? t('saving') : ''}
-          </span>
+            {/* Always at hand, out of the scroll (EF-06); the cropper has its own Back and Apply. */}
+            <div
+              hidden={cropping !== null}
+              className="flex shrink-0 justify-end gap-2 px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6"
+            >
+              <button
+                type="button"
+                onClick={requestClose}
+                className={cn(PILL, 'bg-muted hover:bg-muted-hover')}
+              >
+                {t('cancel')}
+              </button>
+              <button
+                type="submit"
+                form={`${ids}-form`}
+                aria-disabled={blocked || undefined}
+                className={cn(PILL, 'bg-primary text-primary-foreground hover:bg-primary/85')}
+              >
+                {formState.isSubmitting ? t('saving') : t('save')}
+              </button>
+              {/* What the button says while saving, also announced (PP-08). */}
+              <span role="status" className="sr-only">
+                {formState.isSubmitting ? t('saving') : ''}
+              </span>
+            </div>
+          </div>
+
+          {/* From lg, as "Edit group"; in dark, a gray a step over the window, with a line. */}
+          <aside className="relative hidden w-88 shrink-0 flex-col gap-7 bg-primary px-7 pt-8 pb-7 text-primary-foreground lg:flex dark:border-l dark:bg-surface dark:text-foreground">
+            <div aria-hidden>
+              <AsinkoLogo
+                label={t('brand')}
+                className="text-primary-foreground dark:text-foreground"
+              />
+            </div>
+            <div className="flex flex-col gap-3.5">
+              <p
+                aria-hidden
+                className="type-section text-primary-foreground/75 dark:text-muted-foreground"
+              >
+                {t('previewLabel')}
+              </p>
+              {preview('panel')}
+            </div>
+            {!cropping &&
+              close(
+                'absolute top-3 right-3 text-primary-foreground/75 hover:bg-primary-foreground/10 hover:text-primary-foreground dark:text-muted-foreground dark:hover:bg-muted dark:hover:text-foreground',
+              )}
+          </aside>
         </div>
         {/* An image saved, said without moving the focus (EF-02). Out of what hides while cropping:
             a live region that shows up already with its text is not read. */}

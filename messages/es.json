@@ -735,6 +735,9 @@
     "edit": {
       "button": "Editar perfil",
       "title": "Editar perfil",
+      "preview": "Vista previa",
+      "previewLabel": "Así te ven los demás",
+      "brand": "Asinko",
       "bio": "Acerca de",
       "bioPlaceholder": "Cómo inviertes, qué analizas, qué aprendiste",
       "counter": "{count}/{max}",

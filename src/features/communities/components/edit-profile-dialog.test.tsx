@@ -224,7 +224,8 @@ describe('EditProfileDialog (specs/profile-edit, specs/profile-presentation, spe
 
   it('asks before discarding changes, and closes at once without any (PE-03, EF-08)', async () => {
     const view = renderDialog()
-    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    // Two ×: by the title under lg, on the panel from lg (CSS shows one).
+    await userEvent.click(screen.getAllByRole('button', { name: 'Close' })[0]!)
     expect(view.onOpenChange).toHaveBeenCalledWith(false)
     view.onOpenChange.mockClear()
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
@@ -252,7 +253,8 @@ describe('EditProfileDialog (specs/profile-edit, specs/profile-presentation, spe
     expect(screen.queryByText('Cropping avatar')).toBeNull()
     // Already saved: nothing is left for Save, and closing does not ask.
     expect(save()).toHaveAttribute('aria-disabled', 'true')
-    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    // Two ×: by the title under lg, on the panel from lg (CSS shows one).
+    await userEvent.click(screen.getAllByRole('button', { name: 'Close' })[0]!)
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 
@@ -300,9 +302,9 @@ describe('EditProfileDialog (specs/profile-edit, specs/profile-presentation, spe
     renderDialog()
     await pickImage('Change photo')
     await screen.findByText('Cropping avatar')
-    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull()
+    expect(screen.queryAllByRole('button', { name: 'Close' })).toHaveLength(0)
     await userEvent.click(screen.getByRole('button', { name: 'Back from crop' }))
-    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Close' })).toHaveLength(2)
   })
 
   it('says a removal that failed, by the images (EF-04)', async () => {
@@ -400,5 +402,16 @@ describe('EditProfileDialog (specs/profile-edit, specs/profile-presentation, spe
     expect(router.refresh).toHaveBeenCalled()
     expect(screen.queryByRole('button', { name: 'Show "Complete your profile"' })).toBeNull()
     expect(screen.getByText('You will see it again on your profile.')).toHaveFocus()
+  })
+
+  it('shows the profile as it is written, small over the form and in the panel (specs/edit-group-preview EGP-11)', async () => {
+    renderDialog()
+    const [small, full] = screen.getAllByRole('region', { name: 'Preview' })
+    expect(small).toHaveClass('lg:hidden')
+    expect(full?.closest('aside')).toHaveClass('hidden', 'lg:flex')
+    expect(full?.closest('aside')).toHaveTextContent('How others see you')
+    await userEvent.type(screen.getByRole('textbox', { name: 'Headline' }), 'Rates')
+    expect(small).toHaveTextContent('Rates')
+    expect(full).toHaveTextContent('Rates')
   })
 })

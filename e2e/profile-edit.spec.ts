@@ -230,12 +230,13 @@ test.describe('Profile presentation', () => {
     await expect(page.getByRole('main').locator('img[src*="avatar-demo"]')).toHaveCount(0)
   })
 
-  test('fits a desktop window without scrolling, in two columns (EF-06, EF-09)', async ({
+  test('fits a tablet window without scrolling, in two columns (EF-06, EF-09)', async ({
     page,
     isMobile,
   }) => {
     test.skip(isMobile, 'The two columns are from md')
-    await page.setViewportSize({ width: 1440, height: 900 })
+    // From md to lg: two columns, without the preview panel (specs/edit-group-preview EGP-11).
+    await page.setViewportSize({ width: 900, height: 900 })
     await page.goto('/en/user/demo')
     await page.getByRole('button', { name: 'Edit profile' }).click()
     const dialog = page.getByRole('dialog', { name: 'Edit profile' })
@@ -251,6 +252,28 @@ test.describe('Profile presentation', () => {
     const profile = await dialog.getByRole('region', { name: 'Profile' }).boundingBox()
     const about = await dialog.getByRole('region', { name: 'About you' }).boundingBox()
     expect(about!.x).toBeGreaterThan(profile!.x + profile!.width)
+    await expect(dialog.getByRole('button', { name: 'Save' })).toBeInViewport()
+  })
+
+  test('from lg, the preview follows what is written beside the form (specs/edit-group-preview EGP-11)', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'The panel is from lg')
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/en/user/demo')
+    await page.getByRole('button', { name: 'Edit profile' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Edit profile' })
+    // The small one is hidden: only the panel's is in the tree.
+    const preview = dialog.getByRole('region', { name: 'Preview' })
+    await expect(preview).toHaveCount(1)
+    await expect(dialog.getByText('How others see you')).toBeVisible()
+    await dialog.getByRole('textbox', { name: 'Headline' }).fill('Rates and the Fed')
+    await expect(preview).toContainText('Rates and the Fed')
+    // One column beside the panel: About you goes under Profile.
+    const profile = await dialog.getByRole('region', { name: 'Profile' }).boundingBox()
+    const about = await dialog.getByRole('region', { name: 'About you' }).boundingBox()
+    expect(about!.y).toBeGreaterThan(profile!.y + profile!.height)
     await expect(dialog.getByRole('button', { name: 'Save' })).toBeInViewport()
   })
 })

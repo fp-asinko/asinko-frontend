@@ -44,8 +44,18 @@
       de crear y editar. Se exporta a 2400×480, para que no se pixele en una cabecera de 1080 px en una
       pantalla 2x.
 
+- [x] **EGP-11** _(PO, 2026-12-22: "llevar el cambio al modal de edición de perfil")._ **Editar
+      perfil** con el mismo estilo: sin barras ni líneas, el título grande, y desde `lg` el panel
+      oscuro con el logo, "Así te ven los demás" y una vista previa del perfil (`ProfilePreview`:
+      banner, foto redonda, nombre o @usuario, @usuario, titular, ciudad y país, y la bio en tres
+      líneas) que sigue lo que se escribe y las imágenes guardadas. Por debajo de `lg`, chica arriba
+      del formulario (foto, nombre, @usuario y titular). Las secciones van en dos columnas de `md` a
+      `lg` y en una al lado del panel (EF-09).
+
 ## Fuera de alcance
 
+- Cambiar el editor de foto y banner y los campos al estilo del onboarding (son los de "Editar
+  perfil" también).
 - Los otros cambios de "Editar grupo" que pidió el PO: van en su propia spec, después de esta.
 - Editar el handle (sigue fijo, CE Q2).
 - Vista previa de los widgets.

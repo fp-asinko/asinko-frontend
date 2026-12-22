@@ -11,3 +11,5 @@
       ventana tiene vista previa.
 - [x] **T5 (S)** Banner 5:1 (EGP-10): tamaños compartidos, los dos recortadores, la cabecera, el
       editor de imágenes y las vistas previas, con sus tests. Notas en PP-07 y CG-03.4.
+- [x] **T6 (M)** "Editar perfil" con el mismo estilo (EGP-11): `ProfilePreview` con su test, la
+      ventana sin barras con el panel, y tests de la vista previa.

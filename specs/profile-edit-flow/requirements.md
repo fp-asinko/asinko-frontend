@@ -29,6 +29,8 @@
 ### Orden
 
 - [x] **EF-09** Tres secciones con título: **Profile** (banner y foto, nombre, titular, ubicación), **About you** (bio, "Open to") y **Links**. "Show 'Complete your profile'" queda al final, como hoy. En el teléfono van una debajo de la otra, separadas por una línea. **Desde `md`, dos columnas** en una ventana más ancha (hasta 880 px): Profile a la izquierda; About you y Links a la derecha, separadas por una línea vertical. Así entra sin scroll en una pantalla de 1024×768 o más (pedido del PO, 2026-10-22).
+      _Desde `specs/edit-group-preview` EGP-11 (2026-12-22): sin líneas entre secciones; desde `lg`, una
+      columna al lado del panel con la vista previa del perfil._
 - [x] **EF-10** Si un aviso del perfil abre la ventana en la foto o el banner (PP-04), el foco va a su botón de cámara.
 
 - [x] **EF-12** Abrir y cerrar la ventana sin tirones (pedido del PO, 2026-10-22). La página de atrás no se difumina: lleva un velo más oscuro en su lugar. Los botones de cámara tampoco usan difuminado. El navegador lo recalculaba en cada cuadro de la animación.
