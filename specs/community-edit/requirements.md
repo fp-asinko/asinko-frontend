@@ -28,6 +28,9 @@ Que quien modera un grupo pueda mantener su presentación (foto, banner, nombre,
 
   El handle se ve pero no se edita (Q2).
 
+  _Desde `specs/edit-group-preview` (2026-12-22), con una vista previa del grupo que sigue lo que
+  se escribe: al lado del formulario desde `lg`, chica arriba en el teléfono._
+
 - [x] **CE-03** **Guardar** manda solo lo que cambió y cierra. La página muestra los cambios sin recargar, y un toast dice "Changes saved". Mientras guarda, el botón dice "Saving…" y no se puede tocar dos veces. Las imágenes se suben al guardar, no al recortar.
 - [x] **CE-04** **Cancelar**, Esc o cerrar con cambios piden confirmación. Si el backend falla, el error se muestra en la ventana y lo escrito queda.
 - [x] **CE-05** Un campo vacío borra lo que había (descripción, reglas, sitio web). La foto y el banner se pueden quitar: el grupo vuelve al color de su handle.

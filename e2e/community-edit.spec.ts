@@ -44,6 +44,24 @@ test.describe('Edit a group', () => {
     ).toBeVisible()
   })
 
+  test('the preview follows what is written: beside the form from lg, small over it on a phone (specs/edit-group-preview EGP-01 to EGP-04)', async ({
+    page,
+    isMobile,
+  }, testInfo) => {
+    const slug = await createGroup(page, testInfo.project.name)
+    await (await openHeaderMenu(page)).getByRole('menuitem', { name: 'Edit group' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Edit group' })
+    // Both are in the window, and CSS shows one for each size: the other is not in the tree.
+    const shown = dialog.getByRole('region', { name: 'Preview' })
+    await expect(shown).toHaveCount(1)
+    await expect(shown).toBeVisible()
+    await expect(shown).toContainText(`#${slug}`)
+    await expect(dialog.getByText('How others see it')).toBeVisible({ visible: !isMobile })
+
+    await dialog.getByRole('textbox', { name: 'Description' }).fill('Seen before saving.')
+    await expect(shown).toContainText('Seen before saving.')
+  })
+
   test('the new group shows its first steps; one opens the window on its field, and it hides (CE-07, CE-08)', async ({
     page,
   }, testInfo) => {

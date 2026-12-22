@@ -30,10 +30,11 @@
       dominio; un nombre vacío muestra las iniciales "#".
 - [x] **EGP-07** La vista previa es decorativa para el lector de pantalla salvo su nombre (una
       `section` con `aria-label`): no se anuncia en cada tecla. Todo con teclado, como hoy.
-- [ ] **EGP-08** Mobile first a 360 px sin scroll horizontal. Axe sin violaciones en claro y oscuro,
+- [x] **EGP-08** Mobile first a 360 px sin scroll horizontal. Axe sin violaciones en claro y oscuro,
       con la ventana abierta en desktop y en el teléfono.
-- [ ] **EGP-09** Presupuesto de JS (`seo.md`, 205 KB): la ventana se carga diferida, así que la
-      primera carga de un grupo (204,7 KB) no debería cambiar. Se mide igual.
+- [x] **EGP-09** Presupuesto de JS (`seo.md`, 205 KB): la ventana se carga diferida, así que la
+      primera carga de un grupo (204,7 KB) no debería cambiar. Se mide igual. _Medido el 2026-12-22 en
+      macOS: un grupo, 204,7 KB; el perfil, 204,5; crear un grupo, 188,2._
 
 ## Fuera de alcance
 

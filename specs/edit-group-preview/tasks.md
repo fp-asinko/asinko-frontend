@@ -5,7 +5,7 @@
 - [x] **T2 (M)** `edit-group-dialog.tsx`: dos columnas desde `lg`, panel con la vista previa y la
       versión chica arriba por debajo de `lg`; texto `previewLabel` en los tres idiomas. Tests: la
       vista previa sigue lo que se escribe, una imagen elegida y quitada (EGP-01 a EGP-04, EGP-07).
-- [ ] **T3 (S)** e2e en `community-edit.spec.ts`: la vista previa cambia al escribir en desktop y en
+- [x] **T3 (S)** e2e en `community-edit.spec.ts`: la vista previa cambia al escribir en desktop y en
       el teléfono; axe con la ventana abierta en claro y oscuro (EGP-08).
-- [ ] **T4 (S)** Medir el presupuesto (EGP-09) y anotar en `seo.md` si cambia. Anotar en CE-02 que la
+- [x] **T4 (S)** Medir el presupuesto (EGP-09) y anotar en `seo.md` si cambia. Anotar en CE-02 que la
       ventana tiene vista previa.
