@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { expectNoA11yViolations } from './fixtures/axe'
+import { uniqueSuffix } from './fixtures/unique'
 
 // The site's toasts (sonner, components/organisms/toaster) against the production build: loaded
 // with the first one, styled from globals.css, and allowed by the CSP (patches/sonner). Through a
@@ -19,7 +20,7 @@ test('a new group opens with a toast that says it is ready (CG-21, CI-02)', asyn
   page.on('console', (message) => {
     if (/Content Security Policy|Refused to/.test(message.text())) refused.push(message.text())
   })
-  const name = `Toast Group ${testInfo.project.name} ${Date.now().toString(36)}`
+  const name = `Toast Group ${testInfo.project.name} ${uniqueSuffix()}`
   await page.goto('/en/create-group')
   const main = page.getByRole('main')
   await main.getByRole('textbox', { name: /Name/ }).fill(name)

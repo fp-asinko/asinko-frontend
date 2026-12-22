@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { expectNoA11yViolations } from './fixtures/axe'
+import { uniqueSuffix } from './fixtures/unique'
 
 // specs/community-create against the production build with API_MOCKS=true (the demo user creates).
 // Mobile and desktop share one server and its memory: each run uses its own handle.
@@ -31,7 +32,7 @@ async function pickImage(page: Page, kind: 'photo' | 'banner') {
 }
 
 /** A name whose handle no other run has: "E2E Group mobile 1731..." → "e2e-group-mobile-1731...". */
-const unique = (project: string) => `E2E Group ${project} ${Date.now().toString(36)}`
+const unique = (project: string) => `E2E Group ${project} ${uniqueSuffix()}`
 
 test.describe('Create a group', () => {
   test('from the left column, with its handle from the name, lands on the group as its moderator (CG-01, CG-05, CG-09, CG-10)', async ({
