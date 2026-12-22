@@ -10,7 +10,7 @@
 - **Espera una decisión de producto:** glosario (P-032, en backlog), "Abierto a" (P-026), las marcas por comunidad (P-023), la fórmula de `best` (P-014), cuánto dura el bloqueo del username de una cuenta borrada (hoy no vence) y el texto de los Términos para "18 años o más" (P-033).
 - **Configuración de Supabase, avisa el backend:** la contraseña de 8 o más (P-033) y la recuperación de la contraseña con SMTP propio (P-050).
 - **Del lado del front:** borrar la cuenta en Auth desde la app (P-036, punto 3), cuando haya spec.
-- **Fase 3 del backend:** los logros (P-030) y los widgets de los grupos (P-028, P-029). En el front ya se ven, contra mocks.
+- **Fase 3 del backend:** los logros (P-030) y los widgets de los grupos (P-028, P-029). En el front ya se ven, contra mocks. P-028 suma el 2026-12-21 lo que necesita el backend para construirlo: rutas, tabla, forma, orden, validaciones, conflicto entre moderadores y preguntas.
 
 **Verificado contra el deploy de `dev` el 2026-11-26** (`pnpm api:smoke` contra `https://asinko-app-web.vercel.app`): 15 de 15 en verde, solo lecturas, cada respuesta con el mismo esquema que usa el mock. Suma a lo de antes:
 
@@ -69,11 +69,12 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 ## Pendientes, en orden de prioridad para el front
 
 1. **P-068: el slug de un grupo en CamelCase.** Nueva (2026-12-19), para mandar.
-2. **P-026: "Abierto a"** y **P-023: marcas por comunidad.** Esperan la decisión de producto. Los valores y la forma de abajo son lo que el front ya tiene hecho contra mocks; si cambian, se ajusta el mock.
-3. **`best` de los comentarios (P-014).** Espera la fórmula. El front ya manda `sort=best`.
-4. **P-031: anuncios.** Forma aceptada (2026-11-25); el backend los implementa con MVP-208. También `ads` en `GET /theses/{id}/comments`, para cada lado, uno arriba y uno cada 10 argumentos (P-039).
-5. **P-032: glosario.** En el backlog de producto. Mockeado.
-6. **P-046: historial de precios.** Lo implementa el backend con el plan pago de Twelve Data.
+2. **P-028: widgets de un grupo.** Ampliada el 2026-12-21 con lo que necesita el backend para construirla: rutas, tabla, cómo viene, orden, validaciones y preguntas ([ver abajo](#p-028-widgets-de-un-grupo)). Para mandar.
+3. **P-026: "Abierto a"** y **P-023: marcas por comunidad.** Esperan la decisión de producto. Los valores y la forma de abajo son lo que el front ya tiene hecho contra mocks; si cambian, se ajusta el mock.
+4. **`best` de los comentarios (P-014).** Espera la fórmula. El front ya manda `sort=best`.
+5. **P-031: anuncios.** Forma aceptada (2026-11-25); el backend los implementa con MVP-208. También `ads` en `GET /theses/{id}/comments`, para cada lado, uno arriba y uno cada 10 argumentos (P-039).
+6. **P-032: glosario.** En el backlog de producto. Mockeado.
+7. **P-046: historial de precios.** Lo implementa el backend con el plan pago de Twelve Data.
 
 ### P-068: El slug de un grupo en CamelCase
 
@@ -316,6 +317,116 @@ Decisión del 2026-10-21: estas propuestas se implementan en el backend en una f
   - `422 TOO_MANY_WIDGETS`;
   - `422 INVALID_WIDGET` con `index` (qué widget) y `field` (`title`, `body`, `rules`, `buttons`, `communityIds`, `images`, `events`, `type`), para que el front marque cuál.
 - Una comunidad de la lista que ya no existe no viene en `communities`.
+
+#### Lo que necesita el backend para construirlo (2026-12-21)
+
+El front ya tiene todo contra mocks: la columna del grupo, el desplegable "Acerca de la comunidad" en mobile, el editor con arrastre y los seis tipos (`specs/community-widgets`). Esto es lo que hace falta del lado del backend para apagar el mock sin tocar el front.
+
+**1. Rutas**
+
+| Método | Ruta | Quién | Qué hace |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/communities/{slug}/widgets` | Público, con o sin sesión | La lista, en su orden. La piden la página del grupo y el detalle de un post del grupo |
+| `PUT` | `/api/v1/communities/{slug}/widgets` | `MODERATOR` o `PRINCIPAL_MODERATOR` del grupo | Reemplaza la lista entera |
+| `POST` | `/api/v1/uploads/community-image` | Moderador del grupo | La subida de una imagen del widget de Imágenes (P-029) |
+
+- **Sin rutas por widget** (`POST`, `PATCH` o `DELETE` de uno). El editor guarda todo junto con un solo botón, y así el orden y los cambios se aplican de una vez: nunca queda una lista a medio guardar.
+- El slug se resuelve como en `GET /communities/{slug}`: sin distinguir mayúsculas, y con el slug viejo de un activo (`BTC`) respondiendo el nuevo. Un grupo que no existe da `404 NOT_FOUND`.
+
+**2. Qué guardar**
+
+Proponemos una tabla `CommunityWidget`:
+
+| Campo | Tipo | Nota |
+| --- | --- | --- |
+| `id` | uuid | Estable: un widget que sigue en la lista conserva su `id` después de un `PUT` |
+| `communityId` | uuid, FK | `ON DELETE CASCADE`: si se borra el grupo, se van sus widgets |
+| `position` | int | 0, 1, 2… según el orden del `PUT`. Único por grupo |
+| `type` | enum | `TEXT`, `RULES`, `BUTTONS`, `COMMUNITIES`, `IMAGES` o `CALENDAR` |
+| `title` | text | |
+| `data` | jsonb | Lo propio de cada tipo, con la forma del `PUT`: `body`, `rules`, `buttons`, `communityIds`, `images` o `events` |
+| `createdAt`, `updatedAt` | timestamptz | |
+| `updatedById` | uuid | Quién lo cambió por última vez. Sirve para un registro de moderación más adelante |
+
+- Las comunidades de un widget de Comunidades se guardan **por id** (`communityIds`) y se resuelven al leer. Así un cambio de nombre o de avatar se ve solo.
+- El cuerpo de Texto se guarda como **Markdown crudo**: el front lo dibuja con la misma lista blanca que los posts (`security.md § 1`). El backend nunca lo convierte a HTML.
+- **Detalles de la comunidad no es un widget**: sale del `Community` (nombre, descripción, reglas en texto, sitio, creado, miembros). No se guarda acá.
+
+**3. Cómo viene**
+
+- `GET` → `{ items: Widget[] }` ordenado por `position`, con la forma de arriba. Un grupo sin widgets da `{ items: [] }`, no un `404`.
+- **Comunidades:** cada una viene resuelta como `CommunitySummary` (con `avatarUrl` y `viewerMembership` del que mira, igual que en el resto de la API) más `memberCount`. El front necesita `viewerMembership` para mostrar **Unirse** o **Unido** en cada fila. Las borradas no vienen.
+- **Imágenes:** `imageUrl` es la URL final del storage, del mismo dominio que las imágenes de los posts (el front lo tiene permitido en `remotePatterns`).
+- **Calendario:**
+  - Fechas en ISO 8601 UTC.
+  - Un evento de todo el día (`allDay: true`) viaja como la medianoche UTC de esa fecha (`2026-12-30T00:00:00.000Z`). El front muestra solo la fecha y no la corre de zona horaria.
+  - El backend devuelve todos los eventos guardados. El front filtra los que ya pasaron y muestra los próximos 5.
+- El `PUT` responde la lista guardada, con la misma forma que el `GET`: los `id` nuevos ya asignados y las comunidades resueltas.
+
+**4. El orden**
+
+- **El orden es el del array del `PUT`**: el backend guarda `position` según el índice. El front lo arma arrastrando o con Subir y Bajar (CW-09).
+- **Detalles de la comunidad va siempre primero** y no se mueve: lo pone el front, no viene en la lista.
+- **Un grupo nuevo arranca sin widgets.** No hace falta crear ninguno al hacer `POST /communities`. Al agregar uno, el editor lo pone al final.
+- **Orden sugerido**, que el editor puede proponer y el backend no controla:
+  1. Texto (la bienvenida)
+  2. Reglas
+  3. Botones (links)
+  4. Calendario
+  5. Imágenes
+  6. Comunidades relacionadas
+
+**5. El `PUT`, paso a paso**
+
+1. Verifica la sesión, que `userId` sea el de la sesión (`403 USER_MISMATCH`) y que sea moderador del grupo (`403 NOT_MODERATOR`).
+2. Valida la lista entera antes de escribir nada (límites de arriba). El primer error responde `422 INVALID_WIDGET` con `index` y `field`.
+3. Cada widget con `id`:
+   - si es de este grupo, se actualiza;
+   - si no lo es, da `422 INVALID_WIDGET` con `field: "id"`.
+   
+   Un widget sin `id` es nuevo. Los que estaban y no vienen se borran.
+4. Todo en **una transacción**: o se guarda la lista entera, o nada.
+5. Imágenes (P-029): limpia y achica las que llegaron nuevas, igual que el avatar y el banner del grupo (sin EXIF, al ancho máximo). Borra del storage las que ya no usa ningún widget.
+
+**6. Validaciones que hace el backend**
+
+- Los límites de arriba, después de recortar espacios.
+- El título es obligatorio salvo en Imágenes.
+- `url` y `linkUrl`: `http(s)` o una ruta del sitio que empieza con `/` (nunca `//`), de hasta 2048 caracteres. Nunca `javascript:` ni `data:`.
+- `communityIds`:
+  - que existan;
+  - sin repetidos;
+  - no puede estar el propio grupo.
+  
+  Si no, `field: "communityIds"`.
+- `images[].imageUrl`: solo una URL que salió de `POST /uploads/community-image` para **este** grupo. Así nadie mete una imagen de afuera.
+- Eventos: `endsAt`, si viene, no puede ser anterior a `startsAt`.
+
+**7. Dos moderadores a la vez (opcional, recomendado)**
+
+- El `PUT` reemplaza todo. Si dos moderadores editan a la vez, el segundo que guarda pisa al primero sin saberlo.
+- Proponemos que el `GET` sume `updatedAt` (la última vez que se guardó la lista) y que el `PUT` lo mande como `ifUpdatedAt`.
+- Si no coincide, responde `409 WIDGETS_CONFLICT`. El front avisaría "Otro moderador cambió los widgets" y recargaría la lista (lo sumamos cuando lo acepten).
+- Es un campo nuevo en la respuesta: el esquema del front ya lo tolera, así que no rompe nada si llega antes.
+
+**8. Preguntas para el backend**
+
+- **Grupos de un activo** (`type: ASSET`, como `#btc`): su página muestra la ficha de mercado, no widgets (CW-03). ¿El `PUT` los rechaza (`422 WIDGETS_NOT_SUPPORTED`) o los dejamos editar para más adelante? El front hoy no muestra "Editar widgets" en un activo.
+- **¿Rate limit propio para el `PUT`?** Hoy cuenta como cualquier pedido (P-063). Con el tope de 20 widgets no debería hacer falta.
+- **Seed de `dev`:** ¿pueden cargar widgets de ejemplo en `#macro`, `#crypto` y `#acciones`? Les pasamos los nuestros (`src/mocks/fixtures/widget-seeds.ts`). Así el smoke y las pruebas con login tienen datos reales.
+
+**9. Errores**
+
+| Status | `code` | Cuándo |
+| --- | --- | --- |
+| `401` | `UNAUTHORIZED` | `PUT` sin sesión |
+| `403` | `USER_MISMATCH` | El `userId` no es el de la sesión |
+| `403` | `NOT_MODERATOR` | No modera el grupo |
+| `404` | `NOT_FOUND` | El grupo no existe |
+| `409` | `WIDGETS_CONFLICT` | Otro moderador guardó antes (punto 7) |
+| `422` | `TOO_MANY_WIDGETS` | Más de 20 |
+| `422` | `INVALID_WIDGET` | Con `index` y `field` |
+| `429` | `RATE_LIMITED` | El límite general |
 
 ### P-029: Imágenes de un grupo
 
