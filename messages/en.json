@@ -1595,7 +1595,6 @@
     "preview": {
       "label": "Preview",
       "placeholder": "your-group",
-      "joined": "Joined",
       "rules": "Group rules"
     },
     "images": {

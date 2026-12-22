@@ -12,13 +12,14 @@ const group = {
 }
 
 describe('GroupPreview (specs/community-create CG-08)', () => {
-  it('shows the handle, the name and the description, with the Joined its creator will see', () => {
+  it('shows the handle, the name and the description, with the ✓ of a member (EGP-05)', () => {
     renderWithIntl(<GroupPreview {...group} />)
     const preview = screen.getByRole('region', { name: 'Preview' })
     expect(preview).toHaveTextContent('#options-flow')
     expect(preview).toHaveTextContent('Options Flow')
     expect(screen.getByText('Calls, puts and spreads.')).toHaveClass('line-clamp-3')
-    expect(preview).toHaveTextContent('Joined')
+    expect(preview).not.toHaveTextContent('Joined')
+    expect(preview.querySelector('svg.lucide-check')).not.toBeNull()
   })
 
   it('without a handle yet, a placeholder in gray and no description', () => {
@@ -54,5 +55,27 @@ describe('GroupPreview (specs/community-create CG-08)', () => {
   it('leaves the details out without rules nor website', () => {
     renderWithIntl(<GroupPreview {...group} />)
     expect(screen.getByRole('region', { name: 'Preview' })).not.toHaveTextContent('Group rules')
+  })
+
+  describe('compact (specs/edit-group-preview EGP-04)', () => {
+    it('is one row: the photo, the handle, the name, two lines of description and the ✓', () => {
+      renderWithIntl(
+        <GroupPreview {...group} size="compact" rules="No spam." website="example.com" />,
+      )
+      const preview = screen.getByRole('region', { name: 'Preview' })
+      expect(preview).toHaveTextContent('#options-flow')
+      expect(preview).toHaveTextContent('Options Flow')
+      expect(screen.getByText('Calls, puts and spreads.')).toHaveClass('line-clamp-2')
+      expect(preview.querySelector('svg.lucide-check')).not.toBeNull()
+      // No banner, no label and no details: the image editor below shows the banner.
+      expect(screen.queryByTestId('identity-banner')).toBeNull()
+      expect(preview).not.toHaveTextContent('Group rules')
+      expect(preview).not.toHaveTextContent('example.com')
+    })
+
+    it('without a name, the # of a group without one (EGP-06)', () => {
+      renderWithIntl(<GroupPreview {...group} name="" description="" size="compact" />)
+      expect(screen.getByRole('region', { name: 'Preview' })).toHaveTextContent(/^#/)
+    })
   })
 })
