@@ -19,9 +19,13 @@ export function AssetWithoutCommunity({ asset }: { asset: AssetSummary }) {
   return (
     <>
       <header className="border-b px-4 pb-4 sm:px-0">
-        {/* -mx: the banner bleeds over the column's gutter, as a community's (CommunityHeader). */}
-        <div className="relative -mx-4">
-          <IdentityBanner colorKey={asset.symbol} imageUrl={null} className="h-24 md:h-30" />
+        {/* Rounded, inside the gutter on phones, as a community's (CommunityHeader). */}
+        <div className="relative sm:-mx-4">
+          <IdentityBanner
+            colorKey={asset.symbol}
+            imageUrl={null}
+            className="h-24 rounded-md md:h-30"
+          />
           <BackButton to="home" className="absolute top-2.5 left-3" />
         </div>
         <UserAvatar

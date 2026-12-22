@@ -73,12 +73,13 @@ export function CommunityHeader({
 
   return (
     <header className="border-b px-4 pb-4 sm:px-0">
-      {/* -mx: the banner bleeds over the column's gutter (16px phones, the main's padding from sm). */}
-      <div className="relative -mx-4">
+      {/* Rounded, as Reddit's. On phones it sits inside the 16px gutter, so its corners don't
+          touch the screen's edge; from sm it bleeds over the main's padding (sm:-mx-4). */}
+      <div className="relative sm:-mx-4">
         <IdentityBanner
           colorKey={page.slug}
           imageUrl={profile?.bannerUrl ?? page.bannerUrl}
-          className="h-24 md:h-30"
+          className="h-24 rounded-md md:h-30"
         />
         <BackButton to="home" className="absolute top-2.5 left-3" />
       </div>
