@@ -58,7 +58,6 @@ export function FollowRow({ person, list }: { person: FollowItem; list: PeopleLi
           slug={person.username}
           handle={handle}
           membership={person.followed ? 'MEMBER' : null}
-          favorite={null}
           variant="user"
           focusFallbackId={linkId}
         />

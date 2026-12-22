@@ -9,7 +9,7 @@ import { ComposeTrigger } from '@/components/organisms/compose'
 import { UserAvatar } from '@/components/molecules/user-avatar'
 import { cn } from '@/lib/utils'
 import type { CommunityPage, ProfileDetails } from '../communities.types'
-import { CommunityActions } from './community-actions'
+import { CommunityActions, HeaderMoreMenu } from './community-actions'
 import { MemberCount } from './community-stats'
 import { ProfileMarks } from './profile-marks'
 import { ProfileAbout } from './profile-about'
@@ -42,14 +42,11 @@ export function CommunityHeader({
   page,
   profile,
   profileParts,
-  moderation,
 }: {
   page: CommunityPage
   profile?: ProfileDetails
   /** With `profile`, its client parts (CommunityTop). */
   profileParts?: ProfileParts
-  /** A moderator's tools, by the actions (specs/community-widgets CW-08: "Edit widgets"). */
-  moderation?: ReactNode
 }) {
   const t = useTranslations('communities')
   // A group's # much smaller and in gray, the name the protagonist (specs/byline-handles BH-03);
@@ -114,7 +111,6 @@ export function CommunityHeader({
               {t('createPost')}
             </ComposeTrigger>
           )}
-          {moderation}
           {/* Your own profile: edit it where others follow (specs/profile-edit PE-01). */}
           {profile?.isSelf && profileParts?.edit}
           {!profile?.isSelf && (
@@ -122,7 +118,7 @@ export function CommunityHeader({
               slug={page.slug}
               handle={page.handle}
               membership={page.viewerMembership}
-              favorite={page.viewerIsFavorite}
+              appearance="check"
               variant={profile ? 'user' : 'community'}
             />
           )}
@@ -138,6 +134,16 @@ export function CommunityHeader({
           >
             <Share2Icon aria-hidden />
           </ShareButton>
+          {/* The favorite mark and a moderator's tools, folded (specs/header-actions HA-02): they
+              open the windows of the providers above, on a moderator's group page. */}
+          {!profile?.isSelf && (
+            <HeaderMoreMenu
+              slug={page.slug}
+              handle={page.handle}
+              membership={page.viewerMembership}
+              favorite={page.viewerIsFavorite}
+            />
+          )}
         </div>
       </div>
       {/* Under the name and the actions, the whole width: a long headline never squeezes them. */}

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { expectNoA11yViolations } from './fixtures/axe'
+import { openHeaderMenu } from './fixtures/header-menu'
 
 // specs/favorites against the production build with API_MOCKS=true: the demo user follows maria
 // and jeppe, maria marked as a favorite; it belongs to groups and assets.
@@ -52,10 +53,12 @@ test.describe('Favorites', () => {
     }
   })
 
-  test('a followed profile has its star by "Following" (FV-03)', async ({ page }) => {
+  test('a followed profile has its favorite mark in the "⋯" (FV-03, specs/header-actions HA-04)', async ({
+    page,
+  }) => {
     await page.goto('/en/user/maria')
     await expect(
-      page.getByRole('main').getByRole('button', { name: 'Remove @maria from favorites' }),
+      (await openHeaderMenu(page)).getByRole('menuitem', { name: 'Remove from favorites' }),
     ).toBeVisible()
   })
 

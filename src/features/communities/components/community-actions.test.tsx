@@ -12,17 +12,15 @@ vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
 const actions = vi.hoisted(() => ({
   joinCommunity: vi.fn(),
   leaveCommunity: vi.fn(),
-  setFavorite: vi.fn(),
 }))
 vi.mock('@/lib/communities/join-community.action', () => ({ joinCommunity: actions.joinCommunity }))
 vi.mock('@/lib/communities/leave-community.action', () => ({
   leaveCommunity: actions.leaveCommunity,
 }))
-vi.mock('@/lib/communities/set-favorite.action', () => ({ setFavorite: actions.setFavorite }))
 
 function renderActions(
   membership: CommunityPage['viewerMembership'],
-  { signedIn = true, favorite = false }: { signedIn?: boolean; favorite?: boolean } = {},
+  { signedIn = true, appearance }: { signedIn?: boolean; appearance?: 'pill' | 'check' } = {},
 ) {
   renderWithIntl(
     <AuthGateProvider signedIn={signedIn}>
@@ -31,7 +29,7 @@ function renderActions(
           slug="macro"
           handle="#macro"
           membership={membership}
-          favorite={favorite}
+          appearance={appearance}
         />
       </JoinedProvider>
     </AuthGateProvider>,
@@ -41,18 +39,17 @@ function renderActions(
 describe('CommunityActions (specs/community-pages CP-05, CP-06)', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it('offers to join when not a member, without a favorite star', () => {
+  it('offers to join when not a member', () => {
     renderActions(null)
     expect(screen.getByRole('button', { name: 'Join #macro' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /favorites/ })).toBeNull()
   })
 
-  it('becomes "Joined" with the star after joining', async () => {
+  it('becomes "Joined" after joining, without a star (specs/header-actions HA-02)', async () => {
     actions.joinCommunity.mockResolvedValue({ ok: true, data: { memberCount: 1205 } })
     renderActions(null)
     await userEvent.click(screen.getByRole('button', { name: 'Join #macro' }))
     expect(screen.getByRole('button', { name: /Joined/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Add #macro to favorites' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /favorites/ })).toBeNull()
     await waitFor(() => expect(router.refresh).toHaveBeenCalled())
   })
 
@@ -93,43 +90,25 @@ describe('CommunityActions (specs/community-pages CP-05, CP-06)', () => {
     expect(screen.queryByRole('button', { name: /Joined/ })).toBeNull()
   })
 
-  it('marks and unmarks the favorite, optimistic, and reverts on failure', async () => {
-    actions.setFavorite
-      .mockResolvedValueOnce({ ok: true, data: { favorite: true } })
-      .mockResolvedValueOnce({ ok: false, error: 'api.errors.UNAVAILABLE' })
-    renderActions('MEMBER')
-    const star = screen.getByRole('button', { name: 'Add #macro to favorites' })
-    expect(star).toHaveAttribute('aria-pressed', 'false')
-
-    await userEvent.click(star)
-    expect(actions.setFavorite).toHaveBeenCalledWith({ slug: 'macro', favorite: true })
-    expect(screen.getByRole('button', { name: 'Remove #macro from favorites' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-
-    await userEvent.click(screen.getByRole('button', { name: 'Remove #macro from favorites' }))
-    expect(await screen.findByRole('alert')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Remove #macro from favorites' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+  it('shows the membership as a check in a header, and still asks before leaving (HA-01b)', async () => {
+    renderActions('MEMBER', { appearance: 'check' })
+    const check = screen.getByRole('button', { name: 'Member. Leave #macro' })
+    expect(check).not.toHaveTextContent('Joined')
+    await userEvent.click(check)
+    expect(await screen.findByRole('dialog', { name: 'Leave #macro?' })).toBeInTheDocument()
   })
 
-  it("takes the server's value when the column's star changed it (2026-12-08)", () => {
-    const tree = (favorite: boolean) => (
-      <AuthGateProvider signedIn>
-        <JoinedProvider>
-          <CommunityActions slug="macro" handle="#macro" membership="MEMBER" favorite={favorite} />
-        </JoinedProvider>
-      </AuthGateProvider>
-    )
-    const { rerender } = renderWithIntl(tree(false))
-    rerender(tree(true))
-    expect(screen.getByRole('button', { name: 'Remove #macro from favorites' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+  it("shows a principal moderator's check, which says why it cannot leave (HA-01b)", () => {
+    renderActions('PRINCIPAL_MODERATOR', { appearance: 'check' })
+    expect(
+      screen.getByRole('img', { name: 'Moderator. Transfer the role to be able to leave.' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('still offers to join in a header when not a member', () => {
+    renderActions(null, { appearance: 'check' })
+    expect(screen.getByRole('button', { name: 'Join #macro' })).toBeInTheDocument()
   })
 
   it('opens the account modal to join without a session', async () => {

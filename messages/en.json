@@ -429,10 +429,18 @@
     "actions": {
       "joined": "Joined",
       "leaveHint": "Leave {handle}",
+      "member": "Member",
       "principal": "Moderator",
       "principalHint": "Transfer the role to be able to leave.",
       "favoriteAdd": "Add {handle} to favorites",
       "favoriteRemove": "Remove {handle} from favorites",
+      "more": "More actions for {handle}",
+      "moreHint": "More",
+      "favoriteItemAdd": "Add to favorites",
+      "favoriteItemRemove": "Remove from favorites",
+      "memberLeave": "Member. Leave {handle}",
+      "followingUnfollow": "Following. Unfollow {handle}",
+      "principalCheck": "Moderator. Transfer the role to be able to leave.",
       "error": "Could not save. Try again.",
       "leave": {
         "title": "Leave {handle}?",

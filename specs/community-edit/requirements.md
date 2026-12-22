@@ -18,7 +18,7 @@ Que quien modera un grupo pueda mantener su presentación (foto, banner, nombre,
 
 ### Editar
 
-- [x] **CE-01** En la página de un grupo que moderás (`MODERATOR` o `PRINCIPAL_MODERATOR`), un botón **"Edit group"** en la cabecera, junto a "Edit widgets" (Q1). Quien no modera no lo ve. El backend igual es quien decide.
+- [x] **CE-01** En la página de un grupo que moderás (`MODERATOR` o `PRINCIPAL_MODERATOR`), un botón **"Edit group"** en la cabecera, junto a "Edit widgets" (Q1). Quien no modera no lo ve. El backend igual es quien decide. _Desde `specs/header-actions` (PO, 2026-12-22): es un ítem del "⋯" de la cabecera, no un botón._
 - [x] **CE-02** Abre una ventana **"Edit group"**, como "Editar perfil", a pantalla completa en el teléfono. Tiene lo que el grupo ya tiene, con los mismos campos y límites que crear un grupo (`specs/community-create` CG-03):
   - foto y banner, con el mismo recorte;
   - nombre;

@@ -429,10 +429,18 @@
     "actions": {
       "joined": "Unido",
       "leaveHint": "Salir de {handle}",
+      "member": "Miembro",
       "principal": "Moderador",
       "principalHint": "Transfiere el rol para poder salir.",
       "favoriteAdd": "Agregar {handle} a favoritos",
       "favoriteRemove": "Quitar {handle} de favoritos",
+      "more": "Más acciones de {handle}",
+      "moreHint": "Más",
+      "favoriteItemAdd": "Agregar a favoritos",
+      "favoriteItemRemove": "Quitar de favoritos",
+      "memberLeave": "Miembro. Salir de {handle}",
+      "followingUnfollow": "Siguiendo. Dejar de seguir a {handle}",
+      "principalCheck": "Moderador. Transfiere el rol para poder salir.",
       "error": "No se pudo guardar. Inténtalo de nuevo.",
       "leave": {
         "title": "¿Salir de {handle}?",

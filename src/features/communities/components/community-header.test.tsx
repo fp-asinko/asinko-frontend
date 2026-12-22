@@ -15,14 +15,26 @@ vi.mock('@/lib/communities/set-favorite.action', () => ({ setFavorite: vi.fn() }
 vi.mock('../lib/asset-api', () => ({ getAssetSummary: vi.fn() }))
 
 describe('CommunityHeader (specs/community-pages CP-04)', () => {
-  it('puts a moderator tool by the actions (specs/community-widgets CW-08)', () => {
+  it('orders the actions: Create post, the membership, Share and "⋯" (specs/header-actions HA-01)', () => {
     renderWithIntl(
       <CommunityHeader
-        page={communityPage()}
-        moderation={<button type="button">Edit widgets</button>}
+        page={communityPage({ viewerMembership: 'MEMBER', viewerIsFavorite: false })}
       />,
     )
-    expect(screen.getByRole('button', { name: 'Edit widgets' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Create post' })).toBeInTheDocument()
+    const names = screen
+      .getAllByRole('button')
+      .map((button) => button.getAttribute('aria-label') ?? button.textContent)
+    expect(names.slice(0, 3)).toEqual([
+      'Member. Leave #macro',
+      'Share group',
+      'More actions for #macro',
+    ])
+  })
+
+  it('has no "⋯" for someone who is not a member (HA-03)', () => {
+    renderWithIntl(<CommunityHeader page={communityPage()} />)
+    expect(screen.queryByRole('button', { name: 'More actions for #macro' })).toBeNull()
   })
 
   it('titles the page with the handle and shows description, members and the way back', () => {

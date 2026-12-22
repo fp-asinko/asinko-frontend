@@ -9,12 +9,9 @@ import {
   resolveCommunityRoute,
 } from '@/features/communities/components/community-route-page'
 // By their paths: the profiles' and assets' pages, which use the feature's index, do not need them.
-import { EditWidgetsButton } from '@/features/communities/components/widgets/editor/edit-widgets-button'
+import { EditWidgetsProvider } from '@/features/communities/components/widgets/editor/edit-widgets-provider'
 import { GroupAboutFold } from '@/features/communities/components/widgets/group-aside'
-import {
-  EditGroupButton,
-  EditGroupProvider,
-} from '@/features/communities/components/edit-group/edit-group-button'
+import { EditGroupProvider } from '@/features/communities/components/edit-group/edit-group-button'
 import { GroupChecklist } from '@/features/communities/components/edit-group/group-checklist'
 import { canModerate } from '@/features/communities/lib/can-moderate'
 import { groupChecklistCookie } from '@/features/communities/lib/checklist-cookie'
@@ -41,7 +38,7 @@ export async function generateMetadata({
 export default async function HubPage({ params, searchParams }: PageProps<'/[locale]/hub/[slug]'>) {
   const { locale, slug } = await params
   const { page, path } = await resolveCommunityRoute('group', decodeURIComponent(slug), locale)
-  // A moderator edits the widgets from the header (specs/community-widgets CW-08); the backend
+  // A moderator edits the widgets from the header's "⋯" (specs/community-widgets CW-08); the backend
   // checks it again on Save (CW-13). Cached: the column and the fold ask for the same.
   // Not offered when they could not be asked: Save would replace them with an empty list.
   const moderates = canModerate(page)
@@ -58,20 +55,7 @@ export default async function HubPage({ params, searchParams }: PageProps<'/[loc
       {/* The banner and the header over both columns from lg, as Reddit's (specs/community-widgets
           CW-01); the feed and the right column under them. */}
       <PageHero>
-        <CommunityHeader
-          page={page}
-          moderation={
-            moderates && (
-              <>
-                {/* Its presentation, for its moderators (specs/community-edit CE-01). */}
-                <EditGroupButton />
-                {widgets && (
-                  <EditWidgetsButton slug={page.slug} communityId={page.id} widgets={widgets} />
-                )}
-              </>
-            )
-          }
-        />
+        <CommunityHeader page={page} />
       </PageHero>
       <PageColumns>
         <ComposeScope
@@ -94,10 +78,18 @@ export default async function HubPage({ params, searchParams }: PageProps<'/[loc
       </PageColumns>
     </>
   )
-  // The window of "Edit group", for the header's button and the card's steps.
-  return moderates ? (
-    <EditGroupProvider group={toEditableGroup(page)}>{content}</EditGroupProvider>
-  ) : (
-    content
+  // The windows of "Edit group" and "Edit widgets", for the header's "⋯" (specs/header-actions
+  // HA-02) and the card's steps.
+  if (!moderates) return content
+  return (
+    <EditGroupProvider group={toEditableGroup(page)}>
+      {widgets ? (
+        <EditWidgetsProvider slug={page.slug} communityId={page.id} widgets={widgets}>
+          {content}
+        </EditWidgetsProvider>
+      ) : (
+        content
+      )}
+    </EditGroupProvider>
   )
 }

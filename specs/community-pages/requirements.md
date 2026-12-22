@@ -43,7 +43,7 @@ El PDF asigna `/hub` a `USER_PUBLIC`, pero en la base de dev los grupos del sist
   - Si sos miembro: "Salir" (`DELETE …`), **con confirmación** (`security.md § 7`).
   - Un `PRINCIPAL_MODERATOR` no puede salir (`403 CANNOT_LEAVE_AS_PRINCIPAL_MODERATOR`): se le explica en lugar de ofrecer el botón.
   - Sin sesión, el modal de cuenta.
-- [x] **CP-06** **Favorito:** con sesión, marcar y desmarcar (`PUT/DELETE /communities/{slug}/favorite`), con `viewerIsFavorite` como estado inicial. Sin sesión, el modal de cuenta.
+- [x] **CP-06** **Favorito:** con sesión, marcar y desmarcar (`PUT/DELETE /communities/{slug}/favorite`), con `viewerIsFavorite` como estado inicial. Sin sesión, el modal de cuenta. _Desde `specs/header-actions` (PO, 2026-12-22): el favorito va en el "⋯" de la cabecera, no como estrella al lado de "Unido", y la membresía es un ✓._
 - [x] **CP-07** **Feed propio:**
   - `GET /feed/explore?community={slug}`, con las mismas tarjetas, filtros (Nuevos / Encuestas) y paginación que el Home.
   - Una comunidad sin contenido muestra un estado vacío.

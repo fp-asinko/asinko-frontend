@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { expectNoA11yViolations } from './fixtures/axe'
+import { headerMore, openHeaderMenu } from './fixtures/header-menu'
 
 // specs/community-widgets against the production build with API_MOCKS=true. The demo user
 // moderates #trading-on-chain (its widgets are in the server's memory, shared by both projects:
@@ -40,10 +41,8 @@ test.describe('A group as a web page, as Reddit', () => {
     await page.goto('/en/hub/macro')
     await expect(column(page).getByRole('region', { name: 'Season tokens' })).toHaveCount(0)
     await expect(column(page).getByRole('region', { name: 'About macro' })).toBeVisible()
-    // Someone else's group: no pencil.
-    await expect(page.getByRole('main').getByRole('button', { name: 'Edit widgets' })).toHaveCount(
-      0,
-    )
+    // Someone else's group, not joined: no "⋯", so no "Edit widgets" (specs/header-actions HA-03).
+    await expect(headerMore(page)).toHaveCount(0)
 
     // A post of #macro: its group's widgets.
     await page.goto(FED)
@@ -82,7 +81,7 @@ test.describe('A group as a web page, as Reddit', () => {
     test.skip(isMobile, "Saves #trading-on-chain's widgets: desktop only")
     const title = `Note ${testInfo.repeatEachIndex}${Date.now() % 10000}`
     await page.goto('/en/hub/trading-on-chain')
-    await page.getByRole('main').getByRole('button', { name: 'Edit widgets' }).click()
+    await (await openHeaderMenu(page)).getByRole('menuitem', { name: 'Edit widgets' }).click()
     await expect(editor(page)).toBeVisible()
 
     await editor(page).getByRole('button', { name: 'Add widget' }).click()
@@ -105,7 +104,7 @@ test.describe('A group as a web page, as Reddit', () => {
     await expect(card.getByText('kind')).toHaveJSProperty('tagName', 'STRONG')
 
     // Back as it was.
-    await page.getByRole('main').getByRole('button', { name: 'Edit widgets' }).click()
+    await (await openHeaderMenu(page)).getByRole('menuitem', { name: 'Edit widgets' }).click()
     await editor(page)
       .getByRole('button', { name: `Edit ${title}` })
       .click()
@@ -118,7 +117,7 @@ test.describe('A group as a web page, as Reddit', () => {
   test('a widget moves by dragging its handle (CW-09)', async ({ page, isMobile }) => {
     test.skip(isMobile, 'The mouse: desktop')
     await page.goto('/en/hub/trading-on-chain')
-    await page.getByRole('main').getByRole('button', { name: 'Edit widgets' }).click()
+    await (await openHeaderMenu(page)).getByRole('menuitem', { name: 'Edit widgets' }).click()
     const rows = editor(page).getByRole('listitem')
     const first = await rows.nth(1).textContent()
     const handle = editor(page)
@@ -147,8 +146,8 @@ test.describe('A group as a web page, as Reddit', () => {
       if (theme === 'dark') await expect(page.locator('html')).toHaveClass(/dark/)
       await page.getByRole('button', { name: 'About the community' }).click()
       await expectNoA11yViolations(page)
-      // In the header, by the actions (CW-08).
-      await page.getByRole('main').getByRole('button', { name: 'Edit widgets' }).click()
+      // In the header's "⋯" (CW-08, specs/header-actions HA-02).
+      await (await openHeaderMenu(page)).getByRole('menuitem', { name: 'Edit widgets' }).click()
       await expect(editor(page)).toBeVisible()
       const box = (await editor(page).boundingBox())!
       expect(box.width).toBeLessThanOrEqual(360)

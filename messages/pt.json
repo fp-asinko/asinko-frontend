@@ -429,10 +429,18 @@
     "actions": {
       "joined": "Participando",
       "leaveHint": "Sair de {handle}",
+      "member": "Membro",
       "principal": "Moderador",
       "principalHint": "Transfira o cargo para poder sair.",
       "favoriteAdd": "Adicionar {handle} aos favoritos",
       "favoriteRemove": "Remover {handle} dos favoritos",
+      "more": "Mais ações de {handle}",
+      "moreHint": "Mais",
+      "favoriteItemAdd": "Adicionar aos favoritos",
+      "favoriteItemRemove": "Remover dos favoritos",
+      "memberLeave": "Membro. Sair de {handle}",
+      "followingUnfollow": "Seguindo. Deixar de seguir {handle}",
+      "principalCheck": "Moderador. Transfira o cargo para poder sair.",
       "error": "Não foi possível salvar. Tente de novo.",
       "leave": {
         "title": "Sair de {handle}?",

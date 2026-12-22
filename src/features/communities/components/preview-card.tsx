@@ -25,7 +25,6 @@ export function PreviewCard({ preview, summaryId }: { preview: Preview; summaryI
       slug={community.slug}
       handle={community.handle}
       membership={community.viewerMembership}
-      favorite={null}
       variant={profile ? 'user' : 'community'}
       // Joined, the focus stays in the card: on its name (and back to the link on closing).
       focusFallbackId={titleId}

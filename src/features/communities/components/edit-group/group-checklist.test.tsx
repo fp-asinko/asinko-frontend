@@ -6,6 +6,9 @@ import type { GroupStep } from '../../lib/group-steps'
 import { EditGroupProvider } from './edit-group-button'
 import { GroupChecklist } from './group-checklist'
 
+vi.mock('@/lib/communities/join-community.action', () => ({ joinCommunity: vi.fn() }))
+vi.mock('@/lib/communities/leave-community.action', () => ({ leaveCommunity: vi.fn() }))
+vi.mock('@/lib/communities/set-favorite.action', () => ({ setFavorite: vi.fn() }))
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
 vi.mock('../../actions/update-group.action', () => ({ updateGroup: vi.fn() }))
 vi.mock('../../actions/upload-group-image.action', () => ({ uploadGroupImage: vi.fn() }))

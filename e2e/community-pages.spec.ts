@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { expectNoA11yViolations } from './fixtures/axe'
 import { chooseType } from './fixtures/feed-type'
+import { headerMore, openHeaderMenu } from './fixtures/header-menu'
 
 // specs/community-pages against the production build with API_MOCKS=true: the demo user is a
 // member of #defi and $BTC, and not of #memecoins (src/mocks/fixtures/communities.ts).
@@ -135,7 +136,12 @@ test.describe('Community pages', () => {
 test.describe('Joining, leaving and favorites (CP-05, CP-06)', () => {
   test('a member leaves only after confirming, and can join again', async ({ page }) => {
     await page.goto('/en/hub/defi')
-    await page.getByRole('button', { name: /^Joined/ }).click()
+    // The membership, a check in the header (specs/header-actions HA-01b).
+    await page
+      .getByRole('main')
+      .locator('header')
+      .getByRole('button', { name: 'Member. Leave #defi' })
+      .click()
     const dialog = page.getByRole('dialog', { name: 'Leave #defi?' })
     await expect(dialog).toBeVisible()
     await expectNoA11yViolations(page)
@@ -147,18 +153,19 @@ test.describe('Joining, leaving and favorites (CP-05, CP-06)', () => {
     page,
   }) => {
     await page.goto('/en/hub/defi')
-    // The page's own star: the column has one per group too (specs/favorites).
-    const main = page.getByRole('main')
-    const star = main.getByRole('button', { name: 'Add #defi to favorites' })
-    await star.click()
-    await expect(main.getByRole('button', { name: 'Remove #defi from favorites' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    // The page's own mark, in the header's "⋯" (specs/header-actions HA-02).
+    await (await openHeaderMenu(page)).getByRole('menuitem', { name: 'Add to favorites' }).click()
+    await expect(page.getByRole('menu')).toBeHidden()
+    await expect(headerMore(page)).toBeFocused()
+    await expect(
+      (await openHeaderMenu(page)).getByRole('menuitem', { name: 'Remove from favorites' }),
+    ).toBeVisible()
+    await page.keyboard.press('Escape')
 
+    // Not a member: no "⋯" at all (HA-03).
     await page.goto('/en/hub/memecoins')
     await expect(page.getByRole('button', { name: 'Join #memecoins' }).first()).toBeVisible()
-    await expect(page.getByRole('main').getByRole('button', { name: /favorites/ })).toHaveCount(0)
+    await expect(headerMore(page)).toHaveCount(0)
   })
 
   test('without a session, joining opens the account modal', async ({ page, context, baseURL }) => {
@@ -205,8 +212,11 @@ test.describe('Profile pages (CP-11 to CP-13, CP-21)', () => {
     // Tier and rating come after the MVP (backend, 2026-10-07).
     await expect(header.getByText('Creator')).toHaveCount(0)
     await expect(header.getByText(/followers/)).toBeVisible()
-    // Followed: its star by "Following" (specs/favorites FV-03).
-    await expect(header.getByRole('button', { name: 'Add @federico to favorites' })).toBeVisible()
+    // Followed: its favorite mark in the "⋯" (specs/favorites FV-03, specs/header-actions HA-04).
+    await expect(
+      (await openHeaderMenu(page)).getByRole('menuitem', { name: 'Add to favorites' }),
+    ).toBeVisible()
+    await page.keyboard.press('Escape')
 
     await header.getByRole('button', { name: /^Following/ }).click()
     const dialog = page.getByRole('dialog', { name: 'Unfollow @federico?' })

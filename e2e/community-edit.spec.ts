@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { expectNoA11yViolations } from './fixtures/axe'
+import { openHeaderMenu } from './fixtures/header-menu'
 
 // specs/community-edit against the production build with API_MOCKS=true. Each test creates its
 // own group (mobile and desktop share one server): the demo user is its principal moderator.
@@ -22,7 +23,7 @@ test.describe('Edit a group', () => {
     isMobile,
   }, testInfo) => {
     await createGroup(page, testInfo.project.name)
-    await page.getByRole('button', { name: 'Edit group' }).click()
+    await (await openHeaderMenu(page)).getByRole('menuitem', { name: 'Edit group' }).click()
     const dialog = page.getByRole('dialog', { name: 'Edit group' })
     await dialog.getByRole('textbox', { name: 'Description' }).fill('Edited by the e2e run.')
     await dialog.getByRole('textbox', { name: 'Rules' }).fill('Be kind.')
@@ -61,13 +62,16 @@ test.describe('Edit a group', () => {
     await expect(checklist(page)).toHaveCount(0)
   })
 
-  test('who does not moderate a group sees neither the button nor the card (CE-01)', async ({
+  test('who does not moderate a group sees neither "Edit group" nor the card (CE-01)', async ({
     page,
   }) => {
     // The demo user is only a member of #defi.
     await page.goto('/en/hub/defi')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Edit group' })).toHaveCount(0)
+    await expect(
+      (await openHeaderMenu(page)).getByRole('menuitem', { name: 'Edit group' }),
+    ).toHaveCount(0)
+    await page.keyboard.press('Escape')
     await expect(checklist(page)).toHaveCount(0)
   })
 })
@@ -80,7 +84,7 @@ for (const theme of ['light', 'dark'] as const) {
     await createGroup(page, testInfo.project.name)
     await expect(checklist(page)).toBeVisible()
     await expectNoA11yViolations(page)
-    await page.getByRole('button', { name: 'Edit group' }).click()
+    await (await openHeaderMenu(page)).getByRole('menuitem', { name: 'Edit group' }).click()
     await expect(page.getByRole('dialog', { name: 'Edit group' })).toBeVisible()
     await expectNoA11yViolations(page)
   })
