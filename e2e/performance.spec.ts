@@ -1,13 +1,14 @@
 import { gzipSync } from 'node:zlib'
 import { expect, test } from '@playwright/test'
 
-// F-41 / seo.md § Performance: first-load JS per route ≤ 244 KB gzip, measured as the sum of every
+// F-41 / seo.md § Performance: first-load JS per route ≤ 205 KB gzip, measured as the sum of every
 // <script src> in the initial HTML, gzipped.
 // 230 until 2026-10-07 (raised by the PO with specs/community-pages), 235 until 2026-10-08 (raised
 // by the PO with specs/mention-autocomplete), 240 until 2026-11-07 (raised by the PO with
-// specs/community-create), 243 until 2026-12-22 (raised by the PO with specs/header-actions). History
+// specs/community-create), 243 until 2026-12-22 (raised by the PO with specs/header-actions), 244 until the noModule polyfill
+// left the count the same day (205, as strict). History
 // in seo.md § Performance.
-const BUDGET_KB = 244
+const BUDGET_KB = 205
 
 // A guest (the login page sends anyone else away) and an account without a username (the page to
 // choose it): with API_MOCKS=true there is the demo user unless a cookie says otherwise.
@@ -82,8 +83,15 @@ test.describe('JavaScript budget', () => {
       // The auth pages themselves, not where they would send someone else.
       if (cookie) expect(new URL(response.url()).pathname).toBe(new URL(path, 'http://x').pathname)
       const html = await response.text()
+      // Not the noModule polyfill: a browser that knows modules never downloads it (38.7 KB that
+      // nobody loads, counted until 2026-12-22).
       const sources = [
-        ...new Set([...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1])),
+        ...new Set(
+          [...html.matchAll(/<script([^>]+)>/g)]
+            .filter((m) => !/\snomodule/i.test(m[1]!))
+            .map((m) => /\ssrc="([^"]+)"/.exec(m[1]!)?.[1])
+            .filter(Boolean),
+        ),
       ]
 
       let bytes = 0
