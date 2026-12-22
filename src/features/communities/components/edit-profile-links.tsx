@@ -20,7 +20,7 @@ import {
   type EditProfileForm,
   type EditProfileInput,
 } from '../schemas/edit-profile.schema'
-import { FIELD } from './edit-profile-fields'
+import { FIELD_FILLED } from './edit-profile-fields'
 
 /** A translation key of the schema, as the window's own (communities.edit.errors.link: errors.link). */
 const own = (key: string | undefined) =>
@@ -83,7 +83,7 @@ export function LinksField({
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? `${inputId(index)}-error` : undefined}
                 {...register(`links.${index}.url`)}
-                className={cn('h-10 text-base', FIELD)}
+                className={cn('h-11', FIELD_FILLED)}
               />
               <button
                 type="button"

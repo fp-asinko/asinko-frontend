@@ -76,10 +76,14 @@ const fileInput = () => document.querySelector('input[type="file"]') as HTMLInpu
 
 /** The camera over an image, then Upload image, then the file (specs/profile-edit-flow EF-01). */
 async function pickImage(name: 'Change photo' | 'Change banner') {
-  await userEvent.click(screen.getByRole('button', { name }))
+  await userEvent.click(camera(name))
   await userEvent.click(await screen.findByRole('menuitem', { name: 'Upload image' }))
   await userEvent.upload(fileInput(), new File(['x'], 'me.png', { type: 'image/png' }))
 }
+
+/** The editor's camera: from lg the panel has its own, and jsdom sees both (EGP-13). */
+const camera = (name: string) =>
+  within(screen.getByRole('group', { name: 'Photo and banner' })).getByRole('button', { name })
 
 describe('EditProfileDialog (specs/profile-edit, specs/profile-presentation, specs/profile-edit-flow)', () => {
   beforeEach(() => {
@@ -87,18 +91,13 @@ describe('EditProfileDialog (specs/profile-edit, specs/profile-presentation, spe
     action.updateProfile.mockResolvedValue({ ok: true, data: null })
   })
 
-  it('opens with what the profile has, in its sections, the focus on the name', async () => {
+  it('opens with what the profile has, in one list without section titles, the focus on the name', async () => {
     renderDialog()
     expect(screen.getByRole('dialog', { name: 'Edit profile' })).toBeInTheDocument()
-    // Three titled sections (specs/profile-edit-flow EF-09).
-    for (const name of ['Profile', 'About you', 'Links']) {
-      expect(screen.getByRole('region', { name })).toBeInTheDocument()
-    }
-    expect(
-      within(screen.getByRole('region', { name: 'About you' })).getByRole('textbox', {
-        name: 'About',
-      }),
-    ).toBeInTheDocument()
+    // No "Profile" nor "About you" titles (specs/edit-group-preview EGP-15); Links is its field's.
+    expect(screen.queryByRole('region', { name: 'About you' })).toBeNull()
+    expect(screen.getByRole('group', { name: 'Links' })).toBeInTheDocument()
+    expect(box('About')).toBeInTheDocument()
     expect(box('Name')).toHaveValue('Juan')
     expect(box('Headline')).toHaveValue('')
     expect(screen.getByRole('group', { name: 'Location' })).toBeInTheDocument()
@@ -272,7 +271,7 @@ describe('EditProfileDialog (specs/profile-edit, specs/profile-presentation, spe
 
   it('removes an image after asking, and saves it at once (EF-03)', async () => {
     const { onSaved } = renderDialog({ bannerUrl: '/mocks/banner-demo.svg' })
-    await userEvent.click(screen.getByRole('button', { name: 'Change banner' }))
+    await userEvent.click(camera('Change banner'))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Remove' }))
     const confirm = await screen.findByRole('alertdialog', { name: 'Remove your banner?' })
     expect(action.updateProfile).not.toHaveBeenCalled()
@@ -280,22 +279,18 @@ describe('EditProfileDialog (specs/profile-edit, specs/profile-presentation, spe
     expect(action.updateProfile).toHaveBeenCalledWith({ bannerUrl: null })
     expect(onSaved).toHaveBeenCalledOnce()
     expect(await screen.findByText('Banner updated.')).toBeInTheDocument()
-    await vi.waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Change banner' })).toHaveFocus(),
-    )
+    await vi.waitFor(() => expect(camera('Change banner')).toHaveFocus())
   })
 
   it('keeps the image when its removal is not confirmed, the focus back on its camera (EF-03)', async () => {
     renderDialog({ avatarUrl: '/mocks/avatar-demo.svg' })
-    await userEvent.click(screen.getByRole('button', { name: 'Change photo' }))
+    await userEvent.click(camera('Change photo'))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Remove' }))
     const confirm = await screen.findByRole('alertdialog', { name: 'Remove your photo?' })
     expect(confirm).toHaveAccessibleDescription(/your initials/)
     await userEvent.click(within(confirm).getByRole('button', { name: 'Keep it' }))
     expect(action.updateProfile).not.toHaveBeenCalled()
-    await vi.waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Change photo' })).toHaveFocus(),
-    )
+    await vi.waitFor(() => expect(camera('Change photo')).toHaveFocus())
   })
 
   it('leaves only the cropper Back while cropping, not a × that would read the same', async () => {
@@ -310,7 +305,7 @@ describe('EditProfileDialog (specs/profile-edit, specs/profile-presentation, spe
   it('says a removal that failed, by the images (EF-04)', async () => {
     action.updateProfile.mockResolvedValue({ ok: false, error: 'api.errors.UNAVAILABLE' })
     renderDialog({ avatarUrl: '/mocks/avatar-demo.svg' })
-    await userEvent.click(screen.getByRole('button', { name: 'Change photo' }))
+    await userEvent.click(camera('Change photo'))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Remove' }))
     const confirm = await screen.findByRole('alertdialog', { name: 'Remove your photo?' })
     await userEvent.click(within(confirm).getByRole('button', { name: 'Remove' }))
@@ -323,15 +318,11 @@ describe('EditProfileDialog (specs/profile-edit, specs/profile-presentation, spe
     await screen.findByText('Cropping banner')
     await userEvent.keyboard('{Escape}')
     expect(onOpenChange).not.toHaveBeenCalled()
-    await vi.waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Change banner' })).toHaveFocus(),
-    )
+    await vi.waitFor(() => expect(camera('Change banner')).toHaveFocus())
 
     await pickImage('Change photo')
     await userEvent.click(await screen.findByRole('button', { name: 'Apply crop' }))
-    await vi.waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Change photo' })).toHaveFocus(),
-    )
+    await vi.waitFor(() => expect(camera('Change photo')).toHaveFocus())
   })
 
   it('goes back from cropping with what was written', async () => {
@@ -382,8 +373,8 @@ describe('EditProfileDialog (specs/profile-edit, specs/profile-presentation, spe
     ['openTo', () => screen.getByRole('checkbox', { name: 'Questions' })],
     ['bio', () => box('About')],
     ['location', () => screen.getByRole('combobox', { name: 'Country' })],
-    ['avatar', () => screen.getByRole('button', { name: 'Change photo' })],
-    ['banner', () => screen.getByRole('button', { name: 'Change banner' })],
+    ['avatar', () => camera('Change photo')],
+    ['banner', () => camera('Change banner')],
   ] as const)('opens on %s when a step asks (PS-02, EF-10)', async (field, target) => {
     renderDialog({}, field)
     await vi.waitFor(() => expect(target()).toHaveFocus())
@@ -404,14 +395,28 @@ describe('EditProfileDialog (specs/profile-edit, specs/profile-presentation, spe
     expect(screen.getByText('You will see it again on your profile.')).toHaveFocus()
   })
 
-  it('shows the profile as it is written, small over the form and in the panel (specs/edit-group-preview EGP-11)', async () => {
+  it('shows the profile as it is written in the panel only, with what is missing (EGP-11, EGP-14, EGP-17)', async () => {
     renderDialog()
-    const [small, full] = screen.getAllByRole('region', { name: 'Preview' })
-    expect(small).toHaveClass('lg:hidden')
-    expect(full?.closest('aside')).toHaveClass('hidden', 'lg:flex')
-    expect(full?.closest('aside')).toHaveTextContent('How others see you')
-    await userEvent.type(screen.getByRole('textbox', { name: 'Headline' }), 'Rates')
-    expect(small).toHaveTextContent('Rates')
-    expect(full).toHaveTextContent('Rates')
+    const preview = screen.getByRole('region', { name: 'Preview' })
+    const panel = preview.closest('aside')
+    expect(panel).toHaveClass('hidden', 'lg:flex')
+    expect(panel).toHaveTextContent('How others see you')
+    expect(panel).toHaveTextContent(/Missing: .*headline/)
+    await userEvent.type(box('Headline'), 'Rates')
+    expect(preview).toHaveTextContent('Rates')
+    expect(panel).not.toHaveTextContent(/Missing: .*headline/)
+  })
+
+  it('changes the photo from the panel, as from the editor (EGP-13)', async () => {
+    renderDialog()
+    const panel = screen.getByRole('complementary')
+    await userEvent.click(within(panel).getByRole('button', { name: 'Change photo' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Upload image' }))
+    const inputs = document.querySelectorAll<HTMLInputElement>('input[type="file"]')
+    await userEvent.upload(
+      inputs[inputs.length - 1]!,
+      new File(['x'], 'me.png', { type: 'image/png' }),
+    )
+    expect(await screen.findByRole('button', { name: 'Apply crop' })).toBeInTheDocument()
   })
 })

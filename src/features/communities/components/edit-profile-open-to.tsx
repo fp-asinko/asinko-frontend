@@ -38,7 +38,7 @@ export function OpenToField({
         {OPEN_TO.map((value) => (
           <label
             key={value}
-            className="group inline-flex h-10 tap cursor-pointer items-center gap-1.5 rounded-full border border-input px-3.5 type-action has-checked:border-foreground has-checked:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring/50 md:h-9"
+            className="group inline-flex h-10 tap cursor-pointer items-center gap-1.5 rounded-full bg-muted px-3.5 type-action hover:bg-muted-hover has-checked:bg-primary has-checked:text-primary-foreground has-checked:hover:bg-primary/85 has-focus-visible:ring-3 has-focus-visible:ring-ring/50 md:h-9"
           >
             <input
               type="checkbox"

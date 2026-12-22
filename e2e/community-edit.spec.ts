@@ -60,6 +60,15 @@ test.describe('Edit a group', () => {
 
     await dialog.getByRole('textbox', { name: 'Description' }).fill('Seen before saving.')
     await expect(shown).toContainText('Seen before saving.')
+    // One camera per image on screen: over the panel's preview from lg, in the form on a phone
+    // (EGP-13).
+    await expect(dialog.getByRole('button', { name: 'Change photo' })).toHaveCount(1)
+    if (!isMobile) {
+      await expect(
+        dialog.getByRole('complementary').getByRole('button', { name: 'Change photo' }),
+      ).toBeVisible()
+      await expect(dialog.getByRole('complementary')).toContainText('Missing:')
+    }
   })
 
   test('the new group shows its first steps; one opens the window on its field, and it hides (CE-07, CE-08)', async ({

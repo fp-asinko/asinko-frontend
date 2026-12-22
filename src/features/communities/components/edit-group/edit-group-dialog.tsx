@@ -34,7 +34,18 @@ import {
 } from '../../schemas/create-group.schema'
 import { GroupImageCropper } from '../create-group/group-image-cropper'
 import { GroupPreview, NO_NAME } from '../create-group/group-preview'
-import { changeImageId, ProfileImages, type ProfileImageKind } from '../edit-profile-images'
+import {
+  changeImageId,
+  findCamera,
+  ImageCamera,
+  PANEL_AVATAR_CAMERA,
+  PANEL_BANNER_CAMERA,
+  panelPrefix,
+  ProfileImages,
+  useImageFiles,
+  type ProfileImageKind,
+} from '../edit-profile-images'
+import { EditPanelMissing, type MissingItem } from '../edit-panel-missing'
 import { CountedField } from '../edit-profile-fields'
 
 /** Phones: the whole screen, as "Edit profile". */
@@ -83,6 +94,7 @@ export function EditGroupDialog({
 }) {
   const t = useTranslations('communities.editGroup')
   const tFields = useTranslations('createGroup')
+  const tImages = useTranslations('communities.edit')
   const ids = useId()
   const id = (name: string) => `${ids}-${name}`
   const [confirming, setConfirming] = useState(false)
@@ -131,6 +143,30 @@ export function EditGroupDialog({
     return kind in pending ? (pending[kind]?.url ?? null) : group[key]
   }
 
+  // What "Get your group started" still asks that is done here (specs/edit-group-preview EGP-17).
+  const missing: MissingItem[] = (
+    [
+      shown('avatar') === null && shown('banner') === null && 'images',
+      !description.trim() && 'description',
+      !rules.trim() && 'rules',
+    ] as const
+  ).filter((item) => item !== false)
+
+  const pickImage = (kind: ProfileImageKind, file: File) =>
+    setCropping({ kind, file, source: URL.createObjectURL(file) })
+  // From lg, the photo and the banner change over the panel's preview (EGP-13).
+  const panelFiles = useImageFiles(pickImage)
+  const panelCamera = (kind: ProfileImageKind, className: string) => (
+    <ImageCamera
+      id={changeImageId(panelPrefix(id('images')), kind)}
+      label={kind === 'avatar' ? tImages('changePhoto') : tImages('changeBanner')}
+      has={shown(kind) !== null}
+      onUpload={() => panelFiles.choose(kind)}
+      onRemove={() => setImage(kind, null)}
+      className={className}
+    />
+  )
+
   // How the group will look, with what is written and the images chosen (EGP-02, EGP-06).
   const preview = (size: 'panel' | 'compact', className?: string) => (
     <GroupPreview
@@ -143,6 +179,8 @@ export function EditGroupDialog({
       avatarUrl={shown('avatar')}
       bannerUrl={shown('banner')}
       className={className}
+      bannerAction={size === 'panel' && panelCamera('banner', PANEL_BANNER_CAMERA)}
+      avatarAction={size === 'panel' && panelCamera('avatar', PANEL_AVATAR_CAMERA)}
     />
   )
 
@@ -241,7 +279,7 @@ export function EditGroupDialog({
   )
 
   function initialFocus() {
-    if (field === 'images') return document.getElementById(changeImageId(id('images'), 'avatar'))
+    if (field === 'images') return findCamera(id('images'), 'avatar')
     return document.getElementById(id(field ?? 'name'))
   }
 
@@ -284,19 +322,20 @@ export function EditGroupDialog({
             >
               {/* Phones and tablets: small, over the form (EGP-04). */}
               {preview('compact', 'shrink-0 lg:hidden')}
+              {/* From lg, over the panel's preview instead (EGP-13). */}
               <ProfileImages
+                className="lg:hidden"
                 idPrefix={id('images')}
                 colorKey={group.slug}
                 name={name.trim() || NO_NAME}
                 shape="square"
                 avatar={shown('avatar')}
                 banner={shown('banner')}
-                onPick={(kind, file) =>
-                  setCropping({ kind, file, source: URL.createObjectURL(file) })
-                }
+                onPick={pickImage}
                 onRemove={(kind) => setImage(kind, null)}
               />
               <CountedField
+                look="filled"
                 id={id('name')}
                 label={tFields('fields.name.label')}
                 max={NAME_MAX}
@@ -305,6 +344,7 @@ export function EditGroupDialog({
                 error={error('name')}
               />
               <CountedField
+                look="filled"
                 id={id('description')}
                 label={tFields('fields.description.label')}
                 placeholder={tFields('fields.description.placeholder')}
@@ -315,6 +355,7 @@ export function EditGroupDialog({
                 multiline
               />
               <CountedField
+                look="filled"
                 id={id('rules')}
                 label={tFields('fields.rules.label')}
                 placeholder={tFields('fields.rules.placeholder')}
@@ -325,6 +366,7 @@ export function EditGroupDialog({
                 multiline
               />
               <CountedField
+                look="filled"
                 id={id('mainUrl')}
                 label={tFields('fields.mainUrl.label')}
                 placeholder={tFields('fields.mainUrl.placeholder')}
@@ -379,6 +421,11 @@ export function EditGroupDialog({
                 {t('previewLabel')}
               </p>
               {preview('panel')}
+              <EditPanelMissing
+                items={missing}
+                className="text-primary-foreground/75 dark:text-muted-foreground"
+              />
+              {panelFiles.input}
             </div>
             {close(
               'absolute top-3 right-3 text-primary-foreground/75 hover:bg-primary-foreground/10 hover:text-primary-foreground dark:text-muted-foreground dark:hover:bg-muted dark:hover:text-foreground',

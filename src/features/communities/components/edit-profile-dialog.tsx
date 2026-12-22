@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { arriving } from '@/components/molecules/arriving'
 import { XIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import dynamic from 'next/dynamic'
 import { useForm, useWatch } from 'react-hook-form'
 import { useRouter } from '@/i18n/navigation'
@@ -35,7 +35,18 @@ import {
   type EditProfileInput,
 } from '../schemas/edit-profile.schema'
 import { CountedField, CountryField } from './edit-profile-fields'
-import { changeImageId, ProfileImages, type ProfileImageKind } from './edit-profile-images'
+import {
+  changeImageId,
+  findCamera,
+  ImageCamera,
+  PANEL_AVATAR_CAMERA,
+  PANEL_BANNER_CAMERA,
+  panelPrefix,
+  ProfileImages,
+  useImageFiles,
+  type ProfileImageKind,
+} from './edit-profile-images'
+import { EditPanelMissing, type MissingItem } from './edit-panel-missing'
 import { LinksField } from './edit-profile-links'
 import { OpenToField } from './edit-profile-open-to'
 import { ProfilePreview } from './profile-preview'
@@ -68,31 +79,9 @@ const PILL =
 /** The fields the window's sections hold, in their order. */
 type Name = Exclude<keyof EditProfileForm, 'links'>
 
-/** A titled part of the window (specs/profile-edit-flow EF-09); its line, from who places it. */
-function Section({
-  id,
-  title,
-  className,
-  children,
-}: {
-  id: string
-  title: string
-  className?: string
-  children: ReactNode
-}) {
-  return (
-    <section aria-labelledby={id} className={cn('flex flex-col gap-5', className)}>
-      <h3 id={id} className="type-section text-muted-foreground">
-        {title}
-      </h3>
-      {children}
-    </section>
-  )
-}
-
 /**
  * "Edit profile", as LinkedIn's "Edit intro" (specs/profile-edit, specs/profile-presentation PP-05
- * to PP-09, specs/profile-edit-flow): one window in three sections. The photo and the banner are
+ * to PP-09, specs/profile-edit-flow): one window, its fields in one list (specs/edit-group-preview EGP-15). The photo and the banner are
  * saved as soon as they are applied or removed (EF-02, EF-03); Save, in a footer always at hand,
  * sends only the rest that changed and closes, and waits dimmed until something did (EF-07). The
  * page shows it after `onSaved` refreshes it. A refusal about a field is said under it, and what
@@ -172,6 +161,19 @@ export function EditProfileDialog({
     control,
     name: ['displayName', 'headline', 'city', 'bio', 'countryCode'],
   })
+  const [links, openTo] = useWatch({ control, name: ['links', 'openTo'] })
+  // What "Complete your profile" still asks that is done here (specs/edit-group-preview EGP-17).
+  const missing: MissingItem[] = (
+    [
+      images.avatar === null && 'avatar',
+      !headline.trim() && 'headline',
+      !bio.trim() && 'bio',
+      !city.trim() && !countryCode && 'location',
+      !links?.some((link) => link.url.trim()) && 'links',
+      !openTo?.length && 'openTo',
+      images.banner === null && 'banner',
+    ] as const
+  ).filter((item) => item !== false)
   // Each read on every render: react-hook-form only keeps what was read up to date, and a `||`
   // that stops at !isDirty would leave isValid unread, stale after the first change.
   const { isDirty, isValid, isSubmitting } = formState
@@ -245,22 +247,46 @@ export function EditProfileDialog({
 
   // Back from cropping, the focus goes to the camera that started it (WCAG 2.4.3), once the
   // form shows again: a hidden button cannot take it.
-  const refocus = useRef<string | null>(null)
+  const refocus = useRef<ProfileImageKind | null>(null)
   useEffect(() => {
     if (cropping || !refocus.current) return
-    document.getElementById(refocus.current)?.focus()
+    findCamera(`${ids}-images`, refocus.current)?.focus()
     refocus.current = null
-  }, [cropping])
+  }, [cropping, ids])
 
   function stopCropping() {
     if (!cropping) return
     URL.revokeObjectURL(cropping.source)
-    refocus.current = changeImageId(`${ids}-images`, cropping.kind)
+    refocus.current = cropping.kind
     setCropping(null)
   }
 
+  function pickImage(kind: ProfileImageKind, file: File) {
+    if (imageBusy) return
+    setCropping({ kind, file, source: URL.createObjectURL(file) })
+  }
+
+  function removeImage(kind: ProfileImageKind) {
+    if (imageBusy) return
+    setRemoved(kind)
+    setRemoving(kind)
+  }
+
+  // From lg, the photo and the banner change over the panel's preview (EGP-13).
+  const panelFiles = useImageFiles(pickImage)
+  const panelCamera = (kind: ProfileImageKind, className: string) => (
+    <ImageCamera
+      id={changeImageId(panelPrefix(`${ids}-images`), kind)}
+      label={kind === 'avatar' ? t('changePhoto') : t('changeBanner')}
+      has={images[kind] !== null}
+      onUpload={() => panelFiles.choose(kind)}
+      onRemove={() => removeImage(kind)}
+      className={className}
+    />
+  )
+
   // How the profile will look, with what is written and the images saved (EGP-11).
-  const preview = (size: 'panel' | 'compact', className?: string) => (
+  const preview = (size: 'panel', className?: string) => (
     <ProfilePreview
       size={size}
       username={profile.username}
@@ -272,6 +298,8 @@ export function EditProfileDialog({
       avatarUrl={images.avatar}
       bannerUrl={images.banner}
       className={className}
+      bannerAction={size === 'panel' && !cropping && panelCamera('banner', PANEL_BANNER_CAMERA)}
+      avatarAction={size === 'panel' && !cropping && panelCamera('avatar', PANEL_AVATAR_CAMERA)}
     />
   )
 
@@ -297,7 +325,7 @@ export function EditProfileDialog({
         return document.getElementById(id(field))?.querySelector<HTMLElement>('input, button')
       case 'avatar':
       case 'banner':
-        return document.getElementById(changeImageId(`${ids}-images`, field))
+        return findCamera(`${ids}-images`, field)
       case 'location':
         return document.getElementById(id('countryCode'))
       default:
@@ -361,27 +389,21 @@ export function EditProfileDialog({
               )}
               {/* Hidden, not gone, while cropping: what is written stays (PP-08). */}
               <div hidden={cropping !== null} className="contents">
-                {/* Phones and tablets: small, over the form (EGP-11). */}
-                {preview('compact', 'shrink-0 lg:hidden')}
                 {/* Two columns from md, without the panel; one beside it from lg (EF-09, EGP-11). Each as
                     wide as its place: a long word in a textarea (field-sizing) would widen it. */}
-                <div className="flex flex-col gap-8 md:grid md:grid-cols-2 md:items-start md:gap-x-8 md:*:min-w-0 lg:flex lg:items-stretch">
-                  <Section id={id('profile')} title={t('sections.profile')}>
-                    <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-5 md:grid md:grid-cols-2 md:items-start md:gap-x-8 md:*:min-w-0 lg:flex lg:items-stretch">
+                  <div className="flex flex-col gap-5">
+                    {/* contents: from lg the editor goes (it is over the panel's preview, EGP-13) and
+                        leaves no gap; its error stays. */}
+                    <div className="contents">
                       <ProfileImages
+                        className="lg:hidden"
                         idPrefix={`${ids}-images`}
                         colorKey={profile.username}
                         avatar={images.avatar}
                         banner={images.banner}
-                        onPick={(kind, file) => {
-                          if (imageBusy) return
-                          setCropping({ kind, file, source: URL.createObjectURL(file) })
-                        }}
-                        onRemove={(kind) => {
-                          if (imageBusy) return
-                          setRemoved(kind)
-                          setRemoving(kind)
-                        }}
+                        onPick={pickImage}
+                        onRemove={removeImage}
                       />
                       {imageError && (
                         <p role="alert" className="type-small text-destructive">
@@ -390,6 +412,7 @@ export function EditProfileDialog({
                       )}
                     </div>
                     <CountedField
+                      look="filled"
                       id={id('displayName')}
                       label={t('name')}
                       max={DISPLAY_NAME_MAX}
@@ -398,6 +421,7 @@ export function EditProfileDialog({
                       error={error('displayName')}
                     />
                     <CountedField
+                      look="filled"
                       id={id('headline')}
                       label={t('headline')}
                       placeholder={t('headlinePlaceholder')}
@@ -407,9 +431,11 @@ export function EditProfileDialog({
                       error={error('headline')}
                     />
                     <fieldset className="grid gap-3 sm:grid-cols-2">
-                      <legend className="mb-1.5 type-action">{t('location')}</legend>
+                      {/* Country and City say it; the group's name, only for who navigates by groups (EGP-15). */}
+                      <legend className="sr-only">{t('location')}</legend>
                       <CountryField id={id('countryCode')} field={register('countryCode')} />
                       <CountedField
+                        look="filled"
                         id={id('city')}
                         label={t('city')}
                         max={CITY_MAX}
@@ -418,36 +444,32 @@ export function EditProfileDialog({
                         error={error('city')}
                       />
                     </fieldset>
-                  </Section>
-                  <div className="flex flex-col gap-8">
-                    <Section id={id('about')} title={t('sections.about')}>
-                      <CountedField
-                        id={id('bio')}
-                        label={t('bio')}
-                        placeholder={t('bioPlaceholder')}
-                        max={BIO_MAX}
-                        value={bio}
-                        field={register('bio')}
-                        error={error('bio')}
-                        multiline
-                        alwaysCount
+                  </div>
+                  <div className="flex flex-col gap-5">
+                    <CountedField
+                      look="filled"
+                      id={id('bio')}
+                      label={t('bio')}
+                      placeholder={t('bioPlaceholder')}
+                      max={BIO_MAX}
+                      value={bio}
+                      field={register('bio')}
+                      error={error('bio')}
+                      multiline
+                      alwaysCount
+                    />
+                    <OpenToField
+                      id={id('openTo')}
+                      field={register('openTo')}
+                      error={error('openTo')}
+                    />
+                    <div id={id('links')}>
+                      <LinksField
+                        control={control}
+                        register={register}
+                        errors={formState.errors.links}
                       />
-                      <OpenToField
-                        id={id('openTo')}
-                        field={register('openTo')}
-                        error={error('openTo')}
-                      />
-                    </Section>
-                    <Section id={id('links-title')} title={t('sections.links')}>
-                      <div id={id('links')}>
-                        <LinksField
-                          control={control}
-                          register={register}
-                          errors={formState.errors.links}
-                          legendClassName="sr-only"
-                        />
-                      </div>
-                    </Section>
+                    </div>
                   </div>
                 </div>
                 {serverError && (
@@ -528,6 +550,11 @@ export function EditProfileDialog({
                 {t('previewLabel')}
               </p>
               {preview('panel')}
+              <EditPanelMissing
+                items={missing}
+                className="text-primary-foreground/75 dark:text-muted-foreground"
+              />
+              {panelFiles.input}
             </div>
             {!cropping &&
               close(
@@ -564,9 +591,7 @@ export function EditProfileDialog({
 
         {/* Removing saves at once: asked first (EF-03, security.md § 7). */}
         <AlertDialog open={removing !== null} onOpenChange={(next) => !next && setRemoving(null)}>
-          <AlertDialogContent
-            finalFocus={() => document.getElementById(changeImageId(`${ids}-images`, removed))}
-          >
+          <AlertDialogContent finalFocus={() => findCamera(`${ids}-images`, removed)}>
             <AlertDialogHeader>
               <AlertDialogTitle>
                 {removed === 'banner'

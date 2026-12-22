@@ -793,11 +793,6 @@
       "showChecklist": "Show \"Complete your profile\"",
       "checklistShown": "You will see it again on your profile.",
       "close": "Close",
-      "sections": {
-        "profile": "Profile",
-        "about": "About you",
-        "links": "Links"
-      },
       "uploadImage": "Upload image",
       "remove": "Remove",
       "photoUpdated": "Photo updated.",
@@ -809,6 +804,26 @@
         "bannerBody": "Your profile will show its color instead, right away.",
         "confirm": "Remove",
         "cancel": "Keep it"
+      },
+      "previewPlaceholder": {
+        "name": "Your name",
+        "headline": "What you analyze"
+      },
+      "missing": {
+        "line": "Missing: {items}",
+        "complete": "All complete",
+        "items": {
+          "avatar": "photo",
+          "headline": "headline",
+          "bio": "about",
+          "location": "location",
+          "links": "links",
+          "openTo": "open to",
+          "banner": "banner",
+          "images": "photo or banner",
+          "description": "description",
+          "rules": "rules"
+        }
       }
     },
     "follows": {

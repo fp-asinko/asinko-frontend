@@ -84,3 +84,19 @@ pasos del onboarding (`onboarding-necesidades.md`, la simulación):
   se pixele en una pantalla 2x hace falta que acepte 2400×480: **propuesta para el backend**.
 - Los banners que ya están subidos en 4:1 se ven con `object-cover` en 5:1: pierden un poco arriba y
   abajo (de 375 a 300 de alto), menos que hoy en desktop.
+
+## 9. Revisión 2 (PO, 2026-12-22: "apliquemos todos")
+
+- **Campos rellenos** (EGP-12): `CountedField` tiene `look` (`line` | `filled`); las dos ventanas
+  usan `filled`, que es `FIELD_BOX` con `dark:bg-muted`: en oscuro, el gris de crear post es el
+  mismo que el fondo de la ventana (`popover`) y no se veía. Los formularios de widgets siguen con
+  línea. País, links y "Abierto a" (solo los usa "Editar perfil") van rellenos directo; las
+  opciones de "Abierto a", píldoras grises, negras al elegirlas.
+- **Cámaras en el panel** (EGP-13): de `edit-profile-images.tsx` salen `ImageCamera` (el botón con
+  su menú) y `useImageFiles` (el input oculto y qué lo abre). Las vistas previas reciben
+  `bannerAction` y `avatarAction`. El editor del formulario va `lg:hidden`. Como hay dos cámaras
+  por imagen y CSS muestra una, `findCamera` elige la que está en pantalla para el foco inicial,
+  la vuelta del recorte y la de la confirmación de quitar.
+- **"Falta"** (EGP-17): `EditPanelMissing`, con `format.list` de next-intl; cada ventana arma su
+  lista con lo que tiene el formulario (no con lo guardado).
+- `ProfilePreview` ya no tiene variante `compact` (EGP-14).

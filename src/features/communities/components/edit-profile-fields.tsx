@@ -7,12 +7,37 @@ import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
+import { FIELD_BOX } from '@/components/molecules/field-styles'
 import { countryOptions } from '@/lib/countries'
 import { cn } from '@/lib/utils'
 
 /** One thin border, also when invalid: the PO does not want the 3px halo (specs/profile-edit). */
 export const FIELD =
   'focus-visible:border-foreground/60 focus-visible:ring-0 aria-invalid:ring-0 dark:aria-invalid:ring-0'
+
+/**
+ * How a field looks: with its thin line, or filled as the forms of the onboarding and "Create
+ * post" (`FIELD_BOX`), in "Edit profile" and "Edit group" (specs/edit-group-preview EGP-12).
+ */
+export type FieldLook = 'line' | 'filled'
+
+/**
+ * Filled: in dark, a gray a step lighter than the box of "Create post", which sits on the page;
+ * on the window's own background (popover) that one would not show.
+ */
+export const FIELD_FILLED = cn(FIELD_BOX, 'dark:bg-muted')
+
+const CONTROL: Record<FieldLook, { input: string; textarea: string }> = {
+  line: {
+    input: cn('h-10 text-base', FIELD),
+    textarea: cn('min-h-24 resize-none text-base', FIELD),
+  },
+  // Two lines to start, growing with the text (field-sizing, EGP-18).
+  filled: {
+    input: cn('h-11', FIELD_FILLED),
+    textarea: cn('min-h-16 resize-none py-2.5', FIELD_FILLED),
+  },
+}
 
 /**
  * A text of the profile with its limit (specs/profile-presentation PP-05): the counter shows near
@@ -28,6 +53,7 @@ export function CountedField({
   placeholder,
   multiline = false,
   alwaysCount = false,
+  look = 'line',
 }: {
   id: string
   label: string
@@ -39,6 +65,7 @@ export function CountedField({
   placeholder?: string
   multiline?: boolean
   alwaysCount?: boolean
+  look?: FieldLook
 }) {
   const t = useTranslations('communities.edit')
   const length = value.trim().length
@@ -60,9 +87,9 @@ export function CountedField({
         {label}
       </FieldLabel>
       {multiline ? (
-        <Textarea {...control} className={cn('min-h-24 resize-none text-base', FIELD)} />
+        <Textarea {...control} className={CONTROL[look].textarea} />
       ) : (
-        <Input {...control} className={cn('h-10 text-base', FIELD)} />
+        <Input {...control} className={CONTROL[look].input} />
       )}
       {(counted || invalid) && (
         <div className="flex justify-between gap-2 type-meta">
@@ -101,11 +128,11 @@ export function CountryField({ id, field }: { id: string; field: UseFormRegister
       <FieldLabel htmlFor={id} className="type-action">
         {t('country')}
       </FieldLabel>
-      {/* The same thin border as the other fields when focused, without the halo. */}
+      {/* Filled, as the other fields of "Edit profile" (specs/edit-group-preview EGP-12). */}
       <NativeSelect
         id={id}
         {...field}
-        className="w-full [&_select]:h-10 [&_select]:focus-visible:border-foreground/60 [&_select]:focus-visible:ring-0"
+        className="w-full [&_select]:h-11 [&_select]:rounded-2xl [&_select]:border-transparent [&_select]:bg-surface [&_select]:pl-4 [&_select]:text-base [&_select]:shadow-none [&_select]:focus-visible:border-foreground/60 [&_select]:focus-visible:ring-0 [&_select]:dark:bg-muted"
       >
         <NativeSelectOption value="">{t('noCountry')}</NativeSelectOption>
         {options.map((option) => (

@@ -52,10 +52,31 @@
       del formulario (foto, nombre, @usuario y titular). Las secciones van en dos columnas de `md` a
       `lg` y en una al lado del panel (EF-09).
 
+- [x] **EGP-12** _(PO, 2026-12-22: "apliquemos todos", revisión 2)._ **Campos rellenos** en las dos
+      ventanas, como crear post y el onboarding (`FIELD_BOX`): gris `bg-surface` sin línea; el
+      borde aparece al escribir o en rojo con un error. Incluye el país, los links y "Abierto a".
+- [x] **EGP-13** Desde `lg`, **foto y banner se editan sobre la vista previa** del panel: una cámara
+      sobre el banner y otra sobre la foto, con el mismo menú (subir otra, quitar) y el mismo
+      recorte. La columna del formulario queda solo con los campos. Por debajo de `lg`, el editor de
+      imágenes sigue arriba del formulario.
+- [x] **EGP-14** En **Editar perfil**, sin la vista previa chica en el teléfono: repetía lo que muestra
+      el editor de imágenes justo debajo. En **Editar grupo** queda (muestra la descripción y el ✓).
+- [x] **EGP-15** En **Editar perfil**, sin los rótulos de sección "Perfil" y "Sobre ti", y sin el
+      rótulo "Ubicación" arriba de País y Ciudad (queda para el lector de pantalla). "Links" pasa
+      a ser el rótulo de su campo, como los demás.
+- [x] **EGP-16** La vista previa del perfil sin datos **guía**: sin nombre, "Tu nombre" en gris
+      (con el @usuario debajo); sin titular, "Qué analizas" en gris. Desaparecen al escribir.
+- [x] **EGP-17** Debajo de la vista previa del panel, **qué falta**: "Te falta: titular, ubicación y
+      banner". En el perfil, los pasos de "Completá tu perfil" que se hacen en la ventana (foto,
+      titular, bio, ubicación, links, "Abierto a", banner); en el grupo, los de "Arrancá tu grupo"
+      (imágenes, descripción, reglas). Sigue lo que se escribe. Completo: "Está todo completo".
+- [x] **EGP-18** Descripción, Reglas y la bio arrancan con **dos renglones** y crecen con el texto
+      (antes, tres fijos de mínimo). El contador ya aparece cerca del límite (PP-05).
+- Cerrar con cambios sin guardar ya pedía confirmación en las dos ventanas (CE-05, EF-07): sin
+  cambios.
+
 ## Fuera de alcance
 
-- Cambiar el editor de foto y banner y los campos al estilo del onboarding (son los de "Editar
-  perfil" también).
 - Los otros cambios de "Editar grupo" que pidió el PO: van en su propia spec, después de esta.
 - Editar el handle (sigue fijo, CE Q2).
 - Vista previa de los widgets.

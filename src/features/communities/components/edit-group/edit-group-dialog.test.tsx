@@ -54,6 +54,10 @@ function renderDialog(field: EditGroupField | null = null, group: Partial<Editab
 
 const save = () => screen.getByRole('button', { name: 'Save' })
 
+/** The editor's camera: from lg the panel has its own, and jsdom sees both (EGP-13). */
+const camera = (name: string) =>
+  within(screen.getByRole('group', { name: 'Photo and banner' })).getByRole('button', { name })
+
 describe('EditGroupDialog (specs/community-edit)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -96,14 +100,14 @@ describe('EditGroupDialog (specs/community-edit)', () => {
 
   it('uploads a new image on Save, and removes one with null (CE-03, CE-05)', async () => {
     renderDialog(null, { bannerUrl: '/old-banner.webp' })
-    await userEvent.click(screen.getByRole('button', { name: 'Change photo' }))
+    await userEvent.click(camera('Change photo'))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Upload image' }))
     const input = document.querySelector('input[type="file"]') as HTMLInputElement
     await userEvent.upload(input, new File(['x'], 'a.png', { type: 'image/png' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Apply crop' }))
     expect(deps.uploadGroupImage).not.toHaveBeenCalled()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Change banner' }))
+    await userEvent.click(camera('Change banner'))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Remove' }))
     await userEvent.click(save())
     await waitFor(() => expect(deps.updateGroup).toHaveBeenCalled())
@@ -190,9 +194,18 @@ describe('EditGroupDialog (specs/community-edit)', () => {
         'src',
         expect.stringContaining('old-banner'),
       )
-      await userEvent.click(screen.getByRole('button', { name: 'Change banner' }))
+      await userEvent.click(camera('Change banner'))
       await userEvent.click(await screen.findByRole('menuitem', { name: 'Remove' }))
       expect(banner()).toHaveAttribute('data-color')
     })
+  })
+
+  it('says under the panel what the group still lacks, following the form (EGP-17)', async () => {
+    renderDialog()
+    const panel = screen.getByRole('complementary')
+    expect(panel).toHaveTextContent('Missing: photo or banner and rules')
+    await userEvent.type(screen.getByRole('textbox', { name: 'Rules' }), 'Be kind')
+    expect(panel).toHaveTextContent('Missing: photo or banner')
+    expect(panel).not.toHaveTextContent(/Missing: [^.]*rules/)
   })
 })

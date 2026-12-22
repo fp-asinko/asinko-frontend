@@ -241,7 +241,7 @@ test.describe('Profile presentation', () => {
     await page.getByRole('button', { name: 'Edit profile' }).click()
     const dialog = page.getByRole('dialog', { name: 'Edit profile' })
     const form = dialog.locator('form')
-    await expect(dialog.getByRole('region', { name: 'Links' })).toBeVisible()
+    await expect(dialog.getByRole('group', { name: 'Links' })).toBeVisible()
     // The page behind is not blurred: it stuttered while the window animated (EF-12).
     const blur = await page
       .locator('[data-slot="dialog-overlay"]')
@@ -249,9 +249,10 @@ test.describe('Profile presentation', () => {
     expect(blur).toBe('none')
     const overflow = await form.evaluate((node) => node.scrollHeight - node.clientHeight)
     expect(overflow).toBeLessThanOrEqual(0)
-    const profile = await dialog.getByRole('region', { name: 'Profile' }).boundingBox()
-    const about = await dialog.getByRole('region', { name: 'About you' }).boundingBox()
-    expect(about!.x).toBeGreaterThan(profile!.x + profile!.width)
+    // Without section titles (specs/edit-group-preview EGP-15): About goes beside the name.
+    const name = await dialog.getByRole('textbox', { name: 'Name' }).boundingBox()
+    const about = await dialog.getByRole('textbox', { name: 'About' }).boundingBox()
+    expect(about!.x).toBeGreaterThan(name!.x + name!.width)
     await expect(dialog.getByRole('button', { name: 'Save' })).toBeInViewport()
   })
 
@@ -264,7 +265,7 @@ test.describe('Profile presentation', () => {
     await page.goto('/en/user/demo')
     await page.getByRole('button', { name: 'Edit profile' }).click()
     const dialog = page.getByRole('dialog', { name: 'Edit profile' })
-    // The small one is hidden: only the panel's is in the tree.
+    // Only the panel's (specs/edit-group-preview EGP-14).
     const preview = dialog.getByRole('region', { name: 'Preview' })
     await expect(preview).toHaveCount(1)
     await expect(dialog.getByText('How others see you')).toBeVisible()
@@ -276,10 +277,16 @@ test.describe('Profile presentation', () => {
     const bioBox = await dialog.getByRole('textbox', { name: 'About' }).boundingBox()
     const panel = await preview.boundingBox()
     expect(bioBox!.x + bioBox!.width).toBeLessThan(panel!.x)
-    // One column beside the panel: About you goes under Profile.
-    const profile = await dialog.getByRole('region', { name: 'Profile' }).boundingBox()
-    const about = await dialog.getByRole('region', { name: 'About you' }).boundingBox()
-    expect(about!.y).toBeGreaterThan(profile!.y + profile!.height)
+    // One column beside the panel: About goes under the name.
+    const name = await dialog.getByRole('textbox', { name: 'Name' }).boundingBox()
+    expect(bioBox!.y).toBeGreaterThan(name!.y + name!.height)
+    // The photo and the banner change over the preview, not in the form (EGP-13), and the
+    // panel says what is missing (EGP-17).
+    await expect(dialog.getByRole('button', { name: 'Change photo' })).toHaveCount(1)
+    await expect(
+      dialog.getByRole('complementary').getByRole('button', { name: 'Change photo' }),
+    ).toBeVisible()
+    await expect(dialog.getByRole('complementary')).toContainText('Missing:')
     await expect(dialog.getByRole('button', { name: 'Save' })).toBeInViewport()
   })
 })

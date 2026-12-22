@@ -793,11 +793,6 @@
       "showChecklist": "Mostrar \"Complete seu perfil\"",
       "checklistShown": "Você vai vê-la de novo no seu perfil.",
       "close": "Fechar",
-      "sections": {
-        "profile": "Perfil",
-        "about": "Sobre você",
-        "links": "Links"
-      },
       "uploadImage": "Enviar imagem",
       "remove": "Remover",
       "photoUpdated": "Foto atualizada.",
@@ -809,6 +804,26 @@
         "bannerBody": "Seu perfil vai mostrar a cor dele no lugar, na hora.",
         "confirm": "Remover",
         "cancel": "Manter"
+      },
+      "previewPlaceholder": {
+        "name": "Seu nome",
+        "headline": "O que você analisa"
+      },
+      "missing": {
+        "line": "Falta: {items}",
+        "complete": "Está tudo completo",
+        "items": {
+          "avatar": "foto",
+          "headline": "título",
+          "bio": "sobre",
+          "location": "localização",
+          "links": "links",
+          "openTo": "aberto a",
+          "banner": "banner",
+          "images": "foto ou banner",
+          "description": "descrição",
+          "rules": "regras"
+        }
       }
     },
     "follows": {
