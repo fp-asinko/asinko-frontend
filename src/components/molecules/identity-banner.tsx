@@ -23,10 +23,13 @@ export function IdentityBanner({
   colorKey,
   imageUrl,
   className,
+  sizes = '(min-width: 1024px) 780px, 100vw',
 }: {
   colorKey: string
   imageUrl?: string | null
   className?: string
+  /** The image's widths by screen (next/image), for the page's header wider than a card. */
+  sizes?: string
 }) {
   return (
     <div
@@ -40,14 +43,7 @@ export function IdentityBanner({
       )}
     >
       {imageUrl && (
-        <Image
-          src={imageUrl}
-          alt=""
-          fill
-          priority
-          sizes="(min-width: 1024px) 780px, 100vw"
-          className="object-cover"
-        />
+        <Image src={imageUrl} alt="" fill priority sizes={sizes} className="object-cover" />
       )}
     </div>
   )

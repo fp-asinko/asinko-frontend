@@ -7,6 +7,18 @@ export const MAX_SIDE = 2048
 /** Under Vercel's 4.5 MB request limit, with room for the form's other fields. */
 export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024
 
+/**
+ * What a crop of a photo or a banner gives (specs/edit-group-preview EGP-10): a 400px photo and a
+ * 5:1 banner, the proportion pages show it in. 2400 wide fills a 1080px header on a 2x screen; the
+ * backend shrinks it to fit 1500×375 for now, keeping the 5:1.
+ */
+export const CROP_SIZES = {
+  avatar: { width: 400, height: 400 },
+  banner: { width: 2400, height: 480 },
+} as const
+
+export const BANNER_ASPECT = 5
+
 export type PreparedImage =
   | { ok: true; blob: Blob; width: number; height: number }
   | { ok: false; error: 'type' | 'unreadable' | 'tooLarge' }

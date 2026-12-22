@@ -70,3 +70,17 @@ pasos del onboarding (`onboarding-necesidades.md`, la simulación):
 - Cancelar y Guardar abajo de la columna del formulario, sin línea.
 - En oscuro, el panel `bg-surface` lleva una línea a la izquierda: sin ella casi no se distingue de
   la ventana.
+
+## 8. Banner 5:1 (EGP-10, Q3)
+
+- `CROP_SIZES` y `BANNER_ASPECT` en `src/lib/prepare-image.ts`, que usan los dos recortadores
+  (`ImageCropper` del perfil y `GroupImageCropper`): foto 400×400, banner 2400×480 a 5:1.
+- La cabecera (`CommunityHeader`, y `AssetWithoutCommunity`) pasa de `h-24 md:h-30` a
+  `aspect-5/1`. `IdentityBanner` suma `sizes`: la cabecera pide 1080 px desde `lg` (antes, 780 para
+  todas, y en una pantalla 1x se servía una de 828 estirada).
+- El editor de imágenes y las vistas previas, también a 5:1.
+- **El backend** achica cada banner hasta entrar en 1500×375 sin recortarlo (`fit: inside`,
+  `profile-images.ts` en `asinko-app`): uno de 2400×480 queda en 1500×300, todavía 5:1. Para que no
+  se pixele en una pantalla 2x hace falta que acepte 2400×480: **propuesta para el backend**.
+- Los banners que ya están subidos en 4:1 se ven con `object-cover` en 5:1: pierden un poco arriba y
+  abajo (de 375 a 300 de alto), menos que hoy en desktop.

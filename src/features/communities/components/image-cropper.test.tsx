@@ -6,7 +6,10 @@ import { renderWithIntl } from '@/test/render-with-intl'
 import { ImageCropper } from './image-cropper'
 
 const deps = vi.hoisted(() => ({ cropImage: vi.fn(), uploadProfileImage: vi.fn() }))
-vi.mock('@/lib/prepare-image', () => ({ cropImage: deps.cropImage }))
+vi.mock('@/lib/prepare-image', async (actual) => ({
+  ...(await actual<typeof import('@/lib/prepare-image')>()),
+  cropImage: deps.cropImage,
+}))
 vi.mock('../actions/upload-profile-image.action', () => ({
   uploadProfileImage: deps.uploadProfileImage,
 }))
@@ -70,7 +73,7 @@ describe('ImageCropper (specs/profile-presentation PP-07)', () => {
   it('zooms with the slider too', async () => {
     renderCropper('banner')
     const zoom = screen.getByRole('slider', { name: 'Zoom' })
-    expect(screen.getByRole('group', { name: /Image to crop/ })).toHaveAttribute('data-aspect', '4')
+    expect(screen.getByRole('group', { name: /Image to crop/ })).toHaveAttribute('data-aspect', '5')
     // jsdom does not move a range with the keys: the value, as the browser would leave it.
     fireEvent.change(zoom, { target: { value: '2' } })
     expect(screen.getByRole('group', { name: /Image to crop/ })).toHaveTextContent('zoom 2')
@@ -84,7 +87,7 @@ describe('ImageCropper (specs/profile-presentation PP-07)', () => {
     expect(deps.cropImage).toHaveBeenCalledWith(
       file,
       { x: 10, y: 20, width: 300, height: 300 },
-      { width: 1500, height: 375 },
+      { width: 2400, height: 480 },
     )
     const sent = deps.uploadProfileImage.mock.calls[0]![0] as FormData
     expect(sent.get('kind')).toBe('banner')

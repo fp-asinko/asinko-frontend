@@ -4,16 +4,10 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { Area } from 'react-easy-crop'
 import { CropFrame } from '@/components/molecules/crop-frame'
-import { cropImage } from '@/lib/prepare-image'
+import { BANNER_ASPECT, CROP_SIZES, cropImage } from '@/lib/prepare-image'
 import { cn } from '@/lib/utils'
 import { uploadProfileImage } from '../actions/upload-profile-image.action'
 import type { ProfileImageKind } from './edit-profile-images'
-
-/** The final sizes (specs/profile-presentation design § 2): a round 400px photo, a 4:1 banner. */
-const SIZE = {
-  avatar: { width: 400, height: 400 },
-  banner: { width: 1500, height: 375 },
-} as const
 
 const ERRORS = {
   type: 'errors.imageType',
@@ -60,7 +54,7 @@ export function ImageCropper({
     if (working || !area.current) return
     setWorking('uploading')
     setError(null)
-    const prepared = await cropImage(file, area.current, SIZE[kind])
+    const prepared = await cropImage(file, area.current, CROP_SIZES[kind])
     if (!prepared.ok) {
       setWorking(null)
       return setError(t(ERRORS[prepared.error]))
@@ -96,7 +90,7 @@ export function ImageCropper({
       </h3>
       <CropFrame
         source={source}
-        aspect={kind === 'avatar' ? 1 : 4}
+        aspect={kind === 'avatar' ? 1 : BANNER_ASPECT}
         round={kind === 'avatar'}
         areaLabel={t('cropArea')}
         zoomLabel={t('zoom')}

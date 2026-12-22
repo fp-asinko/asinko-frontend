@@ -105,7 +105,7 @@ export function ProfileImages({
         <IdentityBanner
           colorKey={colorKey}
           imageUrl={banner}
-          className="aspect-4/1 w-full overflow-hidden rounded-lg"
+          className="aspect-5/1 w-full overflow-hidden rounded-lg"
         />
         {camera('banner', Boolean(banner), t('changeBanner'), 'top-2 right-2')}
         <div className="absolute -bottom-7 left-3">

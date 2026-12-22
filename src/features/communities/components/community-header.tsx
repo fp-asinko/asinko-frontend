@@ -76,7 +76,9 @@ export function CommunityHeader({
         <IdentityBanner
           colorKey={page.slug}
           imageUrl={profile?.bannerUrl ?? page.bannerUrl}
-          className="h-24 rounded-md md:h-30"
+          className="aspect-5/1 w-full rounded-md"
+          // 5:1 at every size, as it is cropped (specs/edit-group-preview EGP-10).
+          sizes="(min-width: 1024px) 1080px, 100vw"
         />
         <BackButton to="home" className="absolute top-2.5 left-3" />
       </div>

@@ -37,6 +37,13 @@
       primera carga de un grupo (204,7 KB) no debería cambiar. Se mide igual. _Medido el 2026-12-22 en
       macOS: un grupo, 204,7 KB; el perfil, 204,5; crear un grupo, 188,2._
 
+- [x] **EGP-10** _(PO, 2026-12-22: "cuando hacés un upload de un banner, cropea demasiado… en la
+      vista el banner es largo, pero después te lo corta, y luego se pixela")._ El banner se recorta
+      y se muestra en la **misma proporción, 5:1**, en todos los tamaños: lo que recortás es lo que
+      se ve. Vale para grupos, perfiles y activos (la cabecera es la misma), y para las vistas previas
+      de crear y editar. Se exporta a 2400×480, para que no se pixele en una cabecera de 1080 px en una
+      pantalla 2x.
+
 ## Fuera de alcance
 
 - Los otros cambios de "Editar grupo" que pidió el PO: van en su propia spec, después de esta.
@@ -52,6 +59,11 @@
 - **Q2 — ¿Por qué la versión chica no tiene banner?** En el teléfono, el editor de imágenes va justo
   debajo y ya muestra el banner y la foto a tamaño real; repetirlos ocuparía media pantalla antes del
   primer campo. **Recomendado:** sin banner, como dice EGP-04.
+
+- **Q3 — ¿En qué proporción el banner?** Hasta acá se recortaba en 4:1, pero la cabecera tenía alto
+  fijo (96 px en el teléfono, 120 desde `md`) y medía de 3,4:1 (360 px) a 9:1 (desde 1440 px): en
+  desktop se veía menos de la mitad del alto recortado, estirado. **Decidido (PO, 2026-12-22):
+  5:1 fijo** (teléfono 328×66, desktop 1080×216).
 
 ## Dependencias
 

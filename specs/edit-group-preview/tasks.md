@@ -9,3 +9,5 @@
       el teléfono; axe con la ventana abierta en claro y oscuro (EGP-08).
 - [x] **T4 (S)** Medir el presupuesto (EGP-09) y anotar en `seo.md` si cambia. Anotar en CE-02 que la
       ventana tiene vista previa.
+- [x] **T5 (S)** Banner 5:1 (EGP-10): tamaños compartidos, los dos recortadores, la cabecera, el
+      editor de imágenes y las vistas previas, con sus tests. Notas en PP-07 y CG-03.4.

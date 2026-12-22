@@ -111,11 +111,7 @@ export function GroupPreview({
           {t('label')}
         </p>
       )}
-      <IdentityBanner
-        colorKey={colorKey}
-        imageUrl={bannerUrl}
-        className={cn('w-full', size === 'panel' ? 'aspect-5/1' : 'aspect-4/1')}
-      />
+      <IdentityBanner colorKey={colorKey} imageUrl={bannerUrl} className="aspect-5/1 w-full" />
       <div className="px-3 pb-3">
         <UserAvatar
           name={name || NO_NAME}

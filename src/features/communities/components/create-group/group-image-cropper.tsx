@@ -11,15 +11,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { cropImage } from '@/lib/prepare-image'
+import { BANNER_ASPECT, CROP_SIZES, cropImage } from '@/lib/prepare-image'
 import { cn } from '@/lib/utils'
 import type { ProfileImageKind } from '../edit-profile-images'
-
-/** The sizes the group keeps (the profile's): a 400px photo, a 4:1 banner. */
-const SIZE = {
-  avatar: { width: 400, height: 400 },
-  banner: { width: 1500, height: 375 },
-} as const
 
 const ERRORS = {
   type: 'errors.imageType',
@@ -59,7 +53,7 @@ export function GroupImageCropper({
     if (working || !area.current) return
     setWorking(true)
     setError(null)
-    const prepared = await cropImage(file, area.current, SIZE[kind])
+    const prepared = await cropImage(file, area.current, CROP_SIZES[kind])
     setWorking(false)
     if (!prepared.ok) return setError(t(ERRORS[prepared.error]))
     onApply(prepared.blob)
@@ -75,7 +69,7 @@ export function GroupImageCropper({
         </DialogHeader>
         <CropFrame
           source={source}
-          aspect={kind === 'avatar' ? 1 : 4}
+          aspect={kind === 'avatar' ? 1 : BANNER_ASPECT}
           areaLabel={t('cropArea')}
           zoomLabel={t('zoom')}
           onAreaChange={(pixels) => (area.current = pixels)}

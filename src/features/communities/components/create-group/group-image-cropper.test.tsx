@@ -6,7 +6,10 @@ import { renderWithIntl } from '@/test/render-with-intl'
 import { GroupImageCropper } from './group-image-cropper'
 
 const deps = vi.hoisted(() => ({ cropImage: vi.fn() }))
-vi.mock('@/lib/prepare-image', () => ({ cropImage: deps.cropImage }))
+vi.mock('@/lib/prepare-image', async (actual) => ({
+  ...(await actual<typeof import('@/lib/prepare-image')>()),
+  cropImage: deps.cropImage,
+}))
 // jsdom has no image decoding: a cropper that reports the area it shows.
 vi.mock('react-easy-crop', () => ({
   default: function Cropper(props: {
@@ -39,15 +42,15 @@ describe('GroupImageCropper (specs/community-create CG-03.4)', () => {
     deps.cropImage.mockResolvedValue({ ok: true, blob: new Blob(['w']), width: 1500, height: 375 })
   })
 
-  it('crops a banner at 4:1 and a square photo, and hands back the image without uploading', async () => {
+  it('crops a banner at 5:1 and a square photo, and hands back the image without uploading', async () => {
     const { onApply } = renderCropper()
     expect(screen.getByRole('dialog', { name: 'Crop the banner' })).toBeInTheDocument()
-    expect(screen.getByRole('group', { name: /Image to crop/ })).toHaveAttribute('data-aspect', '4')
+    expect(screen.getByRole('group', { name: /Image to crop/ })).toHaveAttribute('data-aspect', '5')
     await userEvent.click(screen.getByRole('button', { name: 'Apply' }))
     expect(deps.cropImage).toHaveBeenCalledWith(
       file,
       { x: 0, y: 0, width: 400, height: 100 },
-      { width: 1500, height: 375 },
+      { width: 2400, height: 480 },
     )
     expect(onApply).toHaveBeenCalledWith(expect.any(Blob))
   })

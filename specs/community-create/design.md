@@ -66,7 +66,7 @@ Las reglas son más estrictas que las del backend (`^[a-z0-9-]{1,50}$`): todo lo
 
 - **Elegir y recortar:** `ProfileImages` (los botones de cámara sobre el banner y el avatar) y `CropFrame`.
   - `ProfileImages` suma la prop `shape: 'round' | 'square'` (por defecto `round`), `username` pasa a llamarse `colorKey` y suma `name` para las iniciales. El perfil no cambia.
-  - El recorte de un grupo **no sube nada**: `GroupImageCropper` (nuevo, en un `Dialog` diferido) usa `CropFrame` + `cropImage` con los mismos tamaños (400×400, 1500×375) y devuelve el `Blob` preparado.
+  - El recorte de un grupo **no sube nada**: `GroupImageCropper` (nuevo, en un `Dialog` diferido) usa `CropFrame` + `cropImage` con los mismos tamaños (400×400, 1500×375) y devuelve el `Blob` preparado. _(Desde `specs/edit-group-preview` EGP-10, 2026-12-22: el banner es 5:1, 2400×480.)_
   - El formulario guarda `{ avatar?: Blob, banner?: Blob }` y un `URL.createObjectURL` para la vista previa, que se revoca al cambiar o al desmontar.
 - **Subir, después de crear:** la acción `upload-group-image.action.ts` recibe `FormData` con `communityId`, `slug`, `kind` y `file`:
   1. verifica la sesión, el tamaño (`MAX_UPLOAD_BYTES`) y los bytes (`sniffImage`);

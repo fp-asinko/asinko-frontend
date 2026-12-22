@@ -24,7 +24,8 @@ export function AssetWithoutCommunity({ asset }: { asset: AssetSummary }) {
           <IdentityBanner
             colorKey={asset.symbol}
             imageUrl={null}
-            className="h-24 rounded-md md:h-30"
+            className="aspect-5/1 w-full rounded-md"
+            sizes="(min-width: 1024px) 1080px, 100vw"
           />
           <BackButton to="home" className="absolute top-2.5 left-3" />
         </div>

@@ -83,6 +83,5 @@ describe('GroupPreview (specs/community-create CG-08)', () => {
     renderWithIntl(<GroupPreview {...group} size="panel" />)
     const preview = screen.getByRole('region', { name: 'Preview' })
     expect(preview).not.toHaveTextContent(/^Preview/)
-    expect(screen.getByTestId('identity-banner')).toHaveClass('aspect-5/1')
   })
 })
