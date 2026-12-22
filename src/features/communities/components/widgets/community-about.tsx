@@ -9,11 +9,15 @@ import type { CommunityPage } from '../../communities.types'
  * description, its rules and website (PO, 2026-11-09: what creating and editing a group asks for),
  * when it was created, its members and that it is public. From the community itself: no widget
  * holds it.
+ *
+ * The description only where the group's header is not on screen (a post's detail): on the group's
+ * page the header already shows it (PO, 2026-12-22: it showed twice).
  */
 export function CommunityAbout({
   page,
   idPrefix,
   action,
+  showDescription = true,
 }: {
   page: Pick<
     CommunityPage,
@@ -29,6 +33,8 @@ export function CommunityAbout({
   idPrefix: string
   /** "Edit widgets", for a moderator. */
   action?: ReactNode
+  /** false on the group's page, whose header shows it. */
+  showDescription?: boolean
 }) {
   const t = useTranslations('communities.widgets.about')
   const format = useFormatter()
@@ -37,11 +43,14 @@ export function CommunityAbout({
 
   return (
     <AsideCard id={`${idPrefix}-about`} title={page.subtitle ?? page.handle} action={action}>
-      {page.description && (
+      {showDescription && page.description && (
         <p className="type-small whitespace-pre-line text-muted-foreground">{page.description}</p>
       )}
       {page.rules && (
-        <section aria-labelledby={`${idPrefix}-about-rules`} className="mt-3">
+        <section
+          aria-labelledby={`${idPrefix}-about-rules`}
+          className={showDescription && page.description ? 'mt-3' : undefined}
+        >
           <h3 id={`${idPrefix}-about-rules`} className="type-section text-muted-foreground">
             {t('rules')}
           </h3>

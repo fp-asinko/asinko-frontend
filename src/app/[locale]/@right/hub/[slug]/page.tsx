@@ -5,7 +5,7 @@ import { GroupAside } from '@/features/communities/components/widgets/group-asid
 import { PostMarkdown } from '@/features/feed/components/post-markdown'
 
 // A group's right column, as Reddit's sidebar (specs/community-widgets CW-03): its details and its
-// widgets. A text's Markdown with the feed's renderer, on the server.
+// widgets, without the description: the header shows it (CW-05). A text's Markdown with the feed's renderer, on the server.
 export default async function GroupRight({ params }: PageProps<'/[locale]/hub/[slug]'>) {
   const { slug } = await params
   return (
@@ -13,6 +13,7 @@ export default async function GroupRight({ params }: PageProps<'/[locale]/hub/[s
       <GroupAside
         slug={decodeURIComponent(slug)}
         markdown={(body) => <PostMarkdown>{body}</PostMarkdown>}
+        showDescription={false}
       />
     </RightColumn>
   )

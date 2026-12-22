@@ -10,7 +10,10 @@ import { BUTTONS, CALENDAR, COMMUNITIES, GROUP, IMAGES, RULES, TEXT } from './wi
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
 vi.mock('@/lib/communities/join-community.action', () => ({ joinCommunity: vi.fn() }))
 
-function renderWidgets(widgets = [TEXT, RULES, BUTTONS, COMMUNITIES, IMAGES, CALENDAR]) {
+function renderWidgets(
+  widgets = [TEXT, RULES, BUTTONS, COMMUNITIES, IMAGES, CALENDAR],
+  showDescription?: boolean,
+) {
   return renderWithIntl(
     <AuthGateProvider signedIn>
       <JoinedProvider>
@@ -19,6 +22,7 @@ function renderWidgets(widgets = [TEXT, RULES, BUTTONS, COMMUNITIES, IMAGES, CAL
           widgets={widgets}
           markdown={(body) => <p>{body}</p>}
           idPrefix="aside"
+          showDescription={showDescription}
         />
       </JoinedProvider>
     </AuthGateProvider>,
@@ -56,6 +60,13 @@ describe('CommunityWidgets (specs/community-widgets CW-05, CW-06)', () => {
     expect(about).toHaveTextContent('Created Jun 3, 2026')
     expect(about).toHaveTextContent('1,204 members')
     expect(about).toHaveTextContent('Public')
+  })
+
+  it("details: without the description on the group's page, whose header shows it", () => {
+    renderWidgets([], false)
+    const about = card('Trading on-chain')
+    expect(about).not.toHaveTextContent('Flows of wallets, exchanges and whales.')
+    expect(about).toHaveTextContent('1,204 members')
   })
 
   it('text: its Markdown, rendered by the page', () => {

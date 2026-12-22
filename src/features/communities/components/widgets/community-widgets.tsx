@@ -46,6 +46,7 @@ export function CommunityWidgets({
   markdown,
   idPrefix,
   className,
+  showDescription,
 }: {
   page: CommunityPage
   /** null: they could not be asked (a secondary part: the rest of the page goes on). */
@@ -53,12 +54,14 @@ export function CommunityWidgets({
   markdown: (body: string) => ReactNode
   idPrefix: string
   className?: string
+  /** false on the group's page, whose header shows it (CW-05). */
+  showDescription?: boolean
 }) {
   const t = useTranslations('communities.widgets')
   return (
     <div className={className}>
       <div className="flex flex-col gap-3">
-        <CommunityAbout page={page} idPrefix={idPrefix} />
+        <CommunityAbout page={page} idPrefix={idPrefix} showDescription={showDescription} />
         {widgets === null && (
           <p className="rounded-xl border px-3.5 py-3 type-small text-muted-foreground">
             {t('loadError')}

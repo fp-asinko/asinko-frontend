@@ -15,9 +15,12 @@ import { CommunityWidgets } from './community-widgets'
 export async function GroupAside({
   slug,
   markdown,
+  showDescription,
 }: {
   slug: string
   markdown: (body: string) => ReactNode
+  /** false on the group's page, whose header shows it (CW-05). */
+  showDescription?: boolean
 }) {
   const [result, widgets] = await Promise.all([getCommunityPage(slug), getWidgets(slug)])
   if (!result.ok || result.data.kind !== 'group') return null
@@ -28,6 +31,7 @@ export async function GroupAside({
       markdown={markdown}
       idPrefix="aside"
       className="m-3.5 mb-0"
+      showDescription={showDescription}
     />
   )
 }
@@ -74,6 +78,7 @@ export function GroupAboutFoldView({
           markdown={markdown}
           idPrefix="fold"
           className="px-3 pb-3"
+          showDescription={false}
         />
       </CollapsibleContent>
     </Collapsible>
