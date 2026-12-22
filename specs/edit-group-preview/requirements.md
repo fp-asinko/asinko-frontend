@@ -19,7 +19,8 @@
 - [x] **EGP-02** La vista previa es la de crear un grupo (`GroupPreview`, CG-08): banner, foto, handle,
       nombre, descripción, reglas y dominio del sitio web. Cambia mientras escribís, y muestra la
       foto y el banner recortados antes de guardar, o el color del grupo si los quitaste.
-- [x] **EGP-03** Arriba de la tarjeta, en el panel, una línea dice qué es ("Así lo ven los demás").
+- [x] **EGP-03** Arriba de la tarjeta, en el panel, el logo y una línea que dice qué es ("Así lo ven
+      los demás"). Sin barras ni líneas, como el onboarding (revisión 1, `design.md § 7`).
       La tarjeta queda fija mientras el formulario se mueve.
 - [x] **EGP-04** Por debajo de `lg` (teléfono y tablet), la vista previa va **arriba del formulario y
       chica**: la foto, el handle, el nombre y la descripción en dos líneas, sin banner (el editor

@@ -16,6 +16,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { AsinkoLogo } from '@/components/ui/asinko-logo'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { toProfileLink } from '@/lib/profile-links'
 import { cn } from '@/lib/utils'
@@ -45,7 +46,7 @@ const SHEET =
  * preview beside the form (specs/edit-group-preview EGP-01).
  */
 const MODAL =
-  'top-[8dvh] flex max-h-[84dvh] w-[calc(100%-2rem)] max-w-140 -translate-y-0 flex-col gap-0 rounded-2xl p-0 sm:max-w-140 lg:max-w-240'
+  'top-[8dvh] flex max-h-[84dvh] w-[calc(100%-2rem)] max-w-140 -translate-y-0 flex-col gap-0 rounded-2xl p-0 sm:max-w-140 lg:max-w-240 lg:overflow-hidden'
 
 const PILL =
   'inline-flex h-11 tap items-center rounded-full px-4 type-action font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:opacity-50 aria-disabled:active:scale-100 md:h-9'
@@ -131,7 +132,7 @@ export function EditGroupDialog({
   }
 
   // How the group will look, with what is written and the images chosen (EGP-02, EGP-06).
-  const preview = (size: 'full' | 'compact', className?: string) => (
+  const preview = (size: 'panel' | 'compact', className?: string) => (
     <GroupPreview
       size={size}
       handle={group.slug}
@@ -225,6 +226,20 @@ export function EditGroupDialog({
   }
 
   // Into the field a step offered (CE-07), else the name.
+  const close = (className: string) => (
+    <button
+      type="button"
+      aria-label={t('close')}
+      onClick={requestClose}
+      className={cn(
+        'inline-flex size-11 shrink-0 tap items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 md:size-9',
+        className,
+      )}
+    >
+      <XIcon aria-hidden className="size-5" />
+    </button>
+  )
+
   function initialFocus() {
     if (field === 'images') return document.getElementById(changeImageId(id('images'), 'avatar'))
     return document.getElementById(id(field ?? 'name'))
@@ -239,121 +254,134 @@ export function EditGroupDialog({
         overlay="solid"
         className={layout === 'modal' ? MODAL : SHEET}
       >
-        <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b pr-2 pl-4">
-          <DialogTitle className="min-w-0 truncate type-post-title">{t('title')}</DialogTitle>
-          <button
-            type="button"
-            aria-label={t('close')}
-            onClick={requestClose}
-            className="ml-auto inline-flex size-11 tap items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 md:size-9"
-          >
-            <XIcon aria-hidden className="size-5" />
-          </button>
-        </div>
-
-        <form
-          id={id('form')}
-          noValidate
-          onSubmit={(event) => {
-            // aria-disabled, not disabled: the focused button keeps the focus (WCAG 2.4.3).
-            if (blocked) return event.preventDefault()
-            void handleSubmit(save)(event)
-          }}
-          className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_22rem]"
-        >
-          <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pt-4 pb-6">
-            {/* Phones and tablets: small, over the form (EGP-04). */}
-            {preview('compact', 'shrink-0 lg:hidden')}
-            <ProfileImages
-              idPrefix={id('images')}
-              colorKey={group.slug}
-              name={name.trim() || NO_NAME}
-              shape="square"
-              avatar={shown('avatar')}
-              banner={shown('banner')}
-              onPick={(kind, file) =>
-                setCropping({ kind, file, source: URL.createObjectURL(file) })
-              }
-              onRemove={(kind) => setImage(kind, null)}
-            />
-            <div className="flex flex-col gap-1">
-              <p className="type-action">{t('handle')}</p>
-              <p className="type-ui wrap-anywhere">{group.handle}</p>
-              <p className="type-meta text-muted-foreground">{t('handleNote')}</p>
+        {/* As the onboarding's steps (specs/edit-group-preview EGP-01): no bars, the title on the
+            form's column and, from lg, a dark panel from top to bottom with the preview. */}
+        <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="flex shrink-0 items-start gap-2 pt-5 pr-2 pl-5 sm:pt-6 sm:pl-6">
+              <div className="min-w-0 pt-1">
+                <DialogTitle className="text-[1.75rem] leading-tight font-bold tracking-tight">
+                  {t('title')}
+                </DialogTitle>
+                <p className="mt-1 type-small wrap-anywhere text-muted-foreground">
+                  {t('subtitle', { handle: group.handle })}
+                </p>
+              </div>
+              {close('ml-auto lg:hidden')}
             </div>
-            <CountedField
-              id={id('name')}
-              label={tFields('fields.name.label')}
-              max={NAME_MAX}
-              value={name}
-              field={register('name')}
-              error={error('name')}
-            />
-            <CountedField
-              id={id('description')}
-              label={tFields('fields.description.label')}
-              placeholder={tFields('fields.description.placeholder')}
-              max={DESCRIPTION_MAX}
-              value={description}
-              field={register('description')}
-              error={error('description')}
-              multiline
-            />
-            <CountedField
-              id={id('rules')}
-              label={tFields('fields.rules.label')}
-              placeholder={tFields('fields.rules.placeholder')}
-              max={RULES_MAX}
-              value={rules}
-              field={register('rules')}
-              error={error('rules')}
-              multiline
-            />
-            <CountedField
-              id={id('mainUrl')}
-              label={tFields('fields.mainUrl.label')}
-              placeholder={tFields('fields.mainUrl.placeholder')}
-              max={URL_MAX}
-              value={mainUrl}
-              field={register('mainUrl')}
-              error={error('mainUrl')}
-            />
-            {serverError && (
-              <p role="alert" className="type-small text-destructive">
-                {serverError}
-              </p>
-            )}
+
+            <form
+              id={id('form')}
+              noValidate
+              onSubmit={(event) => {
+                // aria-disabled, not disabled: the focused button keeps the focus (WCAG 2.4.3).
+                if (blocked) return event.preventDefault()
+                void handleSubmit(save)(event)
+              }}
+              className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 pt-5 pb-6 sm:px-6"
+            >
+              {/* Phones and tablets: small, over the form (EGP-04). */}
+              {preview('compact', 'shrink-0 lg:hidden')}
+              <ProfileImages
+                idPrefix={id('images')}
+                colorKey={group.slug}
+                name={name.trim() || NO_NAME}
+                shape="square"
+                avatar={shown('avatar')}
+                banner={shown('banner')}
+                onPick={(kind, file) =>
+                  setCropping({ kind, file, source: URL.createObjectURL(file) })
+                }
+                onRemove={(kind) => setImage(kind, null)}
+              />
+              <CountedField
+                id={id('name')}
+                label={tFields('fields.name.label')}
+                max={NAME_MAX}
+                value={name}
+                field={register('name')}
+                error={error('name')}
+              />
+              <CountedField
+                id={id('description')}
+                label={tFields('fields.description.label')}
+                placeholder={tFields('fields.description.placeholder')}
+                max={DESCRIPTION_MAX}
+                value={description}
+                field={register('description')}
+                error={error('description')}
+                multiline
+              />
+              <CountedField
+                id={id('rules')}
+                label={tFields('fields.rules.label')}
+                placeholder={tFields('fields.rules.placeholder')}
+                max={RULES_MAX}
+                value={rules}
+                field={register('rules')}
+                error={error('rules')}
+                multiline
+              />
+              <CountedField
+                id={id('mainUrl')}
+                label={tFields('fields.mainUrl.label')}
+                placeholder={tFields('fields.mainUrl.placeholder')}
+                max={URL_MAX}
+                value={mainUrl}
+                field={register('mainUrl')}
+                error={error('mainUrl')}
+              />
+              {serverError && (
+                <p role="alert" className="type-small text-destructive">
+                  {serverError}
+                </p>
+              )}
+            </form>
+
+            {/* Always at hand, out of the scroll. */}
+            <div className="flex shrink-0 justify-end gap-2 px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6">
+              <button
+                type="button"
+                onClick={requestClose}
+                className={cn(PILL, 'bg-muted hover:bg-muted-hover')}
+              >
+                {t('cancel')}
+              </button>
+              <button
+                type="submit"
+                form={id('form')}
+                aria-disabled={blocked || undefined}
+                className={cn(PILL, 'bg-primary text-primary-foreground hover:bg-primary/85')}
+              >
+                {saving ? t('saving') : t('save')}
+              </button>
+              <span role="status" className="sr-only">
+                {saving ? t('saving') : ''}
+              </span>
+            </div>
           </div>
 
-          {/* From lg, a dark panel beside the form; the card stays while the form scrolls (EGP-01, Q1). */}
-          <aside className="hidden flex-col gap-3 bg-primary p-5 text-primary-foreground lg:flex dark:bg-surface dark:text-foreground">
-            <p aria-hidden className="type-action">
-              {t('previewLabel')}
-            </p>
-            {preview('full')}
+          {/* From lg; in dark, a gray a step over the window, not an almost white panel (Q1). */}
+          <aside className="relative hidden w-88 shrink-0 flex-col gap-7 bg-primary px-7 pt-8 pb-7 text-primary-foreground lg:flex dark:border-l dark:bg-surface dark:text-foreground">
+            <div aria-hidden>
+              <AsinkoLogo
+                label={t('brand')}
+                className="text-primary-foreground dark:text-foreground"
+              />
+            </div>
+            <div className="flex flex-col gap-3.5">
+              <p
+                aria-hidden
+                className="type-section text-primary-foreground/75 dark:text-muted-foreground"
+              >
+                {t('previewLabel')}
+              </p>
+              {preview('panel')}
+            </div>
+            {close(
+              'absolute top-3 right-3 text-primary-foreground/75 hover:bg-primary-foreground/10 hover:text-primary-foreground dark:text-muted-foreground dark:hover:bg-muted dark:hover:text-foreground',
+            )}
           </aside>
-        </form>
-
-        {/* Always at hand, out of the scroll, as "Edit profile". */}
-        <div className="flex shrink-0 justify-end gap-2 border-t px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-          <button
-            type="button"
-            onClick={requestClose}
-            className={cn(PILL, 'bg-muted hover:bg-muted-hover')}
-          >
-            {t('cancel')}
-          </button>
-          <button
-            type="submit"
-            form={id('form')}
-            aria-disabled={blocked || undefined}
-            className={cn(PILL, 'bg-primary text-primary-foreground hover:bg-primary/85')}
-          >
-            {saving ? t('saving') : t('save')}
-          </button>
-          <span role="status" className="sr-only">
-            {saving ? t('saving') : ''}
-          </span>
         </div>
 
         <AlertDialog open={confirming} onOpenChange={setConfirming}>

@@ -52,3 +52,21 @@
 
 - La ventana es un chunk diferido; `GroupPreview` ya viaja en el de crear grupo, y entra en el de la
   ventana. La primera carga no cambia. Se mide con `e2e/performance.spec.ts`.
+
+## 7. Revisión 1 (PO, 2026-12-22): minimalista, como el onboarding
+
+La primera versión dejaba la barra del título y la del pie, con sus líneas, y una tarjeta con su
+propio rótulo dentro del panel. El PO: "no está minimalista como el del onboarding". Queda como los
+pasos del onboarding (`onboarding-necesidades.md`, la simulación):
+
+- **Sin barras ni líneas.** El título grande (28 px, negrita) arriba de la columna del formulario, y
+  debajo, en gris, el handle con su aclaración (`editGroup.subtitle`: "#handle · El handle no se
+  puede cambiar."). Sale el bloque "Handle" del formulario.
+- **El panel va de arriba a abajo** desde `lg`: el logo de Asinko (decorativo), el rótulo chico en
+  mayúsculas ("Así lo ven los demás") y la tarjeta. La ✕ flota arriba a la derecha del panel; por
+  debajo de `lg`, al lado del título.
+- **`GroupPreview` suma la variante `panel`:** sin su rótulo ni borde (el panel ya dice qué es), con
+  un banner más bajo (5:1).
+- Cancelar y Guardar abajo de la columna del formulario, sin línea.
+- En oscuro, el panel `bg-surface` lleva una línea a la izquierda: sin ella casi no se distingue de
+  la ventana.

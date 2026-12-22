@@ -78,4 +78,11 @@ describe('GroupPreview (specs/community-create CG-08)', () => {
       expect(screen.getByRole('region', { name: 'Preview' })).toHaveTextContent(/^#/)
     })
   })
+
+  it('panel: no label of its own, the dark panel says what it is (specs/edit-group-preview)', () => {
+    renderWithIntl(<GroupPreview {...group} size="panel" />)
+    const preview = screen.getByRole('region', { name: 'Preview' })
+    expect(preview).not.toHaveTextContent(/^Preview/)
+    expect(screen.getByTestId('identity-banner')).toHaveClass('aspect-5/1')
+  })
 })

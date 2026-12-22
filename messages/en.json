@@ -941,9 +941,9 @@
     "editGroup": {
       "button": "Edit group",
       "title": "Edit group",
+      "subtitle": "{handle} · The handle cannot be changed.",
+      "brand": "Asinko",
       "previewLabel": "How others see it",
-      "handle": "Handle",
-      "handleNote": "The handle cannot be changed.",
       "save": "Save",
       "saving": "Saving…",
       "cancel": "Cancel",

@@ -69,7 +69,7 @@ describe('EditGroupDialog (specs/community-edit)', () => {
     renderDialog()
     expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Options Flow')
     expect(screen.getByRole('textbox', { name: 'Description' })).toHaveValue('Calls and puts.')
-    expect(screen.getByText('#options-flow')).toBeInTheDocument()
+    expect(screen.getByText('#options-flow · The handle cannot be changed.')).toBeInTheDocument()
     expect(screen.queryByRole('textbox', { name: /Handle/ })).toBeNull()
     // Nothing changed yet: Save waits.
     expect(save()).toHaveAttribute('aria-disabled', 'true')

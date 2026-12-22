@@ -16,6 +16,8 @@ const previewVariants = cva('overflow-hidden rounded-xl border bg-background tex
   variants: {
     size: {
       full: '',
+      // The edit window's dark panel (specs/edit-group-preview): the panel says what it is.
+      panel: 'border-0',
       // Phones, over the form (specs/edit-group-preview EGP-04): one row, no banner.
       compact: 'flex items-start gap-3 p-3',
     },
@@ -104,10 +106,16 @@ export function GroupPreview({
 
   return (
     <section aria-label={t('label')} className={cn(previewVariants({ size }), className)}>
-      <p aria-hidden className="px-3 pt-2.5 pb-2 type-section text-muted-foreground">
-        {t('label')}
-      </p>
-      <IdentityBanner colorKey={colorKey} imageUrl={bannerUrl} className="aspect-4/1 w-full" />
+      {size !== 'panel' && (
+        <p aria-hidden className="px-3 pt-2.5 pb-2 type-section text-muted-foreground">
+          {t('label')}
+        </p>
+      )}
+      <IdentityBanner
+        colorKey={colorKey}
+        imageUrl={bannerUrl}
+        className={cn('w-full', size === 'panel' ? 'aspect-5/1' : 'aspect-4/1')}
+      />
       <div className="px-3 pb-3">
         <UserAvatar
           name={name || NO_NAME}
