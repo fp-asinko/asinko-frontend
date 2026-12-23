@@ -25,7 +25,7 @@ Las reglas son más estrictas que las del backend (`^[a-z0-9-]{1,50}$`): todo lo
 
 ## 3. El handle (CG-05 a CG-07)
 
-- **`lib/slugify.ts`** (puro, con test). `normalize('NFD')` y quitar las marcas diacríticas, pasar a minúsculas, reemplazar por `-` todo lo que no sea `[a-z0-9]`, colapsar los guiones, recortar los de los bordes y cortar en 30 (sin dejar un guion al final).
+- **`lib/slugify.ts`** (puro, con test). `normalize('NFD')` y quitar las marcas diacríticas, pasar a minúsculas, reemplazar por `-` todo lo que no sea `[a-z0-9]`, colapsar los guiones, recortar los de los bordes y cortar en 30 (sin dejar un guion al final). **Desde el 2026-12-23, en CamelCase** (`specs/backend-answer-1223` Q2): cada palabra empieza con mayúscula, sin guiones, y los dígitos del principio pasan al final.
 - **Seguir al nombre:** un `slugTouched` local. Mientras sea `false`, cada cambio del nombre hace `setValue('slug', slugify(name))`. Editar el handle a mano lo pasa a `true`; vaciarlo vuelve a `false`.
 - **Disponibilidad:** la acción `check-group-slug.action.ts` → `lib/group-slug.ts` (`server-only`) → `GET /api/v1/communities/:slug`.
   - Un `404` es `free` y un `200` es `taken`.

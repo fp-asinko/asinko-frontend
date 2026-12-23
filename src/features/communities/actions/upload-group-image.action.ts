@@ -1,16 +1,17 @@
 'use server'
 
 import { z } from 'zod'
+import { communitySlugSchema } from '@/lib/communities/community-slug.schema'
 import type { ActionResult } from '@/lib/result'
 import { MAX_UPLOAD_BYTES } from '@/lib/prepare-image'
 import { getViewer } from '@/lib/session'
 import { uploadSignedImage } from '@/lib/uploads/signed-image-upload'
 import { sniffImage } from '@/lib/uploads/sniff-image'
 import { updateGroupImageAs } from '../lib/update-group-images'
-import { groupSlugSchema } from '../schemas/create-group.schema'
 
 const inputSchema = z.object({
-  slug: groupSlugSchema,
+  // A group that exists: its slug may follow the rule before CamelCase (BA-06).
+  slug: communitySlugSchema,
   kind: z.enum(['avatar', 'banner']),
 })
 

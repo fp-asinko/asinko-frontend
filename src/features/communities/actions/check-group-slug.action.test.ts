@@ -21,11 +21,11 @@ describe('checkGroupSlug (specs/community-create CG-06)', () => {
   })
 
   it('does not ask for an invalid handle nor without a session', async () => {
-    for (const raw of [null, 'ab', 'Upper', '../admin', 'a'.repeat(31)]) {
+    for (const raw of [null, 'ab', '2024picks', 'group-one', '../admin', 'a'.repeat(31)]) {
       expect(await checkGroupSlug(raw)).toBe('unknown')
     }
     deps.viewer = null
-    expect(await checkGroupSlug('options-flow')).toBe('unknown')
+    expect(await checkGroupSlug('OptionsFlow')).toBe('unknown')
     expect(deps.availability).not.toHaveBeenCalled()
   })
 })

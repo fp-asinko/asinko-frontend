@@ -7,10 +7,11 @@ import type { MockResponse } from './types'
 // (its images, its widgets) find it, until the server restarts.
 
 /**
- * The backend's rule for a new slug (P-048, backend 2026-11-25): lower case and digits, single
- * hyphens between them, 3 to 30. Groups that already exist keep theirs.
+ * The backend's rules for a new slug (backend 2026-12-23): CamelCase (P-068), or the one before
+ * (P-048: lower case and digits, single hyphens between them), until the front tells it the form
+ * changed. 3 to 30. Groups that already exist keep theirs.
  */
-const SLUG = /^(?=.{3,30}$)[a-z0-9]+(?:-[a-z0-9]+)*$/
+const SLUG = /^(?=.{3,30}$)(?:[A-Za-z][A-Za-z0-9]*|[a-z0-9]+(?:-[a-z0-9]+)*)$/
 
 const error = (status: number, code: string): MockResponse => ({
   status,
@@ -41,7 +42,7 @@ export function createCommunity(body: unknown, caller: string): MockResponse {
     if (value === undefined || value === null) continue
     if (typeof value !== 'string' || value.length > EDITABLE[key]) return fieldError(key)
   }
-  // Taken, as the backend's: any community with that slug, an asset's included.
+  // Taken, as the backend's: any community with that slug in any case, an asset's included.
   if (communityBySlug(input.slug)) return error(409, 'SLUG_TAKEN')
 
   const created: RawCommunity = {

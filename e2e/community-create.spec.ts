@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { expectNoA11yViolations } from './fixtures/axe'
-import { uniqueSuffix } from './fixtures/unique'
+import { groupHandle, uniqueSuffix } from './fixtures/unique'
 
 // specs/community-create against the production build with API_MOCKS=true (the demo user creates).
 // Mobile and desktop share one server and its memory: each run uses its own handle.
@@ -31,7 +31,7 @@ async function pickImage(page: Page, kind: 'photo' | 'banner') {
   await expect(page.getByRole('dialog')).toBeHidden()
 }
 
-/** A name whose handle no other run has: "E2E Group mobile 1731..." → "e2e-group-mobile-1731...". */
+/** A name whose handle no other run has: "E2E Group mobile 1a2b..." → "E2EGroupMobile1a2b...". */
 const unique = (project: string) => `E2E Group ${project} ${uniqueSuffix()}`
 
 test.describe('Create a group', () => {
@@ -40,7 +40,7 @@ test.describe('Create a group', () => {
     isMobile,
   }, testInfo) => {
     const groupName = unique(testInfo.project.name)
-    const slug = groupName.toLowerCase().replaceAll(' ', '-')
+    const slug = groupHandle(groupName)
     if (isMobile) {
       await page.goto('/en/create-group')
     } else {
@@ -72,6 +72,10 @@ test.describe('Create a group', () => {
       await groups.getByRole('button', { name: 'more: Groups' }).click()
       await expect(groups.getByRole('link', { name: new RegExp(slug) })).toBeVisible()
     }
+
+    // Its address in any case leads to the one it was created with (specs/backend-answer-1223 BA-05).
+    await page.goto(`/en/hub/${slug.toLowerCase()}`)
+    await expect(page).toHaveURL(new RegExp(`/en/hub/${slug}$`))
   })
 
   test('is born with its photo and banner, in one request (specs/community-create-images CI-01, CI-02)', async ({
@@ -84,7 +88,7 @@ test.describe('Create a group', () => {
     await pickImage(page, 'banner')
     await create(page).click()
 
-    await expect(page).toHaveURL(/\/en\/hub\/e2e-group-/)
+    await expect(page).toHaveURL(/\/en\/hub\/E2EGroup/)
     // "Get your group started" counts them already done: no second save after creating.
     const images = page.getByRole('listitem').filter({ hasText: 'Add a photo and a banner' })
     await expect(images).toContainText('Done')

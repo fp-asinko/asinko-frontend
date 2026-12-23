@@ -10,8 +10,11 @@ export const DESCRIPTION_MAX = 500
 export const RULES_MAX = 2000
 export const URL_MAX = 300
 
-/** Lowercase letters and digits, single hyphens between them (the backend: ^[a-z0-9-]{1,50}$). */
-export const GROUP_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+/**
+ * CamelCase: letters and digits, starting with a letter, no hyphens (P-068, the backend's rule since
+ * 2026-12-23). Kept as written; taken is compared case-insensitively by the backend.
+ */
+export const GROUP_SLUG = /^[A-Za-z][A-Za-z0-9]{2,29}$/
 
 export const groupSlugSchema = z
   .string()

@@ -34,7 +34,7 @@ test('a new group opens with a toast that says it is ready (CG-21, CI-02)', asyn
   await page.getByRole('dialog').getByRole('button', { name: 'Apply' }).click()
   await main.getByRole('button', { name: 'Create group' }).click()
 
-  await expect(page).toHaveURL(/\/en\/hub\/toast-group-/)
+  await expect(page).toHaveURL(/\/en\/hub\/ToastGroup/)
   const toast = page.getByRole('listitem').filter({ hasText: 'Your group is ready' })
   await expect(toast).toBeVisible()
   // Styled by globals.css: sonner's card, not a bare list item.

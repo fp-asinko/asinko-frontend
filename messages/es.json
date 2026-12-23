@@ -1596,7 +1596,7 @@
       },
       "slug": {
         "label": "Handle",
-        "hint": "Minúsculas, números y guiones. Es cómo se menciona el grupo.",
+        "hint": "Letras y números, sin espacios ni guiones, como GrupoUno. Es cómo se menciona el grupo.",
         "available": "#{slug} está disponible",
         "address": "Su dirección: {path}",
         "try": "Probá:"
@@ -1631,7 +1631,7 @@
     },
     "errors": {
       "nameLength": "El nombre necesita de 3 a 50 caracteres.",
-      "slugFormat": "Usá de 3 a 30 minúsculas, números o guiones, sin guion en los extremos.",
+      "slugFormat": "Usa de 3 a 30 letras o números, empezando con una letra. Sin espacios ni guiones.",
       "slugTaken": "Ya está tomado",
       "descriptionMax": "La descripción puede tener hasta 500 caracteres.",
       "rulesMax": "Las reglas pueden tener hasta 2000 caracteres.",

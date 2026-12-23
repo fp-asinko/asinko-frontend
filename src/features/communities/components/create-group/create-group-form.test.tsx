@@ -59,7 +59,7 @@ describe('CreateGroupForm (specs/community-create)', () => {
     )
     deps.checkGroupSlug.mockResolvedValue('free')
     deps.findSimilarGroups.mockResolvedValue([])
-    deps.createGroup.mockResolvedValue({ ok: true, data: { id: 'g1', slug: 'dividendos-latam' } })
+    deps.createGroup.mockResolvedValue({ ok: true, data: { id: 'g1', slug: 'DividendosLatAm' } })
     deps.uploadNewGroupImage.mockResolvedValue({ ok: true, data: { imageUrl: '/i.webp' } })
   })
 
@@ -76,8 +76,8 @@ describe('CreateGroupForm (specs/community-create)', () => {
   it('makes the handle from the name until it is edited, and says it is free (CG-05, CG-06)', async () => {
     renderWithIntl(<CreateGroupForm />)
     await userEvent.type(name(), 'Dividendos LatAm')
-    expect(handle()).toHaveValue('dividendos-latam')
-    expect(await screen.findByText('#dividendos-latam is available')).toBeInTheDocument()
+    expect(handle()).toHaveValue('DividendosLatAm')
+    expect(await screen.findByText('#DividendosLatAm is available')).toBeInTheDocument()
 
     await userEvent.clear(handle())
     await userEvent.type(handle(), 'divs')
@@ -87,9 +87,11 @@ describe('CreateGroupForm (specs/community-create)', () => {
 
   it('says a handle out of format without asking the backend (CG-07)', async () => {
     renderWithIntl(<CreateGroupForm />)
-    await userEvent.type(handle(), 'Bad Handle')
+    await userEvent.type(handle(), 'bad-handle')
     await userEvent.tab()
-    expect(await screen.findByText(/Use 3 to 30 lowercase letters/)).toBeInTheDocument()
+    expect(
+      await screen.findByText(/Use 3 to 30 letters or numbers, starting with a letter/),
+    ).toBeInTheDocument()
     expect(deps.checkGroupSlug).not.toHaveBeenCalled()
   })
 
@@ -105,9 +107,9 @@ describe('CreateGroupForm (specs/community-create)', () => {
     expect(create()).toHaveAttribute('aria-disabled', 'true')
     await userEvent.type(name(), 'Dividendos LatAm')
     await userEvent.click(create())
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/hub/dividendos-latam'))
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/hub/DividendosLatAm'))
     expect(deps.createGroup).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'Dividendos LatAm', slug: 'dividendos-latam' }),
+      expect.objectContaining({ name: 'Dividendos LatAm', slug: 'DividendosLatAm' }),
     )
     expect(deps.uploadNewGroupImage).not.toHaveBeenCalled()
     // On its page, a toast says it is ready (CG-21).
@@ -119,14 +121,14 @@ describe('CreateGroupForm (specs/community-create)', () => {
     await userEvent.type(name(), 'Dividendos LatAm')
     await pickImage('banner')
     await userEvent.click(create())
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/hub/dividendos-latam'))
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/hub/DividendosLatAm'))
     const sent = deps.uploadNewGroupImage.mock.calls[0]?.[0] as FormData
     expect([...sent.keys()]).toEqual(['file'])
     expect(deps.uploadNewGroupImage.mock.invocationCallOrder[0]).toBeLessThan(
       deps.createGroup.mock.invocationCallOrder[0]!,
     )
     expect(deps.createGroup).toHaveBeenCalledWith(
-      expect.objectContaining({ slug: 'dividendos-latam', bannerUrl: '/i.webp' }),
+      expect.objectContaining({ slug: 'DividendosLatAm', bannerUrl: '/i.webp' }),
     )
     expect(deps.notify).toHaveBeenCalledWith({ message: 'Your group is ready', kind: 'success' })
   })
@@ -143,12 +145,12 @@ describe('CreateGroupForm (specs/community-create)', () => {
     await userEvent.click(create())
     expect(await screen.findByText('Already taken')).toBeInTheDocument()
     await userEvent.clear(handle())
-    await userEvent.type(handle(), 'dividendos-latam-2')
+    await userEvent.type(handle(), 'DividendosLatAm2')
     await userEvent.click(create())
     await waitFor(() => expect(router.push).toHaveBeenCalled())
     expect(deps.uploadNewGroupImage).toHaveBeenCalledTimes(1)
     expect(deps.createGroup).toHaveBeenLastCalledWith(
-      expect.objectContaining({ slug: 'dividendos-latam-2', avatarUrl: '/i.webp' }),
+      expect.objectContaining({ slug: 'DividendosLatAm2', avatarUrl: '/i.webp' }),
     )
   })
 
@@ -210,7 +212,7 @@ describe('CreateGroupForm (specs/community-create)', () => {
     await pickImage('avatar')
     deps.uploadNewGroupImage.mockResolvedValue({ ok: true, data: { imageUrl: '/i.webp' } })
     await userEvent.click(create())
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/hub/dividendos-latam'))
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/hub/DividendosLatAm'))
   })
 
   it('opens the account window if the session ended before uploading (CI-06)', async () => {
@@ -239,15 +241,15 @@ describe('CreateGroupForm (specs/community-create)', () => {
     deps.checkGroupSlug.mockResolvedValue('taken')
     renderWithIntl(<CreateGroupForm />)
     await userEvent.type(name(), 'DeFi')
-    expect(screen.getByText('Its address: /hub/defi')).toBeInTheDocument()
+    expect(screen.getByText('Its address: /hub/DeFi')).toBeInTheDocument()
     expect(await screen.findByText('Already taken')).toBeInTheDocument()
     deps.checkGroupSlug.mockResolvedValue('free')
-    await userEvent.click(screen.getByRole('button', { name: '#defi-2' }))
-    expect(handle()).toHaveValue('defi-2')
-    expect(await screen.findByText('#defi-2 is available')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: '#DeFi2' }))
+    expect(handle()).toHaveValue('DeFi2')
+    expect(await screen.findByText('#DeFi2 is available')).toBeInTheDocument()
     // Chosen, the handle no longer follows the name.
     await userEvent.type(name(), ' Latam')
-    expect(handle()).toHaveValue('defi-2')
+    expect(handle()).toHaveValue('DeFi2')
   })
 
   it('shows the groups that already have a name like it (CG-22)', async () => {

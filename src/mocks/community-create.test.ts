@@ -25,8 +25,13 @@ describe('createCommunity (specs/community-create)', () => {
     expect(communityBySlug('dividends-latam')?.name).toBe('A group')
   })
 
-  it('refuses a taken slug with 409, a fixture or one just created', () => {
+  it('takes a CamelCase slug as written (P-068)', () => {
+    expect(create({ slug: 'GroupOne' })).toMatchObject({ status: 201, body: { slug: 'GroupOne' } })
+  })
+
+  it('refuses a taken slug with 409 in any case, a fixture or one just created', () => {
     expect(create({ slug: 'defi' }).status).toBe(409)
+    expect(create({ slug: 'DeFi' }).status).toBe(409)
     expect(create({ slug: 'twice' }).status).toBe(201)
     expect(create({ slug: 'twice' })).toMatchObject({
       status: 409,
@@ -49,7 +54,15 @@ describe('createCommunity (specs/community-create)', () => {
   })
 
   it('refuses a slug out of the backend format with 422 INVALID_SLUG', () => {
-    for (const slug of ['Upper', 'with space', 'a'.repeat(31), 'ab', 'a--b', 'acentuación']) {
+    for (const slug of [
+      '2024Picks',
+      'Mixed-Case',
+      'with space',
+      'a'.repeat(31),
+      'ab',
+      'a--b',
+      'acentuación',
+    ]) {
       expect(create({ slug })).toMatchObject({
         status: 422,
         body: { error: { code: 'INVALID_SLUG' } },

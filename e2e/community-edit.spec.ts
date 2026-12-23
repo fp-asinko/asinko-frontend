@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { expectNoA11yViolations } from './fixtures/axe'
 import { openHeaderMenu } from './fixtures/header-menu'
-import { uniqueSuffix } from './fixtures/unique'
+import { groupHandle, uniqueSuffix } from './fixtures/unique'
 
 // specs/community-edit against the production build with API_MOCKS=true. Each test creates its
 // own group (mobile and desktop share one server): the demo user is its principal moderator.
@@ -14,8 +14,9 @@ async function createGroup(page: Page, project: string): Promise<string> {
   await page.goto('/en/create-group')
   await main(page).getByRole('textbox', { name: /Name/ }).fill(name)
   await main(page).getByRole('button', { name: 'Create group' }).click()
-  await expect(page).toHaveURL(/\/en\/hub\/edit-group-/)
-  return name.toLowerCase().replaceAll(' ', '-')
+  const slug = groupHandle(name)
+  await expect(page).toHaveURL(new RegExp(`/en/hub/${slug}$`))
+  return slug
 }
 
 test.describe('Edit a group', () => {

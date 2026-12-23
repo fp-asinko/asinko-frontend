@@ -14,7 +14,7 @@ vi.mock('next/cache', () => ({ revalidatePath: deps.revalidatePath }))
 
 const input = {
   name: 'Options Flow',
-  slug: 'options-flow',
+  slug: 'OptionsFlow',
   description: '',
   rules: '',
   mainUrl: '',
@@ -31,17 +31,17 @@ describe('createGroup (specs/community-create CG-09, CG-10)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     deps.viewer = { id: ME, username: 'demo' }
-    deps.createGroupAs.mockResolvedValue({ ok: true, data: { id: 'g1', slug: 'options-flow' } })
+    deps.createGroupAs.mockResolvedValue({ ok: true, data: { id: 'g1', slug: 'OptionsFlow' } })
   })
 
   it('creates the group as the session user and refreshes the layout for the left column', async () => {
     expect(await createGroup({ ...input, userId: 'someone-else' })).toEqual({
       ok: true,
-      data: { id: 'g1', slug: 'options-flow' },
+      data: { id: 'g1', slug: 'OptionsFlow' },
     })
     expect(deps.createGroupAs).toHaveBeenCalledWith(ME, {
       name: 'Options Flow',
-      slug: 'options-flow',
+      slug: 'OptionsFlow',
       description: undefined,
       rules: undefined,
       mainUrl: undefined,
@@ -78,7 +78,7 @@ describe('createGroup (specs/community-create CG-09, CG-10)', () => {
     })
     expect(deps.createGroupAs).toHaveBeenCalledWith(ME, {
       name: 'Options Flow',
-      slug: 'options-flow',
+      slug: 'OptionsFlow',
       description: 'Dividend stocks from Latin America.',
       rules: 'Be kind.',
       mainUrl: 'https://example.com',
@@ -92,7 +92,7 @@ describe('createGroup (specs/community-create CG-09, CG-10)', () => {
   })
 
   it('refuses an invalid input with its fields, before the API', async () => {
-    expect(await createGroup({ ...input, name: 'ab', slug: 'Bad' })).toMatchObject({
+    expect(await createGroup({ ...input, name: 'ab', slug: 'bad-slug' })).toMatchObject({
       ok: false,
       error: 'createGroup.errors.invalid',
       fieldErrors: {

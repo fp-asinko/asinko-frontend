@@ -1596,7 +1596,7 @@
       },
       "slug": {
         "label": "Handle",
-        "hint": "Letras minúsculas, números e hifens. É como o grupo é mencionado.",
+        "hint": "Letras e números, sem espaços nem hifens, como GrupoUm. É como o grupo é mencionado.",
         "available": "#{slug} está disponível",
         "address": "O endereço: {path}",
         "try": "Tente:"
@@ -1631,7 +1631,7 @@
     },
     "errors": {
       "nameLength": "O nome precisa ter de 3 a 50 caracteres.",
-      "slugFormat": "Use de 3 a 30 letras minúsculas, números ou hifens, sem hífen nas pontas.",
+      "slugFormat": "Use de 3 a 30 letras ou números, começando com uma letra. Sem espaços nem hifens.",
       "slugTaken": "Já está em uso",
       "descriptionMax": "A descrição pode ter até 500 caracteres.",
       "rulesMax": "As regras podem ter até 2000 caracteres.",

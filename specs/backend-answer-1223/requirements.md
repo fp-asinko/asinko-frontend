@@ -45,12 +45,12 @@ Conectar lo que el backend ya construyó (los widgets y el slug en CamelCase), p
 
 ### Slug en CamelCase (§ 2, Q2, Q3)
 
-- [ ] **BA-02** El formulario de crear grupo acepta de 3 a 30 letras y dígitos, empezando con una letra (`^[A-Za-z][A-Za-z0-9]{2,29}$`), sin guiones. Otro formato muestra el error de formato, con el texto nuevo en los tres idiomas.
-- [ ] **BA-03** El slug se sugiere en CamelCase a partir del nombre, como dice Q2, mientras quien crea el grupo no lo haya tocado.
-- [ ] **BA-04** Un slug ocupado ofrece las alternativas de Q3. Ocupado se compara sin mayúsculas (lo resuelve el backend: `GroupOne` ocupa `groupone`).
-- [ ] **BA-05** El grupo se muestra con las mayúsculas que eligió quien lo creó: `#GroupOne` en el título, las menciones y los links. Entrar a `/hub/groupone` redirige con 308 a `/hub/GroupOne` (ya lo hace `community-route.ts`).
-- [ ] **BA-06** Los grupos que ya existen (`trading-on-chain`, `meme-stocks`) siguen funcionando igual.
-- [ ] **BA-07** El mock de crear grupo valida la regla nueva y compara sin mayúsculas.
+- [x] **BA-02** El formulario de crear grupo acepta de 3 a 30 letras y dígitos, empezando con una letra (`^[A-Za-z][A-Za-z0-9]{2,29}$`), sin guiones. Otro formato muestra el error de formato, con el texto nuevo en los tres idiomas.
+- [x] **BA-03** El slug se sugiere en CamelCase a partir del nombre, como dice Q2, mientras quien crea el grupo no lo haya tocado.
+- [x] **BA-04** Un slug ocupado ofrece las alternativas de Q3. Ocupado se compara sin mayúsculas (lo resuelve el backend: `GroupOne` ocupa `groupone`).
+- [x] **BA-05** El grupo se muestra con las mayúsculas que eligió quien lo creó: `#GroupOne` en el título, las menciones y los links. Entrar a `/hub/groupone` redirige con 308 a `/hub/GroupOne` (ya lo hace `community-route.ts`).
+- [x] **BA-06** Los grupos que ya existen (`trading-on-chain`, `meme-stocks`) siguen funcionando igual.
+- [x] **BA-07** El mock de crear grupo valida la regla nueva y compara sin mayúsculas.
 
 ### Notificaciones (§ 3, Q1)
 

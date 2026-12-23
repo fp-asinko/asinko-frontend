@@ -31,7 +31,7 @@ Que cualquier persona con cuenta pueda abrir su propio grupo, con nombre, handle
 
 - [x] **CG-03** Campos, en este orden y con **títulos de paso numerados** (Q2): el mismo `StepTitle` de la tesis, con ✓ al completarse y "(opcional)" en los opcionales.
   1. **Nombre** (obligatorio): de 3 a 50 caracteres.
-  2. **Handle** (obligatorio): `#` fijo adelante. De 3 a 30 caracteres: minúsculas, números y guiones, sin guion al principio ni al final.
+  2. **Handle** (obligatorio): `#` fijo adelante. De 3 a 30 caracteres: minúsculas, números y guiones, sin guion al principio ni al final. **Desde el 2026-12-23:** de 3 a 30 letras y números, empezando con una letra, sin guiones (CamelCase, `specs/backend-answer-1223` BA-02).
   3. **Descripción** (opcional): hasta 500 caracteres.
   4. **Avatar y banner** (opcionales): se recortan como la foto y el banner del perfil (`specs/profile-presentation` PP-07).
   5. **Reglas** (opcionales): texto plano con saltos de línea, como se muestran hoy en la página del grupo. Hasta 2000 caracteres.

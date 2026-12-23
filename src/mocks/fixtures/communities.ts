@@ -176,13 +176,15 @@ export function addPersonalChannel(profile: { id: string; username: string }) {
 }
 
 /**
- * A community by its slug. An asset's old one (BTC, before 2026-11-25) still finds it, as the
- * backend answers it with its new slug.
+ * A community by its slug, case-insensitively as the backend since 2026-12-23 (P-068): `groupone`
+ * finds `GroupOne`, which answers with its own case. An asset's old one (BTC, before 2026-11-25)
+ * still finds it, as the backend answers it with its new slug.
  */
 export function communityBySlug(slug: string) {
+  const lower = slug.toLowerCase()
   return (
-    COMMUNITIES.find((each) => each.slug === slug) ??
-    PERSONAL_CHANNELS.find((each) => each.slug === slug) ??
+    COMMUNITIES.find((each) => each.slug.toLowerCase() === lower) ??
+    PERSONAL_CHANNELS.find((each) => each.slug.toLowerCase() === lower) ??
     COMMUNITIES.find(
       (each) => each.type === 'SYSTEM_ASSET' && each.slug === assetCommunitySlug(slug),
     )

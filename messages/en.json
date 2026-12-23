@@ -1596,7 +1596,7 @@
       },
       "slug": {
         "label": "Handle",
-        "hint": "Lowercase letters, numbers and hyphens. It is how the group is mentioned.",
+        "hint": "Letters and numbers, no spaces or hyphens, like GroupOne. It is how the group is mentioned.",
         "available": "#{slug} is available",
         "address": "Its address: {path}",
         "try": "Try:"
@@ -1631,7 +1631,7 @@
     },
     "errors": {
       "nameLength": "The name needs 3 to 50 characters.",
-      "slugFormat": "Use 3 to 30 lowercase letters, numbers or hyphens, without a hyphen at the ends.",
+      "slugFormat": "Use 3 to 30 letters or numbers, starting with a letter. No spaces or hyphens.",
       "slugTaken": "Already taken",
       "descriptionMax": "The description can have up to 500 characters.",
       "rulesMax": "The rules can have up to 2000 characters.",
