@@ -63,7 +63,7 @@ Que cualquiera pueda crear su cuenta o entrar a Asinko, con email o con Google, 
 
   Al completarla, vuelve a donde estaba.
 
-- [x] **AU-12** **Reddit** queda como botón "Próximamente" (MVP-206). Instagram y X se sacan del modal (G-13).
+- [x] **AU-12** **Reddit** queda como botón "Próximamente" (MVP-206). Instagram y X se sacan del modal (G-13). **Desde el 2026-12-23, Reddit también sale:** el backend no puede crear una cuenta sin email (`specs/backend-answer-1223` BA-15).
 - [x] **AU-21** **Foto en la bienvenida** (PO, 2026-10-29), opcional:
   - se elige una imagen (JPEG, PNG o WebP) y se ve redonda antes de continuar;
   - se encuadra a mano en el mismo paso, como en "Editar perfil": se mueve y se hace zoom, también hacia afuera, para que entre un logo entero (PO, 2026-10-30); lo que queda fuera de la imagen es blanco;

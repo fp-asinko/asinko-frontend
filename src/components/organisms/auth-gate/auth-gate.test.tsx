@@ -137,7 +137,7 @@ describe('AuthGate', () => {
     expect(dialog).toHaveAttribute('data-next', '/en?filter=polls')
   })
 
-  it('offers Google back to this page, and Reddit as coming soon (specs/auth AU-10, AU-12)', async () => {
+  it('offers Google back to this page, and no other network (specs/auth AU-10, AU-12)', async () => {
     window.history.pushState({}, '', '/en/hub/macro')
     renderGate(false)
     await userEvent.click(screen.getByRole('button', { name: 'Upvote' }))
@@ -148,11 +148,9 @@ describe('AuthGate', () => {
       // A vote is pending: a new account comes back to this page (specs/signup-landing SL-03).
       '/auth/google?next=%2Fen%2Fhub%2Fmacro&landing=page',
     )
-    expect(within(dialog).getByRole('button', { name: 'Continue with Reddit' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    )
-    expect(within(dialog).queryByRole('button', { name: /Instagram|Continue with X/ })).toBeNull()
+    expect(
+      within(dialog).queryByRole('button', { name: /Reddit|Instagram|Continue with X/ }),
+    ).toBeNull()
   })
 
   it('shows an account without a username its second step in the modal (specs/auth AU-11)', async () => {

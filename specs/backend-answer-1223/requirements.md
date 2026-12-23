@@ -67,7 +67,7 @@ Conectar lo que el backend ya construyó (los widgets y el slug en CamelCase), p
 
 ### Onboarding y logins (§ 5, Q6)
 
-- [ ] **BA-15** El modal de cuenta ya no muestra "Continuar con Reddit".
+- [x] **BA-15** El modal de cuenta ya no muestra "Continuar con Reddit".
 - [ ] **BA-16** `onboarding-necesidades.md` (fuera del repo, para el equipo) suma una sección "Respuesta del backend (23/12)" con lo que cambió: rutas `/users/{userId}/...` en vez de `/me/...`, `identity` en `REAL` por defecto (la sugerencia viene en `signup-prefill`), `savedDisplayName`, `badges` en vez de `verifiedVia`, Reddit afuera y lo que falta del PO.
 
 ### Documentación y respuesta

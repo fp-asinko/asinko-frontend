@@ -1,12 +1,11 @@
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { GoogleMark, RedditMark } from './brand-marks'
+import { GoogleMark } from './brand-marks'
 import { InstagramMark, XMark } from './social-marks'
 
 describe('brand marks (G-13)', () => {
   it.each([
     ['Google', GoogleMark],
-    ['Reddit', RedditMark],
     ['Instagram', InstagramMark],
     ['X', XMark],
   ] as const)('draws the %s mark in the text color, hidden from screen readers', (_name, Mark) => {

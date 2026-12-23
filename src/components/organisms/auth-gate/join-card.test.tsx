@@ -12,7 +12,7 @@ describe('JoinCard (specs/guest-sidebar)', () => {
     expect(card).toHaveTextContent('Every call you make is checked against the market.')
   })
 
-  it('offers Google, Reddit as coming soon, and email (GS-02, specs/auth AU-10, AU-12)', async () => {
+  it('offers Google and email (GS-02, specs/auth AU-10, AU-12)', async () => {
     renderWithIntl(
       <AuthGateProvider signedIn={false}>
         <JoinCard />
@@ -22,11 +22,7 @@ describe('JoinCard (specs/guest-sidebar)', () => {
       'href',
       expect.stringMatching(/^\/auth\/google\?next=/),
     )
-    expect(screen.getByRole('button', { name: 'Continue with Reddit' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    )
-    expect(screen.queryByRole('button', { name: /Instagram|Continue with X/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Reddit|Instagram|Continue with X/ })).toBeNull()
     // Email opens the account modal on its sign up form.
     await userEvent.click(screen.getByRole('button', { name: 'Continue with email' }))
     expect(await screen.findByRole('dialog', { name: 'Join Asinko' })).toBeInTheDocument()

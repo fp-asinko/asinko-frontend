@@ -54,10 +54,7 @@ test.describe('Without a session', () => {
     await page.goto('/en')
     const invite = page.getByRole('region', { name: 'New to Asinko?' })
     await expect(invite).toBeVisible()
-    await expect(invite.getByRole('button', { name: 'Continue with Reddit' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    )
+    await expect(invite.getByRole('link', { name: 'Continue with Google' })).toBeVisible()
     // Above the communities.
     const communities = page.getByRole('region', { name: 'Communities' }).filter({ visible: true })
     expect((await invite.boundingBox())!.y).toBeLessThan((await communities.boundingBox())!.y)

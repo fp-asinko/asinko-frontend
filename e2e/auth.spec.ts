@@ -214,14 +214,15 @@ test.describe('Log in and sign up (specs/auth)', () => {
     ).toBeVisible()
   })
 
-  test('Reddit is coming soon, and Instagram and X are gone (AU-12)', async ({ page }) => {
+  test('only Google: Reddit, Instagram and X are gone (AU-12, specs/backend-answer-1223 BA-15)', async ({
+    page,
+  }) => {
     await page.goto('/en')
     const dialog = await openLogIn(page)
-    await expect(dialog.getByRole('button', { name: 'Continue with Reddit' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    )
-    await expect(dialog.getByRole('button', { name: /Instagram|Continue with X/ })).toHaveCount(0)
+    await expect(dialog.getByRole('link', { name: 'Continue with Google' })).toBeVisible()
+    await expect(
+      dialog.getByRole('button', { name: /Reddit|Instagram|Continue with X/ }),
+    ).toHaveCount(0)
   })
 
   for (const theme of ['light', 'dark'] as const) {
