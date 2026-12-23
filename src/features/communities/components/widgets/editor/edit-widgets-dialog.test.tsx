@@ -14,9 +14,10 @@ vi.mock('../../../actions/find-widget-communities.action', () => ({
 }))
 vi.mock('../../../actions/upload-widget-image.action', () => ({ uploadWidgetImage: vi.fn() }))
 
-function renderDialog(rulesText?: string) {
+function renderDialog(rulesText?: string, updatedAt: string | null = null) {
   const onOpenChange = vi.fn()
   const onSaved = vi.fn()
+  const onReload = vi.fn()
   renderWithIntl(
     <EditWidgetsDialog
       layout="modal"
@@ -25,11 +26,13 @@ function renderDialog(rulesText?: string) {
       slug="trading-on-chain"
       communityId="00000000-0000-4000-8000-000000001009"
       widgets={[TEXT, BUTTONS]}
+      updatedAt={updatedAt}
+      onReload={onReload}
       onSaved={onSaved}
       rulesText={rulesText}
     />,
   )
-  return { onOpenChange, onSaved }
+  return { onOpenChange, onSaved, onReload }
 }
 
 const dialog = () => screen.getByRole('dialog')
@@ -119,6 +122,27 @@ describe('EditWidgetsDialog (specs/community-widgets CW-08 to CW-12)', () => {
     )
     expect(rows()[1]).toHaveTextContent('Check its buttons')
     expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it('sends when it started from, and offers Reload when another moderator saved first (BA-11, BA-12)', async () => {
+    const at = '2026-12-23T14:49:25.978Z'
+    actions.saveWidgets.mockResolvedValue({
+      ok: false,
+      error: 'communities.widgets.errors.conflict',
+    })
+    const { onOpenChange, onReload } = renderDialog(undefined, at)
+    await userEvent.click(within(rows()[0]!).getByRole('button', { name: /^Move .* down$/ }))
+    await userEvent.click(button('Save'))
+    expect(actions.saveWidgets).toHaveBeenCalledWith(expect.objectContaining({ ifUpdatedAt: at }))
+
+    const alert = await within(dialog()).findByRole('alert')
+    expect(alert).toHaveTextContent('Another moderator saved the widgets while you were editing.')
+    // What was edited stays until Reload.
+    expect(rows()[0]).toHaveTextContent('Links')
+    expect(onOpenChange).not.toHaveBeenCalled()
+    await userEvent.click(within(alert).getByRole('button', { name: 'Reload' }))
+    expect(onReload).toHaveBeenCalled()
+    expect(router.refresh).toHaveBeenCalled()
   })
 
   it('starts with the group rules as a new Rules widget, open in its form (PO, 2026-12-22)', async () => {

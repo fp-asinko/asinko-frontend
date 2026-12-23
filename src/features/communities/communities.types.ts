@@ -269,6 +269,9 @@ export type CommunityWidget = { id: string; title: string } & (
     }
 )
 
+/** A group's widgets and their last save (`null` before the first), sent back as `ifUpdatedAt`. */
+export type WidgetList = { updatedAt: string | null; widgets: CommunityWidget[] }
+
 /** What "Edit group" starts with (specs/community-edit § 3): only what the window shows. */
 export type EditableGroup = {
   /** For its images' upload (P-029). */

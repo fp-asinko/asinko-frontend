@@ -17,7 +17,7 @@ import { canModerate } from '@/features/communities/lib/can-moderate'
 import { groupChecklistCookie } from '@/features/communities/lib/checklist-cookie'
 import { groupSteps } from '@/features/communities/lib/group-steps'
 import { toEditableGroup } from '@/features/communities/lib/mappers'
-import { getWidgets } from '@/features/communities/lib/widgets-api'
+import { getWidgetList } from '@/features/communities/lib/widgets-api'
 import { PostMarkdown } from '@/features/feed/components/post-markdown'
 import { ComposeScope } from '@/features/composer'
 // By its path, not the feature's index: the index also brings the post page's client parts (seo.md).
@@ -47,7 +47,7 @@ export default async function HubPage({ params, searchParams }: PageProps<'/[loc
   const checklistHidden =
     !moderates || (await cookies()).get(groupChecklistCookie(page.id))?.value === 'hidden'
   const [widgets, hasPosts] = await Promise.all([
-    moderates ? getWidgets(page.slug) : null,
+    moderates ? getWidgetList(page.slug) : null,
     checklistHidden ? true : communityHasPosts(page.slug),
   ])
   const content = (
@@ -84,7 +84,12 @@ export default async function HubPage({ params, searchParams }: PageProps<'/[loc
   return (
     <EditGroupProvider group={toEditableGroup(page)}>
       {widgets ? (
-        <EditWidgetsProvider slug={page.slug} communityId={page.id} widgets={widgets}>
+        <EditWidgetsProvider
+          slug={page.slug}
+          communityId={page.id}
+          widgets={widgets.widgets}
+          updatedAt={widgets.updatedAt}
+        >
           {content}
         </EditWidgetsProvider>
       ) : (

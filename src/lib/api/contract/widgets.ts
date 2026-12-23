@@ -77,8 +77,15 @@ export const widgetSchema = z.discriminatedUnion('type', [
   }),
 ])
 
-/** The list takes any item: one malformed or of an unknown type is dropped, not the list. */
-export const widgetListSchema = z.object({ items: z.array(z.unknown()) })
+/**
+ * The list takes any item: one malformed or of an unknown type is dropped, not the list.
+ * `updatedAt` (backend 2026-12-23): the last save, sent back as `ifUpdatedAt` so two moderators do
+ * not overwrite each other (409 WIDGETS_CONFLICT); null before the first.
+ */
+export const widgetListSchema = z.object({
+  updatedAt: z.iso.datetime().nullable(),
+  items: z.array(z.unknown()),
+})
 
 export type RawWidget = z.infer<typeof widgetSchema>
 

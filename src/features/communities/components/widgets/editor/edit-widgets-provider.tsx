@@ -25,11 +25,14 @@ export function EditWidgetsProvider({
   slug,
   communityId,
   widgets,
+  updatedAt,
   children,
 }: {
   slug: string
   communityId: string
   widgets: CommunityWidget[]
+  /** When they were last saved: the editor sends it back so it does not overwrite another's. */
+  updatedAt: string | null
   children: ReactNode
 }) {
   const t = useTranslations('communities.widgets.editor')
@@ -41,12 +44,17 @@ export function EditWidgetsProvider({
   const [session, setSession] = useState(0)
   const opener = useRef<HTMLElement | null>(null)
   const [rulesText, setRulesText] = useState<string | undefined>()
+  // "Reload" after a conflict (specs/backend-answer-1223 BA-12): the save it started from, until the
+  // page brings another one; then the window starts again from it, still open.
+  const [reloadingFrom, setReloadingFrom] = useState<string | null | undefined>()
+  const reloaded = reloadingFrom !== undefined && reloadingFrom !== updatedAt
 
   function openFrom(from: HTMLElement | null, rules?: string) {
     opener.current = from
     setRulesText(rules)
     setLayout(window.matchMedia(DESKTOP).matches ? 'modal' : 'sheet')
     setSaved(false)
+    setReloadingFrom(undefined)
     setSession((count) => count + 1)
     setOpen(true)
   }
@@ -59,13 +67,15 @@ export function EditWidgetsProvider({
       </span>
       {session > 0 && (
         <EditWidgetsDialog
-          key={session}
+          key={reloaded ? `${session}-${updatedAt}` : session}
           layout={layout}
           open={open}
           onOpenChange={setOpen}
           slug={slug}
           communityId={communityId}
           widgets={widgets}
+          updatedAt={updatedAt}
+          onReload={() => setReloadingFrom(updatedAt)}
           onSaved={() => setSaved(true)}
           returnFocusTo={opener}
           rulesText={rulesText}

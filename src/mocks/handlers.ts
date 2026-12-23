@@ -486,21 +486,23 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     },
     handler: ({ params, query }) => deleteDraft(params.draftId ?? '', query.userId),
   },
-  // P-028 (proposal, specs/community-widgets): a group's widgets, saved whole by a moderator.
+  // P-028 (specs/community-widgets): a group's widgets, saved whole by a moderator. The backend's
+  // since 2026-12-23 (specs/backend-answer-1223): with API_MOCKS=true, still these.
   {
     method: 'GET',
     path: '/api/v1/communities/:slug/widgets',
-    kind: 'proposal',
-    implemented: false,
+    kind: 'contract',
+    implemented: true,
     schema: widgetListSchema,
     example: { ...noRequest, params: { slug: 'trading-on-chain' } },
+    liveExample: { ...noRequest, params: { slug: 'Macro' } },
     handler: ({ params }) => listWidgets(params.slug ?? ''),
   },
   {
     method: 'PUT',
     path: '/api/v1/communities/:slug/widgets',
-    kind: 'proposal',
-    implemented: false,
+    kind: 'contract',
+    implemented: true,
     schema: widgetListSchema,
     example: {
       ...noRequest,

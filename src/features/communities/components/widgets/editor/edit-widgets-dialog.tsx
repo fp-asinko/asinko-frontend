@@ -80,6 +80,8 @@ export function EditWidgetsDialog({
   slug,
   communityId,
   widgets,
+  updatedAt = null,
+  onReload,
   onSaved,
   returnFocusTo,
   rulesText,
@@ -90,6 +92,10 @@ export function EditWidgetsDialog({
   slug: string
   communityId: string
   widgets: CommunityWidget[]
+  /** When `widgets` were saved, sent as `ifUpdatedAt` (specs/backend-answer-1223 BA-11). */
+  updatedAt?: string | null
+  /** After a conflict, "Reload": the window starts again from the page's new list (BA-12). */
+  onReload?: () => void
   onSaved: () => void
   returnFocusTo?: RefObject<HTMLElement | null>
   /**
@@ -119,6 +125,8 @@ export function EditWidgetsDialog({
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [serverError, setServerError] = useState<string | null>(null)
+  const [conflict, setConflict] = useState(false)
+  const [reloading, startReloading] = useTransition()
   const [confirming, setConfirming] = useState<'close' | 'delete' | null>(null)
   const [saving, startSaving] = useTransition()
   const modal = layout === 'modal'
@@ -174,11 +182,21 @@ export function EditWidgetsDialog({
     focusNext.current = { edit: draft.key }
   }
 
+  function reload() {
+    onReload?.()
+    startReloading(() => router.refresh())
+  }
+
   function save() {
     if (blocked) return
     setServerError(null)
+    setConflict(false)
     startSaving(async () => {
-      const result = await saveWidgets({ slug, items: drafts.map(toInput) })
+      const result = await saveWidgets({
+        slug,
+        ifUpdatedAt: updatedAt ?? undefined,
+        items: drafts.map(toInput),
+      })
       if (result.ok) {
         onSaved()
         onOpenChange(false)
@@ -193,7 +211,9 @@ export function EditWidgetsDialog({
         if (draft && message) marked[draft.key] = message
       }
       setErrors(marked)
-      setServerError(error(result.error) ?? t('errors.general'))
+      // Another moderator saved first: what was edited stays until "Reload" (Q4).
+      if (result.error === 'communities.widgets.errors.conflict') setConflict(true)
+      else setServerError(error(result.error) ?? t('errors.general'))
     })
   }
 
@@ -299,6 +319,25 @@ export function EditWidgetsDialog({
             <p role="alert" className="type-small text-destructive">
               {serverError}
             </p>
+          )}
+          {view.kind === 'list' && conflict && (
+            <div
+              role="alert"
+              className="flex flex-col items-start gap-3 rounded-xl bg-surface p-3 sm:flex-row sm:items-center dark:bg-muted"
+            >
+              <p className="flex-1 type-small">{t('errors.conflict')}</p>
+              <button
+                type="button"
+                onClick={reload}
+                aria-disabled={reloading || undefined}
+                className={cn(
+                  PILL,
+                  'shrink-0 bg-primary text-primary-foreground hover:bg-primary/85',
+                )}
+              >
+                {t('editor.reload')}
+              </button>
+            </div>
           )}
         </div>
 

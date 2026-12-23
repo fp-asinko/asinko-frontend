@@ -215,14 +215,11 @@ describe('mock handlers behave like the contract', () => {
     const missing = MOCK_ROUTES.filter((route) => !route.implemented).map((route) => route.path)
     // "Open to" (P-026) goes alone: the rest of that endpoint is the backend's. What the backend
     // implemented on 2026-11-25 (P-035, P-038, P-040, P-043) left the list (specs/backend-answer-1125),
-    // and so did the notification preferences on 2026-12-10 (P-058, specs/backend-answer-1210).
+    // and so did the notification preferences on 2026-12-10 (P-058, specs/backend-answer-1210) and
+    // a group's widgets on 2026-12-23 (P-028, specs/backend-answer-1223).
     expect(missing.toSorted()).toEqual(
       [
         '/api/v1/users/:userId',
-        // P-028 (specs/community-widgets): a group's widgets. Their images' upload is the
-        // backend's (specs/community-create-images CI-07).
-        '/api/v1/communities/:slug/widgets',
-        '/api/v1/communities/:slug/widgets',
         // P-030 (specs/profile-achievements): a person's trophy case.
         '/api/v1/users/:userId/achievements',
         // P-046 (specs/thesis-chart): an asset's price history, until Twelve Data's paid plan.

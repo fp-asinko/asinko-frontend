@@ -26,7 +26,7 @@ describe('widgets mock (P-028, specs/community-widgets)', () => {
     for (const widget of list) expect(widgetSchema.safeParse(widget).success).toBe(true)
     expect(items('a-group-without-any')).toEqual([])
     // A group of the real backend (the DEV deploy): none yet.
-    expect(listWidgets('nowhere')).toEqual({ status: 200, body: { items: [] } })
+    expect(listWidgets('nowhere')).toEqual({ status: 200, body: { updatedAt: null, items: [] } })
   })
 
   it("seeds dev's real groups and the fixtures' with widgets in the contract", () => {

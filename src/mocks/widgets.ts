@@ -120,6 +120,11 @@ const SEEDS: Record<string, Stored[]> = {
 }
 
 const WIDGETS = new Map<string, Stored[]>(Object.entries(SEEDS))
+
+/** When each group's widgets were last saved (backend 2026-12-23): the seeds', a fixed day. */
+const UPDATED_AT = new Map<string, string>(
+  Object.keys(SEEDS).map((slug) => [slug, '2026-12-01T12:00:00.000Z']),
+)
 let created = 0
 
 const error = (
@@ -151,8 +156,11 @@ export function listWidgets(slug: string): MockResponse {
   const community = communityBySlug(slug)
   // A group of the real backend (API_MOCKS=missing, the DEV deploy): none yet, or what its
   // moderators saved in this instance's memory.
-  if (!community) return { status: 200, body: { items: (WIDGETS.get(slug) ?? []).map(answer) } }
-  return { status: 200, body: { items: (WIDGETS.get(community.slug) ?? []).map(answer) } }
+  const key = community?.slug ?? slug
+  return {
+    status: 200,
+    body: { updatedAt: UPDATED_AT.get(key) ?? null, items: (WIDGETS.get(key) ?? []).map(answer) },
+  }
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -317,13 +325,17 @@ function moderates(slug: string) {
   return membership === 'MODERATOR' || membership === 'PRINCIPAL_MODERATOR'
 }
 
-/** PUT /communities/{slug}/widgets { userId, items } */
+/** PUT /communities/{slug}/widgets { userId, ifUpdatedAt?, items } */
 export function saveWidgets(slug: string, body: unknown): MockResponse {
   const key = communityBySlug(slug)?.slug ?? slug
   const input = (body ?? {}) as Record<string, unknown>
   const refused = writer(key, input.userId)
   if (refused) return refused
   if (!Array.isArray(input.items)) return error(422, 'VALIDATION_ERROR')
+  // Another moderator saved since this one's GET (backend 2026-12-23). Without it, it saves anyway.
+  if (input.ifUpdatedAt !== undefined && input.ifUpdatedAt !== (UPDATED_AT.get(key) ?? null)) {
+    return error(409, 'WIDGETS_CONFLICT')
+  }
   if (input.items.length > L.widgets) return error(422, 'TOO_MANY_WIDGETS')
   for (const [index, item] of input.items.entries()) {
     if (typeof item !== 'object' || item === null) {
@@ -336,6 +348,7 @@ export function saveWidgets(slug: string, body: unknown): MockResponse {
     key,
     input.items.map((item) => stored(item as Record<string, unknown>)),
   )
+  UPDATED_AT.set(key, new Date().toISOString())
   return listWidgets(key)
 }
 

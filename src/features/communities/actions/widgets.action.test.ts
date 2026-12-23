@@ -46,21 +46,42 @@ describe('saveWidgets (specs/community-widgets CW-12, CW-13)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     deps.getViewer.mockResolvedValue(DEMO_USER)
-    deps.saveWidgetsAs.mockResolvedValue({ ok: true, data: [] })
+    deps.saveWidgetsAs.mockResolvedValue({ ok: true, data: { updatedAt: null, widgets: [] } })
   })
 
   it('saves the whole list as the viewer of the session, empties as null', async () => {
     expect(await saveWidgets({ slug: 'macro', items: [text, event], userId: 'x' })).toEqual({
       ok: true,
-      data: [],
+      data: { updatedAt: null, widgets: [] },
     })
-    expect(deps.saveWidgetsAs).toHaveBeenCalledWith(DEMO_USER.id, 'macro', [
-      text,
+    expect(deps.saveWidgetsAs).toHaveBeenCalledWith(
+      DEMO_USER.id,
+      'macro',
+      [
+        text,
+        {
+          ...event,
+          events: [{ ...event.events[0], endsAt: null, location: null, url: null }],
+        },
+      ],
+      undefined,
+    )
+  })
+
+  it('sends the updatedAt it started from, and says another moderator saved first (BA-11, BA-12)', async () => {
+    const ifUpdatedAt = '2026-12-23T14:49:25.978Z'
+    await saveWidgets({ slug: 'macro', ifUpdatedAt, items: [] })
+    expect(deps.saveWidgetsAs).toHaveBeenCalledWith(DEMO_USER.id, 'macro', [], ifUpdatedAt)
+    deps.saveWidgetsAs.mockResolvedValue(failure('WIDGETS_CONFLICT'))
+    expect(await saveWidgets({ slug: 'macro', ifUpdatedAt, items: [] })).toEqual({
+      ok: false,
+      error: 'communities.widgets.errors.conflict',
+    })
+    expect(await saveWidgets({ slug: 'macro', ifUpdatedAt: 'yesterday', items: [] })).toMatchObject(
       {
-        ...event,
-        events: [{ ...event.events[0], endsAt: null, location: null, url: null }],
+        ok: false,
       },
-    ])
+    )
   })
 
   it('marks the widget its schema refuses, by its position, before the session', async () => {
@@ -85,6 +106,11 @@ describe('saveWidgets (specs/community-widgets CW-12, CW-13)', () => {
     deps.saveWidgetsAs.mockResolvedValue(failure('TOO_MANY_WIDGETS'))
     expect(await saveWidgets({ slug: 'macro', items: [text] })).toMatchObject({
       error: 'communities.widgets.errors.tooManyWidgets',
+    })
+    deps.saveWidgetsAs.mockResolvedValue(failure('WIDGETS_NOT_SUPPORTED'))
+    expect(await saveWidgets({ slug: 'btc', items: [text] })).toEqual({
+      ok: false,
+      error: 'communities.widgets.errors.general',
     })
   })
 

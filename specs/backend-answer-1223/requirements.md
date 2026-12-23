@@ -59,11 +59,11 @@ Conectar lo que el backend ya construyó (los widgets y el slug en CamelCase), p
 
 ### Widgets (§ 4, Q4)
 
-- [ ] **BA-10** `GET` y `PUT /communities/{slug}/widgets` van al backend real (`implemented: true`). Con `API_MOCKS=true` siguen mockeados.
-- [ ] **BA-11** El `GET` lee `updatedAt`, y el `PUT` lo manda como `ifUpdatedAt`. El mock hace lo mismo y responde `409 WIDGETS_CONFLICT` si no coincide.
-- [ ] **BA-12** Un `409 WIDGETS_CONFLICT` muestra el aviso de Q4 con **Recargar**, sin cerrar el editor ni borrar lo editado. Recargar trae la lista del backend.
-- [ ] **BA-13** `403 NOT_MODERATOR` y `422 WIDGETS_NOT_SUPPORTED` muestran un error general del editor. `422 INVALID_WIDGET` con `index` y `field` marca ese widget, como ya hace con el mock.
-- [ ] **BA-14** `pnpm api:smoke` lee los widgets de `#Macro` en `dev` y los valida con el mismo esquema. Una imagen de un widget se sube con `communityId`.
+- [x] **BA-10** `GET` y `PUT /communities/{slug}/widgets` van al backend real (`implemented: true`). Con `API_MOCKS=true` siguen mockeados.
+- [x] **BA-11** El `GET` lee `updatedAt`, y el `PUT` lo manda como `ifUpdatedAt`. El mock hace lo mismo y responde `409 WIDGETS_CONFLICT` si no coincide.
+- [x] **BA-12** Un `409 WIDGETS_CONFLICT` muestra el aviso de Q4 con **Recargar**, sin cerrar el editor ni borrar lo editado. Recargar trae la lista del backend.
+- [x] **BA-13** `403 NOT_MODERATOR` y `422 WIDGETS_NOT_SUPPORTED` muestran un error general del editor. `422 INVALID_WIDGET` con `index` y `field` marca ese widget, como ya hace con el mock.
+- [x] **BA-14** `pnpm api:smoke` lee los widgets de `#Macro` en `dev` y los valida con el mismo esquema. Una imagen de un widget se sube con `communityId`.
 
 ### Onboarding y logins (§ 5, Q6)
 

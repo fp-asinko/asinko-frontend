@@ -37,6 +37,7 @@ describe('EditWidgetsProvider (specs/community-widgets CW-08; specs/header-actio
         slug="trading-on-chain"
         communityId="00000000-0000-4000-8000-000000001009"
         widgets={[TEXT]}
+        updatedAt={null}
       >
         <Opener />
       </EditWidgetsProvider>,

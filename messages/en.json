@@ -604,7 +604,8 @@
           "searching": "Searching…",
           "searchError": "The search didn't work. Try again."
         },
-        "dragHint": "Or use the up and down arrow keys."
+        "dragHint": "Or use the up and down arrow keys.",
+        "reload": "Reload"
       },
       "errors": {
         "titleRequired": "Write a title",
@@ -631,7 +632,8 @@
         "imageType": "Use a JPEG, PNG or WebP image.",
         "imageTooLarge": "The image is too large.",
         "imageUpload": "The image couldn't be uploaded. Try again.",
-        "general": "The widgets couldn't be saved. Try again."
+        "general": "The widgets couldn't be saved. Try again.",
+        "conflict": "Another moderator saved the widgets while you were editing. Reload to see them: what you edited here will be lost."
       },
       "loadError": "The widgets couldn't load."
     },

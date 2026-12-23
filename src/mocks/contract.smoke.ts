@@ -17,6 +17,8 @@ import {
   thesisSchema,
   userCommentSchema,
   userSummarySchema,
+  widgetListSchema,
+  widgetSchema,
 } from '@/lib/api/contract'
 import { paginatedSchema } from '@/lib/api/schemas'
 import { createApiClient } from '@/lib/api/create-client'
@@ -153,6 +155,22 @@ describe(`contract smoke against ${baseUrl}`, () => {
       schema: commentListSchema,
     })
     expect(short).toMatchObject({ ok: false, status: 422 })
+  })
+
+  // Adopted 2026-12-23 (specs/backend-answer-1223 BA-14): every widget of #Macro, not only the list.
+  it('GET /api/v1/communities/:slug/widgets answers each widget as the editor reads it', async () => {
+    const widgets = await api({
+      method: 'GET',
+      path: '/api/v1/communities/:slug/widgets',
+      params: { slug: 'Macro' },
+      schema: widgetListSchema,
+    })
+    if (!widgets.ok) throw new Error(JSON.stringify(failures.at(-1) ?? widgets))
+    expect(widgets.data.items.length).toBeGreaterThan(0)
+    for (const item of widgets.data.items) {
+      const parsed = widgetSchema.safeParse(item)
+      expect(parsed.success, JSON.stringify(parsed.error?.issues)).toBe(true)
+    }
   })
 
   // Adopted 2026-10-21 (specs/backend-answer-1020): what can be read without a session.

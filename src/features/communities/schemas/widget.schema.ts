@@ -154,6 +154,8 @@ export const widgetInputSchema = z
 /** What "Save" sends (CW-12): the group and its whole list, in order. */
 export const saveWidgetsSchema = z.object({
   slug: z.string().min(1).max(64),
+  /** The `updatedAt` the editor started from (backend 2026-12-23); none before the first save. */
+  ifUpdatedAt: z.iso.datetime().optional(),
   items: z.array(widgetInputSchema).max(L.widgets, E + 'tooManyWidgets'),
 })
 

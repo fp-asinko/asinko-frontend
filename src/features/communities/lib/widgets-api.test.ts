@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { DEMO_USER } from '@/mocks/demo-user'
 import { MOCK_ROUTES } from '@/mocks/handlers'
-import { getWidgets, saveWidgetsAs, toWidget } from './widgets-api'
+import { getWidgetList, getWidgets, saveWidgetsAs, toWidget } from './widgets-api'
 
 // The real client against the mock routes (P-028); a route left out reaches a fetch that fails.
 const state = vi.hoisted(() => ({ viewer: { id: 'demo' } as unknown }))
@@ -48,6 +48,9 @@ describe('widgets-api (P-028, specs/community-widgets)', () => {
   it('says it could not ask them, not that there are none', async () => {
     // A slug that cannot be asked (checked before the network); a real group without any, [].
     expect(await getWidgets('../nowhere')).toBeNull()
+    // With when they were saved, for the editor (BA-11): null before the first save.
+    expect(await getWidgetList('a-real-group')).toEqual({ updatedAt: null, widgets: [] })
+    expect(Date.parse((await getWidgetList('trading-on-chain'))?.updatedAt ?? '')).not.toBeNaN()
     expect(await getWidgets('a-real-group')).toEqual([])
   })
 
@@ -114,7 +117,17 @@ describe('widgets-api (P-028, specs/community-widgets)', () => {
     const saved = await saveWidgetsAs(DEMO_USER.id, 'trading-on-chain', [
       { type: 'TEXT', title: 'Hi', body: 'Hello' },
     ])
-    expect(saved).toMatchObject({ ok: true, data: [{ type: 'TEXT', title: 'Hi' }] })
+    expect(saved).toMatchObject({ ok: true, data: { widgets: [{ type: 'TEXT', title: 'Hi' }] } })
+    if (!saved.ok) throw new Error('not saved')
+    const at = saved.data.updatedAt ?? ''
+    expect(Date.parse(at)).not.toBeNaN()
+    // Saving from an older list: another moderator saved first (BA-11).
+    expect(
+      await saveWidgetsAs(DEMO_USER.id, 'trading-on-chain', [], '2026-01-01T00:00:00.000Z'),
+    ).toMatchObject({ ok: false, status: 409, code: 'WIDGETS_CONFLICT' })
+    expect(await saveWidgetsAs(DEMO_USER.id, 'trading-on-chain', [], at)).toMatchObject({
+      ok: true,
+    })
     expect(await saveWidgetsAs(DEMO_USER.id, 'macro', [])).toMatchObject({
       ok: false,
       code: 'NOT_MODERATOR',

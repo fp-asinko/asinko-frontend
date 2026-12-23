@@ -604,7 +604,8 @@
           "searching": "Buscando…",
           "searchError": "No se pudo buscar. Inténtalo de nuevo."
         },
-        "dragHint": "O usa las flechas arriba y abajo."
+        "dragHint": "O usa las flechas arriba y abajo.",
+        "reload": "Recargar"
       },
       "errors": {
         "titleRequired": "Escribe un título",
@@ -631,7 +632,8 @@
         "imageType": "Usa una imagen JPEG, PNG o WebP.",
         "imageTooLarge": "La imagen es demasiado grande.",
         "imageUpload": "No se pudo subir la imagen. Inténtalo de nuevo.",
-        "general": "No se pudieron guardar los widgets. Inténtalo de nuevo."
+        "general": "No se pudieron guardar los widgets. Inténtalo de nuevo.",
+        "conflict": "Otro moderador guardó los widgets mientras editabas. Recarga para verlos: se pierde lo que editaste aquí."
       },
       "loadError": "No se pudieron cargar los widgets."
     },

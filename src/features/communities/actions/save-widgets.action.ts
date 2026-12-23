@@ -2,7 +2,7 @@
 
 import type { ActionResult } from '@/lib/result'
 import { getViewer } from '@/lib/session'
-import type { CommunityWidget } from '../communities.types'
+import type { WidgetList } from '../communities.types'
 import { saveWidgetsAs, type WidgetInput } from '../lib/widgets-api'
 import { saveWidgetsSchema, type WidgetInputData } from '../schemas/widget.schema'
 
@@ -47,8 +47,10 @@ const FIELD_ERRORS: Record<string, string> = {
  * endpoint: checks its input with the forms' schemas and the session itself, and takes the userId
  * from it; whether the viewer moderates the group, the backend decides (CW-13). A widget the
  * backend refuses is said by its position (`fieldErrors` keyed by it), so the list marks it.
+ * Another moderator's save since the editor opened is the conflict error (specs/backend-answer-1223
+ * BA-12).
  */
-export async function saveWidgets(raw: unknown): Promise<ActionResult<CommunityWidget[]>> {
+export async function saveWidgets(raw: unknown): Promise<ActionResult<WidgetList>> {
   const parsed = saveWidgetsSchema.safeParse(raw)
   if (!parsed.success) {
     const fieldErrors: Record<string, string[]> = {}
@@ -63,9 +65,16 @@ export async function saveWidgets(raw: unknown): Promise<ActionResult<CommunityW
   const viewer = await getViewer()
   if (!viewer) return { ok: false, error: 'api.errors.UNAUTHENTICATED' }
 
-  const { slug, items } = parsed.data
-  const result = await saveWidgetsAs(viewer.id, slug, items.map(toPut))
+  const { slug, ifUpdatedAt, items } = parsed.data
+  const result = await saveWidgetsAs(viewer.id, slug, items.map(toPut), ifUpdatedAt)
   if (result.ok) return result
+  if (result.code === 'WIDGETS_CONFLICT') {
+    return { ok: false, error: 'communities.widgets.errors.conflict' }
+  }
+  // An asset's group or a personal channel: the editor is never offered there (BA-13).
+  if (result.code === 'WIDGETS_NOT_SUPPORTED') {
+    return { ok: false, error: 'communities.widgets.errors.general' }
+  }
   if (result.code === 'NOT_MODERATOR') {
     return { ok: false, error: 'communities.widgets.errors.notModerator' }
   }
