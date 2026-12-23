@@ -96,8 +96,8 @@ function toCommentNode(comment: RawComment): CommentNode | null {
 
 /**
  * Every comment of a post, nested (PC-14), in the order asked (P-014, specs/post-detail-refresh
- * PD-03): the backend sorts every level. Without an order, the backend's (oldest first). Cached per
- * request: the ad under the post and the comments come from the same answer (specs/ads AD-04).
+ * PD-03): the backend sorts every level (`best` is Wilson's lower bound, backend 2026-12-23).
+ * Without an order, the backend's default (`top`); the pages always send one. Cached per request: the ad under the post and the comments come from the same answer (specs/ads AD-04).
  */
 export function getCommentTree(target: CommentTarget, sort?: CommentSort) {
   // Primitives, so React's cache finds the same request (the page and its ad ask it twice).

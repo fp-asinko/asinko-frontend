@@ -41,7 +41,7 @@ Conectar lo que el backend ya construyó (los widgets y el slug en CamelCase), p
 
 ### `best` (§ 1)
 
-- [ ] **BA-01** `pnpm api:smoke` contra `dev` pide los comentarios de un post con `sort=best` y valida la respuesta. P-014 pasa a "Adoptado por el front" en `proposals.md`. El comentario de `comments-api.ts` que dice que sin orden el backend ordena por antigüedad dice `top`.
+- [x] **BA-01** `pnpm api:smoke` contra `dev` pide los comentarios de un post con `sort=best` y valida la respuesta. P-014 pasa a "Adoptado por el front" en `proposals.md`. El comentario de `comments-api.ts` que dice que sin orden el backend ordena por antigüedad dice `top`.
 
 ### Slug en CamelCase (§ 2, Q2, Q3)
 
