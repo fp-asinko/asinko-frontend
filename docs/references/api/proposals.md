@@ -76,6 +76,17 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 2. **P-031: anuncios.** Forma aceptada (2026-11-25); el backend los implementa con MVP-208. También `ads` en `GET /theses/{id}/comments`, para cada lado, uno arriba y uno cada 10 argumentos (P-039).
 3. **P-032: glosario.** En el backlog de producto. Mockeado.
 4. **P-046: historial de precios.** Lo implementa el backend con el plan pago de Twelve Data.
+5. **P-069: banners a 2400×480.** Nueva (2026-12-22), mandada con [`respuesta-2026-12-23.md`](respuesta-2026-12-23.md) § 6.
+
+### P-069: Banners a 2400×480
+
+**Estado:** propuesta (2026-12-22), mandada el 2026-12-23. Sin mock: no cambia ningún endpoint.
+
+**Endpoints:** la subida del banner de un perfil y de un grupo (`POST /uploads/...`, el procesado de `profile-images.ts` en `asinko-app`).
+
+**Motivo:** el front recorta el banner en 5:1 y lo manda en 2400×480 (`specs/edit-group-preview`). El backend lo achica a 1500×300, y la cabecera de escritorio (1080×216, 2160×432 en retina) lo estira un 44 %: se ve borroso.
+
+**Cambio:** el tamaño máximo del banner, de perfil y de grupo, pasa de 1500×375 a 2400×480. `fit: "inside"` y `withoutEnlargement: true` no cambian. El detalle está en [`respuesta-2026-12-23.md`](respuesta-2026-12-23.md) § 6.
 
 ### P-026: "Abierto a"
 

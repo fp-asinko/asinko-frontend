@@ -11,6 +11,8 @@
 | E07                     | Reemplazamos el snapshot: coincide con lo que tenemos   | Una confirmación sobre `MENTION` en un comentario (§ 3)                 |
 | Widgets (P-028, P-029)  | Conectados al backend, con `ifUpdatedAt` y el `409`      | Nada                                                                    |
 | Onboarding              | Leído; sacamos Reddit del modal                          | E01, E02 y E05 actualizados (§ 5)                                       |
+| Banners a 2400×480 (P-069) | Propuesta nueva                                       | Guardarlos más grandes (§ 6)                                            |
+| Pendientes de antes     | Sin respuesta todavía                                    | Tres cosas del 17/12 y de noviembre (§ 7)                               |
 
 ## 1. `best` (P-014)
 
@@ -59,3 +61,42 @@ Lo leímos y lo sumamos a nuestro documento de necesidades. Cuando arranquemos e
 **Reddit:** sacamos el botón del modal de cuenta.
 
 **Un pedido:** nos mandan el **E01, el E02 y el E05** actualizados, así reemplazamos nuestros snapshots. Hasta entonces, cada uno lleva una nota con lo que cambió según su respuesta.
+
+## 6. Propuesta nueva: banners a 2400×480 (P-069)
+
+**Qué pedimos:** que guarden los banners, de perfil y de grupo, hasta **2400×480** px en vez de los 1500×375 de hoy. La foto de perfil (400×400) no cambia.
+
+**Por qué:** el PO reportó que el banner "se pixela" después de subirlo.
+
+- El front ahora recorta el banner en **5:1** y lo manda en **2400×480**. Antes era 4:1, y la cabecera lo mostraba en otra proporción y cortaba los bordes.
+- El backend lo achica a lo que entra en 1500×375 (`fit: "inside"`), así que queda en **1500×300**.
+- En escritorio, la cabecera del grupo, del activo y del perfil mide **1080×216** px. En una pantalla retina (2x) eso necesita **2160×432** px reales. Con 1500×300, el navegador estira la imagen un 44 % y se ve borrosa.
+- Con 2400×480 alcanza para retina y la proporción sigue siendo 5:1.
+
+**Dónde está el cambio:** `apps/web/src/lib/api/profile-images.ts` (rama `dev`). Hoy hace:
+
+```ts
+sharp(input).resize({ ...maxSize, fit: "inside", withoutEnlargement: true })
+```
+
+con el tamaño máximo del banner en 1500×375, igual para perfil y grupo. El cambio es pasarlo a **2400×480** en los dos. `fit: "inside"` y `withoutEnlargement: true` quedan como están: una imagen más chica no se agranda.
+
+**Qué no cambia:**
+
+- La validación de tipos (JPEG, PNG, WebP) y el límite de peso del archivo subido.
+- Los endpoints y sus respuestas.
+- Los banners ya guardados: siguen en 1500×300. Se ven mejor recién cuando la persona vuelve a subir uno.
+
+**A tener en cuenta:** el archivo guardado pesa más, porque tiene 2,56 veces los píxeles de 1500×300. Si hoy se guarda en WebP, igual queda bastante por debajo de lo que pesa la imagen original que se sube.
+
+## 7. Pendientes de antes
+
+Tres cosas que les pedimos y que todavía no tienen respuesta:
+
+1. **Los nombres de tres temas** (17/12, [`respuesta-2026-12-15.md`](respuesta-2026-12-15.md) § 2). En `dev`, `GET /interests?locale=` sigue devolviendo:
+   - en español, "Crypto" y "Forex": pedimos **"Cripto"** y **"Divisas"**;
+   - en portugués, "Forex": pedimos **"Câmbio"** ("Cripto" ya está bien).
+
+   Se ven en el onboarding y en "Tus intereses": el front muestra el nombre que llega.
+2. **Qué trae cada tipo de aviso nuevo** (17/12, [`respuesta-2026-12-15.md`](respuesta-2026-12-15.md) § 5): `MOD_MAIL`, `MOD_REVIEW_REQUEST`, `PLATFORM_UPDATES`, `USER_RECOGNITION` y los dos "Te puede interesar". No bloquea nada hoy, porque esos tipos todavía no están en la API. Lo necesitamos para armar su texto en la campana cuando lleguen.
+3. **P-050: SMTP propio en Supabase,** con la plantilla del mail y las Redirect URLs (pedido el 09/11; las opciones de SMTP, el 21/11). Sin eso, en `dev` el mail de recuperar la contraseña solo les llega a los miembros de la organización de Supabase, y no podemos probar el flujo completo (MVP-217).
