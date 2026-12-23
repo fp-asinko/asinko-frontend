@@ -605,7 +605,10 @@
           "searchError": "Não foi possível buscar. Tente de novo."
         },
         "dragHint": "Ou use as setas para cima e para baixo.",
-        "reload": "Recarregar"
+        "reload": "Recarregar",
+        "subtitle": "A coluna direita de {handle}",
+        "previewLabel": "Assim fica sua coluna",
+        "brand": "Asinko"
       },
       "errors": {
         "titleRequired": "Escreva um título",

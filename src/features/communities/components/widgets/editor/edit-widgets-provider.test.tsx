@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/render-with-intl'
 import { BUTTONS, TEXT } from '../widgets.fixture'
 import { useOpenEditWidgets } from '../../moderation-context'
+import { ABOUT } from './widgets-preview.fixture'
 import { EditWidgetsProvider } from './edit-widgets-provider'
 
 vi.mock('@/lib/communities/join-community.action', () => ({ joinCommunity: vi.fn() }))
@@ -36,6 +37,7 @@ describe('EditWidgetsProvider (specs/community-widgets CW-08; specs/header-actio
     renderWithIntl(
       <EditWidgetsProvider
         slug="trading-on-chain"
+        about={ABOUT}
         communityId="00000000-0000-4000-8000-000000001009"
         widgets={[TEXT]}
         updatedAt={null}
@@ -59,6 +61,7 @@ describe('EditWidgetsProvider (specs/community-widgets CW-08; specs/header-actio
     const provider = (widgets: (typeof TEXT | typeof BUTTONS)[], updatedAt: string) => (
       <EditWidgetsProvider
         slug="trading-on-chain"
+        about={ABOUT}
         communityId="00000000-0000-4000-8000-000000001009"
         widgets={widgets}
         updatedAt={updatedAt}

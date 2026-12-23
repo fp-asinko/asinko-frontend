@@ -157,4 +157,46 @@ test.describe('A group as a web page, as Reddit', () => {
       await expectNoA11yViolations(page)
     })
   }
+
+  // specs/edit-widgets-style: the window as "Edit group", with the column's preview from lg.
+  test('the preview follows what is written, and is not on a phone (EW-07, EW-08, EW-10)', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto('/en/hub/trading-on-chain')
+    await (await openHeaderMenu(page)).getByRole('menuitem', { name: 'Edit widgets' }).click()
+    await expect(editor(page)).toBeVisible()
+    const preview = editor(page).getByRole('complementary', { name: 'How your column looks' })
+    if (isMobile) {
+      await expect(preview).toBeHidden()
+      return
+    }
+    await expect(preview).toContainText('Links')
+    await editor(page).getByRole('button', { name: 'Edit Links' }).click()
+    await editor(page).getByRole('textbox', { name: 'Title' }).fill('Useful links')
+    await expect(preview).toContainText('Useful links')
+    // Back without Done: as it was, and nothing to save.
+    await editor(page).getByRole('button', { name: 'Back' }).click()
+    await expect(preview).not.toContainText('Useful links')
+  })
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`the window with its preview stays accessible in ${theme} (EW-12)`, async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(isMobile, 'The preview is from 1024px')
+      await page.addInitScript((value) => localStorage.setItem('theme', value), theme)
+      await page.goto('/en/hub/trading-on-chain')
+      if (theme === 'dark') await expect(page.locator('html')).toHaveClass(/dark/)
+      await (await openHeaderMenu(page)).getByRole('menuitem', { name: 'Edit widgets' }).click()
+      await expect(
+        editor(page).getByRole('complementary', { name: 'How your column looks' }),
+      ).toBeVisible()
+      await expectNoA11yViolations(page)
+      await editor(page).getByRole('button', { name: 'Edit Links' }).click()
+      await expect(editor(page).getByRole('textbox', { name: 'Title' })).toBeVisible()
+      await expectNoA11yViolations(page)
+    })
+  }
 })

@@ -1,4 +1,5 @@
 import { WIDGET_LIMITS, type WidgetType } from '@/lib/api/contract/widgets'
+import { toWidgetLink } from '@/lib/widget-link'
 import type { CommunityWidget } from '../communities.types'
 
 // The list "Edit widgets" changes before Save (specs/community-widgets CW-08 to CW-12): a local
@@ -133,6 +134,63 @@ export function rulesDraft(text: string, title: string): WidgetDraft {
     title: title.slice(0, L.title),
     type: 'RULES',
     rules: rules.length > 0 ? rules : [{ title: '', description: '' }],
+  }
+}
+
+/** A widget the preview draws with the page's own body (all but Communities, which it lists). */
+export type PreviewWidget = Exclude<CommunityWidget, { type: 'COMMUNITIES' }>
+
+/**
+ * A draft as the page would show it, for the preview of "Edit widgets" (specs/edit-widgets-style
+ * EW-08, EW-09): every link checked as the page checks it (an invalid one is no link, and a button
+ * without one goes), a rule or a button still empty left out, an event without a valid start left
+ * out. Communities: null, the preview draws its own list (its drafts lack members and kind).
+ */
+export function draftToWidget(draft: WidgetDraft): PreviewWidget | null {
+  const base = { id: draft.key, title: draft.title }
+  switch (draft.type) {
+    case 'TEXT':
+      return { ...base, type: 'TEXT', body: draft.body }
+    case 'RULES':
+      return { ...base, type: 'RULES', rules: draft.rules.filter((rule) => rule.title.trim()) }
+    case 'BUTTONS':
+      return {
+        ...base,
+        type: 'BUTTONS',
+        buttons: draft.buttons.flatMap(({ label, url }) => {
+          const link = toWidgetLink(url)
+          return label.trim() && link ? [{ label, link }] : []
+        }),
+      }
+    case 'IMAGES':
+      return {
+        ...base,
+        type: 'IMAGES',
+        images: draft.images.map(({ imageUrl, alt, linkUrl }) => ({
+          src: imageUrl,
+          alt,
+          link: toWidgetLink(linkUrl),
+        })),
+      }
+    case 'CALENDAR':
+      return {
+        ...base,
+        type: 'CALENDAR',
+        events: draft.events.flatMap(({ url, endsAt, location, ...event }) =>
+          event.title.trim() && !Number.isNaN(Date.parse(event.startsAt))
+            ? [
+                {
+                  ...event,
+                  endsAt: endsAt && !Number.isNaN(Date.parse(endsAt)) ? endsAt : null,
+                  location: location.trim() || null,
+                  link: toWidgetLink(url),
+                },
+              ]
+            : [],
+        ),
+      }
+    case 'COMMUNITIES':
+      return null
   }
 }
 

@@ -9,7 +9,7 @@ import { WIDGET_LIMITS as L } from '@/lib/api/contract/widgets'
 import type { WidgetDraft } from '../../../lib/widget-drafts'
 import { textWidgetSchema } from '../../../schemas/widget.schema'
 import { CountedField } from '../../edit-profile-fields'
-import { useWidgetError } from './form-parts'
+import { useLiveDraft, useWidgetError } from './form-parts'
 
 type Draft = Extract<WidgetDraft, { type: 'TEXT' }>
 
@@ -18,10 +18,13 @@ export function TextWidgetForm({
   draft,
   formId,
   onDone,
+  onChange,
 }: {
   draft: Draft
   formId: string
   onDone: (draft: Draft) => void
+  /** What it holds while it is written, for the preview (EW-08). */
+  onChange?: (draft: Draft) => void
 }) {
   const t = useTranslations('communities.widgets.editor.fields')
   const error = useWidgetError()
@@ -36,15 +39,17 @@ export function TextWidgetForm({
   })
   const [title = '', body = ''] = useWatch({ control: form.control, name: ['title', 'body'] })
   const { errors } = form.formState
+  useLiveDraft([title, body], () => ({ ...draft, title, body }), onChange)
 
   return (
     <form
       id={formId}
       noValidate
       onSubmit={form.handleSubmit((values) => onDone({ ...draft, ...values }))}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-5"
     >
       <CountedField
+        look="filled"
         id={`${ids}-title`}
         label={t('title')}
         max={L.title}
@@ -53,6 +58,7 @@ export function TextWidgetForm({
         error={error(errors.title?.message)}
       />
       <CountedField
+        look="filled"
         id={`${ids}-body`}
         label={t('body')}
         placeholder={t('bodyHelp')}

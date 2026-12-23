@@ -15,8 +15,15 @@ import { cn } from '@/lib/utils'
 import { uploadWidgetImage } from '../../../actions/upload-widget-image.action'
 import type { WidgetDraft } from '../../../lib/widget-drafts'
 import { imagesWidgetSchema } from '../../../schemas/widget.schema'
-import { CountedField, FIELD } from '../../edit-profile-fields'
-import { AddItem, focusAfterRemove, ListError, ListItem, useWidgetError } from './form-parts'
+import { CountedField, FIELD_FILLED } from '../../edit-profile-fields'
+import {
+  AddItem,
+  focusAfterRemove,
+  ListError,
+  ListItem,
+  useLiveDraft,
+  useWidgetError,
+} from './form-parts'
 
 type Draft = Extract<WidgetDraft, { type: 'IMAGES' }>
 
@@ -38,12 +45,15 @@ export function ImagesWidgetForm({
   communityId,
   onDone,
   onBusy,
+  onChange,
 }: {
   draft: Draft
   formId: string
   communityId: string
   onDone: (draft: Draft) => void
   onBusy: (busy: boolean) => void
+  /** What it holds while it is written, for the preview (EW-08). */
+  onChange?: (draft: Draft) => void
 }) {
   const t = useTranslations('communities.widgets.editor.fields')
   const error = useWidgetError()
@@ -62,6 +72,7 @@ export function ImagesWidgetForm({
   const { fields, append, remove } = useFieldArray({ control: form.control, name: 'images' })
   const [title = '', images = []] = useWatch({ control: form.control, name: ['title', 'images'] })
   const { errors } = form.formState
+  useLiveDraft([title, images], () => ({ ...draft, title, images }), onChange)
 
   async function take(file: File) {
     setUploadError(undefined)
@@ -90,9 +101,10 @@ export function ImagesWidgetForm({
         if (uploading) return event.preventDefault()
         void form.handleSubmit((values) => onDone({ ...draft, ...values }))(event)
       }}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-6"
     >
       <CountedField
+        look="filled"
         id={`${ids}-title`}
         label={t('titleOptional')}
         max={L.title}
@@ -113,7 +125,7 @@ export function ImagesWidgetForm({
               focusAfterRemove(document.getElementById(formId), index, `${ids}-add`)
             }}
           >
-            <span className="relative block aspect-4/3 overflow-hidden rounded-lg border bg-surface">
+            <span className="relative block aspect-4/3 overflow-hidden rounded-xl bg-surface dark:bg-muted">
               <Image
                 src={item.imageUrl}
                 alt=""
@@ -123,6 +135,7 @@ export function ImagesWidgetForm({
               />
             </span>
             <CountedField
+              look="filled"
               id={`${ids}-alt-${index}`}
               label={t('alt')}
               placeholder={t('altHelp')}
@@ -142,7 +155,7 @@ export function ImagesWidgetForm({
                 aria-invalid={linkError ? true : undefined}
                 aria-describedby={linkError ? `${linkId}-error` : undefined}
                 {...form.register(`images.${index}.linkUrl`)}
-                className={cn('h-10 text-base', FIELD)}
+                className={cn('h-11', FIELD_FILLED)}
               />
               {linkError && (
                 <FieldError id={`${linkId}-error`} className="type-meta">

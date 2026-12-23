@@ -5,6 +5,7 @@ import { router } from '@/test/navigation-mock'
 import { renderWithIntl } from '@/test/render-with-intl'
 import { BUTTONS, TEXT } from '../widgets.fixture'
 import { EditWidgetsDialog } from './edit-widgets-dialog'
+import { ABOUT } from './widgets-preview.fixture'
 
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
 const actions = vi.hoisted(() => ({ saveWidgets: vi.fn() }))
@@ -24,6 +25,7 @@ function renderDialog(rulesText?: string, updatedAt: string | null = null) {
       open
       onOpenChange={onOpenChange}
       slug="trading-on-chain"
+      handle="#TradingOnChain"
       communityId="00000000-0000-4000-8000-000000001009"
       widgets={[TEXT, BUTTONS]}
       updatedAt={updatedAt}
@@ -156,5 +158,57 @@ describe('EditWidgetsDialog (specs/community-widgets CW-08 to CW-12)', () => {
     // Back drops it, as any new widget never finished.
     await userEvent.click(button('Back'))
     expect(rows()).toHaveLength(2)
+  })
+
+  describe('as "Edit group" (specs/edit-widgets-style)', () => {
+    function renderWithPreview() {
+      renderWithIntl(
+        <EditWidgetsDialog
+          layout="modal"
+          open
+          onOpenChange={vi.fn()}
+          slug="trading-on-chain"
+          handle="#TradingOnChain"
+          about={ABOUT}
+          communityId="00000000-0000-4000-8000-000000001009"
+          widgets={[TEXT, BUTTONS]}
+          onSaved={vi.fn()}
+        />,
+      )
+      return screen.getByRole('complementary', { name: 'How your column looks' })
+    }
+
+    it('names the list and the form under their titles, with Done at the bottom (EW-04, EW-05)', async () => {
+      renderDialog()
+      expect(within(dialog()).getByText("#TradingOnChain's right column")).toBeInTheDocument()
+      await userEvent.click(button('Edit Welcome'))
+      expect(within(dialog()).getByRole('heading', { name: 'Text' })).toBeInTheDocument()
+      expect(
+        within(dialog()).getByText('Announcements, guidelines or anything for visitors.'),
+      ).toBeInTheDocument()
+      expect(button('Done')).toHaveAttribute('type', 'submit')
+      expect(button('Delete widget')).toBeInTheDocument()
+    })
+
+    it('shows the column as it will look, following what is written (EW-07, EW-08)', async () => {
+      const preview = renderWithPreview()
+      expect(preview).toHaveTextContent('Welcome')
+      await userEvent.click(button('Edit Welcome'))
+      const title = within(dialog()).getByRole('textbox', { name: 'Title' })
+      await userEvent.clear(title)
+      await userEvent.type(title, 'Hello all')
+      expect(preview).toHaveTextContent('Hello all')
+      expect(preview.querySelector('[data-editing]')).toHaveTextContent('Hello all')
+    })
+
+    it('goes back to what was there when leaving a form without Done (EW-08)', async () => {
+      const preview = renderWithPreview()
+      await userEvent.click(button('Edit Welcome'))
+      await userEvent.type(within(dialog()).getByRole('textbox', { name: 'Title' }), '!!')
+      expect(preview).toHaveTextContent('Welcome!!')
+      await userEvent.click(button('Back'))
+      expect(preview).not.toHaveTextContent('Welcome!!')
+      expect(preview).toHaveTextContent('Welcome')
+    })
   })
 })

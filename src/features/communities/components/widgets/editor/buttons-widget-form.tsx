@@ -11,8 +11,15 @@ import { WIDGET_LIMITS as L } from '@/lib/api/contract/widgets'
 import { cn } from '@/lib/utils'
 import type { WidgetDraft } from '../../../lib/widget-drafts'
 import { buttonsWidgetSchema } from '../../../schemas/widget.schema'
-import { CountedField, FIELD } from '../../edit-profile-fields'
-import { AddItem, focusAfterRemove, ListError, ListItem, useWidgetError } from './form-parts'
+import { CountedField, FIELD_FILLED } from '../../edit-profile-fields'
+import {
+  AddItem,
+  focusAfterRemove,
+  ListError,
+  ListItem,
+  useLiveDraft,
+  useWidgetError,
+} from './form-parts'
 
 type Draft = Extract<WidgetDraft, { type: 'BUTTONS' }>
 
@@ -24,10 +31,13 @@ export function ButtonsWidgetForm({
   draft,
   formId,
   onDone,
+  onChange,
 }: {
   draft: Draft
   formId: string
   onDone: (draft: Draft) => void
+  /** What it holds while it is written, for the preview (EW-08). */
+  onChange?: (draft: Draft) => void
 }) {
   const t = useTranslations('communities.widgets.editor.fields')
   const error = useWidgetError()
@@ -46,15 +56,17 @@ export function ButtonsWidgetForm({
     name: ['title', 'buttons'],
   })
   const { errors } = form.formState
+  useLiveDraft([title, buttons], () => ({ ...draft, title, buttons }), onChange)
 
   return (
     <form
       id={formId}
       noValidate
       onSubmit={form.handleSubmit((values) => onDone({ ...draft, ...values }))}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-6"
     >
       <CountedField
+        look="filled"
         id={`${ids}-title`}
         label={t('title')}
         max={L.title}
@@ -80,6 +92,7 @@ export function ButtonsWidgetForm({
             }
           >
             <CountedField
+              look="filled"
               id={`${ids}-label-${index}`}
               label={t('label')}
               max={L.buttonLabel}
@@ -99,7 +112,7 @@ export function ButtonsWidgetForm({
                 aria-invalid={urlError ? true : undefined}
                 aria-describedby={urlError ? `${urlId}-error` : undefined}
                 {...form.register(`buttons.${index}.url`)}
-                className={cn('h-10 text-base', FIELD)}
+                className={cn('h-11', FIELD_FILLED)}
               />
               {urlError && (
                 <FieldError id={`${urlId}-error`} className="type-meta">

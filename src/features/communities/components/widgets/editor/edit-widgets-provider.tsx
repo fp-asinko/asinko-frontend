@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useRef, useState, type ReactNode } from 'react'
 import type { CommunityWidget } from '../../../communities.types'
 import { EditWidgetsContext } from '../../moderation-context'
+import type { PreviewAbout } from './widgets-preview'
 
 /** The window comes on first use: only a moderator ever opens it (seo.md). */
 export const loadEditWidgetsDialog = () =>
@@ -23,12 +24,15 @@ const DESKTOP = '(min-width: 1024px)'
  */
 export function EditWidgetsProvider({
   slug,
+  about,
   communityId,
   widgets,
   updatedAt,
   children,
 }: {
   slug: string
+  /** "Community details", for the window's preview (specs/edit-widgets-style EW-07). */
+  about: PreviewAbout
   communityId: string
   widgets: CommunityWidget[]
   /** When they were last saved: the editor sends it back so it does not overwrite another's. */
@@ -72,6 +76,8 @@ export function EditWidgetsProvider({
           open={open}
           onOpenChange={setOpen}
           slug={slug}
+          handle={about.handle}
+          about={about}
           communityId={communityId}
           widgets={widgets}
           updatedAt={updatedAt}

@@ -80,6 +80,9 @@ const TEXT_PAIRS: Array<[string, string]> = [
   ['accent-foreground', 'accent'],
   ['destructive', 'card'],
   ['destructive', 'popover'],
+  // A refused widget's message, on its gray row (specs/edit-widgets-style EW-03).
+  ['destructive', 'surface'],
+  ['destructive', 'muted'],
   // Green text goes on white surfaces (cards, tiles), not on --surface.
   ['success', 'card'],
   ['bearish', 'card'],

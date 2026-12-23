@@ -86,6 +86,16 @@ export default async function HubPage({ params, searchParams }: PageProps<'/[loc
       {widgets ? (
         <EditWidgetsProvider
           slug={page.slug}
+          about={{
+            slug: page.slug,
+            handle: page.handle,
+            subtitle: page.subtitle,
+            description: page.description,
+            rules: page.rules,
+            mainUrl: page.mainUrl,
+            createdAt: page.createdAt,
+            memberCount: page.memberCount,
+          }}
           communityId={page.id}
           widgets={widgets.widgets}
           updatedAt={widgets.updatedAt}

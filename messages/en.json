@@ -605,7 +605,10 @@
           "searchError": "The search didn't work. Try again."
         },
         "dragHint": "Or use the up and down arrow keys.",
-        "reload": "Reload"
+        "reload": "Reload",
+        "subtitle": "{handle}'s right column",
+        "previewLabel": "How your column looks",
+        "brand": "Asinko"
       },
       "errors": {
         "titleRequired": "Write a title",

@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { BUTTONS, CALENDAR, COMMUNITIES, IMAGES } from '../components/widgets/widgets.fixture'
 import {
+  draftToWidget,
   rulesDraft,
   draftsReducer,
   newDraft,
@@ -107,5 +108,75 @@ describe('rulesDraft (specs/community-widgets CW-05, PO 2026-12-22)', () => {
     if (draft.type !== 'RULES') throw new Error('not rules')
     expect(draft.rules).toHaveLength(WIDGET_LIMITS.rules)
     expect(rulesDraft('  \n ', 'Rules')).toMatchObject({ rules: [{ title: '', description: '' }] })
+  })
+})
+
+describe('draftToWidget (specs/edit-widgets-style EW-08, EW-09)', () => {
+  it('checks links as the page does: a bad one is no link, and a button without one goes', () => {
+    const draft: WidgetDraft = {
+      key: 'k',
+      title: 'Links',
+      type: 'BUTTONS',
+      buttons: [
+        { label: 'Site', url: 'https://example.com' },
+        { label: 'Bad', url: 'javascript:alert(1)' },
+        { label: '', url: '/hub/defi' },
+      ],
+    }
+    expect(draftToWidget(draft)).toEqual({
+      id: 'k',
+      title: 'Links',
+      type: 'BUTTONS',
+      buttons: [
+        {
+          label: 'Site',
+          link: { url: 'https://example.com/', external: true, host: 'example.com' },
+        },
+      ],
+    })
+  })
+
+  it('leaves out an empty rule and an event without a valid start; images keep a bad link as none', () => {
+    expect(
+      draftToWidget({
+        key: 'r',
+        title: '',
+        type: 'RULES',
+        rules: [
+          { title: 'Be kind', description: '' },
+          { title: ' ', description: '' },
+        ],
+      }),
+    ).toMatchObject({ rules: [{ title: 'Be kind' }] })
+    expect(
+      draftToWidget({
+        key: 'c',
+        title: '',
+        type: 'CALENDAR',
+        events: [
+          {
+            title: 'Fed',
+            startsAt: '2027-01-28T19:00:00.000Z',
+            endsAt: 'x',
+            allDay: false,
+            location: ' ',
+            url: 'nope',
+          },
+          { title: 'Later', startsAt: '', endsAt: '', allDay: false, location: '', url: '' },
+        ],
+      }),
+    ).toMatchObject({ events: [{ title: 'Fed', endsAt: null, location: null, link: null }] })
+    expect(
+      draftToWidget({
+        key: 'i',
+        title: '',
+        type: 'IMAGES',
+        images: [{ imageUrl: '/a.webp', alt: 'A', linkUrl: 'ftp://x' }],
+      }),
+    ).toMatchObject({ images: [{ src: '/a.webp', alt: 'A', link: null }] })
+  })
+
+  it('gives no widget for Communities, which the preview lists itself', () => {
+    expect(draftToWidget(toDraft(COMMUNITIES))).toBeNull()
   })
 })

@@ -2,7 +2,7 @@
 
 import { PlusIcon, XIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import type { ReactNode } from 'react'
+import { useEffect, useEffectEvent, type ReactNode } from 'react'
 import { FieldError } from '@/components/ui/field'
 
 /** A key of the widget schemas (communities.widgets.errors.x) as the editor's message. */
@@ -15,8 +15,9 @@ export function useWidgetError() {
 }
 
 /**
- * One item of a list in a widget's form (a rule, a button, an event, an image): its fields in a
- * bordered box under its name, and × to take it out.
+ * One item of a list in a widget's form (a rule, a button, an event, an image): its name with ×
+ * to take it out, and its fields under it. No box (specs/edit-widgets-style EW-02): the filled
+ * fields already say where to write.
  */
 export function ListItem({
   legend,
@@ -30,9 +31,9 @@ export function ListItem({
   children: ReactNode
 }) {
   return (
-    // The legend first, as the fieldset's name; × in the corner, over the box.
-    <fieldset data-item className="relative flex flex-col gap-3 rounded-lg border p-3">
-      <legend className="float-left min-h-6 pr-10 type-meta font-semibold text-muted-foreground">
+    // The legend first, as the fieldset's name; × on its line, at the right.
+    <fieldset data-item className="relative flex min-w-0 flex-col gap-3">
+      <legend className="float-left flex min-h-9 items-center pr-10 type-meta font-semibold text-muted-foreground">
         {legend}
       </legend>
       {onRemove && (
@@ -40,7 +41,7 @@ export function ListItem({
           type="button"
           aria-label={removeLabel}
           onClick={onRemove}
-          className="absolute top-1.5 right-1.5 inline-flex size-9 tap items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="absolute top-0 right-0 inline-flex size-9 tap items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <XIcon aria-hidden className="size-4" />
         </button>
@@ -97,4 +98,15 @@ export function AddItem({
 export function ListError({ message }: { message?: string }) {
   if (!message) return null
   return <FieldError className="type-meta">{message}</FieldError>
+}
+
+/**
+ * Tells the window what the form holds while it is written, for the preview (specs/edit-widgets-
+ * style EW-08): each time a value changes, not on every render (`values` keeps its reference only
+ * while nothing changes; its text decides).
+ */
+export function useLiveDraft<T>(values: unknown, toDraft: () => T, onChange?: (draft: T) => void) {
+  const emit = useEffectEvent(() => onChange?.(toDraft()))
+  const key = JSON.stringify(values)
+  useEffect(() => emit(), [key])
 }

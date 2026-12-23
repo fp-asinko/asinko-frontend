@@ -20,7 +20,7 @@ import { cn } from '@/lib/utils'
 import type { WidgetDraft } from '../../../lib/widget-drafts'
 
 const ICON =
-  'inline-flex size-9 shrink-0 tap items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:opacity-40 aria-disabled:active:scale-100 [&_svg]:size-4'
+  'inline-flex size-9 shrink-0 tap items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 dark:hover:bg-muted-hover aria-disabled:opacity-40 aria-disabled:active:scale-100 [&_svg]:size-4'
 
 /**
  * The widgets in "Edit widgets" (specs/community-widgets CW-08, CW-09): "Community details" pinned
@@ -110,10 +110,14 @@ export function WidgetList({
   return (
     <>
       <ul className="flex flex-col gap-2">
-        <li className="flex min-h-14 items-center gap-2 rounded-lg border bg-surface px-3 py-2">
+        {/* Gray boxes without a line, as the onboarding's options (specs/edit-widgets-style EW-03);
+            in dark, a step over the window (its own background is the surface). */}
+        <li className="flex min-h-14 items-center gap-2 rounded-xl bg-surface px-3 py-2 dark:bg-muted">
           <PinIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
           <span className="min-w-0 flex-1">
-            <span className="block type-small font-bold">{t('editor.details')}</span>{' '}
+            <span className="block type-small font-bold text-muted-foreground">
+              {t('editor.details')}
+            </span>{' '}
             <span className="block type-meta text-muted-foreground">{t('editor.detailsHint')}</span>
           </span>
         </li>
@@ -128,7 +132,7 @@ export function WidgetList({
               }}
               data-dragging={dragging === draft.key || undefined}
               className={cn(
-                'flex min-h-14 items-center gap-1 rounded-lg border bg-background py-1 pr-1 pl-1 transition-colors data-dragging:border-foreground data-dragging:bg-surface',
+                'flex min-h-14 items-center gap-1 rounded-xl border border-transparent bg-surface py-1 pr-1 pl-1 transition-colors data-dragging:border-foreground dark:bg-muted',
                 error && 'border-destructive',
               )}
             >

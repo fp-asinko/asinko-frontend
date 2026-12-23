@@ -14,8 +14,8 @@ import { cn } from '@/lib/utils'
 import { findWidgetCommunities } from '../../../actions/find-widget-communities.action'
 import type { DraftCommunity, WidgetDraft } from '../../../lib/widget-drafts'
 import { communitiesWidgetSchema } from '../../../schemas/widget.schema'
-import { CountedField, FIELD } from '../../edit-profile-fields'
-import { ListError, useWidgetError } from './form-parts'
+import { CountedField, FIELD_FILLED } from '../../edit-profile-fields'
+import { ListError, useLiveDraft, useWidgetError } from './form-parts'
 
 type Draft = Extract<WidgetDraft, { type: 'COMMUNITIES' }>
 
@@ -54,10 +54,13 @@ export function CommunitiesWidgetForm({
   draft,
   formId,
   onDone,
+  onChange,
 }: {
   draft: Draft
   formId: string
   onDone: (draft: Draft) => void
+  /** What it holds while it is written, for the preview (EW-08). */
+  onChange?: (draft: Draft) => void
 }) {
   const t = useTranslations('communities.widgets.editor.fields')
   const error = useWidgetError()
@@ -73,6 +76,15 @@ export function CommunitiesWidgetForm({
   })
   const [title = ''] = useWatch({ control: form.control, name: ['title'] })
   const { errors } = form.formState
+  useLiveDraft(
+    [title, fields],
+    () => ({
+      ...draft,
+      title,
+      communities: fields.map(({ key: _key, ...community }) => community),
+    }),
+    onChange,
+  )
   const [search, setSearch] = useState('')
   const [results, setResults] = useState<DraftCommunity[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -127,9 +139,10 @@ export function CommunitiesWidgetForm({
       onSubmit={form.handleSubmit((values) =>
         onDone({ ...draft, title: values.title, communities: values.communities }),
       )}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-5"
     >
       <CountedField
+        look="filled"
         id={`${ids}-title`}
         label={t('title')}
         max={L.title}
@@ -174,7 +187,7 @@ export function CommunitiesWidgetForm({
             value={search}
             onChange={(event) => onSearch(event.currentTarget.value)}
             aria-describedby={`${ids}-results`}
-            className={cn('h-10 text-base', FIELD)}
+            className={cn('h-11', FIELD_FILLED)}
           />
           <div id={`${ids}-results`} role="status" className="type-meta text-muted-foreground">
             {searching

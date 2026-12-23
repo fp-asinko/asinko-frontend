@@ -9,7 +9,14 @@ import { WIDGET_LIMITS as L } from '@/lib/api/contract/widgets'
 import type { WidgetDraft } from '../../../lib/widget-drafts'
 import { rulesWidgetSchema } from '../../../schemas/widget.schema'
 import { CountedField } from '../../edit-profile-fields'
-import { AddItem, focusAfterRemove, ListError, ListItem, useWidgetError } from './form-parts'
+import {
+  AddItem,
+  focusAfterRemove,
+  ListError,
+  ListItem,
+  useLiveDraft,
+  useWidgetError,
+} from './form-parts'
 
 type Draft = Extract<WidgetDraft, { type: 'RULES' }>
 
@@ -18,10 +25,13 @@ export function RulesWidgetForm({
   draft,
   formId,
   onDone,
+  onChange,
 }: {
   draft: Draft
   formId: string
   onDone: (draft: Draft) => void
+  /** What it holds while it is written, for the preview (EW-08). */
+  onChange?: (draft: Draft) => void
 }) {
   const t = useTranslations('communities.widgets.editor.fields')
   const error = useWidgetError()
@@ -37,15 +47,17 @@ export function RulesWidgetForm({
   const { fields, append, remove } = useFieldArray({ control: form.control, name: 'rules' })
   const [title = '', rules = []] = useWatch({ control: form.control, name: ['title', 'rules'] })
   const { errors } = form.formState
+  useLiveDraft([title, rules], () => ({ ...draft, title, rules }), onChange)
 
   return (
     <form
       id={formId}
       noValidate
       onSubmit={form.handleSubmit((values) => onDone({ ...draft, ...values }))}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-6"
     >
       <CountedField
+        look="filled"
         id={`${ids}-title`}
         label={t('title')}
         max={L.title}
@@ -68,6 +80,7 @@ export function RulesWidgetForm({
           }
         >
           <CountedField
+            look="filled"
             id={`${ids}-rule-${index}`}
             label={t('ruleTitle')}
             max={L.ruleTitle}
@@ -76,6 +89,7 @@ export function RulesWidgetForm({
             error={error(errors.rules?.[index]?.title?.message)}
           />
           <CountedField
+            look="filled"
             id={`${ids}-description-${index}`}
             label={t('ruleDescription')}
             max={L.ruleDescription}

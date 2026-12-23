@@ -18,8 +18,15 @@ import { WIDGET_LIMITS as L } from '@/lib/api/contract/widgets'
 import { cn } from '@/lib/utils'
 import type { WidgetDraft } from '../../../lib/widget-drafts'
 import { calendarWidgetSchema } from '../../../schemas/widget.schema'
-import { CountedField, FIELD } from '../../edit-profile-fields'
-import { AddItem, focusAfterRemove, ListError, ListItem, useWidgetError } from './form-parts'
+import { CountedField, FIELD_FILLED } from '../../edit-profile-fields'
+import {
+  AddItem,
+  focusAfterRemove,
+  ListError,
+  ListItem,
+  useLiveDraft,
+  useWidgetError,
+} from './form-parts'
 
 type Draft = Extract<WidgetDraft, { type: 'CALENDAR' }>
 type DraftEvent = Draft['events'][number]
@@ -43,6 +50,15 @@ export function fromFieldValue(value: string, allDay: boolean): string {
   if (!value) return ''
   if (allDay) return `${value.slice(0, 10)}T00:00:00.000Z`
   return new Date(value).toISOString()
+}
+
+/** While it is written, for the preview: a time not complete yet is none (no throw). */
+function liveTime(value: string, allDay: boolean): string {
+  try {
+    return fromFieldValue(value, allDay)
+  } catch {
+    return ''
+  }
 }
 
 function DateField({
@@ -70,7 +86,7 @@ function DateField({
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
         {...field}
-        className={cn('h-10 text-base', FIELD)}
+        className={cn('h-11', FIELD_FILLED)}
       />
       {error && (
         <FieldError id={`${id}-error`} className="type-meta">
@@ -90,10 +106,13 @@ export function CalendarWidgetForm({
   draft,
   formId,
   onDone,
+  onChange,
 }: {
   draft: Draft
   formId: string
   onDone: (draft: Draft) => void
+  /** What it holds while it is written, for the preview (EW-08). */
+  onChange?: (draft: Draft) => void
 }) {
   const t = useTranslations('communities.widgets.editor.fields')
   const error = useWidgetError()
@@ -117,6 +136,19 @@ export function CalendarWidgetForm({
   const { fields, append, remove } = useFieldArray({ control: form.control, name: 'events' })
   const [title = '', events = []] = useWatch({ control: form.control, name: ['title', 'events'] })
   const { errors } = form.formState
+  useLiveDraft(
+    [title, events],
+    () => ({
+      ...draft,
+      title,
+      events: events.map((event) => ({
+        ...event,
+        startsAt: liveTime(event.startsAt, event.allDay),
+        endsAt: liveTime(event.endsAt, event.allDay),
+      })),
+    }),
+    onChange,
+  )
   const empty: DraftEvent = {
     title: '',
     startsAt: '',
@@ -141,9 +173,10 @@ export function CalendarWidgetForm({
           })),
         }),
       )}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-6"
     >
       <CountedField
+        look="filled"
         id={`${ids}-title`}
         label={t('title')}
         max={L.title}
@@ -171,6 +204,7 @@ export function CalendarWidgetForm({
             }
           >
             <CountedField
+              look="filled"
               id={`${ids}-name-${index}`}
               label={t('eventTitle')}
               max={L.eventTitle}
@@ -216,6 +250,7 @@ export function CalendarWidgetForm({
               />
             </div>
             <CountedField
+              look="filled"
               id={`${ids}-location-${index}`}
               label={t('location')}
               max={L.eventLocation}
@@ -234,7 +269,7 @@ export function CalendarWidgetForm({
                 aria-invalid={linkError ? true : undefined}
                 aria-describedby={linkError ? `${linkId}-error` : undefined}
                 {...form.register(`events.${index}.url`)}
-                className={cn('h-10 text-base', FIELD)}
+                className={cn('h-11', FIELD_FILLED)}
               />
               {linkError && (
                 <FieldError id={`${linkId}-error`} className="type-meta">
