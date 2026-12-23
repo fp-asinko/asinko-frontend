@@ -2,17 +2,18 @@
 
 import { LayoutListIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useOpenEditWidgets } from '../moderation-context'
+import { requestEditWidgets, useOpenEditWidgets } from '../moderation-context'
 
 /**
  * Under the group's rules text, for its moderators: "Turn into a widget" opens "Edit widgets" with
  * them as a new Rules widget, numbered and with descriptions (specs/community-widgets CW-05, PO
  * 2026-12-22). Saved, the details card stops showing the text: the widget has them. Nothing outside
- * a moderator's group page, where the window is not.
+ * a moderator's group page, where the window is not. Inside the page it opens the window itself;
+ * from the desktop right column (`requests`), another route, it asks the page for it.
  */
-export function RulesToWidget({ rules }: { rules: string }) {
+export function RulesToWidget({ rules, requests = false }: { rules: string; requests?: boolean }) {
   const t = useTranslations('communities.widgets.about')
-  const open = useOpenEditWidgets()
+  const open = useOpenEditWidgets() ?? (requests ? requestEditWidgets : null)
   if (!open) return null
   return (
     <button

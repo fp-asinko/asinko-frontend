@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/render-with-intl'
 import { BUTTONS, TEXT } from '../widgets.fixture'
-import { useOpenEditWidgets } from '../../moderation-context'
+import { requestEditWidgets, useOpenEditWidgets } from '../../moderation-context'
 import { ABOUT } from './widgets-preview.fixture'
 import { EditWidgetsProvider } from './edit-widgets-provider'
 
@@ -86,5 +86,22 @@ describe('EditWidgetsProvider (specs/community-widgets CW-08; specs/header-actio
   it('is null outside a group page', () => {
     renderWithIntl(<Opener />)
     expect(screen.getByRole('button', { name: 'Open' })).toBeInTheDocument()
+  })
+
+  it('opens with the rules when the desktop right column asks for it (CW-05)', async () => {
+    renderWithIntl(
+      <EditWidgetsProvider
+        slug="trading-on-chain"
+        about={ABOUT}
+        communityId="00000000-0000-4000-8000-000000001009"
+        widgets={[TEXT]}
+        updatedAt={null}
+      >
+        <Opener />
+      </EditWidgetsProvider>,
+    )
+    requestEditWidgets(document.getElementById('more'), '1. Be kind.')
+    const dialog = await screen.findByRole('dialog', {}, { timeout: 8000 })
+    expect(await within(dialog).findByDisplayValue('Be kind.')).toBeInTheDocument()
   })
 })

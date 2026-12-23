@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/render-with-intl'
-import { EditWidgetsContext } from '../moderation-context'
+import { EDIT_WIDGETS_EVENT, EditWidgetsContext } from '../moderation-context'
 import { CommunityAbout } from './community-about'
 import { GROUP } from './widgets.fixture'
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
@@ -70,6 +70,29 @@ describe('CommunityAbout (specs/community-widgets CW-05)', () => {
 
   it('offers nothing to turn where the window is not: a visitor, or a post', () => {
     renderWithIntl(<CommunityAbout page={{ ...GROUP, rules: RULES_TEXT }} idPrefix="x" />)
+    expect(screen.queryByRole('button', { name: 'Turn into a widget' })).toBeNull()
+  })
+
+  it('from the desktop right column, asks the page for the window, for a moderator only (CW-05)', async () => {
+    const heard = vi.fn()
+    window.addEventListener(EDIT_WIDGETS_EVENT, heard)
+    const { unmount } = renderWithIntl(
+      <CommunityAbout page={{ ...GROUP, rules: RULES_TEXT }} idPrefix="x" editable />,
+    )
+    const turn = screen.getByRole('button', { name: 'Turn into a widget' })
+    await userEvent.click(turn)
+    expect(heard).toHaveBeenCalledTimes(1)
+    expect(heard.mock.calls[0]![0].detail).toEqual({ from: turn, rules: RULES_TEXT })
+    window.removeEventListener(EDIT_WIDGETS_EVENT, heard)
+    unmount()
+
+    renderWithIntl(
+      <CommunityAbout
+        page={{ ...GROUP, rules: RULES_TEXT, viewerMembership: 'MEMBER' }}
+        idPrefix="x"
+        editable
+      />,
+    )
     expect(screen.queryByRole('button', { name: 'Turn into a widget' })).toBeNull()
   })
 })

@@ -2,9 +2,13 @@
 
 import dynamic from 'next/dynamic'
 import { useTranslations } from 'next-intl'
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import type { CommunityWidget } from '../../../communities.types'
-import { EditWidgetsContext } from '../../moderation-context'
+import {
+  EDIT_WIDGETS_EVENT,
+  EditWidgetsContext,
+  type EditWidgetsRequest,
+} from '../../moderation-context'
 import type { PreviewAbout } from './widgets-preview'
 
 /** The window comes on first use: only a moderator ever opens it (seo.md). */
@@ -62,6 +66,17 @@ export function EditWidgetsProvider({
     setSession((count) => count + 1)
     setOpen(true)
   }
+
+  // The desktop right column asks for the window from its own route (CW-05).
+  const onRequest = useEffectEvent((event: Event) => {
+    const { from, rules } = (event as CustomEvent<EditWidgetsRequest>).detail
+    openFrom(from, rules)
+  })
+  useEffect(() => {
+    const listener = (event: Event) => onRequest(event)
+    window.addEventListener(EDIT_WIDGETS_EVENT, listener)
+    return () => window.removeEventListener(EDIT_WIDGETS_EVENT, listener)
+  }, [])
 
   return (
     <EditWidgetsContext value={openFrom}>

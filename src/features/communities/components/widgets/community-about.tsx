@@ -3,6 +3,7 @@ import { useFormatter, useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { AsideCard } from '@/components/molecules/aside-card'
 import type { CommunityPage } from '../../communities.types'
+import { canModerate } from '../../lib/can-moderate'
 import { RulesToWidget } from './rules-to-widget'
 
 /**
@@ -22,6 +23,7 @@ export function CommunityAbout({
   idPrefix,
   action,
   showDescription = true,
+  editable = false,
 }: {
   page: Pick<
     CommunityPage,
@@ -33,12 +35,18 @@ export function CommunityAbout({
     | 'mainUrl'
     | 'createdAt'
     | 'memberCount'
-  >
+  > &
+    Partial<Pick<CommunityPage, 'viewerMembership'>>
   idPrefix: string
   /** "Edit widgets", for a moderator. */
   action?: ReactNode
   /** false on the group's page, whose header shows it. */
   showDescription?: boolean
+  /**
+   * The desktop right column of the group's page: "Turn into a widget" asks the page for the
+   * window, for a moderator (its membership says so). Not in a post's column: no window there.
+   */
+  editable?: boolean
 }) {
   const t = useTranslations('communities.widgets.about')
   const format = useFormatter()
@@ -59,7 +67,10 @@ export function CommunityAbout({
             {t('rules')}
           </h3>
           <p className="mt-1 type-small whitespace-pre-line text-muted-foreground">{page.rules}</p>
-          <RulesToWidget rules={page.rules} />
+          <RulesToWidget
+            rules={page.rules}
+            requests={editable && canModerate({ viewerMembership: page.viewerMembership ?? null })}
+          />
         </section>
       )}
       {page.mainUrl && (

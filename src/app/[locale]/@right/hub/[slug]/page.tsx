@@ -14,6 +14,7 @@ export default async function GroupRight({ params }: PageProps<'/[locale]/hub/[s
         slug={decodeURIComponent(slug)}
         markdown={(body) => <PostMarkdown>{body}</PostMarkdown>}
         showDescription={false}
+        editable
       />
     </RightColumn>
   )

@@ -16,11 +16,14 @@ export async function GroupAside({
   slug,
   markdown,
   showDescription,
+  editable,
 }: {
   slug: string
   markdown: (body: string) => ReactNode
   /** false on the group's page, whose header shows it (CW-05). */
   showDescription?: boolean
+  /** On the group's page: a moderator turns its rules into a widget from here (CW-05). */
+  editable?: boolean
 }) {
   const [result, widgets] = await Promise.all([getCommunityPage(slug), getWidgets(slug)])
   if (!result.ok || result.data.kind !== 'group') return null
@@ -32,6 +35,7 @@ export async function GroupAside({
       idPrefix="aside"
       className="m-3.5 mb-0"
       showDescription={showDescription}
+      editable={editable}
     />
   )
 }

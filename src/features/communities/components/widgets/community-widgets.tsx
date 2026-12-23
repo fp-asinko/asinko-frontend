@@ -47,6 +47,7 @@ export function CommunityWidgets({
   idPrefix,
   className,
   showDescription,
+  editable,
 }: {
   page: CommunityPage
   /** null: they could not be asked (a secondary part: the rest of the page goes on). */
@@ -56,6 +57,8 @@ export function CommunityWidgets({
   className?: string
   /** false on the group's page, whose header shows it (CW-05). */
   showDescription?: boolean
+  /** The group page's desktop column: see `CommunityAbout`. */
+  editable?: boolean
 }) {
   const t = useTranslations('communities.widgets')
   // A Rules widget says them better: the text of the details card would repeat them (CW-05).
@@ -63,7 +66,12 @@ export function CommunityWidgets({
   return (
     <div className={className}>
       <div className="flex flex-col gap-3">
-        <CommunityAbout page={about} idPrefix={idPrefix} showDescription={showDescription} />
+        <CommunityAbout
+          page={about}
+          idPrefix={idPrefix}
+          showDescription={showDescription}
+          editable={editable}
+        />
         {widgets === null && (
           <p className="rounded-xl border px-3.5 py-3 type-small text-muted-foreground">
             {t('loadError')}

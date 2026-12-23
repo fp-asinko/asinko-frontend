@@ -26,3 +26,17 @@ export function useOpenEditGroupOptional() {
 export function useOpenEditWidgets() {
   return use(EditWidgetsContext)
 }
+
+/**
+ * The right column of a desktop group page is another route (`@right`), out of the window's
+ * provider: its "Turn into a widget" asks for the window with this event, which the provider hears
+ * (specs/community-widgets CW-05).
+ */
+export const EDIT_WIDGETS_EVENT = 'asinko:edit-widgets'
+export type EditWidgetsRequest = { from: HTMLElement | null; rules?: string }
+
+export function requestEditWidgets(from: HTMLElement | null, rules?: string) {
+  window.dispatchEvent(
+    new CustomEvent<EditWidgetsRequest>(EDIT_WIDGETS_EVENT, { detail: { from, rules } }),
+  )
+}
