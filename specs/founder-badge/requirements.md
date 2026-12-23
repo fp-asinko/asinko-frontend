@@ -13,8 +13,8 @@
 > - **Azul**: el punto es el del logo (`--brand-dot`). Es una excepción más del design system.
 >
 > **Aprobada** por el PO el 2026-12-23 e implementada el mismo día, con las traducciones de Q1 y
-> el punto como el del logo (FB-03). Q2: por ahora solo el perfil de Juan (`juansegundomartinez`);
-> el de Federico Piva se suma a `FOUNDERS` cuando se sepa su username.
+> el punto como el del logo (FB-03). Q2: el perfil de Juan (`juansegundomartinez`) y el de Federico
+> Piva (`MegasCapitalis`).
 
 ## User stories
 
@@ -72,11 +72,11 @@
 
 ## Preguntas
 
-| #   | Pregunta                                                                                         | Propuesta                                                                                                                                                |
-| --- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Q1  | Traducciones de la frase.                                                                        | es: "Este miembro fue parte de la cohorte fundadora". pt: "Este membro fez parte da turma fundadora".                                                    |
-| Q2  | Usernames de la lista del mock (FB-02): el de Juan y el de Federico Piva.                        | **Pendiente**: el de Federico no aparece en el backend de desarrollo (buscando "Piva" no sale nadie; puede ser un perfil privado o tener otro username). |
-| Q3  | ¿El punto también tiene que decir algo visible además del globo (por ejemplo "Founder" al lado)? | No: solo el punto, como pidió el PO. La frase la lee el lector de pantalla y la ve quien pasa el mouse o toca.                                           |
+| #   | Pregunta                                                                                         | Propuesta                                                                                                      |
+| --- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Q1  | Traducciones de la frase.                                                                        | es: "Este miembro fue parte de la cohorte fundadora". pt: "Este membro fez parte da turma fundadora".          |
+| Q2  | Usernames de la lista del mock (FB-02): el de Juan y el de Federico Piva.                        | `juansegundomartinez` y `MegasCapitalis` (el de Federico, PO 2026-12-23).                                      |
+| Q3  | ¿El punto también tiene que decir algo visible además del globo (por ejemplo "Founder" al lado)? | No: solo el punto, como pidió el PO. La frase la lee el lector de pantalla y la ve quien pasa el mouse o toca. |
 
 ## Dependencias
 

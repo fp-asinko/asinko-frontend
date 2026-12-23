@@ -2,10 +2,10 @@ import type { MockResponse } from './types'
 
 /**
  * The founding cohort while the backend does not mark it (P-071, specs/founder-badge FB-02): with
- * API_MOCKS=missing, these real profiles of `dev` come out as founders. Federico Piva's goes here
- * too once his username is known (Q2).
+ * API_MOCKS=missing, these real profiles of `dev` come out as founders: Juan's and Federico Piva's
+ * (Q2). The username as the backend sends it: the comparison is exact.
  */
-export const FOUNDERS: readonly string[] = ['juansegundomartinez']
+export const FOUNDERS: readonly string[] = ['juansegundomartinez', 'MegasCapitalis']
 
 /** A real profile with `isFounder` on top when its username is in the list; anything else as is. */
 export function withFounder(response: MockResponse): MockResponse {
