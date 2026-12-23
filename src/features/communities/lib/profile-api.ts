@@ -24,6 +24,7 @@ export function toProfileDetails(profile: RawProfile, viewerName: string | null)
     username: profile.username,
     displayName: profile.displayName?.trim() || null,
     badge: BADGES[profile.badgeStatus],
+    founder: profile.isFounder === true,
     bio: profile.bio?.trim() || null,
     avatarUrl: allowedImageUrl(profile.avatarUrl),
     headline: profile.headline?.trim() || null,

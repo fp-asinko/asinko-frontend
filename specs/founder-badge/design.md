@@ -1,6 +1,6 @@
 # Punto de founder — Design
 
-> **Borrador** del 2026-12-23, junto con `requirements.md`.
+> **Estado:** aprobado e implementado el 2026-12-23. Cambios respecto del borrador: el punto va adentro del `h1`, como el del logo (§ 4), y en mobile el globo arranca en la fila del nombre (FB-10).
 
 ## 1. Contrato (P-071, propuesta)
 
@@ -42,13 +42,20 @@ globo al tocar (FB-07). Recibe solo `label` (el texto ya traducido): no necesita
 cliente.
 
 ```
-span.group/hint.relative.inline-flex [data-open]
-  button[type=button][aria-label={label}] .size-6 .grid .place-items-center .rounded-full .tap
-     focus-visible:ring  onClick: toggle · onBlur: cerrar · Escape: cerrar
-    span[aria-hidden] .size-2.5 .rounded-full .bg-brand-dot          ← el punto
+span.group/hint.sm:relative [data-open]
+  button[type=button][aria-label={label}]                                   ← el punto
+     .inline-block .size-[0.3em] .ml-[0.16em] .rounded-full .bg-brand-dot .align-baseline
+     after: 24 px invisibles para tocar · focus-visible:ring
+     onClick: toggle · onBlur: cerrar · Escape: cerrar
   HintBubble label side="top" align="start"
-     className: italic · whitespace-normal · w-max max-w-56 · group-data-[open]/hint:opacity-100
+     className: italic · whitespace-normal · w-max max-w-[100vw-2rem] sm:max-w-80 · group-data-[open]/hint:opacity-100
 ```
+
+- **Como el punto del logo** (PO, 2026-12-23): en `AsinkoLogo`, el punto mide el 46 % del alto de
+  las minúsculas, queda a un 19 % de ese alto de la "o" y apoya en la línea de base. En `em` del nombre (Figtree, alto de minúsculas ≈ 0,5 em) daría `0.24em` y `0.1em`; el PO lo pidió un poco más grande y separado: `0.3em` de diámetro y `0.16em` de separación. Un
+  `inline-block` vacío apoya su borde de abajo en la línea de base. Va **adentro del `h1`**, al final
+  del nombre: así sigue a la última letra aunque el nombre se parta en dos líneas. El `h1` se nombra
+  con `aria-labelledby` solo por el nombre.
 
 - **El globo es el de `HoverHint`** (`HintBubble`, molécula): mismo fondo, tipografía y
   transición (FB-06). Se le suma una prop `className` para la itálica, el corte en dos líneas y el
@@ -58,16 +65,20 @@ span.group/hint.relative.inline-flex [data-open]
   no da `focus-visible`.
 - **El lector de pantalla** lee el `aria-label` del botón (FB-08). El globo es `aria-hidden`,
   como en todos los globos de ayuda.
-- **Área táctil** de 24 px (`size-6`) con el punto de 10 px adentro (FB-09).
+- **Área táctil** de 24 px con un `::after` invisible alrededor del punto (FB-09): no agranda la
+  línea ni corre el punto.
 - **Por qué un `button`:** es algo que se toca y abre algo. Un `span` con `tabIndex` no avisa al
   lector de pantalla que se puede activar.
-- **Alineado al borde del punto** (`align="start"`) y con `max-w-56`: en 360 px el nombre va a la
-  izquierda y el globo no se sale de la pantalla (FB-10).
+- **Dónde arranca el globo (FB-10):** en mobile, al comienzo de la fila del nombre (la fila es
+  `relative` y el punto no): desde el punto, un nombre largo lo sacaría de una pantalla de 360 px.
+  Desde `sm`, desde el punto (`align="start"`). Ancho máximo, el de la pantalla menos los márgenes
+  en mobile y 320 px desde `sm`, así la frase en español entra en una línea en desktop.
 
 ### Dónde va
 
-- `community-header.tsx`, al lado del `h1`, después de `ProfileMarks`, solo si
-  `profile.founder` (FB-03, FB-04). No se toca `ProfileMarks`, que también usa la tarjeta de una
+- `community-header.tsx`, adentro del `h1`, al final del nombre y antes de `ProfileMarks`, solo si
+  `profile.founder` (FB-03, FB-04). Llega como `profileParts.founder` desde `CommunityTop`: un
+  componente cliente importado en la cabecera viajaría a la página de todo grupo (`seo.md`). No se toca `ProfileMarks`, que también usa la tarjeta de una
   mención (FB-05).
 - El texto: `communities.profile.founder` en `messages/{en,es,pt}.json` (Q1).
 

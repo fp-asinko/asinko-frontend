@@ -78,6 +78,22 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 4. **P-046: historial de precios.** Lo implementa el backend con el plan pago de Twelve Data.
 5. **P-069: banners a 2400×480.** Nueva (2026-12-22), mandada con [`respuesta-2026-12-23.md`](respuesta-2026-12-23.md) § 6.
 6. **P-070: lista de espera de Season Tokens.** Nueva (2026-12-23), mockeada. Va en la próxima respuesta al backend.
+7. **P-071: founders.** Nueva (2026-12-23), mockeada (`specs/founder-badge`). Va en la próxima respuesta.
+
+### P-071: Founders
+
+**Estado:** propuesta (2026-12-23), mockeada encima de la respuesta real del perfil (`specs/founder-badge`).
+
+**Endpoint:** `GET /api/v1/profiles/{identifier}`.
+
+**Motivo:** al salir la app hay perfiles **founders**, la cohorte fundadora. Su perfil lo muestra con el punto azul del logo al lado del nombre y la frase "This member was part of the founding cohort". Es una marca fija: no se pide ni se pierde.
+
+**Cambio:**
+
+- `"isFounder": boolean` en el `Profile`. `true` para la cohorte fundadora; `false` para el resto.
+- Lo marca el backend (una columna que se pone a mano o con un script para la cohorte). No hay endpoint para cambiarlo desde el front.
+- Distinto de `badgeStatus`, que es una credencial (verificado, institucional): un founder puede tener las dos cosas.
+- **Pregunta:** ¿también puede venir en el `UserSummary` (autores de posts y comentarios)? El front no lo usa todavía, pero mostrar el punto en las tarjetas lo va a necesitar.
 
 ### P-069: Banners a 2400×480
 

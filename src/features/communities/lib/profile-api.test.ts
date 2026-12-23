@@ -44,6 +44,11 @@ describe('profile details (specs/community-pages § 12)', () => {
     )
   })
 
+  it('maps the founding cohort (P-071, specs/founder-badge FB-01): absent means not', () => {
+    expect(toProfileDetails(federico, null).founder).toBe(false)
+    expect(toProfileDetails({ ...federico, isFounder: true }, null).founder).toBe(true)
+  })
+
   it('maps the presentation (specs/profile-presentation P-019, P-020): links only http(s), five at most', () => {
     const details = toProfileDetails(
       {

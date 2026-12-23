@@ -475,6 +475,7 @@
     },
     "profile": {
       "followers": "{count, plural, one {<b>#</b> follower} other {<b>#</b> followers}}",
+      "founder": "This member was part of the founding cohort",
       "badge": {
         "verified": "Verified",
         "institutional": "Institutional"

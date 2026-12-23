@@ -1,6 +1,6 @@
 # Punto de founder — Tasks
 
-> **Borrador** del 2026-12-23.
+> **Estado:** aprobado por el PO el 2026-12-23. Las 5 tareas, hechas el mismo día.
 
 Rama: `feature/founder-badge-profile`, desde `develop`.
 

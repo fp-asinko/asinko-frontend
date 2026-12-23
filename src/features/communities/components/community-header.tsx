@@ -27,6 +27,8 @@ export type ProfileParts = {
   stats: ReactNode
   /** "Open to" (specs/profile-showcase). */
   openTo: ReactNode
+  /** The founder's dot, only on a founder's profile (specs/founder-badge). */
+  founder?: ReactNode
 }
 
 /**
@@ -64,6 +66,7 @@ export function CommunityHeader({
       page.handle
     ))
   const subtitle = profile ? (profile.displayName ? page.handle : null) : page.subtitle
+  const founder = profile ? profileParts?.founder : undefined
   const description = profile ? profile.bio : page.description
   // Anyone posts in a group or an asset; in a profile, only its owner (PC-03).
   const canPost = !profile || profile.isSelf
@@ -94,9 +97,18 @@ export function CommunityHeader({
       />
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {/* relative: on a phone, the founder's bubble lines up with the name (FounderMark). */}
+          <div className="relative flex flex-wrap items-center gap-x-2 gap-y-1">
             {/* Loose classes, not type-page-title: the prototype's title is 800 (design-system.md). */}
-            <h1 className="text-[1.375rem] leading-[1.3] font-extrabold wrap-anywhere">{title}</h1>
+            {/* A founder's dot ends the name, as the logo's (specs/founder-badge); the heading is
+                named by the name alone. */}
+            <h1
+              aria-labelledby={founder ? 'page-title' : undefined}
+              className="text-[1.375rem] leading-[1.3] font-extrabold wrap-anywhere"
+            >
+              {founder ? <span id="page-title">{title}</span> : title}
+              {founder}
+            </h1>
             {profile && <ProfileMarks profile={profile} />}
           </div>
           {subtitle && <p className="type-meta text-muted-foreground">{subtitle}</p>}

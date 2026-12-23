@@ -106,6 +106,11 @@ describe('PreviewCard (specs/mention-preview MP-03 to MP-06)', () => {
     expect(summary).not.toContainElement(follow)
   })
 
+  it("leaves a founder's dot to the profile's page (specs/founder-badge FB-05)", () => {
+    renderWithIntl(<PreviewCard preview={person({ founder: true })} summaryId="summary" />)
+    expect(screen.queryByRole('button', { name: /founding cohort/ })).toBeNull()
+  })
+
   it('offers no button on your own card, and titles with the handle without a name', () => {
     renderWithIntl(
       <PreviewCard preview={person({ isSelf: true, displayName: null })} summaryId="s" />,

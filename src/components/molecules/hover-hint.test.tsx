@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { HoverHint } from './hover-hint'
+import { HintBubble, HoverHint } from './hover-hint'
 
 describe('HoverHint', () => {
   it('shows its text on hover or keyboard focus, hidden from assistive tech', () => {
@@ -45,5 +45,10 @@ describe('HoverHint', () => {
       'group-has-[[aria-expanded=true]]/hint:hidden',
       'group-has-[[role=status]:not(:empty)]/hint:hidden',
     )
+  })
+
+  it('takes extra classes, as the founder dot does (specs/founder-badge)', () => {
+    render(<HintBubble label="Founding cohort" className="whitespace-normal italic" />)
+    expect(screen.getByText('Founding cohort')).toHaveClass('italic', 'whitespace-normal')
   })
 })

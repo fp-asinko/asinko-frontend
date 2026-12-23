@@ -62,6 +62,8 @@ export const profileSchema = userSchema.extend({
   followingCount: z.number().int(),
   /** P-020 (proposal, specs/profile-presentation): the user's own banner. */
   bannerUrl: z.string().nullable().optional(),
+  /** P-071 (proposal, specs/founder-badge): part of the founding cohort; absent means not. */
+  isFounder: z.boolean().optional(),
 })
 
 export type RawUserSummary = z.infer<typeof userSummarySchema>

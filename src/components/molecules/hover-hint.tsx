@@ -19,13 +19,15 @@ type Placement = { side?: keyof typeof SIDE; align?: keyof typeof ALIGN }
 
 /**
  * The bubble alone, for a control that cannot be wrapped (a fixed one): it goes inside it, and the
- * control takes the `group/hint` class.
+ * control takes the `group/hint` class. `className` adds to it: the founder's dot sets it in italics,
+ * on two lines and open on a tap (specs/founder-badge).
  */
 export function HintBubble({
   label,
   side = 'top',
   align = 'center',
-}: Placement & { label: string }) {
+  className,
+}: Placement & { label: string; className?: string }) {
   return (
     <span
       aria-hidden
@@ -35,6 +37,7 @@ export function HintBubble({
         'group-has-[[aria-expanded=true]]/hint:hidden group-has-[[role=status]:not(:empty)]/hint:hidden',
         SIDE[side],
         side !== 'right' && ALIGN[align],
+        className,
       )}
     >
       {label}

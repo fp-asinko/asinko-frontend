@@ -77,6 +77,22 @@ describe('Profile header (specs/community-pages CP-11, CP-12)', () => {
     expect(screen.getByText('Institutional')).toBeInTheDocument()
   })
 
+  it("ends a founder's name with the dot, as the logo, before the badge (specs/founder-badge FB-03)", () => {
+    renderHeader(profile({ badge: 'verified', founder: true }))
+    const name = 'This member was part of the founding cohort'
+    // The heading keeps the name alone; the dot is named with its sentence.
+    const heading = screen.getByRole('heading', { level: 1, name: 'Federico Piva' })
+    const dot = within(heading).getByRole('button', { name })
+    expect(dot.compareDocumentPosition(screen.getByText('Verified'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+  })
+
+  it('shows no dot on anyone else (FB-04)', () => {
+    renderHeader(profile())
+    expect(screen.queryByRole('button', { name: /founding cohort/ })).toBeNull()
+  })
+
   it('shares the profile from the actions, in the share window (PA-04, specs/share-menu SM-09)', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.assign(navigator, { clipboard: { writeText } })

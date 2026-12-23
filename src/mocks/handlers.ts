@@ -1,3 +1,4 @@
+import { withFounder } from './founders'
 import {
   assetCatalogSchema,
   assetPageSchema,
@@ -1472,6 +1473,12 @@ function extendFeed(response: MockResponse, home: boolean): MockResponse {
  * handlers above already add them.
  */
 export const MOCK_EXTENSIONS: readonly MockExtension[] = [
+  {
+    // The founding cohort (P-071, specs/founder-badge): the backend does not mark it yet.
+    method: 'GET',
+    path: '/api/v1/profiles/:identifier',
+    extend: withFounder,
+  },
   {
     method: 'GET',
     path: '/api/v1/feed/explore',

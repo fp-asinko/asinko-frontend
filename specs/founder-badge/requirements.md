@@ -12,7 +12,9 @@
 >   Federico Piva), así se ve con datos reales en desarrollo.
 > - **Azul**: el punto es el del logo (`--brand-dot`). Es una excepción más del design system.
 >
-> **Borrador** del 2026-12-23: falta la aprobación del PO y las preguntas de abajo.
+> **Aprobada** por el PO el 2026-12-23 e implementada el mismo día, con las traducciones de Q1 y
+> el punto como el del logo (FB-03). Q2: por ahora solo el perfil de Juan (`juansegundomartinez`);
+> el de Federico Piva se suma a `FOUNDERS` cuando se sepa su username.
 
 ## User stories
 
@@ -24,42 +26,43 @@
 
 ### Dato
 
-- [ ] **FB-01** El perfil trae si la persona es founder: `isFounder` en
+- [x] **FB-01** El perfil trae si la persona es founder: `isFounder` en
       `GET /api/v1/profiles/:identifier` (P-071, propuesta). Sin el campo, no es founder.
-- [ ] **FB-02** Con `API_MOCKS=missing` (desarrollo contra el backend real), el mock agrega
+- [x] **FB-02** Con `API_MOCKS=missing` (desarrollo contra el backend real), el mock agrega
       `isFounder: true` a la respuesta real del perfil de los usernames de una lista
       (`MOCK_EXTENSIONS`), sin tocar el resto. Con `API_MOCKS=true`, `maria` (fixtures) es founder
       para los tests.
 
 ### El punto
 
-- [ ] **FB-03** Un founder muestra, al lado de su nombre en la cabecera del perfil, un punto
-      `--brand-dot` del tamaño del punto del logo. Va después de la insignia de verificado o
-      institucional, si la tiene.
-- [ ] **FB-04** Quien no es founder no muestra nada nuevo.
-- [ ] **FB-05** El punto no aparece en la tarjeta que flota sobre una mención (`preview-card`)
+- [x] **FB-03** Un founder termina su nombre, en la cabecera del perfil, con el punto `--brand-dot`
+      **como el del logo** (PO, 2026-12-23): en la medida del nombre (el 46 % del alto de las
+      minúsculas), pegado a la última letra y apoyado en la línea de base. Va antes de la insignia de
+      verificado o institucional, si la tiene. El título sigue nombrándose solo con el nombre.
+- [x] **FB-04** Quien no es founder no muestra nada nuevo.
+- [x] **FB-05** El punto no aparece en la tarjeta que flota sobre una mención (`preview-card`)
       ni en tarjetas o comentarios.
 
 ### El globo
 
-- [ ] **FB-06** Al pasar el mouse por el punto, o con el foco del teclado en él, aparece el globo
+- [x] **FB-06** Al pasar el mouse por el punto, o con el foco del teclado en él, aparece el globo
       oscuro de los globos de ayuda (`HoverHint`) con "This member was part of the founding
       cohort", **en itálica**.
-- [ ] **FB-07** En una pantalla táctil, tocar el punto muestra el globo y tocarlo de nuevo, o
+- [x] **FB-07** En una pantalla táctil, tocar el punto muestra el globo y tocarlo de nuevo, o
       tocar afuera, lo cierra. `Escape` también lo cierra.
-- [ ] **FB-08** El lector de pantalla siempre lee la frase como nombre del punto, sin abrir nada.
-- [ ] **FB-09** El área táctil del punto mide 24×24 px como mínimo (WCAG 2.5.8), aunque el punto
+- [x] **FB-08** El lector de pantalla siempre lee la frase como nombre del punto, sin abrir nada.
+- [x] **FB-09** El área táctil del punto mide 24×24 px como mínimo (WCAG 2.5.8), aunque el punto
       sea más chico.
-- [ ] **FB-10** El globo no se corta en 360 px: se alinea al borde del punto y, si la frase no
+- [x] **FB-10** El globo no se corta en 360 px: se alinea al borde del punto y, si la frase no
       entra en una línea, baja a dos.
 
 ### Calidad
 
-- [ ] **FB-11** Textos en en, es y pt (Q1).
-- [ ] **FB-12** El punto cumple 3:1 contra el fondo en los dos temas (ya lo mide
+- [x] **FB-11** Textos en en, es y pt (Q1).
+- [x] **FB-12** El punto cumple 3:1 contra el fondo en los dos temas (ya lo mide
       `tokens-contrast.test.ts`: `brand-dot` sobre `background`).
-- [ ] **FB-13** El perfil queda dentro del presupuesto de JS (205 KB, `seo.md`).
-- [ ] **FB-14** Sin violaciones de axe en el perfil de un founder, claro y oscuro.
+- [x] **FB-13** El perfil queda dentro del presupuesto de JS (205 KB, `seo.md`).
+- [x] **FB-14** Sin violaciones de axe en el perfil de un founder, claro y oscuro.
 
 ## Fuera de alcance
 

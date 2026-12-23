@@ -1,8 +1,10 @@
+import { useTranslations } from 'next-intl'
 import type { CommunityPage, ProfileDetails } from '../communities.types'
 import { toEditableProfile } from '../lib/editable-profile'
 import { CommunityDetails } from './community-details'
 import { CommunityHeader } from './community-header'
 import { EditProfileButton, EditProfileProvider } from './edit-profile-button'
+import { FounderMark } from './founder-mark'
 import { OpenToCard } from './open-to-card'
 import { ProfileIntro } from './profile-intro'
 import { ProfileStats } from './profile-stats'
@@ -26,6 +28,7 @@ export function CommunityTop({ page, profile }: { page: CommunityPage; profile?:
  * and on your own, editing it (specs/profile-edit PE-01).
  */
 export function ProfileHeader({ page, profile }: { page: CommunityPage; profile: ProfileDetails }) {
+  const t = useTranslations('communities.profile')
   const header = (
     <CommunityHeader
       page={page}
@@ -35,6 +38,7 @@ export function ProfileHeader({ page, profile }: { page: CommunityPage; profile:
         intro: <ProfileIntro profile={profile} />,
         stats: <ProfileStats profile={profile} className="mt-3" />,
         openTo: <OpenToCard values={profile.openTo} isSelf={profile.isSelf} />,
+        founder: profile.founder ? <FounderMark label={t('founder')} /> : undefined,
       }}
     />
   )

@@ -18,6 +18,8 @@ export type ProfileDetails = {
   /** P-011: null until the backend sends it; the title is then @username. */
   displayName: string | null
   badge: 'verified' | 'institutional' | null
+  /** P-071 (specs/founder-badge): part of the founding cohort. */
+  founder: boolean
   bio: string | null
   avatarUrl: string | null
   /** The presentation, as LinkedIn's (specs/profile-presentation, P-019, P-020): null if unset. */

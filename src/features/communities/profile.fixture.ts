@@ -7,6 +7,7 @@ export function profileDetails(overrides: Partial<ProfileDetails> = {}): Profile
     username: 'maria',
     displayName: 'María Ruiz',
     badge: null,
+    founder: false,
     bio: 'On-chain analyst.',
     avatarUrl: null,
     headline: null,
