@@ -1,6 +1,6 @@
 # Adoptar la respuesta del backend del 2026-12-23 — Requirements
 
-> **Estado:** aprobada con las recomendaciones (Juan, 2026-12-23).
+> **Estado:** implementada (2026-12-23), aprobada con las recomendaciones (Juan, 2026-12-23).
 > **Jira:** MVP-546 (historia); subtareas MVP-547 a MVP-554, una por tarea (1 a 8).
 > **Fuente:** `respuesta-backend-2026-12-23.md` del backend, con su E07 actualizado. Responde a `proposals.md` (21/12), `respuesta-2026-12-17.md` (18/12) y `onboarding-necesidades.md` (22/12). Se guarda en `docs/references/api/responses/2026-12-23-backend.md`. Todo está en `dev` desde el 23/12.
 
@@ -68,13 +68,13 @@ Conectar lo que el backend ya construyó (los widgets y el slug en CamelCase), p
 ### Onboarding y logins (§ 5, Q6)
 
 - [x] **BA-15** El modal de cuenta ya no muestra "Continuar con Reddit".
-- [ ] **BA-16** `onboarding-necesidades.md` (fuera del repo, para el equipo) suma una sección "Respuesta del backend (23/12)" con lo que cambió: rutas `/users/{userId}/...` en vez de `/me/...`, `identity` en `REAL` por defecto (la sugerencia viene en `signup-prefill`), `savedDisplayName`, `badges` en vez de `verifiedVia`, Reddit afuera y lo que falta del PO.
+- [x] **BA-16** `onboarding-necesidades.md` (fuera del repo, para el equipo) suma una sección "Respuesta del backend (23/12)" con lo que cambió: rutas `/users/{userId}/...` en vez de `/me/...`, `identity` en `REAL` por defecto (la sugerencia viene en `signup-prefill`), `savedDisplayName`, `badges` en vez de `verifiedVia`, Reddit afuera y lo que falta del PO.
 
 ### Documentación y respuesta
 
-- [ ] **BA-17** `proposals.md`: P-028, P-029 y P-068 pasan a "Adoptado por el front" cuando estén conectadas; P-014 también (BA-01).
+- [x] **BA-17** `proposals.md`: P-028, P-029 y P-068 pasan a "Adoptado por el front" cuando estén conectadas; P-014 también (BA-01).
 - [x] **BA-18** Los snapshots de E01, E02 y E05 llevan una nota con lo que cambió según esta respuesta, hasta que llegue su versión (Q7).
-- [ ] **BA-19** Una respuesta al backend (`docs/references/api/respuesta-2026-12-23.md`) les dice:
+- [x] **BA-19** Una respuesta al backend (`docs/references/api/respuesta-2026-12-23.md`) les dice:
   - que el E07 coincide, y la pregunta de Q1;
   - que el formulario ya usa CamelCase y pueden sacar la regla vieja;
   - que los widgets están conectados;

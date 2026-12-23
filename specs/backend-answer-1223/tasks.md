@@ -1,6 +1,6 @@
 # Adoptar la respuesta del backend del 2026-12-23 — Tasks
 
-> **Estado:** aprobada con las recomendaciones (Juan, 2026-12-23).
+> **Estado:** implementada (2026-12-23), aprobada con las recomendaciones (Juan, 2026-12-23).
 > **Jira:** historia MVP-546; la tarea N es la subtarea MVP-(546+N): de MVP-547 (tarea 1) a MVP-554 (tarea 8).
 
 | #   | Tarea                                                                                                               | Criterios           | Test                                                                                         | Tamaño | Depende | Estado          |
@@ -13,7 +13,7 @@
 | 5   | Widgets: `updatedAt` / `ifUpdatedAt`, el conflicto y sus errores, el mock con `409`, el smoke y `implemented: true` | BA-10 a BA-14       | `widgets-api.test.ts`, `widgets.action.test.ts`, editor, `contract.smoke.ts`, e2e de widgets | M      | —       | Hecha           |
 | 6   | Sacar Reddit del modal de cuenta, y su marca y textos si quedan sin uso                                             | BA-15               | `social-logins.test.tsx`, `e2e/auth*.spec.ts`                                                | S      | —       | Hecha           |
 | 7   | e2e y peso de las rutas tocadas; `ui-reviewer`                                                                      | BA-20               | e2e, `e2e/performance.spec.ts`                                                               | S      | 3 a 6   | Hecha           |
-| 8   | `proposals.md`; nuestra respuesta (`respuesta-2026-12-23.md`); la sección en `onboarding-necesidades.md`            | BA-16, BA-17, BA-19 | Manual                                                                                       | S      | 2 a 7   | Pendiente       |
+| 8   | `proposals.md`; nuestra respuesta (`respuesta-2026-12-23.md`); la sección en `onboarding-necesidades.md`            | BA-16, BA-17, BA-19 | Manual                                                                                       | S      | 2 a 7   | Hecha           |
 
 ## Notas
 
