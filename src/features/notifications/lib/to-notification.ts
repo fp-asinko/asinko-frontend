@@ -17,7 +17,13 @@ export function commentOf(
   }
   if (raw.type === 'MENTION' && raw.payload.contentType === 'comment') {
     const { contentId, parentContentType, parentContentId } = raw.payload
-    return { id: contentId, parent: { kind: parentContentType, id: parentContentId } }
+    if (parentContentType && parentContentId) {
+      return { id: contentId, parent: { kind: parentContentType, id: parentContentId } }
+    }
+    // E07 of 2026-12-23 sends neither (specs/backend-answer-1223 BA-08): the target is the parent.
+    return raw.target
+      ? { id: contentId, parent: { kind: raw.target.kind, id: raw.target.id } }
+      : null
   }
   // A milestone's payload does not say what the comment is under: its target does.
   if (raw.type === 'CONTENT_MILESTONE' && raw.payload.commentId && raw.target) {

@@ -105,6 +105,18 @@ describe('toNotification (specs/notifications-center NC-06, NC-12; specs/backend
     })
   })
 
+  it('links a mention in a comment from its target when the payload has no parent (BA-08)', () => {
+    const inComment = { contentType: 'comment', contentId: id(2), byUsername: 'maria' }
+    expect(map({ type: 'MENTION', payload: inComment, target: target('post') })).toMatchObject({
+      kind: 'mentionComment',
+      href: `/post/${id(3)}/hello-world#comment-${id(2)}`,
+    })
+    expect(
+      map({ type: 'MENTION', payload: inComment, target: target('thesis', 'CONTRA') }).href,
+    ).toBe(`/thesis/${id(3)}?side=contra#comment-${id(2)}`)
+    expect(map({ type: 'MENTION', payload: inComment }).href).toBeNull()
+  })
+
   it('keeps a deleted account’s name from the payload', () => {
     expect(map({ ...reply('post'), actor: null, actors: [] }).actor).toEqual({
       username: 'maria',

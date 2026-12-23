@@ -54,7 +54,7 @@ Conectar lo que el backend ya construyó (los widgets y el slug en CamelCase), p
 
 ### Notificaciones (§ 3, Q1)
 
-- [ ] **BA-08** Una mención en un comentario sin `parentContentType` ni `parentContentId` se muestra y lleva al hilo, armado desde `target`. Con los dos campos, como hoy.
+- [x] **BA-08** Una mención en un comentario sin `parentContentType` ni `parentContentId` se muestra y lleva al hilo, armado desde `target`. Con los dos campos, como hoy.
 - [x] **BA-09** El snapshot de E07 se reemplaza por el que mandó el backend, y `notifications.md` saca las notas de "se van" y de "sin desplegar".
 
 ### Widgets (§ 4, Q4)

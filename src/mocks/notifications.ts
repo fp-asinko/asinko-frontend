@@ -96,10 +96,9 @@ const SEEDS: { seed: Seed; at: string; since?: string; unread?: boolean }[] = [
     seed: {
       type: 'MENTION',
       payload: {
+        // As the backend's E07 of 2026-12-23: no parent fields, the target says it.
         contentType: 'comment',
         contentId: against.id,
-        parentContentType: 'thesis',
-        parentContentId: argued.id,
         byUsername: against.author.username,
       },
       actor: person(against.author.username),

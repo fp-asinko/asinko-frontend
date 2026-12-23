@@ -67,8 +67,9 @@ export const notificationSchema = z.discriminatedUnion('type', [
       z.object({
         contentType: z.literal('comment'),
         contentId: z.uuid(),
-        parentContentType: contentKind,
-        parentContentId: z.uuid(),
+        // Not in the backend's E07 of 2026-12-23: without them, the target says what it is under.
+        parentContentType: contentKind.optional(),
+        parentContentId: z.uuid().optional(),
         byUsername: z.string().min(1),
       }),
     ]),
