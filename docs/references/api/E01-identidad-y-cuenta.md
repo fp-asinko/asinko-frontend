@@ -2,6 +2,13 @@
 
 **Spec:** `product/specs/E01-identidad-y-cuenta.md` · **Schema:** `Profile`, `UserBlock`, `SlugHistory` (`plan/schema-v1.prisma`)
 
+> **Cambios del 2026-12-23 que este snapshot todavía no tiene** ([`responses/2026-12-23-backend.md`](responses/2026-12-23-backend.md), § 5; ya en `dev`). Se reemplaza cuando llegue el E01 nuevo:
+>
+> - `User` suma `signupProvider` (`EMAIL | GOOGLE | APPLE | LINKEDIN`, o `null`, de solo lectura), `identity` (`REAL | ALIAS`; `REAL` si `POST /users` no la manda; se cambia con `PATCH`), `savedDisplayName` (solo para el dueño) y `badges` (`FOUNDER | LINKEDIN_VERIFIED`, en lugar de `verifiedVia`; una desconocida se ignora). Con `ALIAS`, `displayName` viaja `null` en toda la API.
+> - `GET /users/{userId}` trae `interests: [{ slug, name }]` solo para el dueño: la unión de los temas de sus grupos.
+> - Rutas nuevas: `GET /users/{userId}/signup-prefill`, `GET /onboarding/questions`, `PUT /users/{userId}/onboarding-answers` y el cuestionario (`GET /quiz`, `GET`, `PUT` y `DELETE /users/{userId}/quiz`).
+> - Reddit queda afuera; Apple y LinkedIn, aceptados pero sin configurar.
+
 ---
 
 ## Recurso `User`

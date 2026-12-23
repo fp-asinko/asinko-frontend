@@ -2,6 +2,13 @@
 
 **Spec:** `product/specs/E02-comunidades.md` · **Schema:** `Community`, `CommunityMembership`, `SlugHistory` (`plan/schema-v1.prisma`)
 
+> **Cambios del 2026-12-23 que este snapshot todavía no tiene** ([`responses/2026-12-23-backend.md`](responses/2026-12-23-backend.md), §§ 2, 4 y 5.4; ya en `dev`). Se reemplaza cuando llegue el E02 nuevo:
+>
+> - **Slug en CamelCase** (P-068): `^[A-Za-z][A-Za-z0-9]{2,29}$`. La regla vieja de P-048 se acepta hasta que el front avise que cambió el formulario. Se guarda como se escribió y se compara sin distinguir mayúsculas (`409 SLUG_TAKEN`, y las rutas por slug resuelven en cualquier caso). Cambiar solo las mayúsculas no reserva el slug viejo ni toca `slugChangedAt`.
+> - **Widgets** (P-028): `GET /communities/{slug}/widgets` → `{ updatedAt, items }`; `PUT` con `{ userId, ifUpdatedAt?, items }`. Errores: `409 WIDGETS_CONFLICT`, `403 NOT_MODERATOR`, `422 TOO_MANY_WIDGETS`, `422 INVALID_WIDGET` (con `index` y `field`) y `422 WIDGETS_NOT_SUPPORTED` (grupos de un activo y canales personales).
+> - `POST /uploads/community-image` acepta un `communityId` opcional (P-029).
+> - `topics: [{ slug, name }]` en `GET /communities` y `GET /communities/{slug}`, no en `CommunitySummary`.
+
 ---
 
 ## Recurso `Community`

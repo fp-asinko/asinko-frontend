@@ -1,6 +1,6 @@
 # Notificaciones: tipos y arquitectura
 
-> **2026-12-15:** el backend sacó `THESIS_UPDATE` y `FOLLOWED_THESIS_RESOLVED`, descartó `THESIS_CANCELLED`, `REPORT_RESOLVED` y `POLL_CLOSED`, y sumó tipos nuevos todavía sin API ([`responses/2026-12-15-backend.md`](responses/2026-12-15-backend.md), segunda parte). Las tablas de abajo son las del 2026-12-07.
+> **2026-12-23:** los tipos de hoy son los del [`E07`](E07-notificaciones-y-mensajeria.md) que mandó el backend ese día, ya en `dev` ([`responses/2026-12-23-backend.md`](responses/2026-12-23-backend.md), § 3): `THESIS_RESOLVED`, `PRICE_ALERT_TRIGGERED`, `MENTION`, `COMMENT_REPLY`, `NEW_FOLLOWER`, `CONTENT_MILESTONE` y `THESIS_VOTE`. `THESIS_UPDATE` y `FOLLOWED_THESIS_RESOLVED` se sacaron el 2026-12-15, y `THESIS_CANCELLED`, `REPORT_RESOLVED` y `POLL_CLOSED` quedaron descartados ([`responses/2026-12-15-backend.md`](responses/2026-12-15-backend.md), segunda parte).
 >
 > **2026-12-17:** el backend sumó `THESIS_VOTE`, los escalones de votos de una tesis, y `CONTENT_MILESTONE` dejó de generarse para tesis ([`responses/2026-12-17-backend.md`](responses/2026-12-17-backend.md); forma en [`E07`](E07-notificaciones-y-mensajeria.md)). El front lo adoptó en `specs/backend-answer-1217`.
 
@@ -31,19 +31,18 @@ Una fila por tipo. **Grupo** es la sección de las preferencias (`specs/notifica
 | ----------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------- | ----------------- | ----------------------------------- | ------------------------------- | --------- |
 | `COMMENT_REPLY`         | Alguien responde tu comentario                               | El autor del comentario respondido                                                | La API            | Sí, por comentario ("3 respuestas") | El comentario, en su post/tesis | Actividad |
 | `MENTION`               | Alguien te menciona con `@` en un post, tesis o comentario   | Cada persona mencionada (una vez por contenido, también al editar)                | La API            | No                                  | El contenido o el comentario    | Actividad |
-| `THESIS_UPDATE`         | El autor publica una actualización de su tesis               | Quienes la votaron con las flechas; con P-057, también quienes respondieron "¿Se cumple?" | La API            | Sí, por tesis                       | La tesis, en sus actualizaciones | Tesis     |
 | `THESIS_RESOLVED`       | El worker resuelve una tesis (acertada, errada o disputada)  | Su autor                                                                          | El worker         | No                                  | La tesis                        | Tesis     |
 | `PRICE_ALERT_TRIGGERED` | Un precio cruza la alerta que creaste                        | Quien creó la alerta                                                              | El worker (MVP-151, todavía no) | No                                  | La página del activo            | Mercado   |
+| `NEW_FOLLOWER`       | Alguien empieza a seguir tu canal personal. Dejar de seguir y volver no lo repite         | El dueño del canal           | La API  | Sí, por día ("ana y 4 más te siguen")     | El perfil del seguidor  | Actividad |
+| `CONTENT_MILESTONE`  | Tu post o comentario llega a N votos positivos, o tu encuesta a N votos. Uno por escalón (1, 5, 10, 25… 10000) | El autor                     | La API  | No: uno por escalón                        | El contenido            | Actividad |
+| `THESIS_VOTE`        | Tu tesis llega a N votos con las flechas, a favor y en contra sumados (1, 5, 10, 25… 10000). Uno por escalón (2026-12-17) | El autor                     | La API  | No: uno por escalón                       | La tesis                | Tesis     |
 
 ### Los que vienen (MVP-213, decisión de producto del 2026-10-23)
 
-Los nombres son la propuesta del front; los decide el backend.
+`DIRECT_MESSAGE` llega con los mails (MVP-147), junto con el interruptor `MESSAGE_REQUEST` (2026-12-23).
 
 | `type` propuesto     | Cuándo                                                                                    | Quién lo recibe              | Lo crea | Agrupa                                    | Lleva a                 | Grupo     |
 | -------------------- | ----------------------------------------------------------------------------------------- | ---------------------------- | ------- | ----------------------------------------- | ----------------------- | --------- |
-| `NEW_FOLLOWER`       | Alguien empieza a seguir tu canal personal. Dejar de seguir y volver no lo repite         | El dueño del canal           | La API  | Sí, por día ("ana y 4 más te siguen")     | El perfil del seguidor  | Actividad |
-| `CONTENT_MILESTONE`  | Tu post o comentario llega a N votos positivos, o tu encuesta a N votos. Uno por umbral (propuesta: 10, 50, 100) | El autor                     | La API  | No: uno por umbral                        | El contenido            | Actividad |
-| `THESIS_VOTE`        | Tu tesis llega a N votos con las flechas, a favor y en contra sumados (1, 5, 10, 25… 10000). Uno por escalón (2026-12-17) | El autor                     | La API  | No: uno por escalón                       | La tesis                | Tesis     |
 | `DIRECT_MESSAGE`     | Te llega un mensaje directo                                                               | El destinatario              | La API  | Sí, por conversación mientras no se lea   | La conversación         | Mensajes  |
 
 ### Candidatos (sin decidir, para no olvidarlos)

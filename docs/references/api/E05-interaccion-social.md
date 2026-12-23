@@ -2,6 +2,8 @@
 
 **Spec:** `product/specs/E05-interaccion-social.md` · **Schema:** `Comment`, `Vote` (`plan/schema-v1.prisma`)
 
+> **Cambio del 2026-12-23 que este snapshot todavía no tiene** ([`responses/2026-12-23-backend.md`](responses/2026-12-23-backend.md), § 1; ya en `dev`): `sort=best` ordena los comentarios por el límite inferior del intervalo de Wilson al 95 % (P-014), en cada nivel del árbol. Sin votos vale 0; a igual valor, más `score` y después el más nuevo. **El orden por defecto sigue siendo `top`,** y un valor desconocido también cae en `top`. La respuesta no cambia.
+
 ---
 
 ## Upvote / downvote
