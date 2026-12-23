@@ -332,11 +332,6 @@
   },
   "rightColumn": {
     "label": "Relacionado",
-    "tokens": {
-      "title": "Tokens de temporada",
-      "badge": "Próximamente",
-      "body": "Gánalos viendo anuncios, participando y acertando. Gástalos para publicar: los cashtags más buscados cuestan más. Se reinician cada temporada: <strong>úsalos o piérdelos.</strong>"
-    },
     "footer": {
       "links": {
         "rules": "Reglas",
@@ -366,6 +361,15 @@
       "quoted": "“{text}”"
     }
   },
+  "seasonTokens": {
+    "label": "Tokens",
+    "badge": "Próximamente",
+    "title": "Publica bien. Gana por ello.",
+    "body": "Los Season Tokens premian a quienes vale la pena leer. Los miembros del Creator Program podrán cambiarlos por dinero.",
+    "notify": "Avísame del lanzamiento",
+    "joined": "Ya estás en la lista",
+    "error": "No pudimos sumarte a la lista. Inténtalo de nuevo."
+  },
   "authGate": {
     "title": {
       "vote-post": "Vota para que tu opinión cuente",
@@ -378,7 +382,8 @@
       "profile": "Elige tu nombre de usuario",
       "recover": "Recupera tu contraseña",
       "reset": "Elige una contraseña nueva",
-      "onboarding": "Primeros pasos"
+      "onboarding": "Primeros pasos",
+      "notify": "Únete a Asinko para que te avisemos del lanzamiento"
     },
     "value": "En Asinko, cada predicción tiene un historial público y verificable.",
     "signup": "Crear cuenta",

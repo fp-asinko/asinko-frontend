@@ -63,6 +63,8 @@
   --bullish-text: #168239;
   --interesting: #8b5cf6;
   --brand-dot: #155de9; /* the logo dot and an unread notification (PO 2026-12-03) */
+  /* Text on a blue fill: the Season Tokens banner's button (specs/season-tokens-banner ST-06). */
+  --brand-dot-foreground: #ffffff;
   --mention: #155de9; /* mentions while writing (specs/mention-autocomplete MA-12) */
   /* The one shadow: a card floating over the page on hover (specs/mention-preview, PO 2026-10-08). */
   --float-shadow: 0 8px 28px rgb(23 24 26 / 0.14), 0 2px 6px rgb(23 24 26 / 0.06);
@@ -164,6 +166,7 @@
   --bullish-text: #3dbe6a;
   --interesting: #a78bfa;
   --brand-dot: #4c8dff;
+  --brand-dot-foreground: #111214;
   --mention: #6fa3ff;
   --float-shadow: 0 8px 28px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.35);
   --rail-shadow: 4px 0 16px -8px rgb(0 0 0 / 0.6);
@@ -246,6 +249,7 @@
   --color-bullish-text: var(--bullish-text);
   --color-interesting: var(--interesting);
   --color-brand-dot: var(--brand-dot);
+  --color-brand-dot-foreground: var(--brand-dot-foreground);
   --color-mention: var(--mention);
   /* The system's color emoji fonts: the picker draws each device's own (specs/emoji-picker). */
   --font-emoji: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;

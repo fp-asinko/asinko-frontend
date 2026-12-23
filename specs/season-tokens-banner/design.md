@@ -1,6 +1,6 @@
 # Banner de Season Tokens — Design
 
-> **Estado:** borrador, para aprobar junto con `requirements.md`.
+> **Estado:** aprobado el 2026-12-23 e implementado. Cambios respecto del borrador, anotados en cada punto: el mensaje de error es propio (§ 6), el mock no ve la sesión (§ 3) y el título va balanceado (§ 5); y, por la revisión de `ui-reviewer`, el botón espera la lista en su propio `Suspense` (§ 4), mide 44 px y al anotarse el foco pasa a la confirmación (§ 6).
 
 ## 1. Dónde vive
 
@@ -54,9 +54,9 @@ PUT /api/v1/waitlists/season-tokens   { "userId": uuid }
 `src/mocks/waitlists.ts`, dos rutas en `MOCK_ROUTES` con `kind: 'proposal'`, `implemented: false`:
 
 - Un `Set` en memoria de los `userId` anotados; el usuario demo arranca **sin** anotar.
-- `GET` y `PUT` con `userId` distinto de la sesión → `403 USER_MISMATCH`; sin `userId` válido →
+- **El mock no ve la sesión** (como los widgets de un grupo real): toma cualquier `userId` válido; el `403 USER_MISMATCH` lo da el backend. Sin `userId` válido →
   `422`. El `PUT` agrega al `Set` y responde `{ joined: true }`.
-- `fixtures.test.ts` corre cada ruta con su `example`; tests propios para el 403, el 422 y la
+- `fixtures.test.ts` corre cada ruta con su `example`; tests propios para el 422, el 404 de otra lista y la
   idempotencia.
 
 ## 4. Datos en el servidor
@@ -78,9 +78,9 @@ PUT /api/v1/waitlists/season-tokens   { "userId": uuid }
 section[aria-labelledby] .relative .overflow-hidden .rounded-xl
   bg-primary text-primary-foreground
   dark:border dark:bg-surface dark:text-foreground
-  ├── svg (hexágono, aria-hidden)  absolute, esquina superior derecha, -right-8 -top-8, size-28
+  ├── svg (hexágono, aria-hidden)  absolute, esquina superior derecha, -right-9 -top-9, size-28
   ├── div  "⬡ TOKENS" + píldora "Coming soon"
-  ├── h2   "Post well. Get paid."           text-xl font-bold leading-tight (pr-16: no pisa el hexágono)
+  ├── h2   "Post well. Get paid."           text-xl font-bold leading-tight text-balance (pr-14: no pisa el hexágono; entra en una línea)
   ├── p    cuerpo                           type-small, text-primary-foreground/70 · dark:text-muted-foreground
   └── NotifyLaunchButton status=…
 ```
@@ -102,8 +102,7 @@ section[aria-labelledby] .relative .overflow-hidden .rounded-xl
   bloqueado mientras corre (ST-09). `ok` → estado local `joined`.
 - `status: 'joined'` (o después de anotarse) → `<p role="status">` con `CheckIcon` y "You're on the
   list". El `role="status"` hace que se anuncie al cambiar, y al cargar ya anotada se lee como texto.
-- Error → `<p>` debajo, con `t(errorKey)` (de `api.errors`), `text-primary-foreground/80`; un `401`
-  (`api.errors.UNAUTHORIZED`) abre el modal en lugar del mensaje.
+- Error → `<p role="alert">` debajo, con un mensaje propio (`seasonTokens.error`): el namespace `api` no llega al cliente, como en `JoinButton`. `text-primary-foreground/75`. Un `api.errors.UNAUTHENTICATED` abre el modal en lugar del mensaje.
 - Estilo: `h-10 rounded-full bg-brand-dot px-4 text-brand-dot-foreground type-action tap
 hover:bg-brand-dot/90`, foco `focus-visible:ring-2 ring-primary-foreground ring-offset-2
 ring-offset-primary` (dark: `ring-foreground ring-offset-surface`).
@@ -111,7 +110,7 @@ ring-offset-primary` (dark: `ring-foreground ring-offset-surface`).
 ## 7. La action
 
 `join-waitlist.action.ts`: sin input del cliente (nada que validar más que la sesión). Lee el
-`viewer`; sin sesión → `{ ok: false, error: 'api.errors.UNAUTHORIZED' }`. Llama a `joinWaitlist(viewer.id)`
+`viewer`; sin sesión → `{ ok: false, error: 'api.errors.UNAUTHENTICATED' }`. Llama a `joinWaitlist(viewer.id)`
 y devuelve `ActionResult<{ joined: true }>`. Tests: sin sesión, el `userId` sale de la sesión, error
 de la API.
 
@@ -123,6 +122,8 @@ de la API.
   Tokens de la columna derecha (`specs/season-tokens-banner`, PO 2026-12-23): el botón y el hexágono".
 
 ## 9. Presupuesto de JS
+
+**Medido el 2026-12-23** (macOS, build de producción, con el `Suspense`): el Home, 200,9 KB (antes 201,0: la tarjeta vieja ya no está); un grupo, 204,0; el perfil, 203,5. El botón importa la action directo: no hizo falta pasarla por prop.
 
 El botón es la única pieza cliente nueva, en la columna del Home (otra entrada, `seo.md`): importa
 `useAuthGate` (ya viaja en el layout), la action y `CheckIcon`. Se mide con `performance.spec.ts`;
@@ -140,3 +141,10 @@ servidor (sin importar el módulo de la action en el cliente).
 | Contraste de los pares nuevos                                                                                              | `tokens-contrast.test.ts`                              |
 | Claves en los tres idiomas; namespace cliente                                                                              | tests de mensajes y `client-messages`                  |
 | e2e: el banner en el Home desktop, anotarse con el usuario demo, invitado abre el modal, axe claro y oscuro, peso del Home | `e2e/season-tokens.spec.ts`, `performance.spec.ts`     |
+
+## 11. Después de la revisión (`ui-reviewer`, 2026-12-23)
+
+- **Foco al anotarse:** el botón desaparece bajo el foco. La confirmación es un `<p tabIndex={-1}>` que recibe el foco solo después de anotarse (no al cargar ya anotada); el lector la lee al enfocarla, sin región `status` aparte (se leería dos veces). Test: `notify-launch-button.test.tsx` y el e2e (`toBeFocused`).
+- **44 px:** el botón y la confirmación miden `h-11`, la recomendación para una acción principal; el alto no cambia al anotarse.
+- **La lista no frena la columna:** `SeasonTokensBanner` recibe el botón como `notify` (un `ReactNode`). La página lo dibuja con `<Suspense fallback={<NotifyLaunchSkeleton />}><WaitlistNotify /></Suspense>` (`waitlist-notify.tsx`): el texto sale enseguida y solo el botón espera, con un esqueleto del mismo alto. `HomeRight` ya no espera `getWaitlistStatus()`.
+- **El título de 20 px** queda con clases sueltas, como dice § 5: no está en la escala `type-*` y no se repite.

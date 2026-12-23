@@ -45,6 +45,8 @@ export const CLIENT_NAMESPACES = [
   'rightColumn.recent',
   'profileMenu',
   'search',
+  // "Notify me at launch" (specs/season-tokens-banner).
+  'seasonTokens',
   'settings',
   'share',
   // The ticket in the thesis's confirmation (specs/thesis-create TC-11).

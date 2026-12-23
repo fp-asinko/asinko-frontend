@@ -26,6 +26,7 @@ import {
   widgetListSchema,
   draftSchema,
   featuredListSchema,
+  waitlistStatusSchema,
   postSchema,
   profileSchema,
   searchResultSchema,
@@ -90,6 +91,7 @@ import { listAchievements } from './achievements'
 import { userComments, userContent, activeCommunities } from './user-activity'
 import { createDraft, deleteDraft, listDrafts, SEED_DRAFT_ID, updateDraft } from './drafts'
 import { addFeatured, listFeatured, removeFeatured } from './featured'
+import { joinWaitlist, waitlistStatus } from './waitlists'
 import { listWidgets, saveWidgets, signCommunityImageUpload } from './widgets'
 import { isProposedUserChange, updateUser } from './profile-edit'
 import { signProfileImageUpload } from './profile-image'
@@ -485,6 +487,26 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
       query: { userId: DEMO_USER.id },
     },
     handler: ({ params, query }) => deleteDraft(params.draftId ?? '', query.userId),
+  },
+  // P-070 (proposal, specs/season-tokens-banner): the "Notify me at launch" of the Season Tokens
+  // banner, a waitlist the backend does not have yet.
+  {
+    method: 'GET',
+    path: '/api/v1/waitlists/:name',
+    kind: 'proposal',
+    implemented: false,
+    schema: waitlistStatusSchema,
+    example: { ...noRequest, params: { name: 'season-tokens' }, query: { userId: DEMO_USER.id } },
+    handler: ({ params, query }) => waitlistStatus(params.name ?? '', query.userId),
+  },
+  {
+    method: 'PUT',
+    path: '/api/v1/waitlists/:name',
+    kind: 'proposal',
+    implemented: false,
+    schema: waitlistStatusSchema,
+    example: { ...noRequest, params: { name: 'season-tokens' }, body: { userId: DEMO_USER.id } },
+    handler: ({ params, body }) => joinWaitlist(params.name ?? '', body),
   },
   // P-028 (specs/community-widgets): a group's widgets, saved whole by a moderator. The backend's
   // since 2026-12-23 (specs/backend-answer-1223): with API_MOCKS=true, still these.

@@ -36,10 +36,10 @@ test.describe('A group as a web page, as Reddit', () => {
   test('each page brings its own right column (CW-02, CW-03)', async ({ page, isMobile }) => {
     test.skip(isMobile, 'The right column exists from 1024px')
     await page.goto('/en')
-    await expect(column(page).getByRole('region', { name: 'Season tokens' })).toBeVisible()
+    await expect(column(page).getByRole('region', { name: 'Post well. Get paid.' })).toBeVisible()
 
     await page.goto('/en/hub/macro')
-    await expect(column(page).getByRole('region', { name: 'Season tokens' })).toHaveCount(0)
+    await expect(column(page).getByRole('region', { name: 'Post well. Get paid.' })).toHaveCount(0)
     await expect(column(page).getByRole('region', { name: 'About macro' })).toBeVisible()
     // Someone else's group, not joined: no "⋯", so no "Edit widgets" (specs/header-actions HA-03).
     await expect(headerMore(page)).toHaveCount(0)

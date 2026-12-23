@@ -61,6 +61,8 @@ describe('client messages (i18n.md § Server y Client Components)', () => {
       'rightColumn',
       // The search's panel (specs/search).
       'search',
+      // "Notify me at launch" (specs/season-tokens-banner).
+      'seasonTokens',
       // Settings' account and preferences (specs/profile-menu).
       'settings',
       'share',

@@ -8,7 +8,7 @@
 > - **"Notify me at launch" funciona**: se propone el endpoint al backend (P-070) y se mockea.
 > - **Azul solo en este banner**, como excepción del design system.
 >
-> **Estado:** borrador, para aprobar por el PO (Q1 a Q4).
+> **Aprobada** por el PO el 2026-12-23, con las recomendaciones de Q1, Q2 y Q4 (Q3 ya decidida).
 
 ## User stories
 
@@ -21,50 +21,49 @@
 
 ### Lugar
 
-- [ ] **ST-01** El banner reemplaza a la tarjeta "Season tokens" en la columna derecha del Home, en
+- [x] **ST-01** El banner reemplaza a la tarjeta "Season tokens" en la columna derecha del Home, en
       el mismo lugar: primero, arriba de "Vistos recientemente". Como hoy, la columna derecha solo
       existe desde `lg` (1024 px): en mobile y tablet no se muestra.
-- [ ] **ST-02** Solo en el Home, igual que hoy (las columnas de grupo, activo, perfil y detalle no
+- [x] **ST-02** Solo en el Home, igual que hoy (las columnas de grupo, activo, perfil y detalle no
       cambian).
 
 ### Diseño (variante C, en 300 px)
 
-- [ ] **ST-03** **Tarjeta oscura**, `rounded-xl`, sin sombra: casi negra en el tema claro (el
+- [x] **ST-03** **Tarjeta oscura**, `rounded-xl`, sin sombra: casi negra en el tema claro (el
       fondo de la columna del preview de "Editar grupo", `bg-primary`) y `bg-surface` con borde en
       el oscuro, como ese mismo panel. El texto, del color que corresponde a cada fondo.
-- [ ] **ST-04** **Arriba**, en una fila: el ícono del hexágono, "TOKENS" (`type-section`) y la
+- [x] **ST-04** **Arriba**, en una fila: el ícono del hexágono, "TOKENS" (`type-section`) y la
       píldora "Coming soon". **Título** "Post well. Get paid." (h2, 20 px, 700). **Texto**: "Season
       Tokens reward the people worth reading. Creator Program members will be able to exchange
       theirs for money." en gris claro sobre el fondo oscuro. **Botón** "Notify me at launch".
-- [ ] **ST-05** **El hexágono azul** del diseño, decorativo: en el ancho de la columna va en la
+- [x] **ST-05** **El hexágono azul** del diseño, decorativo: en el ancho de la columna va en la
       esquina superior derecha, cortado por el borde de la tarjeta, sin tapar el texto. Oculto
       para el lector de pantalla.
-- [ ] **ST-06** **Azul** (`--brand-dot`, el del punto del logo) en el hexágono y en el botón, solo en
+- [x] **ST-06** **Azul** (`--brand-dot`, el del punto del logo) en el hexágono y en el botón, solo en
       este banner (Q3). El texto del botón cumple 4,5:1 en los dos temas: blanco en el claro y casi
       negro en el oscuro, con un token nuevo `--brand-dot-foreground` que mide el test de contraste.
-- [ ] **ST-07** Sin ✕ para cerrarlo, como la variante C.
+- [x] **ST-07** Sin ✕ para cerrarlo, como la variante C.
 
 ### "Notify me at launch"
 
-- [ ] **ST-08** **Sin sesión**, el botón abre el modal de cuenta con un texto propio ("Join Asinko to
+- [x] **ST-08** **Sin sesión**, el botón abre el modal de cuenta con un texto propio ("Join Asinko to
       get notified at launch") y, al entrar, vuelve al Home. No se anota solo: después del login, la
       persona lo toca de nuevo (como unirse a un grupo).
-- [ ] **ST-09** **Con sesión**, tocarlo anota a la persona (P-070). Mientras se guarda, el botón no se
+- [x] **ST-09** **Con sesión**, tocarlo anota a la persona (P-070). Mientras se guarda, el botón no se
       puede volver a tocar. Al terminar, el botón se reemplaza por "✓ You're on the list" (texto, no
       un botón) y un lector de pantalla lo anuncia.
-- [ ] **ST-10** **Ya anotada**, la tarjeta carga directamente con "✓ You're on the list".
-- [ ] **ST-11** **Errores**: si no se pudo anotar, un mensaje debajo del botón con el texto de
-      `api.errors.*` y el botón vuelve a estar disponible. Un `401` abre el modal de cuenta.
-- [ ] **ST-12** Si no se pudo saber si ya está anotada (el `GET` falla), la tarjeta se muestra igual
+- [x] **ST-10** **Ya anotada**, la tarjeta carga directamente con "✓ You're on the list".
+- [x] **ST-11** **Errores**: si no se pudo anotar, un mensaje propio debajo del botón ("We couldn't add you to the list. Try again.") y el botón vuelve a estar disponible. Un `401` abre el modal de cuenta.
+- [x] **ST-12** Si no se pudo saber si ya está anotada (el `GET` falla), la tarjeta se muestra igual
       con el botón: es una sección secundaria y el `PUT` es idempotente.
 - [ ] **ST-13** Salir de la lista queda fuera de alcance.
 
 ### Calidad
 
-- [ ] **ST-14** Textos en `en`, `es` y `pt` (Q2).
-- [ ] **ST-15** Accesibilidad: una `section` con su h2; el foco del botón se ve sobre el fondo
+- [x] **ST-14** Textos en `en`, `es` y `pt` (Q2).
+- [x] **ST-15** Accesibilidad: una `section` con su h2; el foco del botón se ve sobre el fondo
       oscuro; contrastes medidos en los dos temas; axe sin errores en claro y oscuro.
-- [ ] **ST-16** Presupuesto de JS (`seo.md`): el Home sigue debajo de 205 KB. Lo que se suma es el
+- [x] **ST-16** Presupuesto de JS (`seo.md`): el Home sigue debajo de 205 KB. Lo que se suma es el
       botón (hoja cliente); el resto es de servidor.
 
 ## Preguntas

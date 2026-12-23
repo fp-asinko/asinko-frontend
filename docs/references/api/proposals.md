@@ -77,6 +77,7 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 3. **P-032: glosario.** En el backlog de producto. Mockeado.
 4. **P-046: historial de precios.** Lo implementa el backend con el plan pago de Twelve Data.
 5. **P-069: banners a 2400×480.** Nueva (2026-12-22), mandada con [`respuesta-2026-12-23.md`](respuesta-2026-12-23.md) § 6.
+6. **P-070: lista de espera de Season Tokens.** Nueva (2026-12-23), mockeada. Va en la próxima respuesta al backend.
 
 ### P-069: Banners a 2400×480
 
@@ -87,6 +88,30 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 **Motivo:** el front recorta el banner en 5:1 y lo manda en 2400×480 (`specs/edit-group-preview`). El backend lo achica a 1500×300, y la cabecera de escritorio (1080×216, 2160×432 en retina) lo estira un 44 %: se ve borroso.
 
 **Cambio:** el tamaño máximo del banner, de perfil y de grupo, pasa de 1500×375 a 2400×480. `fit: "inside"` y `withoutEnlargement: true` no cambian. El detalle está en [`respuesta-2026-12-23.md`](respuesta-2026-12-23.md) § 6.
+
+### P-070: Lista de espera de Season Tokens
+
+**Estado:** propuesta (2026-12-23), mockeada (`src/mocks/waitlists.ts`).
+
+**Endpoints:** `GET /api/v1/waitlists/{name}?userId=` y `PUT /api/v1/waitlists/{name}`. Hoy `name` es solo `season-tokens`.
+
+**Motivo:** el banner de Season Tokens de la columna derecha del Home tiene "Notify me at launch" (`specs/season-tokens-banner`). Con sesión, la persona se anota para que le avisen cuando salgan los tokens; si ya está anotada, el banner dice "You're on the list". El aviso al lanzar (mail o notificación) lo manda el backend; el front solo anota.
+
+**Cambio:**
+
+```
+GET /api/v1/waitlists/{name}?userId={uuid}
+  200 { "joined": boolean }
+  401 sin sesión · 403 USER_MISMATCH · 404 NOT_FOUND (otra lista) · 422 VALIDATION_ERROR
+
+PUT /api/v1/waitlists/{name}   { "userId": uuid }
+  200 { "joined": true }        idempotente: anotarse dos veces no es un error
+  401 · 403 USER_MISMATCH · 404 NOT_FOUND · 422 VALIDATION_ERROR
+```
+
+- **Por qué `PUT`:** el resultado es el mismo con uno o con varios pedidos, y el front no necesita distinguir "ya estaba".
+- **Por qué `waitlists/{name}`:** sirve para otras listas (el Creator Program, la app) sin otro endpoint.
+- Salir de la lista no hace falta por ahora.
 
 ### P-026: "Abierto a"
 

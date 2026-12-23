@@ -1,6 +1,6 @@
 # Banner de Season Tokens — Tasks
 
-> **Estado:** borrador, para aprobar junto con `requirements.md` y `design.md`.
+> **Estado:** aprobado por el PO el 2026-12-23. Las 7 tareas, hechas el mismo día.
 
 Rama: `feature/season-tokens-banner`, desde `develop`.
 

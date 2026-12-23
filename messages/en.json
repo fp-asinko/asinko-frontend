@@ -332,11 +332,6 @@
   },
   "rightColumn": {
     "label": "Related",
-    "tokens": {
-      "title": "Season tokens",
-      "badge": "Coming soon",
-      "body": "Earn by viewing ads, engagement and correct calls. Spend to post — hot cashtags cost more. Resets each season: <strong>use it or lose it.</strong>"
-    },
     "footer": {
       "links": {
         "rules": "Rules",
@@ -366,6 +361,15 @@
       "quoted": "“{text}”"
     }
   },
+  "seasonTokens": {
+    "label": "Tokens",
+    "badge": "Coming soon",
+    "title": "Post well. Get paid.",
+    "body": "Season Tokens reward the people worth reading. Creator Program members will be able to exchange theirs for money.",
+    "notify": "Notify me at launch",
+    "joined": "You're on the list",
+    "error": "We couldn't add you to the list. Try again."
+  },
   "authGate": {
     "title": {
       "vote-post": "Vote to make your take count",
@@ -378,7 +382,8 @@
       "profile": "Choose your username",
       "recover": "Reset your password",
       "reset": "Choose a new password",
-      "onboarding": "Get started"
+      "onboarding": "Get started",
+      "notify": "Join Asinko to get notified at launch"
     },
     "value": "Asinko is where calls get a public, verifiable track record.",
     "signup": "Create account",

@@ -13,7 +13,7 @@ test.describe('Right column', () => {
     await page.goto('/en')
     const column = page.getByRole('complementary', { name: 'Related' })
     await expect(column).toBeVisible()
-    await expect(column.getByRole('heading', { name: 'Season tokens' })).toBeVisible()
+    await expect(column.getByRole('heading', { name: 'Post well. Get paid.' })).toBeVisible()
 
     // The feed streams in after the column: a wheel before it arrives scrolls a short page and
     // stops at the top (CI, 2026-10-22). Wait for the cards, and wheel again until it is down.
@@ -24,7 +24,7 @@ test.describe('Right column', () => {
     }).toPass()
     const box = await column.boundingBox()
     expect(box?.y).toBeLessThanOrEqual(61)
-    await expect(column.getByRole('heading', { name: 'Season tokens' })).toBeInViewport()
+    await expect(column.getByRole('heading', { name: 'Post well. Get paid.' })).toBeInViewport()
 
     // The footer sits at the bottom of the column (decided 2026-10-05).
     const footer = (await column
@@ -64,7 +64,7 @@ test.describe('Right column', () => {
     test(`is not shown below 1024px: ${width}px (RC-05)`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 })
       await page.goto('/en')
-      await expect(page.getByRole('heading', { name: 'Season tokens' })).toBeHidden()
+      await expect(page.getByRole('heading', { name: 'Post well. Get paid.' })).toBeHidden()
     })
   }
 })

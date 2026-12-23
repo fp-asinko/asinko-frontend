@@ -17,7 +17,7 @@ describe('RightColumn (RC-01, specs/community-widgets CW-02)', () => {
 
   it('brings neither the season tokens nor an invitation by itself: only the footer', () => {
     renderWithIntl(<RightColumn />)
-    expect(screen.queryByRole('region', { name: 'Season tokens' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Post well. Get paid.' })).toBeNull()
     expect(screen.queryByRole('region', { name: 'New to Asinko?' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Rules' })).toBeInTheDocument()
   })

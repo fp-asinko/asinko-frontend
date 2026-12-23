@@ -18,6 +18,8 @@ export type GatedAction =
   | 'post'
   | 'comment'
   | 'join'
+  // "Notify me at launch" on the Season Tokens banner (specs/season-tokens-banner ST-08).
+  | 'notify'
   | 'login'
   | 'signup'
   // "Complete your profile" opening the onboarding on a step (specs/onboarding OB-13 rev. 2).

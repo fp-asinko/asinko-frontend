@@ -100,6 +100,8 @@ const TEXT_PAIRS: Array<[string, string]> = [
   ['accuracy-high-foreground', 'accuracy-high'],
   ['accuracy-mid-foreground', 'accuracy-mid'],
   ['accuracy-low-foreground', 'accuracy-low'],
+  // The Season Tokens banner's button (specs/season-tokens-banner ST-06).
+  ['brand-dot-foreground', 'brand-dot'],
 ]
 
 // Non-text: icons, separators, focus rings and borders of active inputs (3:1).
@@ -110,6 +112,8 @@ const NON_TEXT_PAIRS: Array<[string, string]> = [
   ['interesting', 'card'],
   ['bullish', 'card'],
   ['brand-dot', 'background'],
+  // The banner's blue button and hexagon on its dark card in the dark theme (specs/season-tokens-banner).
+  ['brand-dot', 'surface'],
   ['input', 'card'],
   // LevelBars' rising scale (TC-25): the filled bars on the form's card.
   ...[1, 2, 3, 4].map((n): [string, string] => [`level-${n}`, 'card']),
@@ -136,6 +140,14 @@ describe.each(Object.entries(THEMES))('%s theme tokens', (_name, theme) => {
 
   it.each(NON_TEXT_PAIRS)('UI --%s on --%s reaches 3:1', (fg, bg) => {
     expect(contrast(theme, fg, bg)).toBeGreaterThanOrEqual(3)
+  })
+})
+
+// specs/season-tokens-banner ST-06: in the light theme the banner's card is --primary (nearly black),
+// so its blue button and hexagon must stand out from it; in the dark one it is --surface (above).
+describe('Season Tokens banner', () => {
+  it("keeps --brand-dot at 3:1 on the light theme's --primary card", () => {
+    expect(contrast(THEMES.light, 'brand-dot', 'primary')).toBeGreaterThanOrEqual(3)
   })
 })
 
