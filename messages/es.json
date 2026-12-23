@@ -633,7 +633,7 @@
         "imageTooLarge": "La imagen es demasiado grande.",
         "imageUpload": "No se pudo subir la imagen. Inténtalo de nuevo.",
         "general": "No se pudieron guardar los widgets. Inténtalo de nuevo.",
-        "conflict": "Otro moderador guardó los widgets mientras editabas. Recarga para verlos: se pierde lo que editaste aquí."
+        "conflict": "Otro moderador cambió los widgets. Recarga para ver sus cambios; lo tuyo sigue aquí hasta que recargues."
       },
       "loadError": "No se pudieron cargar los widgets."
     },

@@ -633,7 +633,7 @@
         "imageTooLarge": "The image is too large.",
         "imageUpload": "The image couldn't be uploaded. Try again.",
         "general": "The widgets couldn't be saved. Try again.",
-        "conflict": "Another moderator saved the widgets while you were editing. Reload to see them: what you edited here will be lost."
+        "conflict": "Another moderator changed the widgets. Reload to see their changes; yours stay here until you reload."
       },
       "loadError": "The widgets couldn't load."
     },

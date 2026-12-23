@@ -127,6 +127,11 @@ export function EditWidgetsDialog({
   const [serverError, setServerError] = useState<string | null>(null)
   const [conflict, setConflict] = useState(false)
   const [reloading, startReloading] = useTransition()
+  const conflictRef = useRef<HTMLDivElement>(null)
+  // Under a long list on a phone, the notice could be below the fold: brought into view.
+  useEffect(() => {
+    if (conflict) conflictRef.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [conflict])
   const [confirming, setConfirming] = useState<'close' | 'delete' | null>(null)
   const [saving, startSaving] = useTransition()
   const modal = layout === 'modal'
@@ -183,6 +188,7 @@ export function EditWidgetsDialog({
   }
 
   function reload() {
+    if (reloading) return
     onReload?.()
     startReloading(() => router.refresh())
   }
@@ -322,6 +328,7 @@ export function EditWidgetsDialog({
           )}
           {view.kind === 'list' && conflict && (
             <div
+              ref={conflictRef}
               role="alert"
               className="flex flex-col items-start gap-3 rounded-xl bg-surface p-3 sm:flex-row sm:items-center dark:bg-muted"
             >

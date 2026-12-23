@@ -1,8 +1,8 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/render-with-intl'
-import { TEXT } from '../widgets.fixture'
+import { BUTTONS, TEXT } from '../widgets.fixture'
 import { useOpenEditWidgets } from '../../moderation-context'
 import { EditWidgetsProvider } from './edit-widgets-provider'
 
@@ -10,7 +10,8 @@ vi.mock('@/lib/communities/join-community.action', () => ({ joinCommunity: vi.fn
 vi.mock('@/lib/communities/leave-community.action', () => ({ leaveCommunity: vi.fn() }))
 vi.mock('@/lib/communities/set-favorite.action', () => ({ setFavorite: vi.fn() }))
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
-vi.mock('../../../actions/save-widgets.action', () => ({ saveWidgets: vi.fn() }))
+const actions = vi.hoisted(() => ({ saveWidgets: vi.fn() }))
+vi.mock('../../../actions/save-widgets.action', () => ({ saveWidgets: actions.saveWidgets }))
 vi.mock('../../../actions/find-widget-communities.action', () => ({
   findWidgetCommunities: vi.fn(),
 }))
@@ -48,6 +49,35 @@ describe('EditWidgetsProvider (specs/community-widgets CW-08; specs/header-actio
     expect(dialog).toHaveTextContent('Welcome')
     await userEvent.keyboard('{Escape}')
     await vi.waitFor(() => expect(screen.getByRole('button', { name: 'More' })).toHaveFocus())
+  })
+
+  it('after a conflict, Reload starts again from the new list, still open (specs/backend-answer-1223 BA-12)', async () => {
+    actions.saveWidgets.mockResolvedValue({
+      ok: false,
+      error: 'communities.widgets.errors.conflict',
+    })
+    const provider = (widgets: (typeof TEXT | typeof BUTTONS)[], updatedAt: string) => (
+      <EditWidgetsProvider
+        slug="trading-on-chain"
+        communityId="00000000-0000-4000-8000-000000001009"
+        widgets={widgets}
+        updatedAt={updatedAt}
+      >
+        <Opener />
+      </EditWidgetsProvider>
+    )
+    const { rerender } = renderWithIntl(provider([TEXT], '2026-12-23T10:00:00.000Z'))
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Edit widgets' }, { timeout: 8000 })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    const alert = await within(dialog).findByRole('alert')
+    await userEvent.click(within(alert).getByRole('button', { name: 'Reload' }))
+
+    // The page brings the list another moderator saved.
+    rerender(provider([TEXT, BUTTONS], '2026-12-23T11:00:00.000Z'))
+    const fresh = await screen.findByRole('dialog', { name: 'Edit widgets' })
+    expect(fresh).toHaveTextContent('Links')
+    expect(within(fresh).queryByRole('alert')).toBeNull()
   })
 
   it('is null outside a group page', () => {

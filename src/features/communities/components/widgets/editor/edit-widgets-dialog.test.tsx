@@ -136,7 +136,7 @@ describe('EditWidgetsDialog (specs/community-widgets CW-08 to CW-12)', () => {
     expect(actions.saveWidgets).toHaveBeenCalledWith(expect.objectContaining({ ifUpdatedAt: at }))
 
     const alert = await within(dialog()).findByRole('alert')
-    expect(alert).toHaveTextContent('Another moderator saved the widgets while you were editing.')
+    expect(alert).toHaveTextContent('Another moderator changed the widgets.')
     // What was edited stays until Reload.
     expect(rows()[0]).toHaveTextContent('Links')
     expect(onOpenChange).not.toHaveBeenCalled()

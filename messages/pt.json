@@ -633,7 +633,7 @@
         "imageTooLarge": "A imagem é grande demais.",
         "imageUpload": "Não foi possível enviar a imagem. Tente de novo.",
         "general": "Não foi possível salvar os widgets. Tente de novo.",
-        "conflict": "Outro moderador salvou os widgets enquanto você editava. Recarregue para vê-los: o que você editou aqui se perde."
+        "conflict": "Outro moderador mudou os widgets. Recarregue para ver as mudanças; o que é seu fica aqui até você recarregar."
       },
       "loadError": "Não foi possível carregar os widgets."
     },

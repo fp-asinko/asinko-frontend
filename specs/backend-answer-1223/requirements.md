@@ -83,7 +83,7 @@ Conectar lo que el backend ya construyó (los widgets y el slug en CamelCase), p
 
 ### Calidad
 
-- [ ] **BA-20** Los e2e de crear grupo, widgets y notificaciones pasan en mobile y desktop, con axe. El peso de JS queda dentro de los 205 KB.
+- [x] **BA-20** Los e2e de crear grupo, widgets y notificaciones pasan en mobile y desktop, con axe. El peso de JS queda dentro de los 205 KB.
 
 ## Fuera de alcance
 
