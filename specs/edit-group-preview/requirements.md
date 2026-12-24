@@ -13,16 +13,16 @@
 
 ## Criterios de aceptación
 
-- [x] **EGP-01** Desde `lg` (1024 px), la ventana es más ancha y tiene dos columnas: el formulario a
+- [x] **EGP-01** _(Cambia con `specs/edit-windows-light`, 2026-12-23.)_ Desde `lg` (1024 px), la ventana es más ancha y tiene dos columnas: el formulario a
       la izquierda, con su propio scroll, y a la derecha un **panel oscuro** con la vista previa. El
       título, la ✕ y los botones Cancelar / Guardar quedan donde están, arriba y abajo de las dos.
 - [x] **EGP-02** La vista previa es la de crear un grupo (`GroupPreview`, CG-08): banner, foto, handle,
       nombre, descripción, reglas y dominio del sitio web. Cambia mientras escribís, y muestra la
       foto y el banner recortados antes de guardar, o el color del grupo si los quitaste.
-- [x] **EGP-03** Arriba de la tarjeta, en el panel, el logo y una línea que dice qué es ("Así lo ven
+- [x] **EGP-03** _(Cambia con `specs/edit-windows-light`, 2026-12-23.)_ Arriba de la tarjeta, en el panel, el logo y una línea que dice qué es ("Así lo ven
       los demás"). Sin barras ni líneas, como el onboarding (revisión 1, `design.md § 7`).
       La tarjeta queda fija mientras el formulario se mueve.
-- [x] **EGP-04** Por debajo de `lg` (teléfono y tablet), la vista previa va **arriba del formulario y
+- [x] **EGP-04** _(Cambia con `specs/edit-windows-light`, 2026-12-23.)_ Por debajo de `lg` (teléfono y tablet), la vista previa va **arriba del formulario y
       chica**: la foto, el handle, el nombre y la descripción en dos líneas, sin banner (el editor
       de imágenes, justo debajo, ya lo muestra). Se va con el scroll, como el resto del formulario.
 - [x] **EGP-05** La vista previa se ve como la cabecera de hoy: siendo moderador, la membresía es el
@@ -44,7 +44,7 @@
       de crear y editar. Se exporta a 2400×480, para que no se pixele en una cabecera de 1080 px en una
       pantalla 2x.
 
-- [x] **EGP-11** _(PO, 2026-12-22: "llevar el cambio al modal de edición de perfil")._ **Editar
+- [x] **EGP-11** _(Cambia con `specs/edit-windows-light`, 2026-12-23.)_ _(PO, 2026-12-22: "llevar el cambio al modal de edición de perfil")._ **Editar
       perfil** con el mismo estilo: sin barras ni líneas, el título grande, y desde `lg` el panel
       oscuro con el logo, "Así te ven los demás" y una vista previa del perfil (`ProfilePreview`:
       banner, foto redonda, nombre o @usuario, @usuario, titular, ciudad y país, y la bio en tres
@@ -55,18 +55,18 @@
 - [x] **EGP-12** _(PO, 2026-12-22: "apliquemos todos", revisión 2)._ **Campos rellenos** en las dos
       ventanas, como crear post y el onboarding (`FIELD_BOX`): gris `bg-surface` sin línea; el
       borde aparece al escribir o en rojo con un error. Incluye el país, los links y "Abierto a".
-- [x] **EGP-13** Desde `lg`, **foto y banner se editan sobre la vista previa** del panel: una cámara
+- [x] **EGP-13** _(Cambia con `specs/edit-windows-light`, 2026-12-23.)_ Desde `lg`, **foto y banner se editan sobre la vista previa** del panel: una cámara
       sobre el banner y otra sobre la foto, con el mismo menú (subir otra, quitar) y el mismo
       recorte. La columna del formulario queda solo con los campos. Por debajo de `lg`, el editor de
       imágenes sigue arriba del formulario.
-- [x] **EGP-14** En **Editar perfil**, sin la vista previa chica en el teléfono: repetía lo que muestra
+- [x] **EGP-14** _(Cambia con `specs/edit-windows-light`, 2026-12-23.)_ En **Editar perfil**, sin la vista previa chica en el teléfono: repetía lo que muestra
       el editor de imágenes justo debajo. En **Editar grupo** queda (muestra la descripción y el ✓).
 - [x] **EGP-15** En **Editar perfil**, sin los rótulos de sección "Perfil" y "Sobre ti", y sin el
       rótulo "Ubicación" arriba de País y Ciudad (queda para el lector de pantalla). "Links" pasa
       a ser el rótulo de su campo, como los demás.
 - [x] **EGP-16** La vista previa del perfil sin datos **guía**: sin nombre, "Tu nombre" en gris
       (con el @usuario debajo); sin titular, "Qué analizas" en gris. Desaparecen al escribir.
-- [x] **EGP-17** Debajo de la vista previa del panel, **qué falta**: "Te falta: titular, ubicación y
+- [x] **EGP-17** _(Cambia con `specs/edit-windows-light`, 2026-12-23.)_ Debajo de la vista previa del panel, **qué falta**: "Te falta: titular, ubicación y
       banner". En el perfil, los pasos de "Completá tu perfil" que se hacen en la ventana (foto,
       titular, bio, ubicación, links, "Abierto a", banner); en el grupo, los de "Arrancá tu grupo"
       (imágenes, descripción, reglas). Sigue lo que se escribe. Completo: "Está todo completo".

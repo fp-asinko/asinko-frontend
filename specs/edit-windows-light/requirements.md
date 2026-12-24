@@ -10,7 +10,7 @@
 > grupo** y **Editar widgets**. El onboarding no cambia: conserva su panel oscuro y su logo. Lo que
 > no se nombra acá sigue igual (campos rellenos, recorte, guardar, conflicto de widgets).
 >
-> **Borrador** del 2026-12-23: falta la aprobación del PO y las preguntas de abajo.
+> **Aprobado** por el PO el 2026-12-23, con las propuestas de Q1 a Q3.
 
 ## User stories
 
@@ -24,71 +24,72 @@
 
 ### 1. Panel claro y sin logo
 
-- [ ] **EL-01** En las tres ventanas, el panel de la vista previa (desde `lg`) deja de ser oscuro:
+- [x] **EL-01** En las tres ventanas, el panel de la vista previa (desde `lg`) deja de ser oscuro:
       fondo gris de superficie (`bg-surface`) y un **borde** que lo separa del formulario, en claro y
       en oscuro.
-- [ ] **EL-02** Sin el **logo de Asinko** en el panel. Quedan el rótulo ("Así te ven los demás",
+- [x] **EL-02** Sin el **logo de Asinko** en el panel. Quedan el rótulo ("Así te ven los demás",
       "Así lo ven los demás", "Así se ve tu columna") en gris y la ✕ arriba a la derecha.
-- [ ] **EL-03** La vista previa va en una **tarjeta blanca con borde** (`bg-background`) sobre el
+- [x] **EL-03** La vista previa va en una **tarjeta blanca con borde** (`bg-background`) sobre el
       panel gris: se lee sola como "así se ve". En Editar widgets, la columna de la vista previa
       también va en blanco con borde.
-- [ ] **EL-04** El onboarding no cambia (panel oscuro y logo).
+- [x] **EL-04** El onboarding no cambia (panel oscuro y logo).
 
 ### 2. Foto y banner en el formulario
 
-- [ ] **EL-05** En Editar perfil y Editar grupo, el editor de foto y banner (`ProfileImages`, el de
+- [x] **EL-05** En Editar perfil y Editar grupo, el editor de foto y banner (`ProfileImages`, el de
       hoy por debajo de `lg`) va **arriba del formulario en todos los tamaños**, con sus botones,
       su menú (subir otra, quitar) y el mismo recorte.
-- [ ] **EL-06** La vista previa del panel **deja de tener cámaras**: solo muestra, y sigue reflejando
+- [x] **EL-06** La vista previa del panel **deja de tener cámaras**: solo muestra, y sigue reflejando
       las imágenes guardadas o recortadas (EGP-02, EGP-11).
 
 ### 3. Líneas solo al hacer scroll
 
-- [ ] **EL-07** El título y los botones ya quedan fijos fuera del scroll (EGP-01, EF-06, EW-05).
+- [x] **EL-07** El título y los botones ya quedan fijos fuera del scroll (EGP-01, EF-06, EW-05).
       Ahora, cuando el contenido pasa **por debajo del título** aparece una línea fina bajo la
       cabecera; cuando queda **contenido debajo de los botones**, una línea sobre el pie. Sin scroll,
       sin líneas, como hoy.
 
 ### 4. Sin "Te falta"
 
-- [ ] **EL-08** Sin la línea "Te falta: titular, ubicación y banner" / "Está todo completo" debajo de
+- [x] **EL-08** Sin la línea "Te falta: titular, ubicación y banner" / "Está todo completo" debajo de
       la vista previa (EGP-17), en perfil y grupo (Q1). El checklist de la página ("Completá tu
       perfil", "Arrancá tu grupo") sigue diciendo qué falta.
 
 ### 5. Editar widgets vacío
 
-- [ ] **EL-09** Sin widgets (solo "Detalles de la comunidad"), debajo de esa fila la ventana muestra
+- [x] **EL-09** Sin widgets (solo "Detalles de la comunidad"), debajo de esa fila la ventana muestra
       los **seis tipos como tarjetas** para elegir (Q3): cada una con su ícono, su nombre y su
       descripción del menú "Añadir widget" ("Hasta 10 botones a sitios web o comunidades."). Tocar
       una abre el formulario de ese tipo, como el menú.
-- [ ] **EL-10** Con uno o más widgets, las tarjetas se van y queda el botón "Añadir widget" del pie,
+- [x] **EL-10** Con uno o más widgets, las tarjetas se van y queda el botón "Añadir widget" del pie,
       como hoy.
-- [ ] **EL-11** Las tarjetas son botones de verdad (teclado, foco visible, 44 px de alto como
+- [x] **EL-11** Las tarjetas son botones de verdad (teclado, foco visible, 44 px de alto como
       mínimo), en una columna en 360 px y en dos desde `sm`.
 
 ### 6. Cambios sin guardar
 
-- [ ] **EL-12** Ya existe y se mantiene: con cambios sin guardar, cerrar con la ✕, Escape o
+- [x] **EL-12** Ya existe y se mantiene: con cambios sin guardar, cerrar con la ✕, Escape o
       Cancelar pregunta "¿Descartar los cambios?" en las tres ventanas (CE-05, EF-07, CW). Un test
       por ventana lo cubre (si falta alguno, se suma).
 
 ### 7. Vista previa en el teléfono y la tablet
 
-- [ ] **EL-13** Por debajo de `lg`, en las tres ventanas, la cabecera tiene un botón **"Vista
+- [x] **EL-13** Por debajo de `lg`, en las tres ventanas, la cabecera tiene un botón **"Vista
       previa"** (Q2). Al tocarlo, el cuerpo muestra la vista previa grande en lugar del formulario,
       y el botón pasa a **"Editar"**, que vuelve al formulario con lo escrito intacto y el foco donde
       estaba.
-- [ ] **EL-14** En Editar grupo se va la vista previa chica de arriba del formulario (EGP-04): la
+- [x] **EL-14** En Editar grupo se va la vista previa chica de arriba del formulario (EGP-04): la
       reemplaza el botón.
-- [ ] **EL-15** El botón dice su estado al lector de pantalla (`aria-pressed`) y el cambio de vista
+- [x] **EL-15** El botón dice lo que hace ("Vista previa" o "Editar"), sin `aria-pressed`: un
+      "Editar" presionado se leería al revés. El cambio de vista
       no pierde el foco.
 
 ### Calidad
 
-- [ ] **EL-16** Textos nuevos ("Vista previa", "Editar") en en, es y pt.
-- [ ] **EL-17** Mobile first a 360 px sin scroll horizontal; axe sin violaciones en claro y oscuro,
+- [x] **EL-16** Textos nuevos ("Vista previa", "Editar") en en, es y pt.
+- [x] **EL-17** Mobile first a 360 px sin scroll horizontal; axe sin violaciones en claro y oscuro,
       con cada ventana abierta en desktop y en el teléfono.
-- [ ] **EL-18** Presupuesto de JS (205 KB, `seo.md`): las ventanas se cargan diferidas; la primera
+- [x] **EL-18** Presupuesto de JS (205 KB, `seo.md`): las ventanas se cargan diferidas; la primera
       carga del perfil y del grupo no debería cambiar. Se mide igual.
 
 ## Fuera de alcance

@@ -1,6 +1,6 @@
 # Ventanas de edición sin el panel oscuro — Design
 
-> **Borrador** del 2026-12-23, junto con `requirements.md`.
+> **Aprobado** el 2026-12-23, junto con `requirements.md`.
 
 ## 1. Un panel para las tres (`EditPreviewPanel`)
 
@@ -78,7 +78,7 @@ ul.grid.gap-2.sm:grid-cols-2
 ## 5. Vista previa por debajo de `lg`
 
 - Estado `view: 'form' | 'preview'` en cada ventana. El botón va en la cabecera, al lado de la ✕
-  (`lg:hidden`): píldora gris "Vista previa" / "Editar", con `aria-pressed`.
+  (`lg:hidden`): píldora gris "Vista previa" / "Editar", que dice lo que hace (sin `aria-pressed`, EL-15).
 - Con `preview`, el formulario queda **`hidden`, no desmontado** (lo escrito sigue, como con el
   recorte) y en su lugar va la vista previa grande (el mismo `ProfilePreview` / `GroupPreview` de
   tamaño `panel`, o `WidgetsPreview`), en el cuerpo con scroll.
@@ -119,5 +119,5 @@ Si el namespace ya está en `CLIENT_NAMESPACES` (las ventanas son cliente), no h
 | Sin "Te falta"              | los mismos tests                                                                                                                                                 |
 | Widgets vacío               | `edit-widgets-dialog.test.tsx`: seis tarjetas sin widgets, abrir una, sin tarjetas con uno                                                                       |
 | Descartar                   | los tests de las tres ventanas (ya existen; se verifica cada una)                                                                                                |
-| Vista previa en el teléfono | tests de las tres ventanas con `layout` mobile: el botón, `aria-pressed`, lo escrito sigue                                                                       |
+| Vista previa en el teléfono | tests de las tres ventanas con `layout` mobile: el botón, su texto, el foco, lo escrito sigue                                                                    |
 | Flujo                       | e2e de las ventanas existentes (`profile-edit`, `community-edit`, `community-widgets`) ajustados; axe en claro y oscuro, desktop y mobile; `performance.spec.ts` |

@@ -1,6 +1,6 @@
 # Ventanas de edición sin el panel oscuro — Tasks
 
-> **Borrador** del 2026-12-23.
+> **Aprobado** el 2026-12-23.
 
 Rama: `feature/edit-windows-light`, desde `develop`.
 

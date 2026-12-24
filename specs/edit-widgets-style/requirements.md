@@ -34,7 +34,7 @@
 
 ### Ventana
 
-- [x] **EW-04** **Sin barras ni líneas**: sin la línea bajo la cabecera ni sobre los botones. El
+- [x] **EW-04** _(Cambia con `specs/edit-windows-light`, 2026-12-23.)_ **Sin barras ni líneas**: sin la línea bajo la cabecera ni sobre los botones. El
       título grande (el de "Editar grupo", 28 px en negrita) con una línea debajo: - En la lista: "Editar widgets" y "La columna derecha de #handle". - En el formulario de un widget: el tipo ("Botones") y su descripción del menú "Agregar
       widget" ("Hasta 10 botones a sitios o comunidades"). Arriba del título, "← Atrás".
 - [x] **EW-05** Los botones de la ventana **abajo, fuera del scroll**, como "Editar grupo": - En la lista: el contador y "Agregar widget" a la izquierda; Cancelar (píldora gris) y
@@ -44,7 +44,7 @@
 
 ### Vista previa
 
-- [x] **EW-07** Desde `lg` (1024 px), la ventana es más ancha y tiene dos columnas: la de la
+- [x] **EW-07** _(Cambia con `specs/edit-windows-light`, 2026-12-23.)_ Desde `lg` (1024 px), la ventana es más ancha y tiene dos columnas: la de la
       izquierda con todo lo de hoy y, a la derecha, el **panel oscuro** de "Editar grupo" con el
       logo, "Así se ve tu columna" y la **columna derecha tal como va a quedar**: "Detalles de la
       comunidad" y los widgets en su orden.
@@ -54,7 +54,7 @@
 - [x] **EW-09** El cuerpo de un widget de **texto** se muestra como texto plano con sus saltos de
       línea, sin Markdown (Q3). Una imagen recién subida, con su imagen; un botón o un evento con
       un link inválido, sin link. Nada en la vista previa se puede tocar.
-- [x] **EW-10** Por debajo de `lg`, **sin vista previa** (Q2): el formulario ocupa la pantalla.
+- [x] **EW-10** _(Cambia con `specs/edit-windows-light`, 2026-12-23.)_ Por debajo de `lg`, **sin vista previa** (Q2): el formulario ocupa la pantalla.
 
 ### Generales
 
