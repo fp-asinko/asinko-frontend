@@ -72,13 +72,14 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 
 ## Pendientes, en orden de prioridad para el front
 
-1. **P-026: "Abierto a"** y **P-023: marcas por comunidad.** Esperan la decisión de producto. Los valores y la forma de abajo son lo que el front ya tiene hecho contra mocks; si cambian, se ajusta el mock.
-2. **P-031: anuncios.** Forma aceptada (2026-11-25); el backend los implementa con MVP-208. También `ads` en `GET /theses/{id}/comments`, para cada lado, uno arriba y uno cada 10 argumentos (P-039).
-3. **P-032: glosario.** En el backlog de producto. Mockeado.
-4. **P-046: historial de precios.** Lo implementa el backend con el plan pago de Twelve Data.
-5. **P-069: banners a 2400×480.** Nueva (2026-12-22), mandada con [`respuesta-2026-12-23.md`](respuesta-2026-12-23.md) § 6.
-6. **P-070: lista de espera de Season Tokens.** Nueva (2026-12-23), mockeada. Va en la próxima respuesta al backend.
-7. **P-071: founders.** Nueva (2026-12-23), mockeada (`specs/founder-badge`). Va en la próxima respuesta.
+1. **P-026: "Abierto a".** Producto la quiere (PO, 2026-12-24) con los cinco valores de abajo, tal como el front la tiene contra mocks. Va en la próxima respuesta al backend.
+2. **P-023: marcas por comunidad.** Espera la decisión de producto. La forma de abajo es lo que el front ya tiene hecho contra mocks; si cambia, se ajusta el mock.
+3. **P-031: anuncios.** Forma aceptada (2026-11-25); el backend los implementa con MVP-208. También `ads` en `GET /theses/{id}/comments`, para cada lado, uno arriba y uno cada 10 argumentos (P-039).
+4. **P-032: glosario.** En el backlog de producto. Mockeado.
+5. **P-046: historial de precios.** Lo implementa el backend con el plan pago de Twelve Data.
+6. **P-069: banners a 2400×480.** Nueva (2026-12-22), mandada con [`respuesta-2026-12-23.md`](respuesta-2026-12-23.md) § 6.
+7. **P-070: lista de espera de Season Tokens.** Nueva (2026-12-23), mockeada. Va en la próxima respuesta al backend.
+8. **P-071: founders.** Nueva (2026-12-23), mockeada (`specs/founder-badge`). Va en la próxima respuesta.
 
 ### P-071: Founders
 
@@ -131,7 +132,7 @@ PUT /api/v1/waitlists/{name}   { "userId": uuid }
 
 ### P-026: "Abierto a"
 
-**Estado:** propuesta (2026-10-19), mockeada (un `PATCH /users` con `openTo` va al mock). **Backend, 2026-10-20:** lo define producto con el equipo, incluida la lista de valores.
+**Estado:** propuesta (2026-10-19), mockeada (un `PATCH /users` con `openTo` va al mock). **Backend, 2026-10-20:** lo define producto con el equipo, incluida la lista de valores. **PO, 2026-12-24:** se queda, con los cinco valores de abajo: es la tarjeta "Abierto a" del perfil (píldoras grises debajo de la presentación) y la sección de "Editar perfil". Va en la próxima respuesta al backend.
 
 **Endpoint:** `PATCH /api/v1/users/{userId}`, el `User` y el `Profile`.
 
