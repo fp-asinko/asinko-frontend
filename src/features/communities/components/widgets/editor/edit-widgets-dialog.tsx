@@ -330,7 +330,7 @@ export function EditWidgetsDialog({
                   about={about}
                   drafts={shown}
                   editing={editing?.key}
-                  className="rounded-xl border bg-background p-3 lg:hidden"
+                  className="lg:hidden"
                 />
               )}
               {/* Hidden, not gone, while previewing: a form keeps what is written. max-lg: from lg
@@ -531,21 +531,18 @@ export function EditWidgetsDialog({
             </div>
           </div>
 
-          {/* A long column scrolls here: focusable, so the keyboard scrolls it too (WCAG 2.1.1). */}
+          {/* White, as the page under the column: its cards are gray, and a white card around them
+              would be a box in a box (EL-03). A long column scrolls here: focusable, so the
+              keyboard scrolls it too (WCAG 2.1.1). */}
           {panel && (
             <EditPreviewPanel
               // A region that scrolls must be reachable to scroll it with the keyboard (axe).
               tabIndex={0}
               label={t('editor.previewLabel')}
               close={view.kind === 'list' && close('absolute top-3 right-3')}
-              className="overflow-y-auto outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+              className="overflow-y-auto bg-background outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
             >
-              <WidgetsPreview
-                about={about}
-                drafts={shown}
-                editing={editing?.key}
-                className="rounded-xl border bg-background p-3"
-              />
+              <WidgetsPreview about={about} drafts={shown} editing={editing?.key} />
             </EditPreviewPanel>
           )}
         </div>

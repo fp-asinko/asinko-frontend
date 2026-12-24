@@ -30,8 +30,9 @@
 - [x] **EL-02** Sin el **logo de Asinko** en el panel. Quedan el rótulo ("Así te ven los demás",
       "Así lo ven los demás", "Así se ve tu columna") en gris y la ✕ arriba a la derecha.
 - [x] **EL-03** La vista previa va en una **tarjeta blanca con borde** (`bg-background`) sobre el
-      panel gris: se lee sola como "así se ve". En Editar widgets, la columna de la vista previa
-      también va en blanco con borde.
+      panel gris: se lee sola como "así se ve". En Editar widgets, el panel va **blanco** con su
+      línea y la columna sin caja: sus tarjetas ya son grises, como en la página (PO, 2026-12-23:
+      la caja blanca alrededor quedaba rara).
 - [x] **EL-04** El onboarding no cambia (panel oscuro y logo).
 
 ### 2. Foto y banner en el formulario

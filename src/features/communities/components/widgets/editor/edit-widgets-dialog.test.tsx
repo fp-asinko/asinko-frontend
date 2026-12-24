@@ -231,10 +231,12 @@ describe('EditWidgetsDialog (specs/community-widgets CW-08 to CW-12)', () => {
       return { onOpenChange }
     }
 
-    it('shows the preview in a light panel, without the logo (EL-01 to EL-03)', () => {
+    it('shows the column on a white panel with its line, without the logo (EL-01 to EL-03)', () => {
       renderWith([TEXT])
       const panel = screen.getByRole('complementary', { name: 'How your column looks' })
-      expect(panel).toHaveClass('bg-surface', 'border-l')
+      // White, as the page: the column's gray cards need no box around them (EL-03).
+      expect(panel).toHaveClass('bg-background', 'border-l')
+      expect(panel).not.toHaveClass('bg-surface')
       expect(panel).not.toHaveTextContent('Asinko')
     })
 
