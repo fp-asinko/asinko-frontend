@@ -395,28 +395,39 @@ describe('EditProfileDialog (specs/profile-edit, specs/profile-presentation, spe
     expect(screen.getByText('You will see it again on your profile.')).toHaveFocus()
   })
 
-  it('shows the profile as it is written in the panel only, with what is missing (EGP-11, EGP-14, EGP-17)', async () => {
+  it('shows the profile as it is written in a light panel, without the logo nor what is missing (EGP-11, EL-01, EL-02, EL-08)', async () => {
     renderDialog()
     const preview = screen.getByRole('region', { name: 'Preview' })
     const panel = preview.closest('aside')
-    expect(panel).toHaveClass('hidden', 'lg:flex')
+    expect(panel).toHaveClass('hidden', 'lg:flex', 'bg-surface', 'border-l')
     expect(panel).toHaveTextContent('How others see you')
-    expect(panel).toHaveTextContent(/Missing: .*headline/)
+    expect(panel).not.toHaveTextContent(/Missing|All complete|Asinko/)
     await userEvent.type(box('Headline'), 'Rates')
     expect(preview).toHaveTextContent('Rates')
-    expect(panel).not.toHaveTextContent(/Missing: .*headline/)
   })
 
-  it('changes the photo from the panel, as from the editor (EGP-13)', async () => {
+  it('changes the photo and the banner only in the form: the panel only shows (EL-05, EL-06)', () => {
     renderDialog()
     const panel = screen.getByRole('complementary')
-    await userEvent.click(within(panel).getByRole('button', { name: 'Change photo' }))
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Upload image' }))
-    const inputs = document.querySelectorAll<HTMLInputElement>('input[type="file"]')
-    await userEvent.upload(
-      inputs[inputs.length - 1]!,
-      new File(['x'], 'me.png', { type: 'image/png' }),
-    )
-    expect(await screen.findByRole('button', { name: 'Apply crop' })).toBeInTheDocument()
+    expect(within(panel).queryByRole('button', { name: /Change/ })).toBeNull()
+    expect(camera('Change photo')).toBeInTheDocument()
+    expect(camera('Change banner')).toBeInTheDocument()
+    expect(document.querySelectorAll('input[type="file"]')).toHaveLength(1)
+  })
+
+  it('under lg, "Preview" shows it instead of the form, and "Edit" brings it back (EL-13, EL-15)', async () => {
+    renderDialog()
+    await userEvent.type(box('Headline'), 'Rates')
+    const toggle = screen.getByRole('button', { name: 'Preview' })
+    await userEvent.click(toggle)
+    const [inBody] = screen.getAllByRole('region', { name: 'Preview' })
+    expect(inBody).toHaveClass('lg:hidden')
+    expect(inBody).toHaveTextContent('Rates')
+    expect(box('Headline').closest('.max-lg\\:hidden')).not.toBeNull()
+    expect(toggle).toHaveTextContent('Edit')
+    expect(toggle).toHaveFocus()
+    await userEvent.click(toggle)
+    expect(screen.getAllByRole('region', { name: 'Preview' })).toHaveLength(1)
+    expect(box('Headline')).toHaveValue('Rates')
   })
 })

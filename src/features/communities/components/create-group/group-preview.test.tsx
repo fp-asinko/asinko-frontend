@@ -57,29 +57,7 @@ describe('GroupPreview (specs/community-create CG-08)', () => {
     expect(screen.getByRole('region', { name: 'Preview' })).not.toHaveTextContent('Group rules')
   })
 
-  describe('compact (specs/edit-group-preview EGP-04)', () => {
-    it('is one row: the photo, the handle, the name, two lines of description and the ✓', () => {
-      renderWithIntl(
-        <GroupPreview {...group} size="compact" rules="No spam." website="example.com" />,
-      )
-      const preview = screen.getByRole('region', { name: 'Preview' })
-      expect(preview).toHaveTextContent('#options-flow')
-      expect(preview).toHaveTextContent('Options Flow')
-      expect(screen.getByText('Calls, puts and spreads.')).toHaveClass('line-clamp-2')
-      expect(preview.querySelector('svg.lucide-check')).not.toBeNull()
-      // No banner, no label and no details: the image editor below shows the banner.
-      expect(screen.queryByTestId('identity-banner')).toBeNull()
-      expect(preview).not.toHaveTextContent('Group rules')
-      expect(preview).not.toHaveTextContent('example.com')
-    })
-
-    it('without a name, the # of a group without one (EGP-06)', () => {
-      renderWithIntl(<GroupPreview {...group} name="" description="" size="compact" />)
-      expect(screen.getByRole('region', { name: 'Preview' })).toHaveTextContent(/^#/)
-    })
-  })
-
-  it('panel: no label of its own, the dark panel says what it is (specs/edit-group-preview)', () => {
+  it('panel: no label of its own, the panel says what it is (specs/edit-windows-light)', () => {
     renderWithIntl(<GroupPreview {...group} size="panel" />)
     const preview = screen.getByRole('region', { name: 'Preview' })
     expect(preview).not.toHaveTextContent(/^Preview/)

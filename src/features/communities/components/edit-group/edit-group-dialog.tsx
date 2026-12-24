@@ -16,7 +16,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { AsinkoLogo } from '@/components/ui/asinko-logo'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { toProfileLink } from '@/lib/profile-links'
 import { cn } from '@/lib/utils'
@@ -34,18 +33,9 @@ import {
 } from '../../schemas/create-group.schema'
 import { GroupImageCropper } from '../create-group/group-image-cropper'
 import { GroupPreview, NO_NAME } from '../create-group/group-preview'
-import {
-  changeImageId,
-  findCamera,
-  ImageCamera,
-  PANEL_AVATAR_CAMERA,
-  PANEL_BANNER_CAMERA,
-  panelPrefix,
-  ProfileImages,
-  useImageFiles,
-  type ProfileImageKind,
-} from '../edit-profile-images'
-import { EditPanelMissing, type MissingItem } from '../edit-panel-missing'
+import { useScrollEdges } from '../../hooks/use-scroll-edges'
+import { edgeLine, EditPreviewPanel, PreviewToggle } from '../edit-preview-panel'
+import { findCamera, ProfileImages, type ProfileImageKind } from '../edit-profile-images'
 import { CountedField } from '../edit-profile-fields'
 
 /** Phones: the whole screen, as "Edit profile". */
@@ -94,7 +84,6 @@ export function EditGroupDialog({
 }) {
   const t = useTranslations('communities.editGroup')
   const tFields = useTranslations('createGroup')
-  const tImages = useTranslations('communities.edit')
   const ids = useId()
   const id = (name: string) => `${ids}-${name}`
   const [confirming, setConfirming] = useState(false)
@@ -143,34 +132,17 @@ export function EditGroupDialog({
     return kind in pending ? (pending[kind]?.url ?? null) : group[key]
   }
 
-  // What "Get your group started" still asks that is done here (specs/edit-group-preview EGP-17).
-  const missing: MissingItem[] = (
-    [
-      shown('avatar') === null && shown('banner') === null && 'images',
-      !description.trim() && 'description',
-      !rules.trim() && 'rules',
-    ] as const
-  ).filter((item) => item !== false)
+  // Under lg, the preview instead of the form (specs/edit-windows-light EL-13, EL-14).
+  const [previewing, setPreviewing] = useState(false)
+  const [bodyRef, edges] = useScrollEdges()
 
   const pickImage = (kind: ProfileImageKind, file: File) =>
     setCropping({ kind, file, source: URL.createObjectURL(file) })
-  // From lg, the photo and the banner change over the panel's preview (EGP-13).
-  const panelFiles = useImageFiles(pickImage)
-  const panelCamera = (kind: ProfileImageKind, className: string) => (
-    <ImageCamera
-      id={changeImageId(panelPrefix(id('images')), kind)}
-      label={kind === 'avatar' ? tImages('changePhoto') : tImages('changeBanner')}
-      has={shown(kind) !== null}
-      onUpload={() => panelFiles.choose(kind)}
-      onRemove={() => setImage(kind, null)}
-      className={className}
-    />
-  )
-
-  // How the group will look, with what is written and the images chosen (EGP-02, EGP-06).
-  const preview = (size: 'panel' | 'compact', className?: string) => (
+  // How the group will look, with what is written and the images chosen (EGP-02, EGP-06). Only
+  // shows: the photo and the banner change in the form (specs/edit-windows-light EL-06).
+  const preview = (className?: string) => (
     <GroupPreview
-      size={size}
+      size="panel"
       handle={group.slug}
       name={name.trim()}
       description={description.trim()}
@@ -179,8 +151,6 @@ export function EditGroupDialog({
       avatarUrl={shown('avatar')}
       bannerUrl={shown('banner')}
       className={className}
-      bannerAction={size === 'panel' && panelCamera('banner', PANEL_BANNER_CAMERA)}
-      avatarAction={size === 'panel' && panelCamera('avatar', PANEL_AVATAR_CAMERA)}
     />
   )
 
@@ -292,13 +262,19 @@ export function EditGroupDialog({
         overlay="solid"
         className={layout === 'modal' ? MODAL : SHEET}
       >
-        {/* As the onboarding's steps (specs/edit-group-preview EGP-01): no bars, the title on the
-            form's column and, from lg, a dark panel from top to bottom with the preview. */}
+        {/* The title on the form's column and, from lg, a gray panel with the preview
+            (specs/edit-windows-light EL-01); a line under the title or over the buttons only
+            while the form scrolls under them (EL-07). */}
         <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
           {/* min-w-0: a textarea grows with its text (field-sizing), and a long word would push
               the panel out of the window. */}
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <div className="flex shrink-0 items-start gap-2 pt-5 pr-2 pl-5 sm:pt-6 sm:pl-6">
+            <div
+              className={cn(
+                'flex shrink-0 items-start gap-2 border-b pt-5 pr-2 pb-2 pl-5 sm:pt-6 sm:pl-6',
+                edgeLine(edges.top),
+              )}
+            >
               <div className="min-w-0 pt-1">
                 <DialogTitle className="text-[1.75rem] leading-tight font-bold tracking-tight">
                   {t('title')}
@@ -307,7 +283,10 @@ export function EditGroupDialog({
                   {t('subtitle', { handle: group.handle })}
                 </p>
               </div>
-              {close('ml-auto lg:hidden')}
+              <div className="ml-auto flex items-center gap-1 lg:hidden">
+                <PreviewToggle previewing={previewing} onPreviewingChange={setPreviewing} />
+                {close('')}
+              </div>
             </div>
 
             <form
@@ -316,65 +295,71 @@ export function EditGroupDialog({
               onSubmit={(event) => {
                 // aria-disabled, not disabled: the focused button keeps the focus (WCAG 2.4.3).
                 if (blocked) return event.preventDefault()
+                // The form comes back: a refusal, or a field it marks, is seen and said (EL-13).
+                setPreviewing(false)
                 void handleSubmit(save)(event)
               }}
-              className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 pt-5 pb-6 sm:px-6"
+              ref={bodyRef}
+              className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 pt-3 pb-6 sm:px-6"
             >
-              {/* Phones and tablets: small, over the form (EGP-04). */}
-              {preview('compact', 'shrink-0 lg:hidden')}
-              {/* From lg, over the panel's preview instead (EGP-13). */}
-              <ProfileImages
-                className="lg:hidden"
-                idPrefix={id('images')}
-                colorKey={group.slug}
-                name={name.trim() || NO_NAME}
-                shape="square"
-                avatar={shown('avatar')}
-                banner={shown('banner')}
-                onPick={pickImage}
-                onRemove={(kind) => setImage(kind, null)}
-              />
-              <CountedField
-                look="filled"
-                id={id('name')}
-                label={tFields('fields.name.label')}
-                max={NAME_MAX}
-                value={name}
-                field={register('name')}
-                error={error('name')}
-              />
-              <CountedField
-                look="filled"
-                id={id('description')}
-                label={tFields('fields.description.label')}
-                placeholder={tFields('fields.description.placeholder')}
-                max={DESCRIPTION_MAX}
-                value={description}
-                field={register('description')}
-                error={error('description')}
-                multiline
-              />
-              <CountedField
-                look="filled"
-                id={id('rules')}
-                label={tFields('fields.rules.label')}
-                placeholder={tFields('fields.rules.placeholder')}
-                max={RULES_MAX}
-                value={rules}
-                field={register('rules')}
-                error={error('rules')}
-                multiline
-              />
-              <CountedField
-                look="filled"
-                id={id('mainUrl')}
-                label={tFields('fields.mainUrl.label')}
-                placeholder={tFields('fields.mainUrl.placeholder')}
-                max={URL_MAX}
-                value={mainUrl}
-                field={register('mainUrl')}
-                error={error('mainUrl')}
-              />
+              {/* Under lg, the preview in the form's place (EL-13); from lg, the panel has it. */}
+              {previewing && preview('shrink-0 lg:hidden')}
+              {/* Hidden, not gone, while previewing: what is written stays. max-lg: from lg the
+                  panel shows the preview and the form is always there. */}
+              <div className={cn('contents', previewing && 'max-lg:hidden')}>
+                {/* The photo and the banner, at every size (specs/edit-windows-light EL-05). */}
+                <ProfileImages
+                  idPrefix={id('images')}
+                  colorKey={group.slug}
+                  name={name.trim() || NO_NAME}
+                  shape="square"
+                  avatar={shown('avatar')}
+                  banner={shown('banner')}
+                  onPick={pickImage}
+                  onRemove={(kind) => setImage(kind, null)}
+                />
+                <CountedField
+                  look="filled"
+                  id={id('name')}
+                  label={tFields('fields.name.label')}
+                  max={NAME_MAX}
+                  value={name}
+                  field={register('name')}
+                  error={error('name')}
+                />
+                <CountedField
+                  look="filled"
+                  id={id('description')}
+                  label={tFields('fields.description.label')}
+                  placeholder={tFields('fields.description.placeholder')}
+                  max={DESCRIPTION_MAX}
+                  value={description}
+                  field={register('description')}
+                  error={error('description')}
+                  multiline
+                />
+                <CountedField
+                  look="filled"
+                  id={id('rules')}
+                  label={tFields('fields.rules.label')}
+                  placeholder={tFields('fields.rules.placeholder')}
+                  max={RULES_MAX}
+                  value={rules}
+                  field={register('rules')}
+                  error={error('rules')}
+                  multiline
+                />
+                <CountedField
+                  look="filled"
+                  id={id('mainUrl')}
+                  label={tFields('fields.mainUrl.label')}
+                  placeholder={tFields('fields.mainUrl.placeholder')}
+                  max={URL_MAX}
+                  value={mainUrl}
+                  field={register('mainUrl')}
+                  error={error('mainUrl')}
+                />
+              </div>
               {serverError && (
                 <p role="alert" className="type-small text-destructive">
                   {serverError}
@@ -383,7 +368,12 @@ export function EditGroupDialog({
             </form>
 
             {/* Always at hand, out of the scroll. */}
-            <div className="flex shrink-0 justify-end gap-2 px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6">
+            <div
+              className={cn(
+                'flex shrink-0 justify-end gap-2 border-t px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6',
+                edgeLine(edges.bottom),
+              )}
+            >
               <button
                 type="button"
                 onClick={requestClose}
@@ -405,32 +395,9 @@ export function EditGroupDialog({
             </div>
           </div>
 
-          {/* From lg; in dark, a gray a step over the window, not an almost white panel (Q1). */}
-          <aside className="relative hidden w-88 shrink-0 flex-col gap-7 bg-primary px-7 pt-8 pb-7 text-primary-foreground lg:flex dark:border-l dark:bg-surface dark:text-foreground">
-            <div aria-hidden>
-              <AsinkoLogo
-                label={t('brand')}
-                className="text-primary-foreground dark:text-foreground"
-              />
-            </div>
-            <div className="flex flex-col gap-3.5">
-              <p
-                aria-hidden
-                className="type-section text-primary-foreground/75 dark:text-muted-foreground"
-              >
-                {t('previewLabel')}
-              </p>
-              {preview('panel')}
-              <EditPanelMissing
-                items={missing}
-                className="text-primary-foreground/75 dark:text-muted-foreground"
-              />
-              {panelFiles.input}
-            </div>
-            {close(
-              'absolute top-3 right-3 text-primary-foreground/75 hover:bg-primary-foreground/10 hover:text-primary-foreground dark:text-muted-foreground dark:hover:bg-muted dark:hover:text-foreground',
-            )}
-          </aside>
+          <EditPreviewPanel label={t('previewLabel')} close={close('absolute top-3 right-3')}>
+            {preview()}
+          </EditPreviewPanel>
         </div>
 
         <AlertDialog open={confirming} onOpenChange={setConfirming}>

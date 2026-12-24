@@ -168,7 +168,13 @@ test.describe('A group as a web page, as Reddit', () => {
     await expect(editor(page)).toBeVisible()
     const preview = editor(page).getByRole('complementary', { name: 'How your column looks' })
     if (isMobile) {
+      // No panel on a phone: "Preview" shows the column in the list's place (specs/edit-windows-light EL-13).
       await expect(preview).toBeHidden()
+      await editor(page).getByRole('button', { name: 'Preview' }).click()
+      await expect(editor(page).getByRole('button', { name: 'Edit Links' })).toBeHidden()
+      await expect(editor(page).getByText('Links').first()).toBeVisible()
+      await editor(page).getByRole('button', { name: 'Edit', exact: true }).click()
+      await expect(editor(page).getByRole('button', { name: 'Edit Links' })).toBeVisible()
       return
     }
     await expect(preview).toContainText('Links')

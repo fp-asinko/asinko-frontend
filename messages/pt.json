@@ -613,8 +613,7 @@
         "dragHint": "Ou use as setas para cima e para baixo.",
         "reload": "Recarregar",
         "subtitle": "A coluna direita de {handle}",
-        "previewLabel": "Assim fica sua coluna",
-        "brand": "Asinko"
+        "previewLabel": "Assim fica sua coluna"
       },
       "errors": {
         "titleRequired": "Escreva um título",
@@ -748,7 +747,8 @@
       "title": "Editar perfil",
       "preview": "Prévia",
       "previewLabel": "Assim os outros veem você",
-      "brand": "Asinko",
+      "previewToggle": "Pré-visualização",
+      "editToggle": "Editar",
       "bio": "Sobre",
       "bioPlaceholder": "Como você investe, o que analisa, o que aprendeu",
       "counter": "{count}/{max}",
@@ -819,22 +819,6 @@
       "previewPlaceholder": {
         "name": "Seu nome",
         "headline": "O que você analisa"
-      },
-      "missing": {
-        "line": "Falta: {items}",
-        "complete": "Está tudo completo",
-        "items": {
-          "avatar": "foto",
-          "headline": "título",
-          "bio": "sobre",
-          "location": "localização",
-          "links": "links",
-          "openTo": "aberto a",
-          "banner": "banner",
-          "images": "foto ou banner",
-          "description": "descrição",
-          "rules": "regras"
-        }
       }
     },
     "follows": {
@@ -971,7 +955,6 @@
       "button": "Editar grupo",
       "title": "Editar grupo",
       "subtitle": "{handle} · O handle não pode ser alterado.",
-      "brand": "Asinko",
       "previewLabel": "Assim os outros veem",
       "save": "Salvar",
       "saving": "Salvando…",

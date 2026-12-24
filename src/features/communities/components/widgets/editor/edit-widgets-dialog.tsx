@@ -21,7 +21,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { AsinkoLogo } from '@/components/ui/asinko-logo'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import {
   DropdownMenu,
@@ -30,10 +29,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useRouter } from '@/i18n/navigation'
-import { WIDGET_LIMITS, WIDGET_TYPES } from '@/lib/api/contract/widgets'
+import { WIDGET_LIMITS, WIDGET_TYPES, type WidgetType } from '@/lib/api/contract/widgets'
 import { cn } from '@/lib/utils'
 import { saveWidgets } from '../../../actions/save-widgets.action'
 import type { CommunityWidget } from '../../../communities.types'
+import { useScrollEdges } from '../../../hooks/use-scroll-edges'
 import {
   draftsReducer,
   newDraft,
@@ -42,6 +42,7 @@ import {
   toInput,
   type WidgetDraft,
 } from '../../../lib/widget-drafts'
+import { edgeLine, EditPreviewPanel, PreviewToggle } from '../../edit-preview-panel'
 import { ButtonsWidgetForm } from './buttons-widget-form'
 import { CalendarWidgetForm } from './calendar-widget-form'
 import { CommunitiesWidgetForm } from './communities-widget-form'
@@ -50,6 +51,7 @@ import { ImagesWidgetForm } from './images-widget-form'
 import { RulesWidgetForm } from './rules-widget-form'
 import { TextWidgetForm } from './text-widget-form'
 import { WidgetList } from './widget-list'
+import { WIDGET_TYPE_ICONS, WidgetTypeCards } from './widget-type-cards'
 import { WidgetsPreview, type PreviewAbout } from './widgets-preview'
 
 /** Phones: the whole screen, as "Edit profile". */
@@ -150,6 +152,11 @@ export function EditWidgetsDialog({
   const blocked = saving || busy
   const addId = `${ids}-add`
   const titleRef = useRef<HTMLHeadingElement>(null)
+  // Under lg, the preview instead of the list or the form (specs/edit-windows-light EL-13).
+  const [previewing, setPreviewing] = useState(false)
+  const [bodyRef, edges] = useScrollEdges()
+  // No widgets yet: every type as a card, instead of the menu (EL-09, EL-10).
+  const cards = view.kind === 'list' && drafts.length === 0
 
   // Where the focus goes once the view changed (WCAG 2.4.3): into a form, its first field; back to
   // the list, the row's "Edit" (or "Add widget", or the title, when the row is gone). Set before the
@@ -189,6 +196,13 @@ export function EditWidgetsDialog({
     if (view.kind === 'edit' && view.isNew) dispatch({ type: 'remove', key: view.key })
     show({ kind: 'list' })
     if (view.kind === 'edit' && !view.isNew) focusNext.current = { edit: view.key }
+  }
+
+  /** A new widget of a type, open in its form: from the cards or the "Add widget" menu. */
+  function addWidget(type: WidgetType) {
+    const draft = newDraft(type)
+    change({ type: 'add', draft })
+    show({ kind: 'edit', key: draft.key, isNew: true })
   }
 
   function done(draft: WidgetDraft) {
@@ -263,11 +277,17 @@ export function EditWidgetsDialog({
         overlay="solid"
         className={cn(modal ? MODAL : SHEET, panel && 'lg:max-w-240 lg:overflow-hidden')}
       >
-        {/* As "Edit group" (specs/edit-widgets-style EW-04 to EW-07): no bars, the title on the
-            form's column and, from lg, a dark panel from top to bottom with the preview. */}
+        {/* As "Edit group" (specs/edit-windows-light): the title on the form's column and, from
+            lg, a gray panel with the preview; a line under the title or over the buttons only
+            while the body scrolls under them (EL-07). */}
         <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <div className="flex shrink-0 items-start gap-2 pt-5 pr-2 pl-5 sm:pt-6 sm:pl-6">
+            <div
+              className={cn(
+                'flex shrink-0 items-start gap-2 border-b pt-5 pr-2 pb-2 pl-5 sm:pt-6 sm:pl-6',
+                edgeLine(edges.top),
+              )}
+            >
               <div className="min-w-0 flex-1 pt-1">
                 {view.kind === 'edit' && (
                   <button
@@ -292,100 +312,132 @@ export function EditWidgetsDialog({
                     : t('editor.subtitle', { handle })}
                 </p>
               </div>
-              {view.kind === 'list' && close(panel ? 'lg:hidden' : '')}
+              <div className="flex items-center gap-1">
+                {about && (
+                  <PreviewToggle previewing={previewing} onPreviewingChange={setPreviewing} />
+                )}
+                {view.kind === 'list' && close(panel ? 'lg:hidden' : '')}
+              </div>
             </div>
 
-            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pt-5 pb-6 sm:px-6">
-              {editing ? (
-                <>
-                  {editing.type === 'TEXT' && (
-                    <TextWidgetForm
-                      draft={editing}
-                      formId={formId}
-                      onDone={done}
-                      onChange={setLive}
-                    />
-                  )}
-                  {editing.type === 'RULES' && (
-                    <RulesWidgetForm
-                      draft={editing}
-                      formId={formId}
-                      onDone={done}
-                      onChange={setLive}
-                    />
-                  )}
-                  {editing.type === 'BUTTONS' && (
-                    <ButtonsWidgetForm
-                      draft={editing}
-                      formId={formId}
-                      onDone={done}
-                      onChange={setLive}
-                    />
-                  )}
-                  {editing.type === 'COMMUNITIES' && (
-                    <CommunitiesWidgetForm
-                      draft={editing}
-                      formId={formId}
-                      onDone={done}
-                      onChange={setLive}
-                    />
-                  )}
-                  {editing.type === 'IMAGES' && (
-                    <ImagesWidgetForm
-                      draft={editing}
-                      formId={formId}
-                      communityId={communityId}
-                      onDone={done}
-                      onBusy={setBusy}
-                      onChange={setLive}
-                    />
-                  )}
-                  {editing.type === 'CALENDAR' && (
-                    <CalendarWidgetForm
-                      draft={editing}
-                      formId={formId}
-                      onDone={done}
-                      onChange={setLive}
-                    />
-                  )}
-                </>
-              ) : (
-                <WidgetList
-                  drafts={drafts}
-                  errors={errors}
-                  onEdit={(key) => show({ kind: 'edit', key, isNew: false })}
-                  onMove={(key, to) => change({ type: 'move', key, to })}
+            <div
+              ref={bodyRef}
+              className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pt-3 pb-6 sm:px-6"
+            >
+              {/* Under lg, the preview in the body's place (EL-13); from lg, the panel has it. */}
+              {previewing && about && (
+                <WidgetsPreview
+                  about={about}
+                  drafts={shown}
+                  editing={editing?.key}
+                  className="rounded-xl border bg-background p-3 lg:hidden"
                 />
               )}
-              {view.kind === 'list' && serverError && (
-                <p role="alert" className="type-small text-destructive">
-                  {serverError}
-                </p>
-              )}
-              {view.kind === 'list' && conflict && (
-                <div
-                  ref={conflictRef}
-                  role="alert"
-                  className="flex flex-col items-start gap-3 rounded-xl bg-surface p-3 sm:flex-row sm:items-center dark:bg-muted"
-                >
-                  <p className="flex-1 type-small">{t('errors.conflict')}</p>
-                  <button
-                    type="button"
-                    onClick={reload}
-                    aria-disabled={reloading || undefined}
-                    className={cn(
-                      PILL,
-                      'shrink-0 bg-primary text-primary-foreground hover:bg-primary/85',
+              {/* Hidden, not gone, while previewing: a form keeps what is written. max-lg: from lg
+                  the panel shows the preview and the body is always there. */}
+              <div className={cn('contents', previewing && about && 'max-lg:hidden')}>
+                {editing ? (
+                  <>
+                    {editing.type === 'TEXT' && (
+                      <TextWidgetForm
+                        draft={editing}
+                        formId={formId}
+                        onDone={done}
+                        onChange={setLive}
+                      />
                     )}
+                    {editing.type === 'RULES' && (
+                      <RulesWidgetForm
+                        draft={editing}
+                        formId={formId}
+                        onDone={done}
+                        onChange={setLive}
+                      />
+                    )}
+                    {editing.type === 'BUTTONS' && (
+                      <ButtonsWidgetForm
+                        draft={editing}
+                        formId={formId}
+                        onDone={done}
+                        onChange={setLive}
+                      />
+                    )}
+                    {editing.type === 'COMMUNITIES' && (
+                      <CommunitiesWidgetForm
+                        draft={editing}
+                        formId={formId}
+                        onDone={done}
+                        onChange={setLive}
+                      />
+                    )}
+                    {editing.type === 'IMAGES' && (
+                      <ImagesWidgetForm
+                        draft={editing}
+                        formId={formId}
+                        communityId={communityId}
+                        onDone={done}
+                        onBusy={setBusy}
+                        onChange={setLive}
+                      />
+                    )}
+                    {editing.type === 'CALENDAR' && (
+                      <CalendarWidgetForm
+                        draft={editing}
+                        formId={formId}
+                        onDone={done}
+                        onChange={setLive}
+                      />
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <WidgetList
+                      drafts={drafts}
+                      errors={errors}
+                      onEdit={(key) => show({ kind: 'edit', key, isNew: false })}
+                      onMove={(key, to) => change({ type: 'move', key, to })}
+                    />
+                    {cards && (
+                      <WidgetTypeCards types={WIDGET_TYPES} onPick={addWidget} firstId={addId} />
+                    )}
+                  </>
+                )}
+                {view.kind === 'list' && serverError && (
+                  <p role="alert" className="type-small text-destructive">
+                    {serverError}
+                  </p>
+                )}
+                {view.kind === 'list' && conflict && (
+                  <div
+                    ref={conflictRef}
+                    role="alert"
+                    className="flex flex-col items-start gap-3 rounded-xl bg-surface p-3 sm:flex-row sm:items-center dark:bg-muted"
                   >
-                    {t('editor.reload')}
-                  </button>
-                </div>
-              )}
+                    <p className="flex-1 type-small">{t('errors.conflict')}</p>
+                    <button
+                      type="button"
+                      onClick={reload}
+                      aria-disabled={reloading || undefined}
+                      className={cn(
+                        PILL,
+                        'shrink-0 bg-primary text-primary-foreground hover:bg-primary/85',
+                      )}
+                    >
+                      {t('editor.reload')}
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Always at hand, out of the scroll; no line over them (EW-05). */}
-            <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-3 px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6">
+            {/* Always at hand, out of the scroll (EW-05); a line over them only while the body
+                scrolls under them (EL-07). */}
+            <div
+              className={cn(
+                'flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-3 border-t px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6',
+                edgeLine(edges.bottom),
+              )}
+            >
               {view.kind === 'edit' ? (
                 <>
                   <button
@@ -399,6 +451,8 @@ export function EditWidgetsDialog({
                     type="submit"
                     form={formId}
                     aria-disabled={busy || undefined}
+                    // The form comes back: a field it refuses is seen.
+                    onClick={() => setPreviewing(false)}
                     className={cn(
                       PILL,
                       'ml-auto bg-primary text-primary-foreground hover:bg-primary/85',
@@ -410,7 +464,7 @@ export function EditWidgetsDialog({
               ) : (
                 <>
                   <div className="flex items-center gap-3">
-                    {!full && (
+                    {!full && !cards && (
                       <DropdownMenu>
                         <DropdownMenuTrigger
                           id={addId}
@@ -423,22 +477,24 @@ export function EditWidgetsDialog({
                           <ChevronDownIcon aria-hidden className="size-4" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="start" side="top" className="w-72">
-                          {WIDGET_TYPES.map((type) => (
-                            <DropdownMenuItem
-                              key={type}
-                              className="min-h-12 flex-col items-start gap-0.5 py-2"
-                              onClick={() => {
-                                const draft = newDraft(type)
-                                change({ type: 'add', draft })
-                                show({ kind: 'edit', key: draft.key, isNew: true })
-                              }}
-                            >
-                              <span className="type-small font-bold">{t(`types.${type}`)}</span>
-                              <span className="type-meta text-muted-foreground">
-                                {t(`editor.descriptions.${type}`)}
-                              </span>
-                            </DropdownMenuItem>
-                          ))}
+                          {WIDGET_TYPES.map((type) => {
+                            const Icon = WIDGET_TYPE_ICONS[type]
+                            return (
+                              <DropdownMenuItem
+                                key={type}
+                                className="min-h-12 items-start gap-3 py-2"
+                                onClick={() => addWidget(type)}
+                              >
+                                <Icon aria-hidden className="mt-0.5 size-4 text-muted-foreground" />
+                                <span className="flex flex-col gap-0.5">
+                                  <span className="type-small font-bold">{t(`types.${type}`)}</span>
+                                  <span className="type-meta text-muted-foreground">
+                                    {t(`editor.descriptions.${type}`)}
+                                  </span>
+                                </span>
+                              </DropdownMenuItem>
+                            )
+                          })}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     )}
@@ -457,7 +513,11 @@ export function EditWidgetsDialog({
                     <button
                       type="button"
                       aria-disabled={blocked || undefined}
-                      onClick={save}
+                      onClick={() => {
+                        // The list comes back: a refusal or a conflict is seen and said (EL-13).
+                        if (!blocked) setPreviewing(false)
+                        save()
+                      }}
                       className={cn(PILL, 'bg-primary text-primary-foreground hover:bg-primary/85')}
                     >
                       {saving ? t('editor.saving') : t('editor.save')}
@@ -471,36 +531,22 @@ export function EditWidgetsDialog({
             </div>
           </div>
 
-          {/* From lg; in dark, a gray a step over the window, as "Edit group" (EGP Q1). A long column
-              scrolls here: focusable, so the keyboard scrolls it too (WCAG 2.1.1). */}
+          {/* A long column scrolls here: focusable, so the keyboard scrolls it too (WCAG 2.1.1). */}
           {panel && (
-            <aside
-              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a region that scrolls must be reachable to scroll it with the keyboard (axe scrollable-region-focusable)
+            <EditPreviewPanel
+              // A region that scrolls must be reachable to scroll it with the keyboard (axe).
               tabIndex={0}
-              aria-label={t('editor.previewLabel')}
-              className="relative hidden w-88 shrink-0 flex-col gap-7 overflow-y-auto bg-primary px-7 pt-8 pb-7 text-primary-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset lg:flex dark:border-l dark:bg-surface dark:text-foreground"
+              label={t('editor.previewLabel')}
+              close={view.kind === 'list' && close('absolute top-3 right-3')}
+              className="overflow-y-auto outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
             >
-              {/* First in the panel: the keyboard reaches it before the preview (WCAG 2.4.3). */}
-              {view.kind === 'list' &&
-                close(
-                  'absolute top-3 right-3 text-primary-foreground/75 hover:bg-primary-foreground/10 hover:text-primary-foreground dark:text-muted-foreground dark:hover:bg-muted dark:hover:text-foreground',
-                )}
-              <div aria-hidden>
-                <AsinkoLogo
-                  label={t('editor.brand')}
-                  className="text-primary-foreground dark:text-foreground"
-                />
-              </div>
-              <div className="flex flex-col gap-3.5">
-                <p
-                  aria-hidden
-                  className="type-section text-primary-foreground/75 dark:text-muted-foreground"
-                >
-                  {t('editor.previewLabel')}
-                </p>
-                <WidgetsPreview about={about} drafts={shown} editing={editing?.key} />
-              </div>
-            </aside>
+              <WidgetsPreview
+                about={about}
+                drafts={shown}
+                editing={editing?.key}
+                className="rounded-xl border bg-background p-3"
+              />
+            </EditPreviewPanel>
           )}
         </div>
 

@@ -45,31 +45,47 @@ test.describe('Edit a group', () => {
     ).toBeVisible()
   })
 
-  test('the preview follows what is written: beside the form from lg, small over it on a phone (specs/edit-group-preview EGP-01 to EGP-04)', async ({
+  test('the preview follows what is written: in a light panel from lg, behind "Preview" on a phone (specs/edit-windows-light EL-01 to EL-14)', async ({
     page,
     isMobile,
   }, testInfo) => {
     const slug = await createGroup(page, testInfo.project.name)
     await (await openHeaderMenu(page)).getByRole('menuitem', { name: 'Edit group' }).click()
     const dialog = page.getByRole('dialog', { name: 'Edit group' })
-    // Both are in the window, and CSS shows one for each size: the other is not in the tree.
-    const shown = dialog.getByRole('region', { name: 'Preview' })
-    await expect(shown).toHaveCount(1)
-    await expect(shown).toBeVisible()
-    await expect(shown).toContainText(`#${slug}`)
-    await expect(dialog.getByText('How others see it')).toBeVisible({ visible: !isMobile })
-
     await dialog.getByRole('textbox', { name: 'Description' }).fill('Seen before saving.')
-    await expect(shown).toContainText('Seen before saving.')
-    // One camera per image on screen: over the panel's preview from lg, in the form on a phone
-    // (EGP-13).
+    // The photo and the banner in the form at every size; the preview only shows (EL-05, EL-06).
     await expect(dialog.getByRole('button', { name: 'Change photo' })).toHaveCount(1)
-    if (!isMobile) {
-      await expect(
-        dialog.getByRole('complementary').getByRole('button', { name: 'Change photo' }),
-      ).toBeVisible()
-      await expect(dialog.getByRole('complementary')).toContainText('Missing:')
+    await expect(
+      dialog
+        .getByRole('group', { name: 'Photo and banner' })
+        .getByRole('button', { name: 'Change photo' }),
+    ).toBeVisible()
+    const toggle = dialog.getByRole('button', { name: 'Preview' })
+    if (isMobile) {
+      // No small preview over the form any more (EL-14): "Preview" shows it instead (EL-13).
+      await expect(dialog.getByRole('region', { name: 'Preview' })).toHaveCount(0)
+      await toggle.click()
+      const shown = dialog.getByRole('region', { name: 'Preview' })
+      await expect(shown).toBeVisible()
+      await expect(shown).toContainText(`#${slug}`)
+      await expect(shown).toContainText('Seen before saving.')
+      await expect(dialog.getByRole('textbox', { name: 'Description' })).toBeHidden()
+      const back = dialog.getByRole('button', { name: 'Edit' })
+      await expect(back).toBeFocused()
+      await back.click()
+      await expect(dialog.getByRole('textbox', { name: 'Description' })).toHaveValue(
+        'Seen before saving.',
+      )
+      return
     }
+    await expect(toggle).toBeHidden()
+    const panel = dialog.getByRole('complementary')
+    await expect(panel.getByText('How others see it')).toBeVisible()
+    await expect(panel.getByRole('region', { name: 'Preview' })).toContainText(
+      'Seen before saving.',
+    )
+    await expect(panel.getByRole('button', { name: 'Change photo' })).toHaveCount(0)
+    await expect(panel).not.toContainText('Missing')
   })
 
   test('the new group shows its first steps; one opens the window on its field, and it hides (CE-07, CE-08)', async ({
@@ -114,7 +130,15 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(checklist(page)).toBeVisible()
     await expectNoA11yViolations(page)
     await (await openHeaderMenu(page)).getByRole('menuitem', { name: 'Edit group' }).click()
-    await expect(page.getByRole('dialog', { name: 'Edit group' })).toBeVisible()
+    const dialog = page.getByRole('dialog', { name: 'Edit group' })
+    await expect(dialog).toBeVisible()
     await expectNoA11yViolations(page)
+    // On a phone, with the preview in the form's place (specs/edit-windows-light EL-17).
+    const toggle = dialog.getByRole('button', { name: 'Preview' })
+    if (await toggle.isVisible()) {
+      await toggle.click()
+      await expect(dialog.getByRole('region', { name: 'Preview' })).toBeVisible()
+      await expectNoA11yViolations(page)
+    }
   })
 }

@@ -613,8 +613,7 @@
         "dragHint": "Or use the up and down arrow keys.",
         "reload": "Reload",
         "subtitle": "{handle}'s right column",
-        "previewLabel": "How your column looks",
-        "brand": "Asinko"
+        "previewLabel": "How your column looks"
       },
       "errors": {
         "titleRequired": "Write a title",
@@ -748,7 +747,8 @@
       "title": "Edit profile",
       "preview": "Preview",
       "previewLabel": "How others see you",
-      "brand": "Asinko",
+      "previewToggle": "Preview",
+      "editToggle": "Edit",
       "bio": "About",
       "bioPlaceholder": "How you invest, what you analyze, what you have learned",
       "counter": "{count}/{max}",
@@ -819,22 +819,6 @@
       "previewPlaceholder": {
         "name": "Your name",
         "headline": "What you analyze"
-      },
-      "missing": {
-        "line": "Missing: {items}",
-        "complete": "All complete",
-        "items": {
-          "avatar": "photo",
-          "headline": "headline",
-          "bio": "about",
-          "location": "location",
-          "links": "links",
-          "openTo": "open to",
-          "banner": "banner",
-          "images": "photo or banner",
-          "description": "description",
-          "rules": "rules"
-        }
       }
     },
     "follows": {
@@ -971,7 +955,6 @@
       "button": "Edit group",
       "title": "Edit group",
       "subtitle": "{handle} · The handle cannot be changed.",
-      "brand": "Asinko",
       "previewLabel": "How others see it",
       "save": "Save",
       "saving": "Saving…",

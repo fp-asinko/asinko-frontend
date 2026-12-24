@@ -76,6 +76,14 @@ test.describe('Edit profile', () => {
       await expect(dialog.getByRole('button', { name: 'Save' })).toBeInViewport()
       await expectNoA11yViolations(page)
 
+      // "Preview" shows the profile in the form's place, and "Edit" brings it back (EL-13, EL-17).
+      await dialog.getByRole('button', { name: 'Preview' }).click()
+      await expect(dialog.getByRole('region', { name: 'Preview' })).toBeVisible()
+      await expect(dialog.getByRole('textbox', { name: 'Name' })).toBeHidden()
+      await expectNoA11yViolations(page)
+      await dialog.getByRole('button', { name: 'Edit' }).click()
+      await expect(dialog.getByRole('textbox', { name: 'Name' })).toBeVisible()
+
       // The camera's menu, by keyboard and accessible (EF-01, EF-11).
       const camera = dialog.getByRole('button', { name: 'Change photo' })
       await camera.focus()
@@ -280,13 +288,14 @@ test.describe('Profile presentation', () => {
     // One column beside the panel: About goes under the name.
     const name = await dialog.getByRole('textbox', { name: 'Name' }).boundingBox()
     expect(bioBox!.y).toBeGreaterThan(name!.y + name!.height)
-    // The photo and the banner change over the preview, not in the form (EGP-13), and the
-    // panel says what is missing (EGP-17).
+    // The photo and the banner change in the form; the light panel only shows, without the logo
+    // nor what is missing (specs/edit-windows-light EL-01, EL-02, EL-05, EL-06, EL-08).
     await expect(dialog.getByRole('button', { name: 'Change photo' })).toHaveCount(1)
     await expect(
       dialog.getByRole('complementary').getByRole('button', { name: 'Change photo' }),
-    ).toBeVisible()
-    await expect(dialog.getByRole('complementary')).toContainText('Missing:')
+    ).toHaveCount(0)
+    await expect(dialog.getByRole('complementary')).not.toContainText('Missing')
+    await expect(dialog.getByRole('button', { name: 'Preview' })).toBeHidden()
     await expect(dialog.getByRole('button', { name: 'Save' })).toBeInViewport()
   })
 })

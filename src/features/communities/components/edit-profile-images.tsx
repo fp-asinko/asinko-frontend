@@ -19,19 +19,9 @@ export type ProfileImageKind = 'avatar' | 'banner'
 /** The camera button of a kind: the focus comes back to it (WCAG 2.4.3). */
 export const changeImageId = (prefix: string, kind: ProfileImageKind) => `${prefix}-change-${kind}`
 
-/** The prefix of the cameras over the panel's preview (specs/edit-group-preview EGP-13). */
-export const panelPrefix = (prefix: string) => `${prefix}-panel`
-
-/**
- * The camera of a kind that is on screen: the editor's under lg, the panel's from lg. Only one
- * shows at a time; without layout (tests) the editor's.
- */
-export function findCamera(prefix: string, kind: ProfileImageKind): HTMLElement | null {
-  const cameras = [prefix, panelPrefix(prefix)]
-    .map((each) => document.getElementById(changeImageId(each, kind)))
-    .filter((camera) => camera !== null)
-  return cameras.find((camera) => camera.getClientRects().length > 0) ?? cameras[0] ?? null
-}
+/** The camera of a kind, where the focus goes in or back (WCAG 2.4.3). */
+export const findCamera = (prefix: string, kind: ProfileImageKind) =>
+  document.getElementById(changeImageId(prefix, kind))
 
 /**
  * Round, over the image: legible on any photo with its fill and border. No blur: it was redrawn on
@@ -40,15 +30,10 @@ export function findCamera(prefix: string, kind: ProfileImageKind): HTMLElement 
 const CAMERA =
   'absolute inline-flex size-11 tap md:size-9 items-center justify-center rounded-full border bg-background/90 text-foreground outline-none hover:bg-background focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:size-4.5'
 
-/** The panel's cameras, smaller than the editor's: the preview is narrower (EGP-13). */
-export const PANEL_BANNER_CAMERA = 'top-1.5 right-1.5 size-8 md:size-8'
-export const PANEL_AVATAR_CAMERA = '-right-2.5 -bottom-1.5 size-7 md:size-7 [&_svg]:size-3.5'
-
 /**
- * The hidden file input and what opens it for a kind: shared by the editor and the panel's
- * cameras. Only JPEG, PNG or WebP are offered (never SVG, security.md § 6).
+ * The hidden file input and what opens it for a kind. Only JPEG, PNG or WebP are offered (never SVG, security.md § 6).
  */
-export function useImageFiles(onPick: (kind: ProfileImageKind, file: File) => void) {
+function useImageFiles(onPick: (kind: ProfileImageKind, file: File) => void) {
   const input = useRef<HTMLInputElement>(null)
   const picking = useRef<ProfileImageKind>('avatar')
   return {
@@ -76,7 +61,7 @@ export function useImageFiles(onPick: (kind: ProfileImageKind, file: File) => vo
 }
 
 /** A camera button over an image: its menu uploads another one, or removes the one there is. */
-export function ImageCamera({
+function ImageCamera({
   id,
   label,
   has,

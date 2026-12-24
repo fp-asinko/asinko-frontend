@@ -4,11 +4,10 @@ import { useLocale, useTranslations } from 'next-intl'
 import { IdentityBanner } from '@/components/molecules/identity-banner'
 import { UserAvatar } from '@/components/molecules/user-avatar'
 import { countryName } from '@/lib/countries'
-import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
-// Its own text color: it sits on the window's dark panel (specs/edit-group-preview EGP-11).
-const previewVariants = cva('overflow-hidden rounded-xl bg-background text-foreground', {
+// A white card with its line on the window's gray panel (specs/edit-windows-light EL-03).
+const previewVariants = cva('overflow-hidden rounded-xl border bg-background text-foreground', {
   variants: {
     size: {
       panel: '',
@@ -20,8 +19,8 @@ const previewVariants = cva('overflow-hidden rounded-xl bg-background text-foreg
 /**
  * How the profile being edited will look (specs/edit-group-preview EGP-11): its banner, its round
  * photo, the name, the @username, the headline, where and the bio in three lines. Without a name
- * or a headline, what goes there in gray (EGP-16). Over the banner and the photo, their cameras
- * when given (EGP-13). Only render: what the form has comes in.
+ * or a headline, what goes there in gray (EGP-16). Only shows: the photo and the banner change in
+ * the form (specs/edit-windows-light EL-06). Only render: what the form has comes in.
  */
 export function ProfilePreview({
   username,
@@ -34,8 +33,6 @@ export function ProfilePreview({
   bannerUrl,
   size,
   className,
-  bannerAction,
-  avatarAction,
 }: {
   username: string
   displayName: string
@@ -46,9 +43,6 @@ export function ProfilePreview({
   avatarUrl: string | null
   bannerUrl: string | null
   className?: string
-  /** Over the banner and the photo, in the panel: their cameras (specs/edit-group-preview EGP-13). */
-  bannerAction?: ReactNode
-  avatarAction?: ReactNode
 } & VariantProps<typeof previewVariants>) {
   const t = useTranslations('communities.edit')
   const locale = useLocale()
@@ -78,7 +72,6 @@ export function ProfilePreview({
     <section aria-label={t('preview')} className={cn(previewVariants({ size }), className)}>
       <div className="relative">
         <IdentityBanner colorKey={username} imageUrl={bannerUrl} className="aspect-5/1 w-full" />
-        {bannerAction}
       </div>
       <div className="px-3 pb-3">
         <div className="relative -mt-6 w-fit">
@@ -89,7 +82,6 @@ export function ProfilePreview({
             size="xl"
             className="size-12 border-3 border-background text-base"
           />
-          {avatarAction}
         </div>
         <div className="mt-1.5">{who}</div>
         {place && (

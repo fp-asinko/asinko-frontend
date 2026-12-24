@@ -157,21 +157,20 @@ describe('EditGroupDialog (specs/community-edit)', () => {
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 
-  describe('preview (specs/edit-group-preview)', () => {
-    // Both are in the page; CSS shows one: the small one under lg, the panel from lg.
-    const previews = () => screen.getAllByRole('region', { name: 'Preview' })
+  describe('preview (specs/edit-group-preview, specs/edit-windows-light)', () => {
+    const panel = () => screen.getByRole('complementary')
+    const preview = () => within(panel()).getByRole('region', { name: 'Preview' })
 
-    it('shows the group as it is, small over the form and in the panel (EGP-01, EGP-04)', () => {
+    it('shows the group as it is in a light panel, without the logo (EL-01, EL-02, EL-14)', () => {
       renderDialog(null, { mainUrl: 'https://example.com/about' })
-      const [small, full] = previews()
-      expect(small).toHaveClass('lg:hidden')
-      expect(full?.closest('aside')).toHaveClass('hidden', 'lg:flex')
-      expect(full?.closest('aside')).toHaveTextContent('How others see it')
-      for (const preview of [small, full]) {
-        expect(preview).toHaveTextContent('#options-flow')
-        expect(preview).toHaveTextContent('Calls and puts.')
-      }
-      expect(full).toHaveTextContent('example.com')
+      expect(panel()).toHaveClass('hidden', 'lg:flex', 'bg-surface', 'border-l')
+      expect(panel()).toHaveTextContent('How others see it')
+      expect(within(panel()).queryByRole('img', { name: 'Asinko' })).toBeNull()
+      expect(preview()).toHaveTextContent('#options-flow')
+      expect(preview()).toHaveTextContent('Calls and puts.')
+      expect(preview()).toHaveTextContent('example.com')
+      // No small preview over the form any more: only the panel's.
+      expect(screen.getAllByRole('region', { name: 'Preview' })).toHaveLength(1)
     })
 
     it('follows what is written (EGP-02, EGP-06)', async () => {
@@ -180,16 +179,16 @@ describe('EditGroupDialog (specs/community-edit)', () => {
       await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Flow Club')
       await userEvent.type(screen.getByRole('textbox', { name: 'Rules' }), 'No spam.')
       await userEvent.type(screen.getByRole('textbox', { name: 'Website' }), 'not a link')
-      const full = previews()[1]!
-      expect(full).toHaveTextContent('Flow Club')
-      expect(within(full).getByText('No spam.')).toBeInTheDocument()
+      expect(preview()).toHaveTextContent('Flow Club')
+      expect(within(preview()).getByText('No spam.')).toBeInTheDocument()
       // Not a link: no domain.
-      expect(full).not.toHaveTextContent('not a link')
+      expect(preview()).not.toHaveTextContent('not a link')
     })
 
-    it('shows a chosen image before Save, and the color once it is removed (EGP-02)', async () => {
+    it('only shows: the images change in the form, and the preview follows (EL-05, EL-06)', async () => {
       renderDialog(null, { bannerUrl: '/old-banner.webp' })
-      const banner = () => within(previews()[1]!).getByTestId('identity-banner')
+      expect(within(panel()).queryByRole('button', { name: /Change/ })).toBeNull()
+      const banner = () => within(preview()).getByTestId('identity-banner')
       expect(banner().querySelector('img')).toHaveAttribute(
         'src',
         expect.stringContaining('old-banner'),
@@ -198,14 +197,40 @@ describe('EditGroupDialog (specs/community-edit)', () => {
       await userEvent.click(await screen.findByRole('menuitem', { name: 'Remove' }))
       expect(banner()).toHaveAttribute('data-color')
     })
-  })
 
-  it('says under the panel what the group still lacks, following the form (EGP-17)', async () => {
-    renderDialog()
-    const panel = screen.getByRole('complementary')
-    expect(panel).toHaveTextContent('Missing: photo or banner and rules')
-    await userEvent.type(screen.getByRole('textbox', { name: 'Rules' }), 'Be kind')
-    expect(panel).toHaveTextContent('Missing: photo or banner')
-    expect(panel).not.toHaveTextContent(/Missing: [^.]*rules/)
+    it('says nothing about what is missing (EL-08)', () => {
+      renderDialog()
+      expect(panel()).not.toHaveTextContent(/Missing|All complete/)
+    })
+
+    it('under lg, "Preview" shows it instead of the form, and "Edit" brings it back (EL-13)', async () => {
+      renderDialog()
+      await userEvent.type(screen.getByRole('textbox', { name: 'Rules' }), 'Be kind')
+      const toggle = screen.getByRole('button', { name: 'Preview' })
+      await userEvent.click(toggle)
+      // The panel's and the body's; CSS shows the body's under lg.
+      const [inBody] = screen.getAllByRole('region', { name: 'Preview' })
+      expect(inBody).toHaveClass('lg:hidden')
+      expect(inBody).toHaveTextContent('Be kind')
+      expect(
+        screen.getByRole('textbox', { name: 'Rules' }).parentElement?.closest('.max-lg\\:hidden'),
+      ).not.toBeNull()
+      expect(toggle).toHaveTextContent('Edit')
+      expect(toggle).toHaveFocus()
+      await userEvent.click(toggle)
+      expect(screen.getAllByRole('region', { name: 'Preview' })).toHaveLength(1)
+      expect(screen.getByRole('textbox', { name: 'Rules' })).toHaveValue('Be kind')
+    })
+
+    it('Save from the preview brings the form back, so a refusal is seen (EL-13)', async () => {
+      deps.updateGroup.mockResolvedValue({ ok: false, error: 'communities.editGroup.errors.x' })
+      renderDialog()
+      await userEvent.type(screen.getByRole('textbox', { name: 'Rules' }), 'Be kind')
+      await userEvent.click(screen.getByRole('button', { name: 'Preview' }))
+      await userEvent.click(save())
+      expect(await screen.findByRole('alert')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Preview' })).toBeInTheDocument()
+      expect(screen.getAllByRole('region', { name: 'Preview' })).toHaveLength(1)
+    })
   })
 })

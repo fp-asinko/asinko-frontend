@@ -37,15 +37,8 @@ describe('ProfilePreview (specs/edit-group-preview EGP-11)', () => {
     expect(preview).not.toHaveTextContent('Santiago')
   })
 
-  it('draws the actions over the banner and the photo (EGP-13)', () => {
-    renderWithIntl(
-      <ProfilePreview
-        {...profile}
-        bannerAction={<button type="button">Change banner</button>}
-        avatarAction={<button type="button">Change photo</button>}
-      />,
-    )
-    expect(screen.getByRole('button', { name: 'Change banner' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Change photo' })).toBeInTheDocument()
+  it('only shows: no buttons over the banner nor the photo (specs/edit-windows-light EL-06)', () => {
+    renderWithIntl(<ProfilePreview {...profile} />)
+    expect(screen.queryByRole('button')).toBeNull()
   })
 })

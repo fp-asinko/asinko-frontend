@@ -38,7 +38,7 @@ function renderDialog(rulesText?: string, updatedAt: string | null = null) {
 }
 
 const dialog = () => screen.getByRole('dialog')
-const button = (name: string) => within(dialog()).getByRole('button', { name })
+const button = (name: string | RegExp) => within(dialog()).getByRole('button', { name })
 const rows = () => within(dialog()).getAllByRole('listitem').slice(1)
 
 describe('EditWidgetsDialog (specs/community-widgets CW-08 to CW-12)', () => {
@@ -209,6 +209,71 @@ describe('EditWidgetsDialog (specs/community-widgets CW-08 to CW-12)', () => {
       await userEvent.click(button('Back'))
       expect(preview).not.toHaveTextContent('Welcome!!')
       expect(preview).toHaveTextContent('Welcome')
+    })
+  })
+
+  describe('light, with the types when empty (specs/edit-windows-light)', () => {
+    function renderWith(widgets: Parameters<typeof EditWidgetsDialog>[0]['widgets']) {
+      const onOpenChange = vi.fn()
+      renderWithIntl(
+        <EditWidgetsDialog
+          layout="modal"
+          open
+          onOpenChange={onOpenChange}
+          slug="trading-on-chain"
+          handle="#TradingOnChain"
+          about={ABOUT}
+          communityId="00000000-0000-4000-8000-000000001009"
+          widgets={widgets}
+          onSaved={vi.fn()}
+        />,
+      )
+      return { onOpenChange }
+    }
+
+    it('shows the preview in a light panel, without the logo (EL-01 to EL-03)', () => {
+      renderWith([TEXT])
+      const panel = screen.getByRole('complementary', { name: 'How your column looks' })
+      expect(panel).toHaveClass('bg-surface', 'border-l')
+      expect(panel).not.toHaveTextContent('Asinko')
+    })
+
+    it('without widgets, offers the six types as cards; one opens its form (EL-09, EL-11)', async () => {
+      renderWith([])
+      expect(within(dialog()).queryByRole('button', { name: 'Add widget' })).toBeNull()
+      for (const name of ['Text', 'Rules', 'Buttons', 'Communities', 'Images', 'Calendar'])
+        expect(button(new RegExp(`^${name}`))).toBeInTheDocument()
+      expect(button(/^Buttons/)).toHaveTextContent('Up to 10 buttons to websites or communities.')
+      await userEvent.click(button(/^Text/))
+      expect(within(dialog()).getByRole('heading', { name: 'Text' })).toBeInTheDocument()
+      expect(within(dialog()).getByRole('textbox', { name: 'Title' })).toHaveFocus()
+    })
+
+    it('with a widget, no cards: "Add widget" as always (EL-10)', () => {
+      renderWith([TEXT])
+      expect(button('Add widget')).toBeInTheDocument()
+      expect(within(dialog()).queryByRole('button', { name: /^Calendar/ })).toBeNull()
+    })
+
+    it('asks before closing with changes (EL-12)', async () => {
+      const { onOpenChange } = renderWith([TEXT, BUTTONS])
+      await userEvent.click(button('Move Welcome down'))
+      await userEvent.click(button('Cancel'))
+      expect(onOpenChange).not.toHaveBeenCalled()
+      expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
+    })
+
+    it('under lg, "Preview" shows the column instead of the list, and "Edit" brings it back (EL-13)', async () => {
+      renderWith([TEXT])
+      const toggle = button('Preview')
+      await userEvent.click(toggle)
+      const previews = within(dialog()).getAllByText('Welcome')
+      expect(previews.length).toBeGreaterThan(1)
+      expect(button('Edit Welcome').closest('.max-lg\\:hidden')).not.toBeNull()
+      expect(toggle).toHaveTextContent('Edit')
+      expect(toggle).toHaveFocus()
+      await userEvent.click(toggle)
+      expect(button('Edit Welcome').closest('.max-lg\\:hidden')).toBeNull()
     })
   })
 })

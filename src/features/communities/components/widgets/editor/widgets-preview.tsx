@@ -86,7 +86,7 @@ export function WidgetsPreview({
               key={draft.key}
               ref={draft.key === editing ? marked : undefined}
               data-editing={draft.key === editing || undefined}
-              className="rounded-xl data-editing:ring-2 data-editing:ring-primary-foreground/70 dark:data-editing:ring-foreground/50"
+              className="rounded-xl data-editing:ring-2 data-editing:ring-foreground/50"
             >
               <AsideCard id={`${ids}-${draft.key}`} title={draft.title || t(`types.${draft.type}`)}>
                 {widget ? (

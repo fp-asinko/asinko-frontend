@@ -18,7 +18,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { AsinkoLogo } from '@/components/ui/asinko-logo'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
@@ -35,18 +34,9 @@ import {
   type EditProfileInput,
 } from '../schemas/edit-profile.schema'
 import { CountedField, CountryField } from './edit-profile-fields'
-import {
-  changeImageId,
-  findCamera,
-  ImageCamera,
-  PANEL_AVATAR_CAMERA,
-  PANEL_BANNER_CAMERA,
-  panelPrefix,
-  ProfileImages,
-  useImageFiles,
-  type ProfileImageKind,
-} from './edit-profile-images'
-import { EditPanelMissing, type MissingItem } from './edit-panel-missing'
+import { useScrollEdges } from '../hooks/use-scroll-edges'
+import { edgeLine, EditPreviewPanel, PreviewToggle } from './edit-preview-panel'
+import { findCamera, ProfileImages, type ProfileImageKind } from './edit-profile-images'
 import { LinksField } from './edit-profile-links'
 import { OpenToField } from './edit-profile-open-to'
 import { ProfilePreview } from './profile-preview'
@@ -161,19 +151,9 @@ export function EditProfileDialog({
     control,
     name: ['displayName', 'headline', 'city', 'bio', 'countryCode'],
   })
-  const [links, openTo] = useWatch({ control, name: ['links', 'openTo'] })
-  // What "Complete your profile" still asks that is done here (specs/edit-group-preview EGP-17).
-  const missing: MissingItem[] = (
-    [
-      images.avatar === null && 'avatar',
-      !headline.trim() && 'headline',
-      !bio.trim() && 'bio',
-      !city.trim() && !countryCode && 'location',
-      !links?.some((link) => link.url.trim()) && 'links',
-      !openTo?.length && 'openTo',
-      images.banner === null && 'banner',
-    ] as const
-  ).filter((item) => item !== false)
+  // Under lg, the preview instead of the form (specs/edit-windows-light EL-13).
+  const [previewing, setPreviewing] = useState(false)
+  const [bodyRef, edges] = useScrollEdges()
   // Each read on every render: react-hook-form only keeps what was read up to date, and a `||`
   // that stops at !isDirty would leave isValid unread, stale after the first change.
   const { isDirty, isValid, isSubmitting } = formState
@@ -272,23 +252,11 @@ export function EditProfileDialog({
     setRemoving(kind)
   }
 
-  // From lg, the photo and the banner change over the panel's preview (EGP-13).
-  const panelFiles = useImageFiles(pickImage)
-  const panelCamera = (kind: ProfileImageKind, className: string) => (
-    <ImageCamera
-      id={changeImageId(panelPrefix(`${ids}-images`), kind)}
-      label={kind === 'avatar' ? t('changePhoto') : t('changeBanner')}
-      has={images[kind] !== null}
-      onUpload={() => panelFiles.choose(kind)}
-      onRemove={() => removeImage(kind)}
-      className={className}
-    />
-  )
-
-  // How the profile will look, with what is written and the images saved (EGP-11).
-  const preview = (size: 'panel', className?: string) => (
+  // How the profile will look, with what is written and the images saved (EGP-11). Only shows:
+  // the photo and the banner change in the form (specs/edit-windows-light EL-06).
+  const preview = (className?: string) => (
     <ProfilePreview
-      size={size}
+      size="panel"
       username={profile.username}
       displayName={displayName.trim()}
       headline={headline.trim()}
@@ -298,8 +266,6 @@ export function EditProfileDialog({
       avatarUrl={images.avatar}
       bannerUrl={images.banner}
       className={className}
-      bannerAction={size === 'panel' && !cropping && panelCamera('banner', PANEL_BANNER_CAMERA)}
-      avatarAction={size === 'panel' && !cropping && panelCamera('avatar', PANEL_AVATAR_CAMERA)}
     />
   )
 
@@ -350,18 +316,29 @@ export function EditProfileDialog({
         overlay="solid"
         className={modal ? MODAL : SHEET}
       >
-        {/* As the onboarding's steps (specs/edit-group-preview EGP-11): no bars nor lines, the
-            title on the form's column and, from lg, a dark panel with the preview. */}
+        {/* The title on the form's column and, from lg, a gray panel with the preview
+            (specs/edit-windows-light EL-01); a line under the title or over the buttons only
+            while the form scrolls under them (EL-07). */}
         <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
           {/* min-w-0: a textarea grows with its text (field-sizing), and a long word would push
               the panel out of the window. */}
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <div className="flex shrink-0 items-start gap-2 pt-5 pr-2 pl-5 sm:pt-6 sm:pl-6">
+            <div
+              className={cn(
+                'flex shrink-0 items-start gap-2 border-b pt-5 pr-2 pb-2 pl-5 sm:pt-6 sm:pl-6',
+                edgeLine(edges.top),
+              )}
+            >
               <DialogTitle className="min-w-0 pt-1 text-[1.75rem] leading-tight font-bold tracking-tight">
                 {t('title')}
               </DialogTitle>
               {/* Gone while cropping: the cropper has its own Back, and two would read the same. */}
-              {!cropping && close('ml-auto lg:hidden')}
+              {!cropping && (
+                <div className="ml-auto flex items-center gap-1 lg:hidden">
+                  <PreviewToggle previewing={previewing} onPreviewingChange={setPreviewing} />
+                  {close('')}
+                </div>
+              )}
             </div>
 
             <form
@@ -370,9 +347,12 @@ export function EditProfileDialog({
               onSubmit={(event) => {
                 // aria-disabled, not disabled: the focused button keeps the focus (WCAG 2.4.3).
                 if (blocked) return event.preventDefault()
+                // The form comes back: a refusal, or a field it marks, is seen and said (EL-13).
+                setPreviewing(false)
                 void handleSubmit(save)(event)
               }}
-              className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 pt-5 pb-6 sm:px-6"
+              ref={bodyRef}
+              className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 pt-3 pb-6 sm:px-6"
             >
               {cropping && (
                 <ImageCropper
@@ -387,17 +367,21 @@ export function EditProfileDialog({
                   }}
                 />
               )}
-              {/* Hidden, not gone, while cropping: what is written stays (PP-08). */}
-              <div hidden={cropping !== null} className="contents">
+              {/* Under lg, the preview in the form's place (EL-13); from lg, the panel has it. */}
+              {previewing && !cropping && preview('lg:hidden')}
+              {/* Hidden, not gone, while cropping or previewing: what is written stays (PP-08).
+                  max-lg: from lg the panel shows the preview and the form is always there. */}
+              <div
+                hidden={cropping !== null}
+                className={cn('contents', previewing && 'max-lg:hidden')}
+              >
                 {/* Two columns from md, without the panel; one beside it from lg (EF-09, EGP-11). Each as
                     wide as its place: a long word in a textarea (field-sizing) would widen it. */}
                 <div className="flex flex-col gap-5 md:grid md:grid-cols-2 md:items-start md:gap-x-8 md:*:min-w-0 lg:flex lg:items-stretch">
                   <div className="flex flex-col gap-5">
-                    {/* contents: from lg the editor goes (it is over the panel's preview, EGP-13) and
-                        leaves no gap; its error stays. */}
+                    {/* The photo and the banner, at every size (specs/edit-windows-light EL-05). */}
                     <div className="contents">
                       <ProfileImages
-                        className="lg:hidden"
                         idPrefix={`${ids}-images`}
                         colorKey={profile.username}
                         avatar={images.avatar}
@@ -510,7 +494,10 @@ export function EditProfileDialog({
             {/* Always at hand, out of the scroll (EF-06); the cropper has its own Back and Apply. */}
             <div
               hidden={cropping !== null}
-              className="flex shrink-0 justify-end gap-2 px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6"
+              className={cn(
+                'flex shrink-0 justify-end gap-2 border-t px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6',
+                edgeLine(edges.bottom),
+              )}
             >
               <button
                 type="button"
@@ -534,33 +521,12 @@ export function EditProfileDialog({
             </div>
           </div>
 
-          {/* From lg, as "Edit group"; in dark, a gray a step over the window, with a line. */}
-          <aside className="relative hidden w-88 shrink-0 flex-col gap-7 bg-primary px-7 pt-8 pb-7 text-primary-foreground lg:flex dark:border-l dark:bg-surface dark:text-foreground">
-            <div aria-hidden>
-              <AsinkoLogo
-                label={t('brand')}
-                className="text-primary-foreground dark:text-foreground"
-              />
-            </div>
-            <div className="flex flex-col gap-3.5">
-              <p
-                aria-hidden
-                className="type-section text-primary-foreground/75 dark:text-muted-foreground"
-              >
-                {t('previewLabel')}
-              </p>
-              {preview('panel')}
-              <EditPanelMissing
-                items={missing}
-                className="text-primary-foreground/75 dark:text-muted-foreground"
-              />
-              {panelFiles.input}
-            </div>
-            {!cropping &&
-              close(
-                'absolute top-3 right-3 text-primary-foreground/75 hover:bg-primary-foreground/10 hover:text-primary-foreground dark:text-muted-foreground dark:hover:bg-muted dark:hover:text-foreground',
-              )}
-          </aside>
+          <EditPreviewPanel
+            label={t('previewLabel')}
+            close={!cropping && close('absolute top-3 right-3')}
+          >
+            {preview()}
+          </EditPreviewPanel>
         </div>
         {/* An image saved, said without moving the focus (EF-02). Out of what hides while cropping:
             a live region that shows up already with its text is not read. */}
