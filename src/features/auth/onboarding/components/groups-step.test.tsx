@@ -18,6 +18,9 @@ const MACRO: GroupSuggestion = {
   memberCount: 1200,
   avatarUrl: null,
   colorKey: 'macro',
+  match: false,
+  topics: [],
+  topPost: null,
 }
 
 const query = (link: HTMLElement) =>

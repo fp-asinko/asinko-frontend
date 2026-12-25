@@ -15,6 +15,9 @@ const GROUP = {
   memberCount: 1,
   avatarUrl: null,
   colorKey: 'macro',
+  match: false,
+  topics: [],
+  topPost: null,
 }
 
 describe('GroupRow (specs/onboarding OB-06)', () => {

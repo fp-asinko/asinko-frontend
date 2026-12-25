@@ -7,12 +7,16 @@ const mocks = vi.hoisted(() => ({
   topics: vi.fn(),
   groups: vi.fn(),
   people: vi.fn(),
+  questions: vi.fn(),
+  identity: vi.fn(),
 }))
 vi.mock('@/lib/session', () => ({ getViewer: mocks.viewer }))
 vi.mock('../lib/onboarding-api', () => ({
   getTopics: mocks.topics,
   getGroupSuggestions: mocks.groups,
   getPeopleSuggestions: mocks.people,
+  getOnboardingQuestions: mocks.questions,
+  getOwnIdentity: mocks.identity,
 }))
 
 describe('loadOnboardingStep (specs/onboarding R2-3)', () => {
@@ -41,6 +45,21 @@ describe('loadOnboardingStep (specs/onboarding R2-3)', () => {
     expect(mocks.groups).toHaveBeenCalledWith(['macro'])
     const unknown = await loadOnboardingStep({ step: 'admin' })
     expect(unknown.ok && unknown.data.step).toBe('interests')
+  })
+
+  it('answers the questions with the identity that orders the steps (R3-1)', async () => {
+    mocks.questions.mockResolvedValue({ ok: true, data: [] })
+    mocks.identity.mockResolvedValue('ALIAS')
+    expect(await loadOnboardingStep({ step: 'questions' })).toEqual({
+      ok: true,
+      data: { step: 'questions', questions: [], identity: 'ALIAS' },
+    })
+    expect(mocks.identity).toHaveBeenCalledWith('u-1')
+    mocks.questions.mockResolvedValue({ ok: false })
+    expect(await loadOnboardingStep({ step: 'questions' })).toEqual({
+      ok: false,
+      error: 'api.errors.UNAVAILABLE',
+    })
   })
 
   it('says unavailable when the data fails', async () => {

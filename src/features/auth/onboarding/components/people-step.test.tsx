@@ -19,6 +19,11 @@ const MARIA: PersonSuggestion = {
   avatarUrl: null,
   accuracyRate: 0.72,
   channelSlug: 'maria',
+  identity: 'REAL',
+  verified: false,
+  resolvedTheses: 0,
+  communities: [],
+  latestPost: null,
 }
 
 describe('PeopleStep', () => {

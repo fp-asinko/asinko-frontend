@@ -22,6 +22,9 @@ describe('GroupList', () => {
               memberCount: 3,
               avatarUrl: null,
               colorKey: 'macro',
+              match: false,
+              topics: [],
+              topPost: null,
             },
           ],
         }}

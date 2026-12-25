@@ -16,6 +16,11 @@ const PERSON = {
   avatarUrl: null,
   accuracyRate: 0.41,
   channelSlug: 'ana',
+  identity: 'REAL' as const,
+  verified: false,
+  resolvedTheses: 0,
+  communities: [],
+  latestPost: null,
 }
 
 describe('PersonRow (specs/onboarding OB-09)', () => {

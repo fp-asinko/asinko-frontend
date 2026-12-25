@@ -30,6 +30,9 @@ const MACRO: GroupSuggestion = {
   memberCount: 1200,
   avatarUrl: null,
   colorKey: 'macro',
+  match: false,
+  topics: [],
+  topPost: null,
 }
 const MARIA: PersonSuggestion = {
   id: '6f1c1c43-7a2b-4d36-9a3c-0a0b6f2a1b11',
@@ -41,6 +44,11 @@ const MARIA: PersonSuggestion = {
   avatarUrl: null,
   accuracyRate: 0.72,
   channelSlug: 'maria',
+  identity: 'REAL',
+  verified: false,
+  resolvedTheses: 0,
+  communities: [],
+  latestPost: null,
 }
 
 function answer({ step }: { step: string }) {

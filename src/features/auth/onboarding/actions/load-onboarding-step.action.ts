@@ -2,7 +2,13 @@
 
 import type { ActionResult } from '@/lib/result'
 import { getViewer } from '@/lib/session'
-import { getGroupSuggestions, getPeopleSuggestions, getTopics } from '../lib/onboarding-api'
+import {
+  getGroupSuggestions,
+  getOnboardingQuestions,
+  getOwnIdentity,
+  getPeopleSuggestions,
+  getTopics,
+} from '../lib/onboarding-api'
 import type { OnboardingStepData } from '../onboarding.types'
 import { parseOnboardingParams } from '../schemas/onboarding-params.schema'
 
@@ -17,7 +23,18 @@ export async function loadOnboardingStep(raw: {
   step?: unknown
   topics?: unknown
 }): Promise<ActionResult<OnboardingStepData>> {
-  if (!(await getViewer())) return { ok: false, error: 'api.errors.UNAUTHENTICATED' }
+  const viewer = await getViewer()
+  if (!viewer) return { ok: false, error: 'api.errors.UNAUTHENTICATED' }
+  // Revision 3 (R3-1): the questions, with the identity that orders the steps after them.
+  if (raw?.step === 'questions') {
+    const [questions, identity] = await Promise.all([
+      getOnboardingQuestions(),
+      getOwnIdentity(viewer.id),
+    ])
+    return questions.ok
+      ? { ok: true, data: { step: 'questions', questions: questions.data, identity } }
+      : failed
+  }
   const { step, topics } = parseOnboardingParams({ step: raw?.step, topics: raw?.topics })
 
   if (step === 'interests') {

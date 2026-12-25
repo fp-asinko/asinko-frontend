@@ -23,6 +23,11 @@ describe('PeopleList', () => {
               avatarUrl: null,
               accuracyRate: null,
               channelSlug: 'maria',
+              identity: 'REAL',
+              verified: false,
+              resolvedTheses: 0,
+              communities: [],
+              latestPost: null,
             },
           ],
         }}

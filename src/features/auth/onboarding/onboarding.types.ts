@@ -25,6 +25,10 @@ export type GroupSuggestion = {
   avatarUrl: string | null
   /** Picks its identity color (design-system.md): the slug, never the name. */
   colorKey: string
+  /** Revision 3 (R3-4): suggested by the saved answers ("For you"), or popular. */
+  match: boolean
+  topics: Topic[]
+  topPost: FeedTeaser | null
 }
 
 /** A person suggested in step 3. */
@@ -41,6 +45,14 @@ export type PersonSuggestion = {
   accuracyRate: number | null
   /** Their personal channel: following them is joining it, as everywhere on the site. */
   channelSlug: string
+  /** Revision 3 (R3-5). Null when an older backend does not send it. */
+  identity: Identity | null
+  /** "Verified with LinkedIn". */
+  verified: boolean
+  resolvedTheses: number
+  /** The slugs of the groups they post in most, up to 3. */
+  communities: string[]
+  latestPost: FeedTeaser | null
 }
 
 /** A step's data, or a failure the step shows as its own empty state (design § 4). */
@@ -49,6 +61,7 @@ export type Loaded<T> = { ok: true; data: T } | { ok: false }
 /** A step's data for the modal (specs/onboarding R2-3): what `loadOnboardingStep` answers. */
 export type OnboardingStepData =
   | { step: 'interests'; topics: Topic[] }
+  | { step: 'questions'; questions: OnboardingQuestion[]; identity: Identity }
   | { step: 'groups'; groups: GroupSuggestion[] }
   | { step: 'people'; people: PersonSuggestion[] }
 
@@ -88,3 +101,13 @@ export type FeedTeaser = {
   | { type: 'THESIS'; conviction: number | null; deadline: string | null }
   | { type: 'POLL'; voteCount: number | null }
 )
+
+/** What the provider gave at sign-up (R3-2), to fill "Complete your profile". */
+export type SignupPrefill = {
+  name: string | null
+  /** Already in our storage: shown as chosen, sent in POST /users. */
+  avatarUrl: string | null
+  username: string | null
+  identity: Identity | null
+  isPublic: boolean | null
+}
