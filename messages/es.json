@@ -1932,7 +1932,7 @@
     "progressLabel": "Tu avance",
     "back": "Atrás",
     "skipAll": "Saltar todo",
-    "skip": "Omitir",
+    "skip": "Saltar",
     "skipForNow": "Saltar por ahora",
     "continue": "Continuar",
     "finish": "Terminar",
@@ -1953,16 +1953,9 @@
         "soon": "Pronto podrás descubrir con quién."
       }
     },
-    "interests": {
-      "title": "¿Qué te interesa?",
-      "intro": "Elige al menos un tema. Te sugerimos grupos y personas para ese tema.",
-      "legend": "Temas",
-      "pickOne": "Elige al menos un tema para continuar, u omite el paso.",
-      "failed": "No pudimos cargar los temas. Puedes continuar y te mostramos los grupos más populares."
-    },
     "groups": {
-      "title": "Grupos para ti",
-      "intro": "Únete a algunos para llenar tu feed Siguiendo. Puedes salir cuando quieras.",
+      "title": "Únete a tus grupos",
+      "intro": "Toca un grupo para unirte. Cada uno suma sus temas a tus intereses; puedes saltar este paso y unirte después.",
       "joined": "{count, plural, =0 {Todavía no te uniste a ninguno} one {Te uniste a # grupo} other {Te uniste a # grupos}}",
       "members": "{count, plural, one {# miembro} other {# miembros}}",
       "empty": "Ahora no tenemos grupos para sugerirte. Puedes encontrar más en Explorar.",

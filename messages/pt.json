@@ -1953,16 +1953,9 @@
         "soon": "Em breve você poderá descobrir com quem."
       }
     },
-    "interests": {
-      "title": "O que te interessa?",
-      "intro": "Escolha pelo menos um tema. Vamos sugerir grupos e pessoas para ele.",
-      "legend": "Temas",
-      "pickOne": "Escolha pelo menos um tema para continuar, ou pule.",
-      "failed": "Não conseguimos carregar os temas. Você pode continuar e mostramos os grupos mais populares."
-    },
     "groups": {
-      "title": "Grupos para você",
-      "intro": "Entre em alguns para encher seu feed Seguindo. Você pode sair quando quiser.",
+      "title": "Entre nos seus grupos",
+      "intro": "Toque em um grupo para entrar. Cada um soma seus temas aos seus interesses; você pode pular esta etapa e entrar depois.",
       "joined": "{count, plural, =0 {Você ainda não entrou em nenhum} one {Você entrou em # grupo} other {Você entrou em # grupos}}",
       "members": "{count, plural, one {# membro} other {# membros}}",
       "empty": "Não temos grupos para sugerir agora. Você encontra mais em Explorar.",

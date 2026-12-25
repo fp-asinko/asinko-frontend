@@ -69,7 +69,7 @@ async function finishTheOnboarding() {
   await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
   await screen.findByRole('heading', { name: 'People who get it right' })
   await userEvent.click(screen.getByRole('button', { name: 'Skip for now' }))
-  await screen.findByRole('heading', { name: 'Groups for you' })
+  await screen.findByRole('heading', { name: 'Join your groups' })
   await userEvent.click(screen.getByRole('button', { name: 'Skip for now' }))
   await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
 }

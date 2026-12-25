@@ -105,7 +105,7 @@ describe('OnboardingDialog (specs/onboarding R3-1)', () => {
     await user.click(screen.getByRole('button', { name: 'Skip' }))
 
     expect(await screen.findByRole('button', { name: 'Join #macro' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Groups for you' })).toHaveFocus()
+    expect(screen.getByRole('heading', { name: 'Join your groups' })).toHaveFocus()
     expect(progress()).toBe('Step 3 of 4')
     await user.click(screen.getByRole('button', { name: 'Join #macro' }))
     await user.click(screen.getByRole('button', { name: 'Continue' }))

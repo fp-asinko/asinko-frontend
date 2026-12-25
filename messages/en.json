@@ -1953,16 +1953,9 @@
         "soon": "Soon you’ll be able to find out who."
       }
     },
-    "interests": {
-      "title": "What are you into?",
-      "intro": "Pick at least one topic. We’ll suggest groups and people for it.",
-      "legend": "Topics",
-      "pickOne": "Pick at least one topic to continue, or skip.",
-      "failed": "We couldn’t load the topics. You can continue and we’ll show you the most popular groups."
-    },
     "groups": {
-      "title": "Groups for you",
-      "intro": "Join a few to fill your Following feed. You can leave any time.",
+      "title": "Join your groups",
+      "intro": "Tap a group to join it. Each one adds its topics to your interests; you can skip this step and join later.",
       "joined": "{count, plural, =0 {You haven’t joined any yet} one {You joined # group} other {You joined # groups}}",
       "members": "{count, plural, one {# member} other {# members}}",
       "empty": "No groups to suggest right now. You can find more in Explore.",
