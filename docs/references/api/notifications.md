@@ -122,7 +122,7 @@ La pregunta tiene dos partes que conviene separar:
 1. **Ahora (MVP):** seguir con REST y polling. Sumar `ETag` a `GET /notifications/unread-count`, y del lado del front un pedido cada 60 s con la pestaña visible. Es barato y alcanza para una campana.
 2. **Antes de los tipos nuevos (MVP-213):** el `notify()` único y los campos de § 3.2. Es lo que más ordena: exclusiones iguales para todos, preferencias, agrupación y la base para los mails.
 3. **Con los mails (MVP-147):** la cola de entregas del § 3.4, procesada por el worker.
-4. **Push mobile y web:** salen de la misma cola, como dos canales más. Primero mobile (MVP-262), porque ahí es donde más se nota.
+4. **Push mobile y web:** salen de la misma cola, como dos canales más. Primero mobile (MVP-262), porque ahí es donde más se nota. La forma, en [P-073](proposals/P-073-push-mobile.md).
 5. **Tiempo real en la página:** solo si llegan los lives (fase 3), porque esos sí lo necesitan. Ahí conviene decidir un único canal para lives y avisos (probablemente SSE desde un servicio propio), y no armar uno solo para la campana.
 
 ## 5. Preguntas para backend y producto

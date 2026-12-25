@@ -85,6 +85,7 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 | 8 | [P-072: visto y leído, por separado](proposals/P-072-visto-y-leido.md) | web y app | Nueva (2026-12-25): entrar a la central apaga el número de la campana sin marcar los avisos como leídos. Sin mandar. |
 | 9 | [P-067: la descripción de una encuesta](proposals/P-067-descripcion-de-encuesta.md) | web | Nueva (2026-12-17), mockeada. El formulario no la ofrece hasta que el backend la guarde (`specs/poll-create` PL-05). Va en `para-backend-2026-12-25.md`, todavía sin mandar. |
 | 10 | [P-066: el largo de una opción de encuesta](proposals/P-066-largo-de-opcion.md) | web | Solo documentación del contrato: el backend ya corta en 120. Va en `para-backend-2026-12-25.md`, todavía sin mandar. |
+| 11 | [P-073: push en el teléfono](proposals/P-073-push-mobile.md) | app | Nueva (2026-12-25): registrar el token del teléfono, qué lleva cada push y cómo se limpia. Sale de la cola de entregas (`notifications.md` § 3.4). Sin mandar. |
 
 ## Pendientes del backend y bugs
 
