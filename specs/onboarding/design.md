@@ -230,3 +230,103 @@ Los pasos del modal tienen que viajar en el chunk que ya carga el formulario de 
 | D-08 | El onboarding pasa a `features/auth/onboarding/` | Para que viaje en el chunk del modal sin importar otro feature. La otra opción suma una entrada diferida en todas las páginas |
 | D-09 | Cerrar el modal = saltear todo                   | PO, 2026-12-14. El modal nunca se reabre solo; lo que falte se ofrece en "Completá tu perfil"                                 |
 | D-10 | En el modal, los pasos no van en la URL          | Como los pasos del login. La página `/onboarding` sigue teniéndolos                                                           |
+
+## Revisión 3: el onboarding nuevo (2026-12-25)
+
+> Requisitos: `requirements.md § Revisión 3` (OB3-01 a OB3-22). Borrador, 2026-12-25. Verificado contra `dev` el mismo día: `GET /onboarding/questions?locale=es` responde la forma del § 5.3 del backend, con tres preguntas `[ejemplo]` y la tercera con `showIf` sobre la primera.
+
+### R3-1. Recorrido
+
+```
+Registro (modal o /welcome)
+  └─ Completa tu perfil (identidad, foto, banner, privado, 18 años)  ← reemplaza la bienvenida
+       └─ Preguntas → Pista
+            └─ identity REAL:  Personas → Grupos
+               identity ALIAS: Grupos → Personas
+                 └─ fin: onboardingCompleted = true → destino de siempre (OB-11)
+```
+
+- `ONBOARDING_STEPS` pasa de `interests | groups | people` a `questions | groups | people`. La pista no es un paso: es el estado de `questions` después de guardar las respuestas (OB3-07).
+- **El orden sale de la identidad** (OB3-09): `stepOrder(identity)` en `lib/onboarding-steps.ts`, una función pura con su test. La barra cuenta "Completa tu perfil" como el paso 1: "Paso 2 de 4" en las preguntas.
+- **De dónde sale la identidad:** al venir de "Completa tu perfil", de lo que se acaba de elegir. Al entrar desde el perfil (OB3-19), `loadOnboardingStep` la devuelve con los datos del primer paso (de `GET /users/{userId}`), y el modal la guarda.
+- Se borran el paso de temas (`interests-step.tsx`, `topic-chips.tsx`) y `getTopics`. `GET /interests` deja de usarse en el onboarding.
+- La página `/onboarding` de respaldo sigue con los mismos pasos, en la URL como hoy (`?step=`), con `questions` en lugar de `interests`. Sin el panel oscuro (es la página de respaldo, sin JavaScript también).
+
+### R3-2. Completa tu perfil (OB3-01 a OB3-04b)
+
+Reemplaza a `profile-form.tsx` en el modal y en `/welcome`. Sigue en `features/auth`.
+
+- **Precargado:** una action nueva, `getSignupPrefill()` (`actions/signup-prefill.action.ts`), con `GET /users/{userId}/signup-prefill`. Reemplaza a `getSuggestedPhoto` y al nombre que hoy se lee de la sesión de Google (AU-23): el backend ya copia el avatar a nuestro storage. Un fallo devuelve `null` y el formulario sigue vacío (OB3-01).
+  - Si el backend devuelve `avatarUrl`, la foto se muestra como elegida, sin subirla de nuevo: `createProfile` manda `avatarUrl` en `POST /users` (el contrato lo acepta).
+- **Identidad:** un `RadioGroup` de shadcn (Base UI) con "Con tu nombre" y "Con un seudónimo". El esquema (`profile-form.schema.ts`) suma `identity` y hace obligatorio `displayName` solo con `REAL` (`superRefine`). Con `ALIAS`, el campo se oculta pero su valor se conserva en el formulario (OB3-02) y no se manda.
+- **Vista previa** (OB3-03): `ProfileCardPreview`, un componente chico del feature (banner, foto, nombre o @usuario), con `useWatch`. No reusa `profile-preview.tsx` de `communities` (los features no se importan entre sí) ni lo sube a `components/`: son 30 líneas con otra forma.
+- **Banner** (OB3-04a): `PhotoCropper` suma la prop `aspect` (hoy fijo en 1). El banner se recorta en 5:1 y sale en 2400×480, como "Editar perfil" (`specs/edit-group-preview`). La subida usa `signedImageUpload` de `lib/uploads` con `/uploads/profile-banner`, después de crear el perfil, igual que la foto hoy. **El cropper se carga con `import()` al elegir la primera imagen** (OB3-21).
+- **Privado** (OB3-04b): un `Switch` de shadcn. `isPublic: !privado` en `POST /users`. "Editar perfil" (`features/communities/components/edit-profile-dialog.tsx`) suma el mismo `Switch` y lo manda en su `PATCH` (`updateProfile` ya pasa por `PATCH /users/{userId}`). El texto: "Nadie más puede abrir tu perfil".
+- **Lo que se manda:** `POST /users` `{ userId, username, identity, displayName?, isPublic, avatarUrl?, ageConfirmed }`. El `userId` sale de la sesión (api-integration.md).
+
+### R3-3. Preguntas y pista (OB3-05 a OB3-08)
+
+- **Datos:** `getOnboardingQuestions()` en `lib/onboarding-api.ts` (`GET /onboarding/questions?locale=`) y `saveOnboardingAnswers()` (`PUT /users/{userId}/onboarding-answers`). Esquemas crudos en `src/lib/api/contract/onboarding.ts`; los ids se validan como UUID antes de mandarlos.
+- **Tipos de dominio:** `OnboardingQuestion = { id, text, showIf: { questionId, optionIds } | null, options: { id, text }[] }`.
+- **Visibles:** `visibleQuestions(questions, answers)`, pura y con test: una pregunta con `showIf` se ve si la respuesta a `questionId` está en `optionIds`. Al cambiar una respuesta, las que dejan de verse pierden la suya (OB3-05).
+- **Componente:** `QuestionsStep` con un `RadioGroup` por pregunta (rótulo = el texto de la pregunta, `fieldset` + `legend`). "Ver mi pista" llama a la action `saveOnboardingAnswers.action.ts`, que valida `{ answers: [{ questionId, optionId }] }` con zod y toma el `userId` de la sesión.
+- **Errores:** `422 INVALID_ANSWER` con `index` → la action devuelve `fieldErrors` con el `questionId` de ese índice y el paso marca esa pregunta. Otro error, `ActionResult` con su `errorKey` arriba (OB3-06).
+- **La pista:** `HintCard`, la silueta en sepia con "?" de la simulación como SVG propio (sin foto de nadie), la frase, "Pronto podrás descubrir con quién" y el aviso de juego. `suggestedTopics` no se muestra: solo sirve al backend.
+- **Saltar** (OB3-08) no llama al `PUT`.
+
+### R3-4. Grupos (OB3-10 a OB3-13)
+
+- `getGroupSuggestions()` deja de recibir temas: el backend usa las respuestas guardadas. El crudo suma `reason`, `topics` y `topPost` (§ 5.4 y § 5.5 del backend); el dominio, `match: boolean`, `topics: Topic[]` y `topPost: FeedTeaser | null`.
+- **La fila entera es el botón** (OB3-11): `GroupRow` pasa de tener un `MembershipToggle` al lado a ser un `button` con `aria-pressed`, que usa la misma lógica de `membership-toggle.tsx` (unirse y salir al instante, con su anuncio). El ✓ y "Unido" a la derecha.
+- **Secciones** (OB3-10): `GroupList` parte por `match`. "Para ti" lleva el subtítulo "Por tu respuesta".
+- **Tus intereses** (OB3-12): `interestsOf(joined, groups)`, pura: la unión de `topics` de los grupos unidos en el paso, sin repetir, en el orden en que se unieron. No se pide `GET /users/{id}` en cada toque: el backend calcula lo mismo, y se ve al terminar.
+
+### R3-5. Personas (OB3-14 a OB3-16)
+
+- El crudo suma `identity`, `badges`, `resolvedTheses`, `activeCommunities` y `latestPost`. El dominio: `identity`, `verified: badges.includes('LINKEDIN_VERIFIED')`, `resolvedTheses`, `communities: string[]` y `latestPost: FeedTeaser | null`.
+- **Orden** (OB3-14): `orderByIdentity(people, identity)`, pura y estable: los de la misma identidad primero, sin cambiar el orden del backend dentro de cada grupo.
+- **Por qué** (OB3-15): `reasonFor(person, joinedSlugs)`: el primer grupo en común → "Publica en #macro, como tú"; sin ninguno, sus dos primeros → "Publica en #macro y #btc". Sin grupos, sin línea.
+- **Acierto:** `resolvedTheses >= 5` → "79 % de acierto · 212 tesis"; si no, "Nuevo · 3 tesis resueltas". Con `ICU plural`.
+- La fila entera sigue y deja de seguir, como los grupos (el mismo `MembershipToggle` sobre su canal, como hoy).
+
+### R3-6. El panel oscuro (OB3-17, OB3-18)
+
+- `OnboardingAside` (`components/onboarding-aside.tsx`): `aside` `hidden lg:flex`, `bg-foreground text-background` (los tokens invertidos: oscuro en el tema claro y claro en el oscuro, como la simulación), con `aria-label`. El modal del onboarding se ensancha en `lg` para alojarlo (`max-w-[880px]`, la columna del paso queda del ancho de hoy).
+- **Contenido por paso:** preguntas → "Tres preguntas, una pista"; grupos y personas → "Tus intereses" (las píldoras de R3-4) y "Tu feed, un adelanto".
+- **El adelanto:** `FeedTeaser = { id, title, type, communityHandle, authorHandle, createdAt, meta }`, mapeado de `topPost` y `latestPost`. `teasersOf(...)` ordena por `createdAt` y deja 3. Cada tarjeta: tipo (Post, Tesis o Encuesta), título (si no tiene, solo el tipo), `#grupo` y el dato corto con `useFormatter` ("12 votos · 3 comentarios", "Convicción alta · vence en 30 días", "40 votos"). Son texto, no links: el onboarding no saca a nadie del modal.
+- "Tus grupos suman N personas": la suma de `memberCount` de los grupos unidos.
+- Sin grupos ni personas: tres esqueletos (`Skeleton`, `bg-background/10`) y la invitación (OB3-18).
+- **En mobile** (R3-Q7): sin panel. Las píldoras de tus intereses van en una línea arriba de la lista de grupos.
+
+### R3-7. En el perfil (OB3-19)
+
+- **Falta un dato:** el backend no dice si una cuenta ya respondió las preguntas. **P-073:** `onboardingAnsweredAt: "ISO 8601" | null` en el `User` del dueño (como `onboardingCompletedAt`). Se propone en un archivo de `proposals/` y se suma a `para-backend-2026-12-25.md`.
+- Mientras no exista: el paso "Responde 3 preguntas" de "Completa tu perfil" **no se muestra** cuando el campo no viene (con `API_MOCKS=true`, el mock lo trae y se ve). Mostrarlo sin saber molestaría a quien ya respondió.
+- El paso abre el modal en `questions` (`openOnboarding('questions')`), como "Unirte a grupos" hoy.
+
+### R3-8. Datos y mocks
+
+- **Contrato** (`src/lib/api/contract/`): `users.ts` suma `identity`, `savedDisplayName`, `signupProvider` y `onboardingAnsweredAt?` (P-073); `onboarding.ts`, las preguntas, las respuestas, el precargado, y los campos nuevos de las sugerencias (`reason`, `topics`, `topPost`, `identity`, `badges`, `resolvedTheses`, `activeCommunities`, `latestPost`), todos opcionales en el crudo para no romper con una respuesta vieja.
+- **Mocks** (`src/mocks/onboarding.ts`): `signup-prefill` (el demo: Google, con nombre y sin foto), `onboarding/questions` (tres preguntas de ejemplo en los tres idiomas, la tercera con `showIf`), `onboarding-answers` (en memoria, `422` con `index`) y las sugerencias con sus campos nuevos. Todas `implemented: true` salvo P-073.
+- **Snapshot E01:** documentar las rutas que hoy solo se nombran en su encabezado (precargado, preguntas y respuestas), con la forma del § 5 del backend.
+
+### R3-9. Peso (OB3-21)
+
+- Todo lo nuevo va en el chunk diferido del modal (el mismo `import()` de los formularios, OB-15 rev. 2), y el cropper, en su propio `import()` al elegir una imagen.
+- `auth-gate-forms.tsx` (lo importa el layout) no suma imports. Margen de hoy: 0,9 KB en un grupo (204,1 de 205).
+
+### R3-10. Decisiones
+
+| #     | Decisión                                                                                   | Por qué                                                                                         |
+| ----- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| D3-01 | La pista es un estado del paso de preguntas, no un paso aparte                             | La barra cuenta pasos de decisión; la pista solo se lee                                         |
+| D3-02 | Tus intereses se calculan en el front durante el paso, con los `topics` de las sugerencias | Un `GET /users/{id}` por cada toque es lento, y el resultado es el mismo que calcula el backend |
+| D3-03 | El panel oscuro usa `bg-foreground text-background`                                        | Sin tokens nuevos; en el tema oscuro se invierte solo                                           |
+| D3-04 | "Responde 3 preguntas" espera a P-073                                                      | Sin saber si ya respondió, el paso molestaría a quien lo hizo                                   |
+| D3-05 | La vista previa de "Completa tu perfil" es propia del feature                              | `profile-preview.tsx` es de `communities`, y los features no se importan entre sí               |
+| D3-06 | El precargado reemplaza el nombre y la foto de Google que hoy salen de la sesión (AU-23)   | Una sola fuente para todas las redes; el backend ya copia el avatar                             |
+
+### R3-11. Tests (OB3-22)
+
+- **Unitarios:** `stepOrder`, `visibleQuestions`, `interestsOf`, `orderByIdentity`, `reasonFor`, `teasersOf` y los mappers; `ProfileForm` (identidad, vista previa, banner, privado), `QuestionsStep` (condicional, `422`, saltar), `HintCard`, `GroupList` y `PeopleList` (filas, secciones, por qué, acierto), `OnboardingAside` (los tres estados) y las actions (`getSignupPrefill`, `saveOnboardingAnswers`: input inválido, sin sesión, `userId` de la sesión).
+- **e2e** (`e2e/onboarding.spec.ts`): el recorrido con tu nombre (personas antes que grupos) y con seudónimo, el salteado y "Responde 3 preguntas" desde el perfil, en mobile y desktop, con axe en claro y oscuro. `auth`, `signup-landing` y `profile-showcase` se ajustan a "Completa tu perfil".

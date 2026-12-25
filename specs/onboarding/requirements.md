@@ -195,7 +195,7 @@ Los de la revisión 2 siguen valiendo salvo lo que cambia acá (el modal, cerrar
 
 **En el perfil y en la salida**
 
-- [ ] **OB3-19** "Completa tu perfil" suma **"Responde 3 preguntas"** para quien no tiene respuestas guardadas; abre el modal en las preguntas (R3-Q6). Lo demás de la salida no cambia (OB-11, OB-12).
+- [ ] **OB3-19** "Completa tu perfil" suma **"Responde 3 preguntas"** para quien no tiene respuestas guardadas; abre el modal en las preguntas (R3-Q6). El backend todavía no dice si alguien ya respondió: se propone `onboardingAnsweredAt` (P-073, design R3-7), y hasta entonces el paso no se muestra contra el backend real. Lo demás de la salida no cambia (OB-11, OB-12).
 
 **Calidad**
 
@@ -214,6 +214,6 @@ Los de la revisión 2 siguen valiendo salvo lo que cambia acá (el modal, cerrar
 ### Dependencias
 
 - **PO:** las tres preguntas definitivas en es, en y pt (R3-Q5). Bloquean producción, no el desarrollo.
-- **Backend:** nada nuevo. Los logins con Apple y LinkedIn, cuando se activen, usan esta misma pantalla sin cambios.
+- **Backend:** solo **P-073**, saber si alguien ya respondió las preguntas (para OB3-19; no bloquea lo demás). Los logins con Apple y LinkedIn, cuando se activen, usan esta misma pantalla sin cambios.
 - **Mocks:** las rutas nuevas están implementadas en `dev`; con `API_MOCKS=true` hacen falta sus mocks (`signup-prefill`, `onboarding/questions`, `onboarding-answers` y las sugerencias con sus campos nuevos).
 - Cambian `specs/auth` AU-11 (la bienvenida pasa a "Completa tu perfil") y `specs/profile-showcase` (un paso más en la tarjeta).
