@@ -1969,9 +1969,17 @@
     "people": {
       "title": "People who get it right",
       "intro": "Follow people with a public track record.",
-      "accuracy": "{value} accuracy",
       "empty": "No one to suggest right now. You’ll find people in the groups you joined.",
-      "failed": "We couldn’t load the people. You can finish and find them in your groups."
+      "failed": "We couldn’t load the people. You can finish and find them in your groups.",
+      "verified": "Verified with LinkedIn",
+      "theses": "· {count, plural, one {# thesis} other {# theses}}",
+      "accuracyFull": "{accuracy} accuracy · {count, plural, one {# thesis} other {# theses}}",
+      "new": "New",
+      "resolved": "· {count, plural, =0 {no resolved theses} one {# resolved thesis} other {# resolved theses}}",
+      "newFull": "New · {count, plural, =0 {no resolved theses} one {# resolved thesis} other {# resolved theses}}",
+      "sharedGroup": "Posts in {group}, like you",
+      "mainGroup": "Posts in {first}",
+      "mainGroups": "Posts in {first} and {second}"
     }
   }
 }

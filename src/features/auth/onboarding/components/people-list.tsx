@@ -1,14 +1,23 @@
 import { UserRoundIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { EmptyState } from '@/components/organisms/empty-state'
-import type { Loaded, PersonSuggestion } from '../onboarding.types'
+import { orderByIdentity } from '../lib/suggestions'
+import type { Identity, Loaded, PersonSuggestion } from '../onboarding.types'
 import { PersonRow } from './person-row'
 
 /**
- * Step 3's people (specs/onboarding OB-09), on the page and in the modal. Without suggestions, or
- * if they fail, an empty state, and the step still ends.
+ * The suggested people (specs/onboarding OB3-14, OB3-15), on the page and in the modal: with your
+ * identity, those who show the same way first. Without suggestions, or if they fail, an empty
+ * state, and the step still ends.
  */
-export function PeopleList({ people }: { people: Loaded<PersonSuggestion[]> }) {
+export function PeopleList({
+  people,
+  identity,
+}: {
+  people: Loaded<PersonSuggestion[]>
+  /** Yours: puts first those with the same one (OB3-14). Without it, the backend's order. */
+  identity?: Identity
+}) {
   const t = useTranslations('onboarding.people')
   const list = people.ok ? people.data : []
 
@@ -21,9 +30,10 @@ export function PeopleList({ people }: { people: Loaded<PersonSuggestion[]> }) {
       />
     )
   }
+  const ordered = identity ? orderByIdentity(list, identity) : list
   return (
-    <ul>
-      {list.map((person) => (
+    <ul className="-mx-3">
+      {ordered.map((person) => (
         <PersonRow key={person.id} person={person} />
       ))}
     </ul>

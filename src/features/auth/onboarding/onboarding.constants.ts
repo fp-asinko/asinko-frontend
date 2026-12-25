@@ -14,3 +14,6 @@ export const MAX_TOPICS = 20
 
 /** The key a refused answer shows under its question (OB3-06). */
 export const INVALID_ANSWER_KEY = 'onboarding.questions.errors.invalid'
+
+/** From this many resolved theses, a suggested person shows their accuracy; before, "New" (OB3-15). */
+export const MIN_RESOLVED_THESES = 5

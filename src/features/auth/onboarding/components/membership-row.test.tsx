@@ -67,6 +67,16 @@ describe('MembershipRow (specs/onboarding OB3-11, OB3-15)', () => {
     expect(row).toHaveAttribute('aria-pressed', 'false')
   })
 
+  it('says it could not save when leaving fails, still pressed', async () => {
+    leave.mockResolvedValue({ ok: false, error: 'api.errors.UNAVAILABLE' })
+    renderRow()
+    const row = screen.getByRole('button', { name: 'Join #macro' })
+    await userEvent.click(row)
+    await userEvent.click(row)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not save. Try again.')
+    expect(row).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('opens the account modal without a session', async () => {
     join.mockResolvedValue({ ok: false, error: 'api.errors.UNAUTHENTICATED' })
     renderRow()

@@ -1969,9 +1969,17 @@
     "people": {
       "title": "Pessoas que acertam",
       "intro": "Siga pessoas com um histórico público.",
-      "accuracy": "{value} de acerto",
       "empty": "Não temos ninguém para sugerir agora. Você vai encontrar pessoas nos grupos em que entrou.",
-      "failed": "Não conseguimos carregar as pessoas. Você pode concluir e encontrá-las nos seus grupos."
+      "failed": "Não conseguimos carregar as pessoas. Você pode concluir e encontrá-las nos seus grupos.",
+      "verified": "Verificado com LinkedIn",
+      "theses": "· {count, plural, one {# tese} other {# teses}}",
+      "accuracyFull": "{accuracy} de acerto · {count, plural, one {# tese} other {# teses}}",
+      "new": "Novo",
+      "resolved": "· {count, plural, =0 {sem teses resolvidas} one {# tese resolvida} other {# teses resolvidas}}",
+      "newFull": "Novo · {count, plural, =0 {sem teses resolvidas} one {# tese resolvida} other {# teses resolvidas}}",
+      "sharedGroup": "Publica em {group}, como você",
+      "mainGroup": "Publica em {first}",
+      "mainGroups": "Publica em {first} e {second}"
     }
   }
 }

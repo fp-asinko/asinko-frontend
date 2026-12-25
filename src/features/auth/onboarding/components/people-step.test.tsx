@@ -27,15 +27,14 @@ const MARIA: PersonSuggestion = {
 }
 
 describe('PeopleStep', () => {
-  it('shows each person with the accuracy in words and Follow', () => {
-    renderWithIntl(<PeopleStep people={{ ok: true, data: [MARIA] }} next={NEXT} />)
-    const row = screen.getByRole('listitem')
-    expect(within(row).getByText('María Pérez')).toBeInTheDocument()
-    expect(within(row).getByText('@maria')).toBeInTheDocument()
-    expect(within(row).getByText('Macro and rates')).toBeInTheDocument()
-    expect(within(row).getByText('72% accuracy')).toBeInTheDocument()
-    expect(within(row).getByText('72%').closest('[data-tier]')).toHaveAttribute('data-tier', 'high')
-    expect(within(row).getByRole('button', { name: 'Follow @maria' })).toBeInTheDocument()
+  it('shows each person with the accuracy in context, the whole row following', () => {
+    renderWithIntl(
+      <PeopleStep people={{ ok: true, data: [{ ...MARIA, resolvedTheses: 20 }] }} next={NEXT} />,
+    )
+    const row = within(screen.getByRole('listitem')).getByRole('button', { name: 'Follow @maria' })
+    expect(row).toHaveTextContent('María Pérez')
+    expect(row).toHaveAccessibleDescription(/72% accuracy · 20 theses/)
+    expect(within(row).getByText('72%')).toHaveAttribute('data-tier', 'high')
   })
 
   it('shows the handle when there is no name, and no accuracy when there is none', () => {

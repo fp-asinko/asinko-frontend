@@ -1969,9 +1969,17 @@
     "people": {
       "title": "Personas que aciertan",
       "intro": "Sigue a personas con un historial público.",
-      "accuracy": "{value} de acierto",
       "empty": "Ahora no tenemos a quién sugerirte. Vas a encontrar personas en los grupos a los que te uniste.",
-      "failed": "No pudimos cargar las personas. Puedes terminar y encontrarlas en tus grupos."
+      "failed": "No pudimos cargar las personas. Puedes terminar y encontrarlas en tus grupos.",
+      "verified": "Verificado con LinkedIn",
+      "theses": "· {count, plural, one {# tesis} other {# tesis}}",
+      "accuracyFull": "{accuracy} de acierto · {count, plural, one {# tesis} other {# tesis}}",
+      "new": "Nuevo",
+      "resolved": "· {count, plural, =0 {sin tesis resueltas} one {# tesis resuelta} other {# tesis resueltas}}",
+      "newFull": "Nuevo · {count, plural, =0 {sin tesis resueltas} one {# tesis resuelta} other {# tesis resueltas}}",
+      "sharedGroup": "Publica en {group}, como tú",
+      "mainGroup": "Publica en {first}",
+      "mainGroups": "Publica en {first} y {second}"
     }
   }
 }
