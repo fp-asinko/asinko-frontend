@@ -51,3 +51,40 @@ export type OnboardingStepData =
   | { step: 'interests'; topics: Topic[] }
   | { step: 'groups'; groups: GroupSuggestion[] }
   | { step: 'people'; people: PersonSuggestion[] }
+
+// Revision 3 (specs/onboarding R3-1 to R3-6).
+
+/** How the person shows: with their name or with an alias (backend answer 2026-12-23 § 5.2). */
+export type Identity = 'REAL' | 'ALIAS'
+
+/**
+ * The steps after "Complete your profile" (R3-1). Replaces `OnboardingStep` when the dialog moves
+ * to them (T3-10).
+ */
+export type OnboardingFlowStep = 'questions' | 'groups' | 'people'
+
+/** A question of the onboarding (R3-3), in the page's language. */
+export type OnboardingQuestion = {
+  id: string
+  text: string
+  /** Shown only when the answer to `questionId` is one of `optionIds`. */
+  showIf: { questionId: string; optionIds: string[] } | null
+  options: { id: string; text: string }[]
+}
+
+/** The chosen option of each answered question, by question id. */
+export type QuestionAnswers = Readonly<Record<string, string>>
+
+/** A post for "Your feed, a preview" (R3-6): a group's `topPost` or a person's `latestPost`. */
+export type FeedTeaser = {
+  id: string
+  title: string | null
+  /** #macro, or $BTC for an asset's community. */
+  communityHandle: string | null
+  authorHandle: string | null
+  createdAt: string | null
+} & (
+  | { type: 'POST'; score: number | null; commentCount: number | null }
+  | { type: 'THESIS'; conviction: number | null; deadline: string | null }
+  | { type: 'POLL'; voteCount: number | null }
+)
