@@ -153,15 +153,15 @@ src/mocks/
 - **Los mocks simulan también los errores** (`401`, `404`, `422`…) y la paginación con `nextCursor`, no solo el camino feliz.
 - Dos tipos de mock, y siempre se sabe cuál es cuál:
 
-  | Tipo          | Qué es                                                                  | Dónde se documenta                                                  |
-  | ------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------- |
-  | **Contrato**  | El endpoint está en `docs/references/api/` pero no está implementado    | Nada extra: el contrato ya lo describe                              |
-  | **Propuesta** | El front necesita algo que el contrato no tiene (un campo, un endpoint) | `docs/references/api/proposals.md`, con la forma exacta y el motivo |
+  | Tipo          | Qué es                                                                  | Dónde se documenta                                                                                          |
+  | ------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+  | **Contrato**  | El endpoint está en `docs/references/api/` pero no está implementado    | Nada extra: el contrato ya lo describe                                                                      |
+  | **Propuesta** | El front necesita algo que el contrato no tiene (un campo, un endpoint) | Un archivo en `docs/references/api/proposals/` y su fila en `proposals.md`, con la forma exacta y el motivo |
 
-- `proposals.md` es lo que se le pasa al backend. Cuando el backend lo implementa, la propuesta pasa al snapshot del contrato y se apaga el mock.
+- `proposals.md` es el índice de lo que se le pasa al backend; cada propuesta abierta vive en su archivo (`proposals/P-NNN-slug.md`). Cuando el backend lo implementa, la propuesta pasa al snapshot del contrato y se apaga el mock.
 
 ## Contrato
 
 - El snapshot en `docs/references/api/` se actualiza en el **mismo PR** que adapta el front a un cambio del backend.
-- Si el front necesita algo que el contrato no tiene (un campo, un endpoint), se escribe en `docs/references/api/proposals.md` y se mockea (ver arriba). **No se compensa** con lógica en el front (por ejemplo, reparsear menciones que el backend ya resuelve).
+- Si el front necesita algo que el contrato no tiene (un campo, un endpoint), se escribe en un archivo de `docs/references/api/proposals/`, con su fila en `proposals.md`, y se mockea (ver arriba). **No se compensa** con lógica en el front (por ejemplo, reparsear menciones que el backend ya resuelve).
 - En los tests, el cliente HTTP se mockea en el borde (las funciones de `features/<feature>/lib/`), con fixtures que respetan el contrato (ver `testing.md`).
