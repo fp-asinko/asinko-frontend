@@ -30,7 +30,8 @@
 ## Cierre
 
 - [x] **T15 (M)** e2e `e2e/poll-create.spec.ts`, mobile y desktop: crear desde la caja del Home, llegar a la página, votar y comentar; 404; axe en claro y oscuro. Además, `/poll/{id}` en `performance.spec.ts`. → PL-11, PL-14, PL-15, PL-22
-- [ ] **T16 (S)** Probar a mano contra el backend de dev (Juan, con su login). Anotar Q5 y Q6 en `proposals.md` si hace falta. Verificar que `GET /polls/{id}/comments` respeta `?q=` y `?sort=` (design § 5); si no, propuesta. Actualizar `seo.md` con lo medido.
+- [x] **T16 (S)** Probar a mano contra el backend de dev (Juan, con su login). Anotar Q5 y Q6 en `proposals.md` si hace falta. Verificar que `GET /polls/{id}/comments` respeta `?q=` y `?sort=` (design § 5); si no, propuesta. Actualizar `seo.md` con lo medido.
+  - Hecho (2026-12-25, con la sesión de Juan): una encuesta en `#p049-test-group` y otra en el canal propio. Las dos llegan a `/poll/{id}` y salen en el perfil; la del grupo, también en su feed. Votar muestra el pie y el conteo; comentar suma el comentario y el contador. La descripción no vuelve del backend hasta P-067. P-066 y P-067 van en `para-backend-2026-12-25.md` (fuera del repo). Presupuesto: la página de una encuesta, 200,9 KB; un grupo, 204,1.
   - Hecho sin sesión (2026-12-16):
     - Q5 y Q6 respondidas con el código de `asinko-app` dev. Los largos pasan a 120 y 300 y P-066 los pide en el contrato. Desde Q9, solo se usa el de la opción.
     - `?q=` y `?sort=` funcionan contra dev.
