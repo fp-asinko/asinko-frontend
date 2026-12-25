@@ -47,6 +47,7 @@
   - Cada opción es obligatoria y no puede repetir el texto de otra (sin distinguir mayúsculas ni espacios de los bordes).
   - El largo máximo de una opción sale del backend (Q6).
 - [x] **PL-05** **Descripción de la encuesta** (Q9): opcional, en la caja del cuerpo de un post, debajo de la pregunta. Markdown, con la misma barra de formato y las sugerencias de `$ # @` que el cuerpo de un post. Hasta 2000 caracteres, con el contador desde el 80 %. Una descripción vacía o de solo espacios no se manda. Las opciones no llevan descripción.
+  - _En espera de P-067 (PO, 2026-12-25):_ el backend de `dev` todavía no guarda la descripción y lo escrito se perdería. El formulario no la ofrece (`POLL_DESCRIPTION_ENABLED = false`) hasta que el backend la implemente; la tarjeta y la página la muestran si una encuesta la trae. Está hecha y testeada con el campo encendido (`withDescription`).
 - [x] **PL-06** **Duración:** un selector con 1, 3, 7, 14 y 30 días, 7 por defecto. Al publicar, el servidor calcula `closesAt` desde ese momento. El formulario no manda una fecha armada en el navegador.
 - [x] **PL-07** Debajo de la duración, una línea fija avisa que "Los resultados se ven al votar. El voto no se puede cambiar." Quien crea la encuesta sabe así cómo va a funcionar.
 

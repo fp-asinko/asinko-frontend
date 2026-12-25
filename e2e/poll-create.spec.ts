@@ -36,11 +36,8 @@ test.describe('Create a poll', () => {
     await expect(page).toHaveURL(/\/en\/submit\?community=latam&type=poll$/)
     await main(page).getByRole('textbox', { name: 'Question' }).fill(question)
 
-    // Its description, Markdown with a mention (Q9, PL-05); none per option.
-    await main(page)
-      .getByRole('textbox', { name: 'Description (optional)' })
-      .fill('Inflation keeps **falling**. What does #macro think?')
-    await expect(main(page).getByRole('button', { name: /Add a description/ })).toHaveCount(0)
+    // No description until the backend keeps it (PL-05, P-067); none per option either.
+    await expect(main(page).getByRole('textbox', { name: /Description/ })).toHaveCount(0)
 
     // Two options to start, and a third added with the focus on it (PL-03, PL-04).
     await option(page, 1).fill('Yes, 100 bps or more')
@@ -57,33 +54,23 @@ test.describe('Create a poll', () => {
 
     await main(page).getByRole('button', { name: 'Publish' }).click()
 
-    // Its page (PL-11, PL-17): the question as the h1, its description with its mention as a link
-    // and its plain text as the meta description (PL-20), and when it closes. Results show once
-    // voted (ON_VOTE).
+    // Its page (PL-11, PL-17): the question as the h1, its options as the meta description
+    // (PL-20), and when it closes. Results show once voted (ON_VOTE).
     await expect(page).toHaveURL(/\/en\/poll\/[0-9a-f-]{36}$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(question)
-    await expect(main(page).getByText('falling', { exact: true })).toHaveJSProperty(
-      'tagName',
-      'STRONG',
-    )
-    await expect(main(page).getByRole('link', { name: 'macro', exact: true })).toHaveAttribute(
-      'href',
-      '/en/hub/macro',
-    )
     await expect(page.locator('head meta[name="description"]')).toHaveAttribute(
       'content',
-      'Inflation keeps falling. What does #macro think?',
+      /Yes, 100 bps or more/,
     )
     await expect(main(page).getByText('Closes in 3 days')).toBeVisible()
     await expect(main(page).getByRole('region', { name: /comment/i })).toBeVisible()
     await expectNoA11yViolations(page)
     const path = new URL(page.url()).pathname
 
-    // First in its group, with its description, and its card opens the page (PL-13, PL-14, PL-18).
+    // First in its group, and its card opens the page (PL-14, PL-18).
     await page.goto('/en/hub/latam')
     const card = main(page).getByRole('article').first()
     await expect(card).toContainText(question)
-    await expect(card).toContainText('Inflation keeps falling.')
     await card.getByRole('link', { name: question }).click()
     await expect(page).toHaveURL(path)
   })
@@ -174,11 +161,10 @@ test.describe('Poll page', () => {
       await page.goto('/es/publicar?community=macro&type=poll')
       await expect(main(page).getByRole('textbox', { name: 'Pregunta' })).toBeVisible()
       await main(page).getByRole('button', { name: 'Agregar opción' }).click()
+      // A long word in an option (the description waits for P-067): it never widens the screen.
       await main(page)
-        .getByRole('textbox', { name: 'Descripción (opcional)' })
-        .fill(
-          'Una descripción de prueba con un #grupo que no existe y una_palabra_muy_larga_sin_espacios_que_no_tiene_que_ensanchar_la_pantalla',
-        )
+        .getByRole('textbox', { name: 'Opción 1' })
+        .fill('una_palabra_muy_larga_sin_espacios_que_no_tiene_que_ensanchar_la_pantalla_para_nada')
       expect(await overflow()).toBeLessThanOrEqual(0)
       await expectNoA11yViolations(page)
     })

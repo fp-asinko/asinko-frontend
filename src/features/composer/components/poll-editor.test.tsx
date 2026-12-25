@@ -21,7 +21,13 @@ const MACRO: CommunityOption = {
   own: false,
 }
 
-function renderEditor({ community = MACRO as CommunityOption | null, signedIn = true } = {}) {
+// The description's tests show it (withDescription): the form offers it once the backend keeps it
+// (P-067). Without the prop, it is off.
+function renderEditor({
+  community = MACRO as CommunityOption | null,
+  signedIn = true,
+  withDescription = true,
+} = {}) {
   const props = {
     onPublished: vi.fn(),
     onCancel: vi.fn(),
@@ -30,7 +36,7 @@ function renderEditor({ community = MACRO as CommunityOption | null, signedIn = 
   }
   renderWithIntl(
     <AuthGateProvider signedIn={signedIn}>
-      <PollEditor community={community} {...props} />
+      <PollEditor community={community} withDescription={withDescription} {...props} />
     </AuthGateProvider>,
   )
   return props
@@ -109,6 +115,22 @@ describe('PollEditor (specs/poll-create PL-02 to PL-12)', () => {
     await vi.waitFor(() => expect(option(1)).toHaveFocus())
     // Back to two: no × left.
     expect(screen.queryByRole('button', { name: /^Remove option/ })).not.toBeInTheDocument()
+  })
+
+  it('offers no description until the backend keeps it (P-067)', () => {
+    renderWithIntl(
+      <AuthGateProvider signedIn>
+        <PollEditor
+          community={MACRO}
+          onPublished={vi.fn()}
+          onCancel={vi.fn()}
+          onFormat={vi.fn()}
+          draftRef={{ current: null }}
+        />
+      </AuthGateProvider>,
+    )
+    expect(screen.queryByRole('textbox', { name: 'Description (optional)' })).toBeNull()
+    expect(screen.getByRole('textbox', { name: 'Option 1' })).toBeInTheDocument()
   })
 
   it('offers the poll a description under the question, and none per option (Q9, PL-05)', () => {

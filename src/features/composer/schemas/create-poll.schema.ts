@@ -13,6 +13,13 @@ export const POLL_LIMITS = {
   maxOptions: 6,
 } as const
 
+/**
+ * Whether the form offers the poll's description (PL-05). Off until the backend keeps it (P-067):
+ * today it ignores the field, and what someone wrote would be lost. The card and the page show it
+ * when a poll brings one. PO, 2026-12-25.
+ */
+export const POLL_DESCRIPTION_ENABLED = false
+
 /** How long a poll stays open, in days (PL-06, Q2): every poll closes. */
 export const POLL_DURATIONS = [1, 3, 7, 14, 30] as const
 export type PollDuration = (typeof POLL_DURATIONS)[number]

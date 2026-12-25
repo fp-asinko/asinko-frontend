@@ -21,6 +21,7 @@ import type { CommunityOption } from '../composer.types'
 import {
   createPollSchema,
   DEFAULT_POLL_DURATION,
+  POLL_DESCRIPTION_ENABLED,
   POLL_DURATIONS,
   POLL_LIMITS,
   type CreatePollForm,
@@ -81,6 +82,7 @@ export function PollEditor({
   onFormat,
   onCommunityChange,
   onPublished,
+  withDescription = POLL_DESCRIPTION_ENABLED,
 }: {
   community: CommunityOption | null
   /** Whether something is written: the page asks before leaving. */
@@ -91,6 +93,8 @@ export function PollEditor({
   onCommunityChange?: (community: CommunityOption | null) => void
   /** To the new poll's page (PL-11). */
   onPublished: (path: string) => void
+  /** Whether it offers the description (PL-05): off until the backend keeps it (P-067). */
+  withDescription?: boolean
 }) {
   const t = useTranslations('composer')
   const ids = useId()
@@ -257,52 +261,57 @@ export function PollEditor({
           </Field>
 
           {/* The description (Q9, PL-05): a post body's box, its toolbar and $ # @ suggestions,
-              without Preview. Optional: its placeholder says so. */}
-          <Field data-invalid={Boolean(descriptionError) || undefined} className="gap-1">
-            <FieldLabel htmlFor={`${ids}-description`} className="sr-only">
-              {t('poll.description.label')}
-            </FieldLabel>
-            <BodyTabs draft={noPreview} toolbar={<FormatToolbar fieldRef={descriptionRef} />}>
-              <div className="relative">
-                <Textarea
-                  id={`${ids}-description`}
-                  placeholder={t('poll.description.placeholder')}
-                  {...descriptionField}
-                  ref={(element) => {
-                    descriptionField.ref(element)
-                    descriptionRef.current = element
-                  }}
-                  // Ctrl/⌘ + B, I and K format the chosen text, as in a post's body.
-                  onKeyDown={(event) => {
-                    const kind = formatShortcut(event)
-                    if (!kind) return
-                    event.preventDefault()
-                    applyFormat(event.currentTarget, kind)
-                  }}
-                  aria-invalid={Boolean(descriptionError) || undefined}
-                  aria-describedby={`${ids}-description-help ${ids}-description-count ${ids}-description-error`}
-                  className={cn(BARE, 'min-h-24 resize-none text-base leading-[1.55] md:text-base')}
+              without Preview. Optional: its placeholder says so. Off until P-067. */}
+          {withDescription && (
+            <Field data-invalid={Boolean(descriptionError) || undefined} className="gap-1">
+              <FieldLabel htmlFor={`${ids}-description`} className="sr-only">
+                {t('poll.description.label')}
+              </FieldLabel>
+              <BodyTabs draft={noPreview} toolbar={<FormatToolbar fieldRef={descriptionRef} />}>
+                <div className="relative">
+                  <Textarea
+                    id={`${ids}-description`}
+                    placeholder={t('poll.description.placeholder')}
+                    {...descriptionField}
+                    ref={(element) => {
+                      descriptionField.ref(element)
+                      descriptionRef.current = element
+                    }}
+                    // Ctrl/⌘ + B, I and K format the chosen text, as in a post's body.
+                    onKeyDown={(event) => {
+                      const kind = formatShortcut(event)
+                      if (!kind) return
+                      event.preventDefault()
+                      applyFormat(event.currentTarget, kind)
+                    }}
+                    aria-invalid={Boolean(descriptionError) || undefined}
+                    aria-describedby={`${ids}-description-help ${ids}-description-count ${ids}-description-error`}
+                    className={cn(
+                      BARE,
+                      'min-h-24 resize-none text-base leading-[1.55] md:text-base',
+                    )}
+                  />
+                  <MentionField fieldRef={descriptionRef} search={searchMentions} />
+                </div>
+              </BodyTabs>
+              {/* As a post's body: it takes Markdown, and says so (ui-reviewer, 2026-12-17). */}
+              <div className="flex gap-2 px-1 type-meta">
+                <p id={`${ids}-description-help`} className="text-muted-foreground">
+                  {t('fields.bodyHelp')}
+                </p>
+                <Counter
+                  id={`${ids}-description-count`}
+                  length={description.length}
+                  max={POLL_LIMITS.description}
                 />
-                <MentionField fieldRef={descriptionRef} search={searchMentions} />
               </div>
-            </BodyTabs>
-            {/* As a post's body: it takes Markdown, and says so (ui-reviewer, 2026-12-17). */}
-            <div className="flex gap-2 px-1 type-meta">
-              <p id={`${ids}-description-help`} className="text-muted-foreground">
-                {t('fields.bodyHelp')}
-              </p>
-              <Counter
-                id={`${ids}-description-count`}
-                length={description.length}
-                max={POLL_LIMITS.description}
+              <FieldError
+                id={`${ids}-description-error`}
+                errors={said(descriptionError)}
+                className="px-1 type-meta"
               />
-            </div>
-            <FieldError
-              id={`${ids}-description-error`}
-              errors={said(descriptionError)}
-              className="px-1 type-meta"
-            />
-          </Field>
+            </Field>
+          )}
 
           {/* The options (PL-04): a group with its name, each field says its number. */}
           <fieldset aria-describedby={`${ids}-options-error`} className="flex flex-col gap-3">
