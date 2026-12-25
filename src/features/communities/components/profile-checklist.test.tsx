@@ -86,7 +86,7 @@ describe('ProfileChecklist (specs/profile-showcase PS-01 to PS-03, PS-13)', () =
       'Follow someone',
     ])
     await userEvent.click(screen.getByRole('button', { name: 'Join groups (1 of 3)' }))
-    expect(openOnboarding).toHaveBeenLastCalledWith('interests')
+    expect(openOnboarding).toHaveBeenLastCalledWith('groups')
     await userEvent.click(screen.getByRole('button', { name: 'Find people' }))
     expect(openOnboarding).toHaveBeenLastCalledWith('people')
   })

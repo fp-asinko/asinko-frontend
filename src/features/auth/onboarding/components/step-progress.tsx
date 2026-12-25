@@ -1,15 +1,12 @@
 import { useTranslations } from 'next-intl'
-import { ONBOARDING_STEPS } from '../onboarding.constants'
-import type { OnboardingStep } from '../onboarding.types'
 
 /**
- * "Step N of 3" with its bar (specs/onboarding OB-02), the same on the page and in the modal
- * (R2-3). The bar is a progressbar with the words as its value; the visible text is for the eye.
+ * "Step N of 4" with its bar (specs/onboarding OB-02, OB3-09), the same on the page and in the
+ * modal (R2-3): "Complete your profile" is the first. The bar is a progressbar with the words as
+ * its value; the visible text is for the eye.
  */
-export function StepProgress({ step }: { step: OnboardingStep }) {
+export function StepProgress({ current, total }: { current: number; total: number }) {
   const t = useTranslations('onboarding')
-  const current = ONBOARDING_STEPS.indexOf(step) + 1
-  const total = ONBOARDING_STEPS.length
 
   return (
     <div className="flex flex-1 items-center gap-3">

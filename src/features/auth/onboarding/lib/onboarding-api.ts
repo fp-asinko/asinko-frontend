@@ -3,8 +3,6 @@ import { getLocale } from 'next-intl/server'
 import { apiRequest, invalidInput, keepValidItems } from '@/lib/api'
 import { z } from 'zod'
 import {
-  interestSchema,
-  interestsSchema,
   onboardingAnswersResponseSchema,
   onboardingQuestionSchema,
   onboardingQuestionsSchema,
@@ -193,29 +191,12 @@ export async function getOwnIdentity(userId: string): Promise<Identity> {
   return (result.ok && result.data.identity) || 'REAL'
 }
 
-/**
- * The topics to pick in step 1 (OB-04), named in the page's language by the backend (P-065,
- * specs/backend-answer-1215 BA-03). Public: no session needed.
- */
-export async function getTopics(): Promise<Loaded<Topic[]>> {
-  const result = await apiRequest({
-    method: 'GET',
-    path: '/api/v1/interests',
-    query: { locale: await getLocale() },
-    schema: interestsSchema,
-  })
-  if (!result.ok) return failed
-  const items = keepValidItems(result.data.items, interestSchema, 'GET /api/v1/interests')
-  return { ok: true, data: items.map(({ slug, name }) => ({ slug, name })) }
-}
-
-async function suggestions(topics: readonly string[], users: number) {
+async function suggestions(users: number) {
   return apiRequest({
     method: 'GET',
     path: '/api/v1/onboarding/suggestions',
     query: {
-      // Without topics, the saved answers' groups first, then the most popular (R3-4).
-      ...(topics.length > 0 ? { interests: topics.join(',') } : {}),
+      // Without `interests`, the saved answers' groups first, then the most popular (R3-4).
       // The groups' topics in the page's language (§ 5.4).
       locale: await getLocale(),
       communities: String(GROUP_SUGGESTIONS),
@@ -225,11 +206,12 @@ async function suggestions(topics: readonly string[], users: number) {
   })
 }
 
-/** Groups for the topics picked (OB-06): never one the viewer is in, as the backend answers. */
-export async function getGroupSuggestions(
-  topics: readonly string[] = [],
-): Promise<Loaded<GroupSuggestion[]>> {
-  const result = await suggestions(topics, 0)
+/**
+ * Groups for the saved answers, then the popular ones (OB3-10): never one the viewer is in, as the
+ * backend answers.
+ */
+export async function getGroupSuggestions(): Promise<Loaded<GroupSuggestion[]>> {
+  const result = await suggestions(0)
   if (!result.ok) return failed
   const items = keepValidItems(result.data.communities, suggestedCommunitySchema, SUGGESTIONS)
   return {
@@ -238,11 +220,9 @@ export async function getGroupSuggestions(
   }
 }
 
-/** People to follow for the topics picked (OB-09). */
-export async function getPeopleSuggestions(
-  topics: readonly string[] = [],
-): Promise<Loaded<PersonSuggestion[]>> {
-  const result = await suggestions(topics, PEOPLE_SUGGESTIONS)
+/** People to follow (OB3-14). */
+export async function getPeopleSuggestions(): Promise<Loaded<PersonSuggestion[]>> {
+  const result = await suggestions(PEOPLE_SUGGESTIONS)
   if (!result.ok) return failed
   const items = keepValidItems(result.data.users, suggestedUserSchema, SUGGESTIONS)
   return { ok: true, data: items.map(toPersonSuggestion) }

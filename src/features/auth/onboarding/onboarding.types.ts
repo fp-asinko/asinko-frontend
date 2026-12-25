@@ -3,12 +3,13 @@
 
 import type { ONBOARDING_STEPS } from './onboarding.constants'
 
+/** The steps after "Complete your profile" (R3-1): their order depends on the identity. */
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number]
 
-/** A topic to pick in step 1 (GET /interests). */
+/** A group's topic (R3-4): what makes your interests. */
 export type Topic = {
   slug: string
-  /** The backend's name, in Spanish: shown only when `messages/` has no translation (Q4). */
+  /** The backend's name, in the page's language (P-065). */
   name: string
 }
 
@@ -58,23 +59,20 @@ export type PersonSuggestion = {
 /** A step's data, or a failure the step shows as its own empty state (design § 4). */
 export type Loaded<T> = { ok: true; data: T } | { ok: false }
 
-/** A step's data for the modal (specs/onboarding R2-3): what `loadOnboardingStep` answers. */
-export type OnboardingStepData =
-  | { step: 'interests'; topics: Topic[] }
-  | { step: 'questions'; questions: OnboardingQuestion[]; identity: Identity }
+/**
+ * A step's data for the modal (specs/onboarding R2-3): what `loadOnboardingStep` answers, with the
+ * identity that orders the steps (R3-1).
+ */
+export type OnboardingStepData = (
+  | { step: 'questions'; questions: OnboardingQuestion[] }
   | { step: 'groups'; groups: GroupSuggestion[] }
   | { step: 'people'; people: PersonSuggestion[] }
+) & { identity: Identity }
 
 // Revision 3 (specs/onboarding R3-1 to R3-6).
 
 /** How the person shows: with their name or with an alias (backend answer 2026-12-23 § 5.2). */
 export type Identity = 'REAL' | 'ALIAS'
-
-/**
- * The steps after "Complete your profile" (R3-1). Replaces `OnboardingStep` when the dialog moves
- * to them (T3-10).
- */
-export type OnboardingFlowStep = 'questions' | 'groups' | 'people'
 
 /** A question of the onboarding (R3-3), in the page's language. */
 export type OnboardingQuestion = {

@@ -29,6 +29,9 @@ vi.mock('../actions/set-avatar.action', () => ({
 vi.mock('../onboarding/actions/load-onboarding-step.action', () => ({
   loadOnboardingStep: vi.fn(async () => ({ ok: false, error: 'api.errors.UNAVAILABLE' })),
 }))
+vi.mock('../onboarding/actions/save-onboarding-answers.action', () => ({
+  saveOnboardingAnswers: vi.fn(),
+}))
 vi.mock('../onboarding/actions/finish-onboarding.action', () => ({
   finishOnboarding: vi.fn(async () => ({ ok: true, data: null })),
 }))

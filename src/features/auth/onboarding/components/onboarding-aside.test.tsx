@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { JoinedProvider } from '@/components/organisms/join'
 import { renderWithIntl } from '@/test/render-with-intl'
-import type { GroupSuggestion, OnboardingFlowStep, PersonSuggestion } from '../onboarding.types'
+import type { GroupSuggestion, OnboardingStep, PersonSuggestion } from '../onboarding.types'
 import { MembershipRow } from './membership-row'
 import { OnboardingAside } from './onboarding-aside'
 
@@ -63,7 +63,7 @@ const PEOPLE: PersonSuggestion[] = [
   },
 ]
 
-function renderAside(step: OnboardingFlowStep) {
+function renderAside(step: OnboardingStep) {
   renderWithIntl(
     <JoinedProvider>
       <ul>

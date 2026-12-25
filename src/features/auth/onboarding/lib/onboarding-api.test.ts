@@ -8,7 +8,6 @@ import {
   getOnboardingQuestions,
   getOwnIdentity,
   getSignupPrefillOf,
-  getTopics,
   markOnboardingDone,
   saveOnboardingAnswersAs,
   toFeedTeaser,
@@ -75,30 +74,12 @@ describe('onboarding-api', () => {
     state.locale = 'en'
   })
 
-  it('lists the topics with their backend name', async () => {
-    const topics = await getTopics()
-    expect(topics.ok && topics.data).toContainEqual({ slug: 'crypto', name: 'Crypto' })
-  })
-
-  it("asks the topics in the page's language (P-065, backend-answer-1215 BA-03)", async () => {
-    state.locale = 'pt'
-    const topics = await getTopics()
-    expect(topics.ok && topics.data).toContainEqual({ slug: 'meme-stocks', name: 'Ações meme' })
-    expect(topics.ok && topics.data[0]).toEqual({ slug: 'stocks', name: 'Ações' })
-  })
-
-  it('fails the topics when the API fails', async () => {
-    state.routes = without('/api/v1/interests')
-    expect(await getTopics()).toEqual({ ok: false })
-  })
-
-  it('asks the groups for the topics picked, without people', async () => {
+  it('asks the groups for the saved answers, without topics nor people (R3-4)', async () => {
     const queries: Record<string, string>[] = []
     state.routes = answering({ communities: [RAW_GROUP], users: [] }, queries)
-    const groups = await getGroupSuggestions(['macro', 'crypto'])
+    const groups = await getGroupSuggestions()
 
     expect(queries[0]).toEqual({
-      interests: 'macro,crypto',
       locale: 'en',
       communities: '12',
       users: '0',
@@ -120,13 +101,6 @@ describe('onboarding-api', () => {
     ])
   })
 
-  it('asks the most popular groups without topics', async () => {
-    const queries: Record<string, string>[] = []
-    state.routes = answering({ communities: [], users: [] }, queries)
-    await getGroupSuggestions([])
-    expect(queries[0]).not.toHaveProperty('interests')
-  })
-
   it('drops a malformed group and a personal channel, and keeps the rest', async () => {
     state.routes = answering({
       communities: [
@@ -136,7 +110,7 @@ describe('onboarding-api', () => {
       ],
       users: [],
     })
-    const groups = await getGroupSuggestions([])
+    const groups = await getGroupSuggestions()
     expect(groups.ok && groups.data.map((each) => each.slug)).toEqual(['macro'])
   })
 
@@ -146,7 +120,7 @@ describe('onboarding-api', () => {
   })
 
   it('asks the people with the mock and maps them', async () => {
-    const people = await getPeopleSuggestions(['crypto'])
+    const people = await getPeopleSuggestions()
     expect(people.ok && people.data.length).toBeGreaterThan(0)
     expect(people.ok && people.data[0]).toMatchObject({
       handle: expect.stringMatching(/^@/),
@@ -250,8 +224,8 @@ describe('onboarding-api', () => {
 
   it('fails the suggestions when the API fails', async () => {
     state.routes = without(SUGGESTIONS)
-    expect(await getGroupSuggestions([])).toEqual({ ok: false })
-    expect(await getPeopleSuggestions([])).toEqual({ ok: false })
+    expect(await getGroupSuggestions()).toEqual({ ok: false })
+    expect(await getPeopleSuggestions()).toEqual({ ok: false })
   })
 })
 

@@ -21,6 +21,9 @@ vi.mock('../actions/set-avatar.action', () => ({ setAvatar: vi.fn(), setBanner: 
 vi.mock('../onboarding/actions/load-onboarding-step.action', () => ({
   loadOnboardingStep: vi.fn(async () => ({ ok: false, error: 'api.errors.UNAVAILABLE' })),
 }))
+vi.mock('../onboarding/actions/save-onboarding-answers.action', () => ({
+  saveOnboardingAnswers: vi.fn(),
+}))
 vi.mock('../onboarding/actions/finish-onboarding.action', () => ({
   finishOnboarding: vi.fn(async () => ({ ok: true, data: null })),
 }))
@@ -55,15 +58,19 @@ function openFromTheEmail(hasRecoveryLink = true) {
   )
 }
 
-/** The onboarding shows in the modal (specs/onboarding OB-01 rev. 2); Finish ends it. */
+/** The onboarding shows in the modal (specs/onboarding OB-01 rev. 2, R3-1); its end closes it. */
 async function finishTheOnboarding() {
   expect(
-    await screen.findByRole('heading', { name: 'What are you into?' }, { timeout: 5000 }),
+    await screen.findByRole('heading', { name: 'Tell us about you' }, { timeout: 5000 }),
   ).toBeInTheDocument()
   expect(router.push).not.toHaveBeenCalled()
+  // The steps fail to load here: each one still goes on, in your name's order (questions, people,
+  // groups: without an identity, REAL).
   await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
-  await userEvent.click(await screen.findByRole('button', { name: 'Continue' }))
-  await userEvent.click(await screen.findByRole('button', { name: 'Finish' }))
+  await screen.findByRole('heading', { name: 'People who get it right' })
+  await userEvent.click(screen.getByRole('button', { name: 'Skip for now' }))
+  await screen.findByRole('heading', { name: 'Groups for you' })
+  await userEvent.click(screen.getByRole('button', { name: 'Skip for now' }))
   await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
 }
 
@@ -136,7 +143,7 @@ describe('the forms in the modal (specs/auth AU-01, AU-02, AU-11)', () => {
     await screen.findByLabelText('Username', {}, { timeout: 5000 })
     await userEvent.click(screen.getByRole('checkbox', { name: /I’m 18 or older/ }))
     await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
-    await screen.findByRole('heading', { name: 'What are you into?' }, { timeout: 5000 })
+    await screen.findByRole('heading', { name: 'Tell us about you' }, { timeout: 5000 })
     await userEvent.keyboard('{Escape}')
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(finishOnboarding).toHaveBeenCalledOnce()

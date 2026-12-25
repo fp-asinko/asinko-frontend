@@ -4,38 +4,39 @@ import type { ReactNode } from 'react'
 import { Link } from '@/i18n/navigation'
 import { completeOnboarding } from '../actions/complete-onboarding.action'
 import { onboardingHref } from '../lib/onboarding-path'
-import { ONBOARDING_STEPS } from '../onboarding.constants'
-import type { OnboardingStep } from '../onboarding.types'
+import { stepOrder, stepPosition } from '../lib/onboarding-steps'
+import type { Identity, OnboardingStep } from '../onboarding.types'
 import { QUIET_PILL } from './pills'
 import { StepProgress } from './step-progress'
 import { StepTitle } from './step-title'
 
 /**
- * What every step has (specs/onboarding OB-02): on top, "Step N of 3" with its bar, Back from the
- * second step and Skip all; then the step's title, its intro and its content. Skip all is a form,
- * so it works without JavaScript (design § 5).
+ * What every step has (specs/onboarding OB-02, OB3-09): on top, "Step N of 4" with its bar, Back
+ * after the first and Skip all; then the step's title, its intro and its content. The order is the
+ * identity's (R3-1). Skip all is a form, so it works without JavaScript (design § 5).
  */
 export function OnboardingFrame({
   step,
-  topics,
+  identity,
   next,
   children,
 }: {
   step: OnboardingStep
-  topics: readonly string[]
+  identity: Identity
   /** Where it ends, already checked. */
   next: string
   children: ReactNode
 }) {
   const t = useTranslations('onboarding')
-  const index = ONBOARDING_STEPS.indexOf(step)
-  const previous = index > 0 ? ONBOARDING_STEPS[index - 1] : undefined
+  const order = stepOrder(identity)
+  const previous = order[order.indexOf(step) - 1]
+  const { current, total } = stepPosition(step, identity)
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-5 px-4 py-6 md:py-10">
       <div className="flex items-center gap-2">
         {previous ? (
-          <Link href={onboardingHref(previous, { topics, next })} className={`${QUIET_PILL} -ml-3`}>
+          <Link href={onboardingHref(previous, { next })} className={`${QUIET_PILL} -ml-3`}>
             <ArrowLeftIcon aria-hidden className="size-4" />
             {t('back')}
           </Link>
@@ -50,7 +51,7 @@ export function OnboardingFrame({
         </form>
       </div>
 
-      <StepProgress step={step} />
+      <StepProgress current={current} total={total} />
 
       <div key={step} className="flex flex-col gap-5 motion-safe:animate-fade-up">
         <div className="flex flex-col gap-1.5">

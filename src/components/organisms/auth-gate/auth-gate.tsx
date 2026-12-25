@@ -37,8 +37,11 @@ export type GateRequest = { action: GatedAction; next: string }
 export type GateView =
   'invite' | 'login' | 'signup' | 'profile' | 'recover' | 'reset' | 'onboarding'
 
-/** Where the onboarding starts when the profile opens it (specs/onboarding OB-13). */
-export type OnboardingStart = 'interests' | 'people'
+/**
+ * Where the onboarding starts (specs/onboarding OB-13, OB3-19): the questions for a new account,
+ * or the step the profile offers.
+ */
+export type OnboardingStart = 'questions' | 'groups' | 'people'
 
 /**
  * Back from Google without a username, the page opens the second step (design.md § 12). Its value
@@ -139,7 +142,7 @@ export function AuthGateProvider({
   // Stays mounted after the first open, so closing can animate and reopening is instant.
   const [last, setLast] = useState<GateRequest | null>(null)
   const [view, setView] = useState<GateView>('invite')
-  const [onboardingStart, setOnboardingStart] = useState<OnboardingStart>('interests')
+  const [onboardingStart, setOnboardingStart] = useState<OnboardingStart>('questions')
   // A function in state is set with an updater, never called by React.
   const [closeHandler, setCloseHandlerState] = useState<(() => void) | null>(null)
   const setCloseHandler = useCallback(
@@ -152,8 +155,8 @@ export function AuthGateProvider({
       const next = `${window.location.pathname}${window.location.search}`
       const gate = { action, next }
       setView(needsProfile ? 'profile' : viewFor(action))
-      // A new account's onboarding starts with the topics, whatever the profile opened before.
-      setOnboardingStart('interests')
+      // A new account's onboarding starts with the questions, whatever the profile opened before.
+      setOnboardingStart('questions')
       setRequest(gate)
       setLast(gate)
     },

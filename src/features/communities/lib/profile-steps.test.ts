@@ -64,14 +64,14 @@ describe('profileSteps (specs/profile-showcase PS-02)', () => {
         .slice(0, 2)
         .map((step) => [step.id, step.done, step.onboarding])
     expect(state(2)).toEqual([
-      ['groups', false, 'interests'],
+      ['groups', false, 'groups'],
       ['people', false, 'people'],
     ])
     expect(state(3, 1)).toEqual([
-      ['groups', true, 'interests'],
+      ['groups', true, 'groups'],
       ['people', true, 'people'],
     ])
     // Could not be counted: nothing is offered that could not be checked.
-    expect(state(null)[0]).toEqual(['groups', true, 'interests'])
+    expect(state(null)[0]).toEqual(['groups', true, 'groups'])
   })
 })

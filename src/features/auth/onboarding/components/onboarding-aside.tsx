@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useJoined } from '@/components/organisms/join'
 import { Skeleton } from '@/components/ui/skeleton'
 import { interestsOf, teasersOf } from '../lib/suggestions'
-import type { GroupSuggestion, OnboardingFlowStep, PersonSuggestion } from '../onboarding.types'
+import type { GroupSuggestion, OnboardingStep, PersonSuggestion } from '../onboarding.types'
 import { FeedTeaserCard } from './feed-teaser-card'
 import { InterestPills } from './interest-pills'
 
@@ -25,7 +25,7 @@ export function OnboardingAside({
   groups,
   people,
 }: {
-  step: OnboardingFlowStep
+  step: OnboardingStep
   /** The groups suggested so far (none until their step loads). */
   groups: readonly GroupSuggestion[]
   people: readonly PersonSuggestion[]

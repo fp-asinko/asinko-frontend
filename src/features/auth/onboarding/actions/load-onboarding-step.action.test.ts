@@ -4,7 +4,6 @@ import { loadOnboardingStep } from './load-onboarding-step.action'
 
 const mocks = vi.hoisted(() => ({
   viewer: vi.fn(),
-  topics: vi.fn(),
   groups: vi.fn(),
   people: vi.fn(),
   questions: vi.fn(),
@@ -12,54 +11,37 @@ const mocks = vi.hoisted(() => ({
 }))
 vi.mock('@/lib/session', () => ({ getViewer: mocks.viewer }))
 vi.mock('../lib/onboarding-api', () => ({
-  getTopics: mocks.topics,
   getGroupSuggestions: mocks.groups,
   getPeopleSuggestions: mocks.people,
   getOnboardingQuestions: mocks.questions,
   getOwnIdentity: mocks.identity,
 }))
 
-describe('loadOnboardingStep (specs/onboarding R2-3)', () => {
+describe('loadOnboardingStep (specs/onboarding R2-3, R3-1)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.viewer.mockResolvedValue({ id: 'u-1', username: 'ana' })
-    mocks.topics.mockResolvedValue({ ok: true, data: [{ slug: 'macro', name: 'Macro' }] })
+    mocks.questions.mockResolvedValue({ ok: true, data: [] })
     mocks.groups.mockResolvedValue({ ok: true, data: [] })
     mocks.people.mockResolvedValue({ ok: false })
-  })
-
-  it('answers each step with its data', async () => {
-    expect(await loadOnboardingStep({ step: 'interests' })).toEqual({
-      ok: true,
-      data: { step: 'interests', topics: [{ slug: 'macro', name: 'Macro' }] },
-    })
-    expect(await loadOnboardingStep({ step: 'groups', topics: ['macro', 'crypto'] })).toEqual({
-      ok: true,
-      data: { step: 'groups', groups: [] },
-    })
-    expect(mocks.groups).toHaveBeenCalledWith(['macro', 'crypto'])
-  })
-
-  it('checks the input as the page does: unknown step, bad topics', async () => {
-    await loadOnboardingStep({ step: 'groups', topics: ['../x', 'MACRO'] })
-    expect(mocks.groups).toHaveBeenCalledWith(['macro'])
-    const unknown = await loadOnboardingStep({ step: 'admin' })
-    expect(unknown.ok && unknown.data.step).toBe('interests')
-  })
-
-  it('answers the questions with the identity that orders the steps (R3-1)', async () => {
-    mocks.questions.mockResolvedValue({ ok: true, data: [] })
     mocks.identity.mockResolvedValue('ALIAS')
+  })
+
+  it('answers each step with its data and the identity that orders the steps', async () => {
     expect(await loadOnboardingStep({ step: 'questions' })).toEqual({
       ok: true,
       data: { step: 'questions', questions: [], identity: 'ALIAS' },
     })
-    expect(mocks.identity).toHaveBeenCalledWith('u-1')
-    mocks.questions.mockResolvedValue({ ok: false })
-    expect(await loadOnboardingStep({ step: 'questions' })).toEqual({
-      ok: false,
-      error: 'api.errors.UNAVAILABLE',
+    expect(await loadOnboardingStep({ step: 'groups' })).toEqual({
+      ok: true,
+      data: { step: 'groups', groups: [], identity: 'ALIAS' },
     })
+    expect(mocks.identity).toHaveBeenCalledWith('u-1')
+  })
+
+  it('checks the step as the page does: an unknown one is the questions', async () => {
+    const unknown = await loadOnboardingStep({ step: 'interests' })
+    expect(unknown.ok && unknown.data.step).toBe('questions')
   })
 
   it('says unavailable when the data fails', async () => {
@@ -67,14 +49,20 @@ describe('loadOnboardingStep (specs/onboarding R2-3)', () => {
       ok: false,
       error: 'api.errors.UNAVAILABLE',
     })
+    mocks.questions.mockResolvedValue({ ok: false })
+    expect(await loadOnboardingStep({ step: 'questions' })).toEqual({
+      ok: false,
+      error: 'api.errors.UNAVAILABLE',
+    })
   })
 
   it('asks for a session before asking anything', async () => {
     mocks.viewer.mockResolvedValue(null)
-    expect(await loadOnboardingStep({ step: 'interests' })).toEqual({
+    expect(await loadOnboardingStep({ step: 'questions' })).toEqual({
       ok: false,
       error: 'api.errors.UNAUTHENTICATED',
     })
-    expect(mocks.topics).not.toHaveBeenCalled()
+    expect(mocks.questions).not.toHaveBeenCalled()
+    expect(mocks.identity).not.toHaveBeenCalled()
   })
 })

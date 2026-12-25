@@ -10,48 +10,44 @@ vi.mock('../actions/complete-onboarding.action', () => ({ completeOnboarding: vi
 const NEXT = '/en/user/ana'
 
 describe('OnboardingFrame', () => {
-  it('says the step with its bar, and puts the focus on the title', () => {
+  it('says the step of four with its bar, and puts the focus on the title', () => {
     renderWithIntl(
-      <OnboardingFrame step="interests" topics={[]} next={NEXT}>
+      <OnboardingFrame step="questions" identity="ALIAS" next={NEXT}>
         <p>content</p>
       </OnboardingFrame>,
     )
     const bar = screen.getByRole('progressbar', { name: 'Your progress' })
-    expect(bar).toHaveAttribute('aria-valuenow', '1')
-    expect(bar).toHaveAttribute('aria-valuetext', 'Step 1 of 3')
-    expect(screen.getByRole('heading', { level: 1, name: 'What are you into?' })).toHaveFocus()
+    expect(bar).toHaveAttribute('aria-valuenow', '2')
+    expect(bar).toHaveAttribute('aria-valuetext', 'Step 2 of 4')
+    expect(screen.getByRole('heading', { level: 1, name: 'Tell us about you' })).toHaveFocus()
     expect(screen.getByText('content')).toBeInTheDocument()
   })
 
-  it('has no Back on the first step', () => {
+  it('has no Back on the questions', () => {
     renderWithIntl(
-      <OnboardingFrame step="interests" topics={[]} next={NEXT}>
+      <OnboardingFrame step="questions" identity="REAL" next={NEXT}>
         {null}
       </OnboardingFrame>,
     )
     expect(screen.queryByRole('link', { name: 'Back' })).not.toBeInTheDocument()
   })
 
-  it('goes back to the previous step with the topics and where it ends', () => {
+  it('goes back in the identity’s order: with your name, people come before groups', () => {
     renderWithIntl(
-      <OnboardingFrame step="people" topics={['crypto', 'macro']} next={NEXT}>
+      <OnboardingFrame step="groups" identity="REAL" next={NEXT}>
         {null}
       </OnboardingFrame>,
     )
     const back = screen.getByRole('link', { name: 'Back' })
     const href = new URL(back.getAttribute('href') ?? '', 'http://x')
     expect(href.pathname).toBe('/onboarding')
-    expect(Object.fromEntries(href.searchParams)).toEqual({
-      step: 'groups',
-      topics: 'crypto,macro',
-      next: NEXT,
-    })
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '3')
+    expect(Object.fromEntries(href.searchParams)).toEqual({ step: 'people', next: NEXT })
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '4')
   })
 
   it('skips all with a form that keeps where it ends', () => {
     renderWithIntl(
-      <OnboardingFrame step="groups" topics={[]} next={NEXT}>
+      <OnboardingFrame step="groups" identity="ALIAS" next={NEXT}>
         {null}
       </OnboardingFrame>,
     )

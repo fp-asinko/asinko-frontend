@@ -29,7 +29,12 @@ const MARIA: PersonSuggestion = {
 describe('PeopleStep', () => {
   it('shows each person with the accuracy in context, the whole row following', () => {
     renderWithIntl(
-      <PeopleStep people={{ ok: true, data: [{ ...MARIA, resolvedTheses: 20 }] }} next={NEXT} />,
+      <PeopleStep
+        people={{ ok: true, data: [{ ...MARIA, resolvedTheses: 20 }] }}
+        identity="REAL"
+        onward={null}
+        next={NEXT}
+      />,
     )
     const row = within(screen.getByRole('listitem')).getByRole('button', { name: 'Follow @maria' })
     expect(row).toHaveTextContent('María Pérez')
@@ -41,6 +46,8 @@ describe('PeopleStep', () => {
     renderWithIntl(
       <PeopleStep
         people={{ ok: true, data: [{ ...MARIA, displayName: null, accuracyRate: null }] }}
+        identity="REAL"
+        onward={null}
         next={NEXT}
       />,
     )
@@ -49,15 +56,17 @@ describe('PeopleStep', () => {
   })
 
   it('finishes or skips with a form that keeps where it ends', () => {
-    renderWithIntl(<PeopleStep people={{ ok: true, data: [MARIA] }} next={NEXT} />)
+    renderWithIntl(
+      <PeopleStep people={{ ok: true, data: [MARIA] }} identity="REAL" onward={null} next={NEXT} />,
+    )
     const finish = screen.getByRole('button', { name: 'Finish' })
-    const skip = screen.getByRole('button', { name: 'Skip' })
+    const skip = screen.getByRole('button', { name: 'Skip for now' })
     expect(finish.closest('form')).toBe(skip.closest('form'))
     expect(new FormData(finish.closest('form')!).get('next')).toBe(NEXT)
   })
 
   it('shows an empty state and still finishes', () => {
-    renderWithIntl(<PeopleStep people={{ ok: false }} next={NEXT} />)
+    renderWithIntl(<PeopleStep people={{ ok: false }} identity="REAL" onward={null} next={NEXT} />)
     expect(screen.getByText(/We couldn’t load the people/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Finish' })).toBeInTheDocument()
   })

@@ -1,10 +1,11 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { JoinedProvider } from '@/components/organisms/join'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { renderWithIntl } from '@/test/render-with-intl'
-import type { GroupSuggestion, PersonSuggestion } from '../onboarding.types'
+import type { GroupSuggestion, Identity, PersonSuggestion } from '../onboarding.types'
 import { OnboardingDialog } from './onboarding-dialog'
 
 const { load, finish, setCloseHandler } = vi.hoisted(() => ({
@@ -14,7 +15,12 @@ const { load, finish, setCloseHandler } = vi.hoisted(() => ({
 }))
 vi.mock('../actions/load-onboarding-step.action', () => ({ loadOnboardingStep: load }))
 vi.mock('../actions/finish-onboarding.action', () => ({ finishOnboarding: finish }))
-vi.mock('@/lib/communities/join-community.action', () => ({ joinCommunity: vi.fn() }))
+vi.mock('../actions/save-onboarding-answers.action', () => ({
+  saveOnboardingAnswers: vi.fn().mockResolvedValue({ ok: true, data: null }),
+}))
+vi.mock('@/lib/communities/join-community.action', () => ({
+  joinCommunity: vi.fn().mockResolvedValue({ ok: true, data: null }),
+}))
 vi.mock('@/lib/communities/leave-community.action', () => ({ leaveCommunity: vi.fn() }))
 vi.mock('@/components/organisms/auth-gate', () => ({
   useGateDialog: () => ({ setCloseHandler }),
@@ -51,116 +57,115 @@ const MARIA: PersonSuggestion = {
   latestPost: null,
 }
 
-function answer({ step }: { step: string }) {
-  if (step === 'interests') {
-    return Promise.resolve({
-      ok: true,
-      data: {
-        step,
-        topics: [
-          { slug: 'crypto', name: 'Crypto' },
-          { slug: 'macro', name: 'Macro' },
-        ],
-      },
-    })
-  }
-  if (step === 'groups') return Promise.resolve({ ok: true, data: { step, groups: [MACRO] } })
-  return Promise.resolve({ ok: true, data: { step, people: [MARIA] } })
+const QUESTION = {
+  id: '00000000-0000-4000-8000-000000000001',
+  text: 'How long have you invested?',
+  showIf: null,
+  options: [{ id: '00000000-0000-4000-8000-000000000011', text: 'Years' }],
 }
+
+const answerAs =
+  (identity: Identity) =>
+  ({ step }: { step: string }) => {
+    if (step === 'questions') {
+      return Promise.resolve({ ok: true, data: { step, questions: [QUESTION], identity } })
+    }
+    if (step === 'groups') {
+      return Promise.resolve({ ok: true, data: { step, groups: [MACRO], identity } })
+    }
+    return Promise.resolve({ ok: true, data: { step, people: [MARIA], identity } })
+  }
 
 const inDialog = (ui: ReactNode) =>
   renderWithIntl(
-    <Dialog open>
-      <DialogContent showCloseButton={false}>{ui}</DialogContent>
-    </Dialog>,
+    <JoinedProvider>
+      <Dialog open>
+        <DialogContent showCloseButton={false}>{ui}</DialogContent>
+      </Dialog>
+    </JoinedProvider>,
   )
 
-describe('OnboardingDialog', () => {
+const progress = () => screen.getByRole('progressbar').getAttribute('aria-valuetext')
+
+describe('OnboardingDialog (specs/onboarding R3-1)', () => {
   beforeEach(() => {
-    load.mockReset().mockImplementation(answer)
+    load.mockReset().mockImplementation(answerAs('ALIAS'))
     finish.mockReset().mockResolvedValue({ ok: true, data: null })
     setCloseHandler.mockReset()
   })
 
-  it('goes through the three steps with the picked topics', async () => {
-    const user = userEvent.setup()
-    inDialog(<OnboardingDialog start="interests" onDone={vi.fn()} />)
-
-    expect(screen.getByRole('heading', { name: 'What are you into?' })).toHaveFocus()
-    await user.click(await screen.findByRole('checkbox', { name: 'Crypto' }))
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-
-    expect(await screen.findByText('#macro')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Groups for you' })).toHaveFocus()
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2')
-    expect(load).toHaveBeenLastCalledWith({ step: 'groups', topics: ['crypto'] })
-
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(await screen.findByText('María Pérez')).toBeInTheDocument()
-    expect(load).toHaveBeenLastCalledWith({ step: 'people', topics: ['crypto'] })
-  })
-
-  it('asks for a topic before Continue, and Skip goes on without any', async () => {
-    const user = userEvent.setup()
-    inDialog(<OnboardingDialog start="interests" onDone={vi.fn()} />)
-
-    await screen.findByRole('checkbox', { name: 'Crypto' })
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(screen.getByText('Pick at least one topic to continue, or skip.')).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Skip' }))
-    await screen.findByText('#macro')
-    expect(load).toHaveBeenLastCalledWith({ step: 'groups', topics: [] })
-  })
-
-  it('goes back keeping the picks, without loading the topics again', async () => {
-    const user = userEvent.setup()
-    inDialog(<OnboardingDialog start="interests" onDone={vi.fn()} />)
-
-    await user.click(await screen.findByRole('checkbox', { name: 'Crypto' }))
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-    await screen.findByText('#macro')
-    await user.click(screen.getByRole('button', { name: 'Back' }))
-
-    expect(screen.getByRole('checkbox', { name: 'Crypto' })).toBeChecked()
-    expect(load.mock.calls.filter(([raw]) => raw.step === 'interests')).toHaveLength(1)
-  })
-
-  it('opens on the people from the profile, and Finish ends it once', async () => {
+  it('with an alias, goes questions, groups, people, in a bar of four (OB3-09)', async () => {
     const user = userEvent.setup()
     const onDone = vi.fn()
-    inDialog(<OnboardingDialog start="people" onDone={onDone} />)
+    inDialog(<OnboardingDialog start="questions" onDone={onDone} />)
 
-    const row = await screen.findByRole('listitem')
-    expect(within(row).getByText('María Pérez')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Finish' }))
+    expect(screen.getByRole('heading', { name: 'Tell us about you' })).toHaveFocus()
+    await screen.findByRole('radiogroup', { name: 'How long have you invested?' })
+    expect(progress()).toBe('Step 2 of 4')
     await user.click(screen.getByRole('button', { name: 'Skip' }))
 
+    expect(await screen.findByRole('button', { name: 'Join #macro' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Groups for you' })).toHaveFocus()
+    expect(progress()).toBe('Step 3 of 4')
+    await user.click(screen.getByRole('button', { name: 'Join #macro' }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+
+    expect(await screen.findByRole('button', { name: 'Follow @maria' })).toBeInTheDocument()
+    expect(progress()).toBe('Step 4 of 4')
+    await user.click(screen.getByRole('button', { name: 'Skip for now' }))
     await waitFor(() => expect(onDone).toHaveBeenCalledOnce())
     expect(finish).toHaveBeenCalledOnce()
+  })
+
+  it('with your name, puts people before groups, and goes back without loading again', async () => {
+    load.mockImplementation(answerAs('REAL'))
+    const user = userEvent.setup()
+    inDialog(<OnboardingDialog start="questions" onDone={vi.fn()} />)
+
+    await user.click(await screen.findByRole('radio', { name: 'Years' }))
+    await user.click(screen.getByRole('button', { name: 'See my hint' }))
+    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+
+    expect(await screen.findByRole('button', { name: 'Follow @maria' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Skip for now' }))
+    expect(await screen.findByRole('button', { name: 'Join #macro' })).toBeInTheDocument()
+    expect(progress()).toBe('Step 4 of 4')
+
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    expect(screen.getByRole('button', { name: 'Follow @maria' })).toBeInTheDocument()
+    expect(load.mock.calls.filter(([raw]) => raw.step === 'people')).toHaveLength(1)
+  })
+
+  it('opens on the groups from the profile, with the panel, and ends where they are last', async () => {
+    load.mockImplementation(answerAs('REAL'))
+    const user = userEvent.setup()
+    const onDone = vi.fn()
+    inDialog(<OnboardingDialog start="groups" onDone={onDone} />)
+
+    await user.click(await screen.findByRole('button', { name: 'Join #macro' }))
+    expect(screen.getByRole('complementary', { name: 'Your preview' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Finish' }))
+    await waitFor(() => expect(onDone).toHaveBeenCalledOnce())
   })
 
   it('makes closing the modal end it, even if the mark fails', async () => {
     finish.mockRejectedValue(new Error('down'))
     const onDone = vi.fn()
-    inDialog(<OnboardingDialog start="interests" onDone={onDone} />)
+    inDialog(<OnboardingDialog start="questions" onDone={onDone} />)
 
     const handler = setCloseHandler.mock.calls.findLast(([value]) => value)?.[0]
     handler()
     await waitFor(() => expect(onDone).toHaveBeenCalledOnce())
   })
 
-  it('shows the empty states when a step fails', async () => {
+  it('goes on when a step fails, and says so', async () => {
     load.mockResolvedValue({ ok: false, error: 'api.errors.UNAVAILABLE' })
     const user = userEvent.setup()
-    inDialog(<OnboardingDialog start="interests" onDone={vi.fn()} />)
+    inDialog(<OnboardingDialog start="questions" onDone={vi.fn()} />)
 
     await user.click(await screen.findByRole('button', { name: 'Continue' }))
     // Shown, and said by the live region that is always there.
-    expect(await screen.findAllByText(/couldn’t load the groups/)).toHaveLength(2)
-    expect(screen.getAllByText(/couldn’t load the groups/)[0]).toHaveAttribute(
-      'aria-live',
-      'polite',
-    )
+    expect(await screen.findAllByText(/couldn’t load the/)).toHaveLength(2)
+    expect(screen.getAllByText(/couldn’t load the/)[0]).toHaveAttribute('aria-live', 'polite')
   })
 })

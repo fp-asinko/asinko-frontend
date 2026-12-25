@@ -19,8 +19,8 @@ export type ProfileStep = {
   done: boolean
   /** Where "Edit profile" opens for it; none for the rest. */
   field: EditProfileField | null
-  /** The onboarding's step it opens (specs/onboarding OB-13): groups start from the topics. */
-  onboarding?: 'interests' | 'people'
+  /** The onboarding's step it opens (specs/onboarding OB-13, OB3-19). */
+  onboarding?: 'questions' | 'groups' | 'people'
 }
 
 type StepProfile = Pick<
@@ -53,7 +53,7 @@ export function profileSteps(
       id: 'groups',
       done: groupCount === null || groupCount >= GROUPS_GOAL,
       field: null,
-      onboarding: 'interests',
+      onboarding: 'groups',
     },
     { id: 'people', done: profile.followingCount > 0, field: null, onboarding: 'people' },
     { id: 'avatar', done: profile.avatarUrl !== null, field: 'avatar' },
