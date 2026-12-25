@@ -111,3 +111,107 @@ Cambian estos criterios; el resto sigue igual.
 
 - El paso del onboarding en la URL dentro del modal (se pierde con el modal: no se puede recargar en un paso ni compartirlo).
 - Que el modal funcione sin JavaScript (la página `/onboarding` sí).
+
+## Revisión 3: el onboarding nuevo (2026-12-25)
+
+> **Estado:** borrador, 2026-12-25. El PO aprobó la simulación (artifact "Onboarding de Asinko — estado actual", página "Simulación", versión del 2026-12-22). Juan decidió el 2026-12-25 que esta entrega **no incluye el cuestionario de 50 preguntas**: va en una spec aparte cuando el PO y legal aprueben su contenido. Faltan cerrar las preguntas R3-Q1 a R3-Q7.
+>
+> **Fuentes:** la simulación; `onboarding-necesidades.md` (fuera del repo, 2026-12-22) y su sección "Respuesta del backend (23/12)"; la respuesta del backend del 2026-12-23 § 5 ([`docs/references/api/responses/2026-12-23-backend.md`](../../docs/references/api/responses/2026-12-23-backend.md)); el snapshot E01, ya al día.
+
+### Qué cambia
+
+| Hoy (revisión 2)                            | Revisión 3                                                                                                                                              |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bienvenida: username, nombre, foto, 18 años | **Completa tu perfil:** lo mismo, más **cómo apareces** (con tu nombre o con un seudónimo), precargado según la red con la que entraste                 |
+| Paso 1: elegir temas                        | **Tres preguntas** que dan una **pista**: "Tienes una semejanza con un gran inversor", sin decir con quién                                              |
+| Paso 2: grupos de esos temas                | **Grupos:** "Para ti" (por tus respuestas) y "Más grupos". Tocar la fila te une. Cada grupo suma sus temas a **tus intereses**: ya no hay paso de temas |
+| Paso 3: personas                            | **Personas**, con el acierto en contexto y por qué se sugieren. **Con tu nombre, este paso va antes que los grupos**                                    |
+| Modal blanco                                | El modal del onboarding suma el **panel oscuro** a la derecha en desktop: tus intereses y un adelanto de tu feed                                        |
+
+### Lo que tiene el backend (`dev`, 2026-12-23)
+
+Todo lo que usa esta revisión ya está en `dev` y en el snapshot E01:
+
+- `GET /users/{userId}/signup-prefill`: `provider`, `name`, `avatarUrl`, `usernameSuggestion`, `identitySuggestion` y `isPublicSuggestion`.
+- `identity: REAL | ALIAS` en `POST /users` (sin ella, `REAL`) y en `PATCH /users/{userId}`. Con `ALIAS`, `displayName` viaja `null` en toda la API; el dueño recibe `savedDisplayName`.
+- `GET /onboarding/questions?locale=` (público), con `showIf` para la pregunta que depende de otra, y `PUT /users/{userId}/onboarding-answers` → `{ suggestedTopics }`, `422 INVALID_ANSWER` con `index`.
+- `GET /onboarding/suggestions`: sin `interests`, usa las respuestas guardadas; cada grupo trae `reason: "MATCH" | null`, `topics` y `topPost` (con `author`, `type` y `meta`); cada persona, `identity`, `badges`, `resolvedTheses`, `activeCommunities` y `latestPost`.
+- `interests` en `GET /users/{userId}`, solo para el dueño: los temas de sus grupos.
+- **No están:** los logins con Apple y LinkedIn (configuración de Supabase, MVP-127 y uno a crear). Reddit queda afuera. El precargado funciona igual con Google y email, y con los otros apenas se activen.
+
+### Preguntas
+
+| #     | Pregunta                                                                                                                                                                                  | Recomendación                                                                                                                                                                                                                  |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R3-Q1 | **Perfil privado.** La simulación dice "Solo las personas que apruebes ven tus posts", pero en el backend privado sigue siendo `404` en todo el perfil, y es una pregunta abierta del PO. | **Sacarlo del onboarding** hasta que el PO decida. Ofrecer en el primer minuto un perfil que nadie puede ver, con un texto que promete otra cosa, confunde. Se ignora `isPublicSuggestion`. Queda en "Editar perfil" como hoy. |
+| R3-Q2 | **La pista sin el cuestionario.** La pantalla "Tu pista" invita a completar el cuestionario desde el perfil, que esta entrega no trae.                                                    | Mostrar la pista (silueta con "?" y "Tienes una semejanza con un gran inversor") **sin la caja del cuestionario**, con "Pronto podrás descubrir con quién". El perfil no suma nada hasta la spec del cuestionario.             |
+| R3-Q3 | **El logro "Primeros pasos"** que la simulación desbloquea al terminar las preguntas. Los logros son de la fase 3 del backend (P-030); en el front se ven solo con mocks.                 | **Fuera** hasta P-030.                                                                                                                                                                                                         |
+| R3-Q4 | **El banner** en "Completa tu perfil". La simulación pide foto y banner.                                                                                                                  | **Solo la foto**, como hoy. El banner necesita el recorte de 5:1 de "Editar perfil" (`react-easy-crop`, diferido), y sumarlo a la bienvenida pesa en el modal, que carga en todas las rutas.                                   |
+| R3-Q5 | **Las tres preguntas definitivas.** En `dev` hay tres de ejemplo, marcadas `[ejemplo]`. El front muestra lo que manda el backend.                                                         | El front no las escribe: las lee de `GET /onboarding/questions`. **No sale a producción** hasta que el PO cargue las definitivas en los tres idiomas. Se anota en Dependencias.                                                |
+| R3-Q6 | **Cuentas que ya existen.** El onboarding sigue siendo solo para cuentas nuevas. ¿Quien ya tiene cuenta puede responder las preguntas?                                                    | Sí: "Completa tu perfil" suma **"Responde 3 preguntas"**, que abre el modal en las preguntas (como hoy "Unirte a grupos"). Desaparece cuando el backend tiene respuestas guardadas.                                            |
+| R3-Q7 | **El panel oscuro en mobile.**                                                                                                                                                            | **Solo desde `lg`**, como el panel de las ventanas de edición. En mobile, el paso muestra la lista sola; tus intereses se ven como una línea arriba de la lista.                                                               |
+
+### Criterios de aceptación
+
+Los de la revisión 2 siguen valiendo salvo lo que cambia acá (el modal, cerrar = saltear todo, la página `/onboarding` de respaldo, "Completa tu perfil").
+
+**Completa tu perfil** (reemplaza la bienvenida de AU-11)
+
+- [ ] **OB3-01** Al abrirse, pide el precargado (`signup-prefill`) y deja puestos el usuario sugerido, el nombre y la foto que traiga. Con email, nada precargado. Si el pedido falla, el formulario sigue vacío, sin error.
+- [ ] **OB3-02** **Cómo apareces:** dos opciones, "Con tu nombre" y "Con un seudónimo", marcada la que sugiere la red (`identitySuggestion`; con email, "Con un seudónimo"). Con tu nombre, el campo Nombre es obligatorio; con seudónimo, el nombre se oculta y una línea dice "Solo tu @usuario". Lo escrito en Nombre no se pierde al cambiar de opción.
+- [ ] **OB3-03** Una vista previa chica muestra cómo te ven los demás (foto, nombre o solo @usuario) y se actualiza mientras escribes.
+- [ ] **OB3-04** "Continuar" crea el perfil con `identity` y, con tu nombre, `displayName`. Siguen el username sugerido, sus errores, la foto opcional y el checkbox de 18 años (AU-11). Sin "Perfil privado" (R3-Q1) ni banner (R3-Q4).
+
+**Las tres preguntas**
+
+- [ ] **OB3-05** Las preguntas de `GET /onboarding/questions` en el idioma de la página, una debajo de otra, cada una con sus opciones como una lista de radio (un toque elige). Una pregunta con `showIf` aparece solo cuando su condición se cumple, y si deja de cumplirse se borra su respuesta.
+- [ ] **OB3-06** "Ver mi pista" se habilita con todas las preguntas visibles respondidas y manda `PUT /onboarding-answers`. Un `422 INVALID_ANSWER` marca la pregunta de su `index`; otro error se dice arriba y lo elegido se conserva.
+- [ ] **OB3-07** **La pista:** silueta con "?", "Tienes una semejanza con un gran inversor" y "Pronto podrás descubrir con quién" (R3-Q2). Nunca un nombre, una cara ni un porcentaje. El aviso "Es un juego: no es un perfil de riesgo ni una recomendación de inversión" va en las preguntas y en la pista. "Continuar" sigue al paso siguiente.
+- [ ] **OB3-08** Se puede saltar: "Saltar" sigue sin guardar respuestas, y los grupos se sugieren por popularidad.
+
+**Orden de los pasos**
+
+- [ ] **OB3-09** Con `identity: REAL`, personas va antes que grupos; con `ALIAS`, grupos primero. La barra dice el paso y el total ("Paso 3 de 4").
+
+**Grupos**
+
+- [ ] **OB3-10** Dos secciones: **"Para ti"** (`reason: "MATCH"`, con "Por tu respuesta") y **"Más grupos"**. Sin grupos "Para ti", solo "Más grupos" sin título.
+- [ ] **OB3-11** Cada fila (avatar, `#handle`, descripción en dos líneas, miembros y sus temas) es un botón que **une y deja** el grupo, con estado anunciado (`aria-pressed` y el texto "Unido"). Unirse y salir son al instante, como en el resto del sitio.
+- [ ] **OB3-12** **Tus intereses:** los temas de los grupos a los que te uniste en el paso, sin repetir, se ven en el panel (R3-Q7). Salir de un grupo saca sus temas, salvo que otro grupo elegido los tenga.
+- [ ] **OB3-13** "Saltar por ahora" mientras no te uniste a ninguno; "Continuar" después.
+
+**Personas**
+
+- [ ] **OB3-14** Ordenadas según tu identidad: con tu nombre, primero quienes publican con su nombre; con seudónimo, primero los seudónimos.
+- [ ] **OB3-15** Cada fila sigue y deja de seguir entera, como los grupos, y muestra: foto, nombre (o solo @usuario con `ALIAS`), la insignia "Verificado con LinkedIn" si tiene `LINKEDIN_VERIFIED`, **"79 % de acierto · 212 tesis"** (con menos de 5 resueltas, "Nuevo · 3 tesis resueltas") y **por qué se sugiere**: "Publica en #macro, como tú" con un grupo elegido en común, o sus dos grupos principales si no hay ninguno.
+- [ ] **OB3-16** "Saltar por ahora" mientras no sigues a nadie; "Terminar" (o "Continuar", si quedan grupos) después.
+
+**El panel oscuro** (desktop, desde `lg`)
+
+- [ ] **OB3-17** A la derecha del modal, oscuro, como en la simulación. En las preguntas: "Tres preguntas, una pista". En grupos y personas: **tus intereses** y **"Tu feed, un adelanto"**: el último post de hasta 3 grupos a los que te uniste (`topPost`), o de hasta 3 personas que seguiste (`latestPost`), del más reciente al más viejo, con su tipo y su dato corto (votos y comentarios, convicción y plazo, o votos de la encuesta). En grupos, también "Tus grupos suman N personas".
+- [ ] **OB3-18** Sin grupos ni personas todavía, tres tarjetas de esqueleto con "Únete a un grupo y aquí verás lo que se publica" (o "Sigue a alguien…").
+
+**En el perfil y en la salida**
+
+- [ ] **OB3-19** "Completa tu perfil" suma **"Responde 3 preguntas"** para quien no tiene respuestas guardadas; abre el modal en las preguntas (R3-Q6). Lo demás de la salida no cambia (OB-11, OB-12).
+
+**Calidad**
+
+- [ ] **OB3-20** Mobile first (360 px), teclado (las listas de radio con flechas, las filas con Enter y Espacio), axe en claro y oscuro (el panel oscuro también), los tres idiomas.
+- [ ] **OB3-21** El modal sigue cargando sus pasos en el mismo `import()` (OB-15 rev. 2): ninguna ruta pasa los 205 KB.
+- [ ] **OB3-22** Tests unitarios de cada paso, del orden y del panel; e2e del recorrido completo con tu nombre y con seudónimo, y del salteado, en mobile y desktop, con mocks.
+
+### Fuera de alcance
+
+- El **cuestionario de 50 preguntas**, el ranking de parecidos, la tarjeta del perfil "A quién te pareces" y compartir el resultado (spec aparte).
+- Los botones de **Apple y LinkedIn** en el registro: se suman cuando el backend los active en Supabase (MVP-127 y el ticket de LinkedIn). Reddit queda afuera (backend, 2026-12-23).
+- El **perfil privado** y el **banner** en "Completa tu perfil" (R3-Q1, R3-Q4).
+- El logro "Primeros pasos" (R3-Q3).
+- Mostrar la identidad (`ALIAS`) en el resto del sitio: el backend ya manda `displayName: null`, y el front ya cae al @usuario. Si algo se rompe con `null`, se arregla como bug.
+
+### Dependencias
+
+- **PO:** las tres preguntas definitivas en es, en y pt (R3-Q5). Bloquean producción, no el desarrollo.
+- **Backend:** nada nuevo. Los logins con Apple y LinkedIn, cuando se activen, usan esta misma pantalla sin cambios.
+- **Mocks:** las rutas nuevas están implementadas en `dev`; con `API_MOCKS=true` hacen falta sus mocks (`signup-prefill`, `onboarding/questions`, `onboarding-answers` y las sugerencias con sus campos nuevos).
+- Cambian `specs/auth` AU-11 (la bienvenida pasa a "Completa tu perfil") y `specs/profile-showcase` (un paso más en la tarjeta).
