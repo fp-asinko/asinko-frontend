@@ -18,7 +18,7 @@ export type ProfileDetails = {
   /** P-011: null until the backend sends it; the title is then @username. */
   displayName: string | null
   badge: 'verified' | 'institutional' | null
-  /** P-071 (specs/founder-badge): part of the founding cohort. */
+  /** Part of the founding cohort: `FOUNDER` in the backend's `badges` (specs/founder-badge). */
   founder: boolean
   bio: string | null
   avatarUrl: string | null

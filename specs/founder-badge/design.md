@@ -2,7 +2,10 @@
 
 > **Estado:** aprobado e implementado el 2026-12-23. Cambios respecto del borrador: el punto va adentro del `h1`, como el del logo (§ 4), y en mobile el globo arranca en la fila del nombre (FB-10).
 
-## 1. Contrato (P-071, propuesta)
+## 1. Contrato
+
+> **2026-12-25:** el backend ya manda `badges: string[]` (respuesta del 23/12 § 5.2). El front lee
+> `FOUNDER` de ahí y P-071 (`isFounder`) sale de `proposals.md`. Lo de abajo queda como historia.
 
 ```
 GET /api/v1/profiles/:identifier

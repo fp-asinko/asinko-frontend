@@ -62,8 +62,12 @@ export const profileSchema = userSchema.extend({
   followingCount: z.number().int(),
   /** P-020 (proposal, specs/profile-presentation): the user's own banner. */
   bannerUrl: z.string().nullable().optional(),
-  /** P-071 (proposal, specs/founder-badge): part of the founding cohort; absent means not. */
-  isFounder: z.boolean().optional(),
+  /**
+   * The backend's badges (answer of 2026-12-23 § 5.2): `FOUNDER` (the founding cohort, specs/
+   * founder-badge) and `LINKEDIN_VERIFIED`. Any badge the front does not know is ignored, so more can
+   * come without breaking anything: plain strings, not an enum.
+   */
+  badges: z.array(z.string()).optional(),
 })
 
 export type RawUserSummary = z.infer<typeof userSummarySchema>

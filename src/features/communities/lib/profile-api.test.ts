@@ -44,9 +44,16 @@ describe('profile details (specs/community-pages § 12)', () => {
     )
   })
 
-  it('maps the founding cohort (P-071, specs/founder-badge FB-01): absent means not', () => {
+  it('maps the founding cohort from the badges (specs/founder-badge FB-01): absent means not', () => {
     expect(toProfileDetails(federico, null).founder).toBe(false)
-    expect(toProfileDetails({ ...federico, isFounder: true }, null).founder).toBe(true)
+    expect(toProfileDetails({ ...federico, badges: [] }, null).founder).toBe(false)
+    expect(toProfileDetails({ ...federico, badges: ['LINKEDIN_VERIFIED'] }, null).founder).toBe(
+      false,
+    )
+    // A badge it does not know is ignored.
+    expect(
+      toProfileDetails({ ...federico, badges: ['SOMETHING_NEW', 'FOUNDER'] }, null).founder,
+    ).toBe(true)
   })
 
   it('maps the presentation (specs/profile-presentation P-019, P-020): links only http(s), five at most', () => {

@@ -7,7 +7,7 @@
 > - **Solo en la cabecera del perfil** (`/user/{username}`). Tarjetas, comentarios y la tarjeta
 >   que flota sobre una mención quedan para después.
 > - **En mobile, tocar el punto muestra el mismo globo.**
-> - **Quién es founder lo decide el backend**: se le propone el campo (P-071) y, mientras no lo
+> - **Quién es founder lo decide el backend**: lo dice `badges` (antes se proponía P-071) y, mientras no lo
 >   mande, se mockea encima de su respuesta real para una lista de perfiles (el de Juan y el de
 >   Federico Piva), así se ve con datos reales en desarrollo.
 > - **Azul**: el punto es el del logo (`--brand-dot`). Es una excepción más del design system.
@@ -26,10 +26,12 @@
 
 ### Dato
 
-- [x] **FB-01** El perfil trae si la persona es founder: `isFounder` en
-      `GET /api/v1/profiles/:identifier` (P-071, propuesta). Sin el campo, no es founder.
+- [x] **FB-01** El perfil trae si la persona es founder: `FOUNDER` en `badges` de
+      `GET /api/v1/profiles/:identifier`. Sin el campo o sin esa insignia, no es founder; una
+      insignia que el front no conoce se ignora. _(2026-12-25: antes `isFounder`, la propuesta
+      P-071; el backend ya tenía `badges`, respuesta del 23/12 § 5.2.)_
 - [x] **FB-02** Con `API_MOCKS=missing` (desarrollo contra el backend real), el mock agrega
-      `isFounder: true` a la respuesta real del perfil de los usernames de una lista
+      `FOUNDER` a los `badges` de la respuesta real del perfil de los usernames de una lista
       (`MOCK_EXTENSIONS`), sin tocar el resto. Con `API_MOCKS=true`, `maria` (fixtures) es founder
       para los tests.
 
@@ -80,4 +82,4 @@
 
 ## Dependencias
 
-- P-071 (backend): el campo `isFounder` en el perfil. Hasta entonces, el mock.
+- Backend: `badges` ya existe. Falta que marque como `FOUNDER` a la cohorte del PO (hoy lo da a quien se anotó en la lista de espera); se pregunta en `para-backend-2026-12-25.md`. Hasta entonces, la extensión del mock.

@@ -87,8 +87,8 @@ export const PROFILES: RawProfile[] = [
     // P-026 (proposal, specs/profile-showcase).
     openTo: ['QUESTIONS', 'MENTORING'],
     bannerUrl: '/mocks/banner-demo.svg',
-    // P-071 (proposal, specs/founder-badge): a founder, for the tests and the e2e.
-    isFounder: true,
+    // A founder (specs/founder-badge), for the tests and the e2e.
+    badges: ['FOUNDER'],
     accuracyRate: 0.74,
     points: 12400,
     badgeStatus: 'IDENTITY_VERIFIED',

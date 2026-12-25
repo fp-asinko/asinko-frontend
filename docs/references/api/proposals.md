@@ -38,6 +38,7 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 | P-018 relacionadas              | Se mandan con `relatedCommunityIds` y se muestran como píldoras bajo el cuerpo; ya no van como menciones al final. | `backend-answer-1020` |
 | P-019 a P-021, P-024 el perfil  | Titular, ciudad, links, banner, "Acerca de" de 2000 y la subida de foto y banner, contra el backend.             | `backend-answer-1020` |
 | P-022 borradores                | Contra el backend, con sus relacionadas; se publican con `draftId`.                                                | `backend-answer-1020` |
+| P-071 founders                  | No hizo falta: el backend ya manda `badges` con `FOUNDER` (respuesta del 23/12 § 5.2). El punto azul lo lee de ahí. | `founder-badge`       |
 | P-025 destacados                | La forma de `FeedItem` con `featuredAt`; también se destacan encuestas.                                           | `backend-answer-1020` |
 | P-027 dónde publica             | "Participa en" contra el backend (cuenta también las tesis).                                                       | `backend-answer-1020` |
 | Catálogo                        | Rutas y menciones con `.` y `/` (`BRK.B`, `XAU/USD`); la comunidad de un activo sale de `linkedCommunity`.       | `backend-answer-1020` |
@@ -72,29 +73,13 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 
 ## Pendientes, en orden de prioridad para el front
 
-1. **P-026: "Abierto a".** Producto la quiere (PO, 2026-12-24) con los cinco valores de abajo, tal como el front la tiene contra mocks. Va en la próxima respuesta al backend.
+1. **P-026: "Abierto a".** Producto la quiere (PO, 2026-12-24) con los cinco valores de abajo, tal como el front la tiene contra mocks. Va en `para-backend-2026-12-25.md` (fuera del repo), todavía sin mandar.
 2. **P-023: marcas por comunidad.** Espera la decisión de producto. La forma de abajo es lo que el front ya tiene hecho contra mocks; si cambia, se ajusta el mock.
 3. **P-031: anuncios.** Forma aceptada (2026-11-25); el backend los implementa con MVP-208. También `ads` en `GET /theses/{id}/comments`, para cada lado, uno arriba y uno cada 10 argumentos (P-039).
 4. **P-032: glosario.** En el backlog de producto. Mockeado.
 5. **P-046: historial de precios.** Lo implementa el backend con el plan pago de Twelve Data.
 6. **P-069: banners a 2400×480.** Nueva (2026-12-22), mandada con [`respuesta-2026-12-23.md`](respuesta-2026-12-23.md) § 6.
-7. **P-070: lista de espera de Season Tokens.** Nueva (2026-12-23), mockeada. Va en la próxima respuesta al backend.
-8. **P-071: founders.** Nueva (2026-12-23), mockeada (`specs/founder-badge`). Va en la próxima respuesta.
-
-### P-071: Founders
-
-**Estado:** propuesta (2026-12-23), mockeada encima de la respuesta real del perfil (`specs/founder-badge`).
-
-**Endpoint:** `GET /api/v1/profiles/{identifier}`.
-
-**Motivo:** al salir la app hay perfiles **founders**, la cohorte fundadora. Su perfil lo muestra con el punto azul del logo al lado del nombre y la frase "This member was part of the founding cohort". Es una marca fija: no se pide ni se pierde.
-
-**Cambio:**
-
-- `"isFounder": boolean` en el `Profile`. `true` para la cohorte fundadora; `false` para el resto.
-- Lo marca el backend (una columna que se pone a mano o con un script para la cohorte). No hay endpoint para cambiarlo desde el front.
-- Distinto de `badgeStatus`, que es una credencial (verificado, institucional): un founder puede tener las dos cosas.
-- **Pregunta:** ¿también puede venir en el `UserSummary` (autores de posts y comentarios)? El front no lo usa todavía, pero mostrar el punto en las tarjetas lo va a necesitar.
+7. **P-070: lista de espera de Season Tokens.** Nueva (2026-12-23), mockeada. Va en `para-backend-2026-12-25.md`, todavía sin mandar.
 
 ### P-069: Banners a 2400×480
 

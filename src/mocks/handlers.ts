@@ -1474,7 +1474,7 @@ function extendFeed(response: MockResponse, home: boolean): MockResponse {
  */
 export const MOCK_EXTENSIONS: readonly MockExtension[] = [
   {
-    // The founding cohort (P-071, specs/founder-badge): the backend does not mark it yet.
+    // Juan and MegasCapitalis as founders (specs/founder-badge): the backend does not mark them yet.
     method: 'GET',
     path: '/api/v1/profiles/:identifier',
     extend: withFounder,

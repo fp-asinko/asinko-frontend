@@ -1,18 +1,21 @@
 import type { MockResponse } from './types'
 
 /**
- * The founding cohort while the backend does not mark it (P-071, specs/founder-badge FB-02): with
- * API_MOCKS=missing, these real profiles of `dev` come out as founders: Juan's and Federico Piva's
- * (Q2). The username as the backend sends it: the comparison is exact.
+ * Juan's and MegasCapitalis's profiles on `dev` as founders (specs/founder-badge FB-02), with
+ * API_MOCKS=missing, while the backend does not mark them: its `FOUNDER` goes to who signed up on
+ * the waitlist, and the PO's cohort is asked in para-backend-2026-12-25.md. The username as the
+ * backend sends it: the comparison is exact.
  */
 export const FOUNDERS: readonly string[] = ['juansegundomartinez', 'MegasCapitalis']
 
-/** A real profile with `isFounder` on top when its username is in the list; anything else as is. */
+/** A real profile of the list with `FOUNDER` added to its `badges`; anything else as is. */
 export function withFounder(response: MockResponse): MockResponse {
   const body = response.body
   if (response.status !== 200 || typeof body !== 'object' || body === null) return response
   if (!('username' in body) || typeof body.username !== 'string') return response
-  return FOUNDERS.includes(body.username)
-    ? { ...response, body: { ...body, isFounder: true } }
-    : response
+  if (!FOUNDERS.includes(body.username)) return response
+  const badges = 'badges' in body && Array.isArray(body.badges) ? body.badges : []
+  return badges.includes('FOUNDER')
+    ? response
+    : { ...response, body: { ...body, badges: [...badges, 'FOUNDER'] } }
 }
