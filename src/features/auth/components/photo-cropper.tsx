@@ -4,10 +4,8 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { Area } from 'react-easy-crop'
 import { CropFrame } from '@/components/molecules/crop-frame'
-import { cropImage } from '@/lib/prepare-image'
+import { BANNER_ASPECT, CROP_SIZES, cropImage } from '@/lib/prepare-image'
 import { cn } from '@/lib/utils'
-
-const PHOTO_SIZE = { width: 400, height: 400 }
 
 const PILL =
   'inline-flex h-11 tap items-center rounded-full px-4 type-action font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:opacity-50 aria-disabled:active:scale-100 md:h-9'
@@ -15,20 +13,24 @@ const PILL =
 /**
  * Frames the welcome photo in a round `CropFrame` (specs/auth AU-21), as in "Edit profile". Apply
  * cuts that part and prepares it (400×400, WebP, no EXIF) without uploading it: the form uploads it
- * after creating the profile. Back keeps the photo there was.
+ * after creating the profile. Back keeps the photo there was. The banner (specs/onboarding
+ * OB3-04a) is the same, at 5:1 and 2400×480, as "Edit profile".
  */
 export function PhotoCropper({
   file,
   source,
+  kind = 'avatar',
   onApply,
   onBack,
 }: {
   file: File
   /** The file as a URL to show (its owner revokes it). */
   source: string
+  kind?: 'avatar' | 'banner'
   onApply: (photo: Blob) => void
   onBack: () => void
 }) {
+  const banner = kind === 'banner'
   const t = useTranslations('auth')
   const ids = useId()
   const title = useRef<HTMLHeadingElement>(null)
@@ -37,13 +39,18 @@ export function PhotoCropper({
   const [error, setError] = useState<string | null>(null)
 
   // The cropper takes the picker's place: the focus comes in with it (WCAG 2.4.3).
-  useEffect(() => title.current?.focus(), [])
+  // A frame later: the file picker hands the focus back to its input after `change`, and the
+  // cropper may already be loaded and mount inside that event.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => title.current?.focus())
+    return () => cancelAnimationFrame(frame)
+  }, [])
 
   async function apply() {
     if (working || !area.current) return
     setWorking(true)
     setError(null)
-    const prepared = await cropImage(file, area.current, PHOTO_SIZE)
+    const prepared = await cropImage(file, area.current, CROP_SIZES[kind])
     setWorking(false)
     if (prepared.ok) return onApply(prepared.blob)
     setError(t(prepared.error === 'tooLarge' ? 'errors.photoTooLarge' : 'errors.photoType'))
@@ -57,13 +64,13 @@ export function PhotoCropper({
         tabIndex={-1}
         className="rounded-sm type-action outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        {t('photo.crop')}
+        {t(banner ? 'banner.crop' : 'photo.crop')}
       </h3>
       <CropFrame
         source={source}
-        aspect={1}
-        round
-        areaLabel={t('photo.cropArea')}
+        aspect={banner ? BANNER_ASPECT : 1}
+        round={!banner}
+        areaLabel={t(banner ? 'banner.cropArea' : 'photo.cropArea')}
         zoomLabel={t('photo.zoom')}
         onAreaChange={(pixels) => (area.current = pixels)}
       />

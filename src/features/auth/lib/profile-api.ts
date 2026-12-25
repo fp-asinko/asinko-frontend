@@ -24,6 +24,8 @@ export async function createProfile(
   language: string,
   displayName?: string,
   accessToken?: string,
+  /** Revision 3 of the onboarding (R3-2): REAL when not sent, public when not sent. */
+  extra: { identity?: 'REAL' | 'ALIAS'; isPublic?: boolean; avatarUrl?: string } = {},
 ): Promise<{ ok: true; username: string } | { ok: false; reason: ProfileFailure }> {
   const result = await apiRequest({
     method: 'POST',
@@ -35,6 +37,7 @@ export async function createProfile(
       termsAccepted: true,
       language,
       ...(displayName ? { displayName } : {}),
+      ...extra,
     },
     accessToken,
   })
@@ -95,4 +98,20 @@ export async function usernameAvailability(username: string): Promise<UsernameAv
   })
   if (!result.ok) return 'unknown'
   return result.data.available ? 'available' : 'taken'
+}
+
+/**
+ * Saves the banner just uploaded in the new profile (specs/onboarding OB3-04a): PATCH
+ * /users/{id} with `bannerUrl`. The URL it keeps, or null when it failed.
+ */
+export async function saveBanner(userId: string, bannerUrl: string): Promise<string | null> {
+  const result = await apiRequest({
+    method: 'PATCH',
+    path: '/api/v1/users/:userId',
+    params: { userId },
+    schema: userSchema.pick({ username: true }),
+    body: { bannerUrl },
+  })
+  // The User of the answer does not say the banner (E01): the one uploaded is the one kept.
+  return result.ok ? bannerUrl : null
 }

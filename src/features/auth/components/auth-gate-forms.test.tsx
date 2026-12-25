@@ -16,7 +16,7 @@ vi.mock('../actions/sign-up.action', () => ({ signUp: actions.signUp }))
 vi.mock('../actions/log-out.action', () => ({ logOut: actions.logOut }))
 const profile = vi.hoisted(() => ({ createProfile: vi.fn() }))
 vi.mock('../actions/create-profile.action', () => ({ createProfile: profile.createProfile }))
-vi.mock('../actions/set-avatar.action', () => ({ setAvatar: vi.fn() }))
+vi.mock('../actions/set-avatar.action', () => ({ setAvatar: vi.fn(), setBanner: vi.fn() }))
 // The onboarding's steps travel with the profile's form (specs/onboarding R2-5).
 vi.mock('../onboarding/actions/load-onboarding-step.action', () => ({
   loadOnboardingStep: vi.fn(async () => ({ ok: false, error: 'api.errors.UNAVAILABLE' })),
@@ -26,7 +26,7 @@ vi.mock('../onboarding/actions/finish-onboarding.action', () => ({
 }))
 vi.mock('@/lib/communities/join-community.action', () => ({ joinCommunity: vi.fn() }))
 vi.mock('@/lib/communities/leave-community.action', () => ({ leaveCommunity: vi.fn() }))
-vi.mock('../actions/suggested-photo.action', () => ({ getSuggestedPhoto: async () => null }))
+vi.mock('../actions/signup-prefill.action', () => ({ getSignupPrefill: async () => null }))
 vi.mock('../actions/check-username.action', () => ({ checkUsername: async () => 'unknown' }))
 const recovery = vi.hoisted(() => ({ requestRecovery: vi.fn() }))
 vi.mock('../actions/request-recovery.action', () => ({
@@ -98,7 +98,7 @@ describe('the forms in the modal (specs/auth AU-01, AU-02, AU-11)', () => {
     })
     await logInThroughTheModal()
     expect(
-      await screen.findByRole('dialog', { name: 'Choose your username' }, { timeout: 5000 }),
+      await screen.findByRole('dialog', { name: 'Complete your profile' }, { timeout: 5000 }),
     ).toBeInTheDocument()
     expect(await screen.findByLabelText('Username', {}, { timeout: 5000 })).toHaveValue('ana_perez')
     expect(router.push).not.toHaveBeenCalled()

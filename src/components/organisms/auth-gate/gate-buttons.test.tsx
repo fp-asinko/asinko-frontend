@@ -43,7 +43,7 @@ describe('AccountButtons without a username (specs/auth AU-11)', () => {
     )
     expect(screen.queryByRole('button', { name: 'Log in' })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Choose username' }))
-    expect(await screen.findByRole('dialog', { name: 'Choose your username' })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Complete your profile' })).toBeInTheDocument()
   })
 })
 

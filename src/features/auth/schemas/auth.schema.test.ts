@@ -43,6 +43,23 @@ describe('auth schemas (specs/auth AU-05, AU-06, AU-11)', () => {
     ])
   })
 
+  it('asks a name only with your name, and takes the identity and the switch (OB3-02)', () => {
+    expect(issue(profileSchema, { username: 'ana_92', identity: 'REAL', accepted: true })).toEqual([
+      'auth.fields.displayName.required',
+    ])
+    expect(
+      profileSchema.parse({
+        username: 'ana_92',
+        identity: 'ALIAS',
+        isPrivate: true,
+        accepted: true,
+      }),
+    ).toMatchObject({ identity: 'ALIAS', isPrivate: true })
+    expect(
+      issue(profileSchema, { username: 'ana_92', identity: 'BOTH', accepted: true }),
+    ).toHaveLength(1)
+  })
+
   it('logs in with any password, but not an empty one (AU-04)', () => {
     expect(logInSchema.safeParse({ email: 'ana@example.com', password: 'x' }).success).toBe(true)
     expect(

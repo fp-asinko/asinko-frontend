@@ -2,7 +2,7 @@
 
 import { readSession } from '@/lib/auth/session'
 import { usernameAvailability, type UsernameAvailability } from '../lib/profile-api'
-import { profileSchema } from '../schemas/auth.schema'
+import { usernameSchema } from '../schemas/auth.schema'
 
 /**
  * Whether a username is free, while the welcome step is typed (specs/auth AU-24, design.md § 17).
@@ -10,7 +10,7 @@ import { profileSchema } from '../schemas/auth.schema'
  * goes to the backend (api-integration.md § Validar antes de la red).
  */
 export async function checkUsername(raw: unknown): Promise<UsernameAvailability> {
-  const parsed = profileSchema.shape.username.safeParse(raw)
+  const parsed = usernameSchema.safeParse(raw)
   if (!parsed.success) return 'unknown'
   const session = await readSession()
   if (!session || session.username) return 'unknown'

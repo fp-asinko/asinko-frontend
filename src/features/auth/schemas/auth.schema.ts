@@ -22,7 +22,7 @@ export const logInSchema = z.object({
   password: z.string().min(1, { message: 'auth.fields.password.required' }),
 })
 
-const username = z
+export const usernameSchema = z
   .string()
   .trim()
   .regex(USERNAME_PATTERN, { message: 'auth.fields.username.invalid' })
@@ -52,7 +52,33 @@ const displayName = z
   .max(DISPLAY_NAME_MAX, { message: 'auth.fields.displayName.long' })
   .optional()
 
-export const profileSchema = z.object({ username, displayName, accepted })
+/** How the profile shows (specs/onboarding OB3-02): with a name or with an alias. */
+export const IDENTITIES = ['REAL', 'ALIAS'] as const
+
+/**
+ * "Complete your profile" (specs/onboarding R3-2). With your name, the name is required; with an
+ * alias it is kept in the form but not sent. `isPrivate` is the switch (OB3-04b). `avatarUrl` is
+ * the provider's photo from the prefill, already in our storage: the action keeps it only from our
+ * images' domain. Identity and the switch are optional for the forms that do not ask them.
+ */
+export const profileSchema = z
+  .object({
+    username: usernameSchema,
+    identity: z.enum(IDENTITIES).optional(),
+    displayName,
+    isPrivate: z.boolean().optional(),
+    avatarUrl: z.string().max(2048).optional(),
+    accepted,
+  })
+  .superRefine((value, context) => {
+    if (value.identity === 'REAL' && !value.displayName) {
+      context.addIssue({
+        code: 'custom',
+        path: ['displayName'],
+        message: 'auth.fields.displayName.required',
+      })
+    }
+  })
 
 export type LogInInput = z.infer<typeof logInSchema>
 export type SignUpInput = z.infer<typeof signUpSchema>

@@ -381,7 +381,7 @@
       "login": "Inicia sesión en Asinko",
       "signup": "Únete a Asinko",
       "comment": "Únete a Asinko para comentar",
-      "profile": "Elige tu nombre de usuario",
+      "profile": "Completa tu perfil",
       "recover": "Recupera tu contraseña",
       "reset": "Elige una contraseña nueva",
       "onboarding": "Primeros pasos",
@@ -1498,8 +1498,8 @@
       "done": "Cambiamos tu contraseña"
     },
     "welcome": {
-      "title": "Elige tu nombre de usuario",
-      "intro": "Es como te encuentran y te mencionan en Asinko. Agrega una foto si quieres.",
+      "title": "Completa tu perfil",
+      "intro": "Es como te encuentran y te mencionan en Asinko.",
       "submit": "Continuar",
       "pending": "Guardando…"
     },
@@ -1526,7 +1526,9 @@
       "displayName": {
         "label": "Nombre (opcional)",
         "hint": "Se ve en tu perfil, arriba de tu nombre de usuario.",
-        "long": "Hasta 50 caracteres"
+        "long": "Hasta 50 caracteres",
+        "labelRequired": "Nombre",
+        "required": "Escribe tu nombre"
       },
       "accepted": {
         "label": "Tengo 18 años o más y acepto los <terms>Términos</terms> y la <privacy>Política de privacidad</privacy>",
@@ -1549,7 +1551,8 @@
       "photoTooLarge": "Esa imagen es demasiado grande",
       "photoUpload": "Tu perfil está listo, pero la foto no se subió. Prueba de nuevo, o quítala para continuar",
       "nameSave": "Tu perfil está listo, pero el nombre no se guardó. Prueba de nuevo, o bórralo para continuar",
-      "samePassword": "Elige una contraseña distinta de la actual"
+      "samePassword": "Elige una contraseña distinta de la actual",
+      "bannerUpload": "Tu perfil está listo, pero el banner no se subió. Prueba de nuevo, o quítalo para continuar"
     },
     "photo": {
       "label": "Foto de perfil (opcional)",
@@ -1562,6 +1565,27 @@
       "zoom": "Zoom",
       "back": "Volver",
       "apply": "Aplicar"
+    },
+    "identity": {
+      "label": "Cómo apareces",
+      "real": "Con tu nombre",
+      "alias": "Con un seudónimo",
+      "aliasHint": "Solo se ve tu @usuario."
+    },
+    "banner": {
+      "label": "Banner (opcional)",
+      "add": "Agregar un banner",
+      "change": "Cambiar banner",
+      "remove": "Quitar",
+      "crop": "Encuadra tu banner",
+      "cropArea": "Banner a encuadrar. Arrástralo o muévelo con las flechas."
+    },
+    "private": {
+      "label": "Perfil privado",
+      "hint": "Nadie más puede abrir tu perfil."
+    },
+    "preview": {
+      "label": "Así te ven los demás"
     }
   },
   "thesisTicket": {

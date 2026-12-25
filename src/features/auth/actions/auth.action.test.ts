@@ -162,7 +162,7 @@ describe('auth actions (specs/auth design.md § 6)', () => {
         data: { username: 'ana_92' },
       })
       // The user is the session's Bearer: no token or id goes from the form.
-      expect(deps.createProfile).toHaveBeenCalledWith('ana_92', 'es', undefined)
+      expect(deps.createProfile).toHaveBeenCalledWith('ana_92', 'es', undefined, undefined, {})
       expect(deps.saveDisplayName).not.toHaveBeenCalled()
       expect(deps.writeSession).toHaveBeenCalledWith({
         ...NO_PROFILE,
@@ -190,8 +190,37 @@ describe('auth actions (specs/auth design.md § 6)', () => {
       expect(
         await createProfile({ username: 'ana_92', displayName: ' Ana Pérez ', accepted: true }),
       ).toEqual({ ok: true, data: { username: 'ana_92' } })
-      expect(deps.createProfile).toHaveBeenCalledWith('ana_92', 'es', 'Ana Pérez')
+      expect(deps.createProfile).toHaveBeenCalledWith('ana_92', 'es', 'Ana Pérez', undefined, {})
       expect(deps.saveDisplayName).not.toHaveBeenCalled()
+    })
+
+    it('sends the identity, the switch and only our photo, never the name with an alias (R3-2)', async () => {
+      deps.session = NO_PROFILE
+      deps.createProfile.mockResolvedValue({ ok: true, username: 'ana_92' })
+      const photo = 'https://hqarefesoovfmibncivu.supabase.co/storage/v1/object/public/a.webp'
+      await createProfile({
+        username: 'ana_92',
+        identity: 'ALIAS',
+        displayName: 'Ana',
+        isPrivate: true,
+        avatarUrl: photo,
+        accepted: true,
+      })
+      expect(deps.createProfile).toHaveBeenLastCalledWith('ana_92', 'es', undefined, undefined, {
+        identity: 'ALIAS',
+        isPublic: false,
+        avatarUrl: photo,
+      })
+      await createProfile({
+        username: 'ana_92',
+        identity: 'REAL',
+        displayName: 'Ana',
+        avatarUrl: 'https://evil.example/a.png',
+        accepted: true,
+      })
+      expect(deps.createProfile).toHaveBeenLastCalledWith('ana_92', 'es', 'Ana', undefined, {
+        identity: 'REAL',
+      })
     })
 
     it('says a too long name next to its field, before or after the backend', async () => {

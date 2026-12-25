@@ -381,7 +381,7 @@
       "login": "Log in to Asinko",
       "signup": "Join Asinko",
       "comment": "Join Asinko to comment",
-      "profile": "Choose your username",
+      "profile": "Complete your profile",
       "recover": "Reset your password",
       "reset": "Choose a new password",
       "onboarding": "Get started",
@@ -1498,8 +1498,8 @@
       "done": "Your password was changed"
     },
     "welcome": {
-      "title": "Choose your username",
-      "intro": "It’s how people find you and mention you on Asinko. Add a photo if you like.",
+      "title": "Complete your profile",
+      "intro": "It’s how people find you and mention you on Asinko.",
       "submit": "Continue",
       "pending": "Saving…"
     },
@@ -1526,7 +1526,9 @@
       "displayName": {
         "label": "Name (optional)",
         "hint": "Shown on your profile above your username.",
-        "long": "Up to 50 characters"
+        "long": "Up to 50 characters",
+        "labelRequired": "Name",
+        "required": "Enter your name"
       },
       "accepted": {
         "label": "I’m 18 or older and I accept the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>",
@@ -1549,7 +1551,8 @@
       "photoTooLarge": "That image is too large",
       "photoUpload": "Your profile is ready, but the photo didn’t upload. Try again, or remove it to continue",
       "nameSave": "Your profile is ready, but the name didn’t save. Try again, or clear it to continue",
-      "samePassword": "Choose a password different from your current one"
+      "samePassword": "Choose a password different from your current one",
+      "bannerUpload": "Your profile is ready, but the banner didn’t upload. Try again, or remove it to continue"
     },
     "photo": {
       "label": "Profile photo (optional)",
@@ -1562,6 +1565,27 @@
       "zoom": "Zoom",
       "back": "Back",
       "apply": "Apply"
+    },
+    "identity": {
+      "label": "How you appear",
+      "real": "With your name",
+      "alias": "With an alias",
+      "aliasHint": "Only your @username shows."
+    },
+    "banner": {
+      "label": "Banner (optional)",
+      "add": "Add a banner",
+      "change": "Change banner",
+      "remove": "Remove",
+      "crop": "Frame your banner",
+      "cropArea": "Banner to frame. Drag it, or move it with the arrow keys."
+    },
+    "private": {
+      "label": "Private profile",
+      "hint": "No one else can open your profile."
+    },
+    "preview": {
+      "label": "How others see you"
     }
   },
   "thesisTicket": {

@@ -15,12 +15,16 @@ const actions = vi.hoisted(() => ({
   cropImage: vi.fn(),
   prepareImage: vi.fn(),
   checkUsername: vi.fn(async (_username: string) => 'unknown'),
-  getSuggestedPhoto: vi.fn(async (): Promise<{ type: string; base64: string } | null> => null),
+  setBanner: vi.fn(),
+  getSignupPrefill: vi.fn(async (): Promise<Record<string, unknown> | null> => null),
 }))
 vi.mock('../actions/log-in.action', () => ({ logIn: actions.logIn }))
 vi.mock('../actions/sign-up.action', () => ({ signUp: actions.signUp }))
 vi.mock('../actions/create-profile.action', () => ({ createProfile: actions.createProfile }))
-vi.mock('../actions/set-avatar.action', () => ({ setAvatar: actions.setAvatar }))
+vi.mock('../actions/set-avatar.action', () => ({
+  setAvatar: actions.setAvatar,
+  setBanner: actions.setBanner,
+}))
 // The onboarding's steps travel with the profile's form (specs/onboarding R2-5).
 vi.mock('../onboarding/actions/load-onboarding-step.action', () => ({
   loadOnboardingStep: vi.fn(async () => ({ ok: false, error: 'api.errors.UNAVAILABLE' })),
@@ -31,8 +35,8 @@ vi.mock('../onboarding/actions/finish-onboarding.action', () => ({
 vi.mock('@/lib/communities/join-community.action', () => ({ joinCommunity: vi.fn() }))
 vi.mock('@/lib/communities/leave-community.action', () => ({ leaveCommunity: vi.fn() }))
 vi.mock('../actions/check-username.action', () => ({ checkUsername: actions.checkUsername }))
-vi.mock('../actions/suggested-photo.action', () => ({
-  getSuggestedPhoto: actions.getSuggestedPhoto,
+vi.mock('../actions/signup-prefill.action', () => ({
+  getSignupPrefill: actions.getSignupPrefill,
 }))
 // jsdom draws no images: the picker's preparation is the library's, tested there.
 vi.mock('@/lib/prepare-image', async (original) => ({
@@ -152,12 +156,13 @@ describe('auth forms (specs/auth AU-02 to AU-11, AU-18)', () => {
     })
   })
 
-  describe('ProfileForm, the welcome screen (AU-11, AU-21)', () => {
+  describe('ProfileForm, "Complete your profile" (AU-11, AU-21, specs/onboarding OB3-01 to OB3-04b)', () => {
     const accept = () => userEvent.click(screen.getByRole('checkbox', { name: /I’m 18 or older/ }))
 
     beforeEach(() => {
       actions.createProfile.mockResolvedValue({ ok: true, data: { username: 'ana_perez' } })
       actions.setAvatar.mockResolvedValue({ ok: true, data: null })
+      actions.setBanner.mockResolvedValue({ ok: true, data: null })
       actions.checkUsername.mockReset().mockResolvedValue('unknown')
       vi.stubGlobal(
         'URL',
@@ -173,50 +178,129 @@ describe('auth forms (specs/auth AU-02 to AU-11, AU-18)', () => {
       expect(go).toBeDisabled()
       await accept()
       await userEvent.click(go)
+      // With email, an alias and public (OB3-02, OB3-04b).
       expect(actions.createProfile).toHaveBeenCalledWith({
         username: 'ana_perez',
+        identity: 'ALIAS',
         displayName: '',
+        isPrivate: false,
         accepted: true,
       })
       expect(actions.setAvatar).not.toHaveBeenCalled()
+      expect(actions.setBanner).not.toHaveBeenCalled()
       expect(onDone).toHaveBeenCalled()
     })
 
-    it('back from Google, brings the Google photo already chosen, and uploads it (AU-22)', async () => {
-      actions.getSuggestedPhoto.mockResolvedValueOnce({ type: 'image/jpeg', base64: btoa('jpg') })
-      const ready = new Blob(['x'], { type: 'image/webp' })
-      actions.prepareImage.mockResolvedValueOnce({ ok: true, blob: ready, width: 400, height: 400 })
-      const onDone = vi.fn()
-      renderWithIntl(<ProfileForm suggestion="ana_perez" onDone={onDone} />)
+    const PROVIDER_PHOTO =
+      'https://hqarefesoovfmibncivu.supabase.co/storage/v1/object/public/a.webp'
+    const PREFILL = {
+      name: 'Ana Pérez',
+      avatarUrl: PROVIDER_PHOTO,
+      username: 'ana_g',
+      identity: 'REAL',
+      isPublic: false,
+    }
 
-      // Prepared as a photo from the device would be, and shown with Change and Remove.
-      expect(await screen.findByRole('button', { name: 'Remove' })).toBeInTheDocument()
-      const file = actions.prepareImage.mock.calls[0]![0] as File
-      expect(file.type).toBe('image/jpeg')
-      expect(await file.text()).toBe('jpg')
+    it('fills what the provider gave, and sends its photo as is (OB3-01)', async () => {
+      actions.getSignupPrefill.mockResolvedValueOnce(PREFILL)
+      renderWithIntl(<ProfileForm suggestion="ana_perez" onDone={vi.fn()} />)
+      await vi.waitFor(() => expect(screen.getByLabelText('Username')).toHaveValue('ana_g'))
+      expect(screen.getByRole('radio', { name: 'With your name' })).toBeChecked()
+      expect(screen.getByLabelText('Name')).toHaveValue('Ana Pérez')
+      expect(screen.getByRole('switch', { name: 'Private profile' })).toBeChecked()
+      expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument()
       await accept()
       await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
-      // FormData turns the Blob into a File: the same bytes, the prepared ones.
-      const sent = (actions.setAvatar.mock.calls[0]![0] as FormData).get('file') as Blob
-      expect(sent.type).toBe('image/webp')
-      expect(await sent.text()).toBe('x')
-      expect(onDone).toHaveBeenCalled()
+      expect(actions.createProfile).toHaveBeenCalledWith({
+        username: 'ana_g',
+        identity: 'REAL',
+        displayName: 'Ana Pérez',
+        isPrivate: true,
+        avatarUrl: PROVIDER_PHOTO,
+        accepted: true,
+      })
+      expect(actions.setAvatar).not.toHaveBeenCalled()
     })
 
-    it('removing the Google photo continues without one', async () => {
-      actions.getSuggestedPhoto.mockResolvedValueOnce({ type: 'image/jpeg', base64: btoa('jpg') })
-      actions.prepareImage.mockResolvedValueOnce({
-        ok: true,
-        blob: new Blob(['x'], { type: 'image/webp' }),
-        width: 400,
-        height: 400,
-      })
+    it('does not overwrite what the person already changed', async () => {
+      let answer: (value: typeof PREFILL) => void = () => {}
+      actions.getSignupPrefill.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+      renderWithIntl(<ProfileForm suggestion="ana_perez" onDone={vi.fn()} />)
+      const field = screen.getByLabelText('Username')
+      await userEvent.clear(field)
+      await userEvent.type(field, 'mine')
+      answer(PREFILL)
+      await vi.waitFor(() =>
+        expect(screen.getByRole('radio', { name: 'With your name' })).toBeChecked(),
+      )
+      expect(field).toHaveValue('mine')
+    })
+
+    it('removing the provider photo continues without one', async () => {
+      actions.getSignupPrefill.mockResolvedValueOnce(PREFILL)
       renderWithIntl(<ProfileForm suggestion="ana_perez" onDone={vi.fn()} />)
       await userEvent.click(await screen.findByRole('button', { name: 'Remove' }))
       await accept()
       await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
-      expect(actions.createProfile).toHaveBeenCalled()
+      expect(actions.createProfile.mock.calls[0]![0]).not.toHaveProperty('avatarUrl')
       expect(actions.setAvatar).not.toHaveBeenCalled()
+    })
+
+    it('asks the name with your name, and keeps it while an alias hides it (OB3-02)', async () => {
+      renderWithIntl(<ProfileForm suggestion="ana_perez" onDone={vi.fn()} />)
+      expect(screen.getByText('Only your @username shows.')).toBeInTheDocument()
+      await userEvent.click(screen.getByRole('radio', { name: 'With your name' }))
+      await accept()
+      await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+      const name = await screen.findByLabelText('Name')
+      expect(name).toHaveAccessibleDescription(/Enter your name/)
+      expect(actions.createProfile).not.toHaveBeenCalled()
+
+      await userEvent.type(name, 'Ana')
+      await userEvent.click(screen.getByRole('radio', { name: 'With an alias' }))
+      await userEvent.click(screen.getByRole('radio', { name: 'With your name' }))
+      expect(screen.getByLabelText('Name')).toHaveValue('Ana')
+    })
+
+    it('previews how others see you as you type (OB3-03)', async () => {
+      renderWithIntl(<ProfileForm suggestion="ana_perez" onDone={vi.fn()} />)
+      const preview = screen.getByRole('figure', { name: 'How others see you' })
+      expect(preview).toHaveTextContent('@ana_perez')
+      await userEvent.click(screen.getByRole('radio', { name: 'With your name' }))
+      await userEvent.type(screen.getByLabelText('Name'), 'Ana')
+      expect(preview).toHaveTextContent('Ana@ana_perez')
+      await userEvent.click(screen.getByRole('radio', { name: 'With an alias' }))
+      expect(preview).not.toHaveTextContent('Ana@')
+    })
+
+    it('frames the banner at 5:1 and uploads it after the profile (OB3-04a)', async () => {
+      const wide = new Blob(['w'], { type: 'image/webp' })
+      actions.cropImage.mockResolvedValue({ ok: true, blob: wide, width: 2400, height: 480 })
+      const onDone = vi.fn()
+      const { container } = renderWithIntl(<ProfileForm suggestion="ana_perez" onDone={onDone} />)
+      const [, bannerInput] = container.querySelectorAll<HTMLInputElement>('input[type=file]')
+      await userEvent.upload(bannerInput!, new File(['img'], 'b.jpg', { type: 'image/jpeg' }))
+      expect(await screen.findByRole('heading', { name: 'Frame your banner' })).toBeInTheDocument()
+      await userEvent.click(screen.getByRole('button', { name: 'Apply' }))
+      expect(actions.cropImage).toHaveBeenCalledWith(expect.any(File), expect.anything(), {
+        width: 2400,
+        height: 480,
+      })
+      expect(await screen.findAllByRole('button', { name: 'Change banner' })).toHaveLength(2)
+      await accept()
+      await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+      expect(actions.setBanner).toHaveBeenCalledOnce()
+      expect(onDone).toHaveBeenCalled()
+    })
+
+    it('sends the private switch (OB3-04b)', async () => {
+      renderWithIntl(<ProfileForm suggestion="ana_perez" onDone={vi.fn()} />)
+      const toggle = screen.getByRole('switch', { name: 'Private profile' })
+      expect(toggle).toHaveAccessibleDescription('No one else can open your profile.')
+      await userEvent.click(toggle)
+      await accept()
+      await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+      expect(actions.createProfile.mock.calls[0]![0]).toMatchObject({ isPrivate: true })
     })
 
     it('says whether the username is free while it is typed, for the one in the field (AU-24)', async () => {
@@ -251,7 +335,8 @@ describe('auth forms (specs/auth AU-02 to AU-11, AU-18)', () => {
       renderWithIntl(
         <ProfileForm suggestion="ana_perez" suggestedName="Ana Pérez" onDone={vi.fn()} />,
       )
-      const name = screen.getByLabelText('Name (optional)')
+      await userEvent.click(screen.getByRole('radio', { name: 'With your name' }))
+      const name = screen.getByLabelText('Name')
       expect(name).toHaveValue('Ana Pérez')
       await userEvent.clear(name)
       await userEvent.type(name, 'Ana P.')
@@ -259,7 +344,9 @@ describe('auth forms (specs/auth AU-02 to AU-11, AU-18)', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
       expect(actions.createProfile).toHaveBeenCalledWith({
         username: 'ana_perez',
+        identity: 'REAL',
         displayName: 'Ana P.',
+        isPrivate: false,
         accepted: true,
       })
     })

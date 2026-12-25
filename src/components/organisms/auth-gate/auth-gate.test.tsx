@@ -157,7 +157,7 @@ describe('AuthGate', () => {
     const onVote = renderGate(false, 'vote-post', true)
     await userEvent.click(screen.getByRole('button', { name: 'Upvote' }))
     expect(onVote).not.toHaveBeenCalled()
-    expect(await screen.findByRole('dialog', { name: 'Choose your username' })).toHaveAttribute(
+    expect(await screen.findByRole('dialog', { name: 'Complete your profile' })).toHaveAttribute(
       'data-view',
       'profile',
     )
@@ -169,7 +169,7 @@ describe('AuthGate', () => {
   it('opens the second step by itself back from Google, and clears the mark (design.md § 12)', async () => {
     window.history.pushState({}, '', '/en/hub/macro?sort=new&welcome=1')
     renderGate(false, 'vote-post', true)
-    expect(await screen.findByRole('dialog', { name: 'Choose your username' })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Complete your profile' })).toBeInTheDocument()
     expect(window.location.search).toBe('?sort=new')
   })
 

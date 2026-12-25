@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const api = vi.hoisted(() => ({ apiRequest: vi.fn() }))
 vi.mock('@/lib/api', () => api)
 
-const { createProfile, saveAvatar, saveDisplayName, usernameAvailability } =
+const { createProfile, saveAvatar, saveBanner, saveDisplayName, usernameAvailability } =
   await import('./profile-api')
 
 const expected = (code: string, status = 422) => ({ ok: false, kind: 'expected', code, status })
@@ -34,6 +34,34 @@ describe('profile-api (specs/auth design.md § 6)', () => {
     expect(api.apiRequest).toHaveBeenCalledWith(
       expect.objectContaining({ body: expect.objectContaining({ displayName: 'Ana Pérez' }) }),
     )
+  })
+
+  it('sends the identity, the switch and the photo of revision 3 (specs/onboarding R3-2)', async () => {
+    api.apiRequest.mockResolvedValue({ ok: true, data: { username: 'ana_92' } })
+    await createProfile('ana_92', 'es', undefined, undefined, {
+      identity: 'ALIAS',
+      isPublic: false,
+      avatarUrl: 'https://img/a.webp',
+    })
+    expect(api.apiRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({
+          identity: 'ALIAS',
+          isPublic: false,
+          avatarUrl: 'https://img/a.webp',
+        }),
+      }),
+    )
+  })
+
+  it('saves the banner with PATCH, and says null when it fails (OB3-04a)', async () => {
+    api.apiRequest.mockResolvedValue({ ok: true, data: { username: 'ana_92' } })
+    expect(await saveBanner('user-id', 'https://img/b.webp')).toBe('https://img/b.webp')
+    expect(api.apiRequest).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'PATCH', body: { bannerUrl: 'https://img/b.webp' } }),
+    )
+    api.apiRequest.mockResolvedValue(expected('VALIDATION_ERROR'))
+    expect(await saveBanner('user-id', 'https://img/b.webp')).toBeNull()
   })
 
   it('asks whether a username is free, and says unknown when it cannot tell (AU-24, P-035)', async () => {

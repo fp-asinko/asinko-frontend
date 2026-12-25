@@ -2,6 +2,7 @@
 
 import { getLocale } from 'next-intl/server'
 import { readSession, writeSession } from '@/lib/auth/session'
+import { allowedImageUrl } from '@/lib/images'
 import type { ActionResult } from '@/lib/result'
 import { createProfile as createProfileFor, saveDisplayName } from '../lib/profile-api'
 import { profileSchema } from '../schemas/auth.schema'
@@ -20,9 +21,23 @@ export async function createProfile(raw: unknown): Promise<ActionResult<{ userna
   if (!parsed.success) return invalidForm(parsed.error)
   const session = await readSession()
   if (!session) return { ok: false, error: 'auth.errors.noSession' }
-  const { displayName } = parsed.data
+  const { identity, isPrivate } = parsed.data
+  // With an alias the name stays in the form, never sent (specs/onboarding OB3-02).
+  const displayName = identity === 'ALIAS' ? undefined : parsed.data.displayName
+  // The prefill's photo, only from our images' domain (security.md § 6).
+  const avatarUrl = allowedImageUrl(parsed.data.avatarUrl ?? null) ?? undefined
   if (!session.username) {
-    const result = await createProfileFor(parsed.data.username, await getLocale(), displayName)
+    const result = await createProfileFor(
+      parsed.data.username,
+      await getLocale(),
+      displayName,
+      undefined,
+      {
+        ...(identity ? { identity } : {}),
+        ...(isPrivate === undefined ? {} : { isPublic: !isPrivate }),
+        ...(avatarUrl ? { avatarUrl } : {}),
+      },
+    )
     if (!result.ok) return profileFailure(result.reason)
     await writeSession({
       ...session,
