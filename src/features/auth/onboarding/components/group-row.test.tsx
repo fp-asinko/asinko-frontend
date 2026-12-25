@@ -20,16 +20,24 @@ const GROUP = {
   topPost: null,
 }
 
-describe('GroupRow (specs/onboarding OB-06)', () => {
-  it('shows the handle and members with Join, and is not a link', () => {
+describe('GroupRow (specs/onboarding OB3-11)', () => {
+  it('is one button with the handle, members and topics, and is not a link', () => {
     renderWithIntl(
       <ul>
-        <GroupRow group={GROUP} />
+        <GroupRow
+          group={{
+            ...GROUP,
+            description: 'Rates and the Fed',
+            topics: [
+              { slug: 'macro', name: 'Macro' },
+              { slug: 'rates', name: 'Rates' },
+            ],
+          }}
+        />
       </ul>,
     )
-    expect(screen.getByText('#macro')).toBeInTheDocument()
-    expect(screen.getByText('1 member')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Join #macro' })).toBeInTheDocument()
+    const row = screen.getByRole('button', { name: 'Join #macro' })
+    expect(row).toHaveAccessibleDescription('#macro Rates and the Fed 1 member · Macro · Rates')
     expect(screen.queryByRole('link')).toBeNull()
   })
 })

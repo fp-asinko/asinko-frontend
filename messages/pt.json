@@ -1928,6 +1928,7 @@
     "back": "Voltar",
     "skipAll": "Pular tudo",
     "skip": "Pular",
+    "skipForNow": "Pular por enquanto",
     "continue": "Continuar",
     "finish": "Concluir",
     "questions": {
@@ -1960,7 +1961,10 @@
       "joined": "{count, plural, =0 {Você ainda não entrou em nenhum} one {Você entrou em # grupo} other {Você entrou em # grupos}}",
       "members": "{count, plural, one {# membro} other {# membros}}",
       "empty": "Não temos grupos para sugerir agora. Você encontra mais em Explorar.",
-      "failed": "Não conseguimos carregar os grupos. Você pode continuar e encontrá-los depois em Explorar."
+      "failed": "Não conseguimos carregar os grupos. Você pode continuar e encontrá-los depois em Explorar.",
+      "forYou": "Para você",
+      "forYouHint": "Pela sua resposta",
+      "more": "Mais grupos"
     },
     "people": {
       "title": "Pessoas que acertam",

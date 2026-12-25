@@ -1,12 +1,9 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useId, useState, useTransition } from 'react'
-import { useAuthGate } from '@/components/organisms/auth-gate'
-import { useJoined } from '@/components/organisms/join'
-import { joinCommunity } from '@/lib/communities/join-community.action'
-import { leaveCommunity } from '@/lib/communities/leave-community.action'
+import { useId } from 'react'
 import { cn } from '@/lib/utils'
+import { useMembership } from '../hooks/use-membership'
 
 const PILL =
   'inline-flex h-8 shrink-0 tap items-center justify-center rounded-full px-3.5 type-action outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:cursor-wait aria-disabled:active:scale-100'
@@ -31,33 +28,9 @@ export function MembershipToggle({
 }) {
   const t = useTranslations('join')
   const actions = useTranslations('communities.actions')
-  const joined = useJoined()
-  const { openGate } = useAuthGate()
-  const [pending, startTransition] = useTransition()
-  const [error, setError] = useState(false)
-  // Which way the last tap went: its error says so.
-  const [lastJoin, setLastJoin] = useState(true)
+  const { member, pending, error, lastJoin, toggle } = useMembership(slug)
   const hintId = useId()
-  const member = joined.has(slug)
   const follow = kind === 'follow'
-
-  function toggle() {
-    if (pending) return
-    const joining = !member
-    setError(false)
-    setLastJoin(joining)
-    if (joining) joined.mark(slug)
-    else joined.markLeft(slug)
-    startTransition(async () => {
-      const result = await (joining ? joinCommunity : leaveCommunity)(slug)
-      if (result.ok) return
-      // Back to how it was before the tap.
-      if (joining) joined.unmark(slug)
-      else joined.mark(slug)
-      if (result.error === 'api.errors.UNAUTHENTICATED') openGate('join')
-      else setError(true)
-    })
-  }
 
   return (
     <span className="relative inline-flex shrink-0">
