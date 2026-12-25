@@ -1930,6 +1930,23 @@
     "skip": "Skip",
     "continue": "Continue",
     "finish": "Finish",
+    "questions": {
+      "title": "Tell us about you",
+      "intro": "Three quick questions for a first hint of which great investor you resemble.",
+      "game": "It’s a game: not a risk profile or investment advice.",
+      "see": "See my hint",
+      "answerAll": "Answer every question to see your hint, or skip this step.",
+      "failed": "We couldn’t load the questions. You can continue and we’ll suggest the most popular groups.",
+      "errors": {
+        "invalid": "That answer is no longer available. Pick another one.",
+        "failed": "We couldn’t save your answers. Try again, or skip this step."
+      },
+      "hint": {
+        "label": "Your hint",
+        "title": "You resemble a great investor",
+        "soon": "Soon you’ll be able to find out who."
+      }
+    },
     "interests": {
       "title": "What are you into?",
       "intro": "Pick at least one topic. We’ll suggest groups and people for it.",

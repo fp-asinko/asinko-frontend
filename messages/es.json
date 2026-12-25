@@ -1930,6 +1930,23 @@
     "skip": "Omitir",
     "continue": "Continuar",
     "finish": "Terminar",
+    "questions": {
+      "title": "Cuéntanos de ti",
+      "intro": "Tres preguntas rápidas para una primera pista de a qué gran inversor te pareces.",
+      "game": "Es un juego: no es un perfil de riesgo ni una recomendación de inversión.",
+      "see": "Ver mi pista",
+      "answerAll": "Responde todas las preguntas para ver tu pista, o salta este paso.",
+      "failed": "No pudimos cargar las preguntas. Puedes continuar y te sugeriremos los grupos más populares.",
+      "errors": {
+        "invalid": "Esa respuesta ya no está disponible. Elige otra.",
+        "failed": "No pudimos guardar tus respuestas. Inténtalo de nuevo o salta este paso."
+      },
+      "hint": {
+        "label": "Tu pista",
+        "title": "Tienes una semejanza con un gran inversor",
+        "soon": "Pronto podrás descubrir con quién."
+      }
+    },
     "interests": {
       "title": "¿Qué te interesa?",
       "intro": "Elige al menos un tema. Te sugerimos grupos y personas para ese tema.",
