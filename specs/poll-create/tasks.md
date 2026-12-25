@@ -1,6 +1,6 @@
 # Crear encuestas — Tasks
 
-> Orden de implementación. Cada tarea incluye sus tests. Borrador, 2026-12-15. T17 a T22: revisión del 2026-12-17 (Q9). Jira: historia MVP-135; T1 a T15 son MVP-499 y T17 a T22, MVP-500 (finalizadas); T16 es MVP-501.
+> Orden de implementación. Cada tarea incluye sus tests. Aprobado (2026-12-25); borrador del 2026-12-15. T17 a T22: revisión del 2026-12-17 (Q9). Jira: historia MVP-135; T1 a T15 son MVP-499 y T17 a T22, MVP-500 (finalizadas); T16 es MVP-501. T23 (2026-12-25) va con MVP-501.
 
 ## Datos
 

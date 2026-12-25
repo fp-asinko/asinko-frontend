@@ -1,6 +1,6 @@
 # Crear encuestas — Requirements
 
-> **Estado:** borrador, 2026-12-15. Juan cerró Q4, Q7 y Q8 el mismo día. Q5 y Q6 se respondieron el 2026-12-16 con el código del backend (`asinko-app` dev). Falta la aprobación del PO y del lead técnico. **Revisión del 2026-12-17 (Q9):** la descripción pasa de cada opción a la encuesta.
+> **Estado:** aprobado (Juan, 2026-12-25). Borrador del 2026-12-15. Juan cerró Q4, Q7 y Q8 el mismo día. Q5 y Q6 se respondieron el 2026-12-16 con el código del backend (`asinko-app` dev). **Revisión del 2026-12-17 (Q9):** la descripción pasa de cada opción a la encuesta.
 > **Ticket:** MVP-135 ("[ID 16] Polls UI (create + vote)"). Votar ya funciona en el feed (`specs/home` H-15, `specs/poll-pie`). Lo que falta es **crearlas**.
 > **Fuente:**
 >

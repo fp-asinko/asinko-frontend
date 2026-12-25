@@ -1,6 +1,6 @@
 # Crear encuestas — Design
 
-> Requisitos en `requirements.md` (PL-01 a PL-22). Borrador, 2026-12-15. Revisión del 2026-12-17: la descripción pasa de cada opción a la encuesta (Q9, § 6).
+> Requisitos en `requirements.md` (PL-01 a PL-22). Aprobado (2026-12-25); borrador del 2026-12-15. Revisión del 2026-12-17: la descripción pasa de cada opción a la encuesta (Q9, § 6).
 
 ## 1. Dónde vive cada cosa
 
