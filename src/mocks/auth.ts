@@ -106,7 +106,8 @@ function accountOf(userId: string): Account | null {
   return null
 }
 
-function emailOf(userId: string): string | null {
+/** The simulated account's email: the signup prefill tells Google from email by it. */
+export function emailOf(userId: string): string | null {
   for (const [email, account] of accounts) if (account.id === userId) return email
   return null
 }

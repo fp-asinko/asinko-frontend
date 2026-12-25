@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { topicSchema } from './onboarding'
 
 // E01 (docs/references/api/E01-identidad-y-cuenta.md). Raw backend shapes.
 
@@ -44,6 +45,23 @@ export const userSchema = z.object({
    * null, not yet. Set with `onboardingCompleted: true` in PATCH /users/{userId}.
    */
   onboardingCompletedAt: z.iso.datetime().nullable().optional(),
+  /**
+   * The new onboarding (backend answer of 2026-12-23 § 5.2, specs/onboarding revision 3): with your
+   * name or with an alias. With ALIAS, `displayName` comes null everywhere. REAL when POST /users
+   * does not send it. Optional: older accounts and mocks.
+   */
+  identity: z.enum(['REAL', 'ALIAS']).optional(),
+  /** Only for the owner: the saved name, even with ALIAS (for the settings). Null for anyone else. */
+  savedDisplayName: z.string().nullable().optional(),
+  /** Read-only: how the account was created; null in old accounts without the data. */
+  signupProvider: z.enum(['EMAIL', 'GOOGLE', 'APPLE', 'LINKEDIN']).nullable().optional(),
+  /** Only for the owner (§ 5.4): the topics of their groups. Null for anyone else. */
+  interests: z.array(topicSchema).nullable().optional(),
+  /**
+   * P-074 (proposal, specs/onboarding R3-7): when the onboarding's three questions were answered;
+   * null, never. Absent until the backend sends it: "Answer 3 questions" waits for it.
+   */
+  onboardingAnsweredAt: z.iso.datetime().nullable().optional(),
 })
 
 export const profileSchema = userSchema.extend({

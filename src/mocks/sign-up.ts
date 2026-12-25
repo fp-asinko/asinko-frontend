@@ -1,7 +1,8 @@
 import type { RawProfile } from '@/lib/api/contract'
-import { mockTokenUser } from './auth'
+import { emailOf, mockTokenUser } from './auth'
 import { addPersonalChannel } from './fixtures/communities'
 import { PROFILES } from './fixtures/users'
+import { saveMockDisplayName } from './profile-edit'
 import type { MockContext, MockResponse } from './types'
 
 /** The backend's rule (asinko-app USERNAME_RE). */
@@ -59,17 +60,34 @@ export function createMockProfile({ body, accessToken }: MockContext): MockRespo
   const displayName = typeof input.displayName === 'string' ? input.displayName.trim() : ''
   if (displayName.length > 50) return error(422, 'DISPLAY_NAME_TOO_LONG')
 
+  // Revision 3 (§ 5.2): REAL when not sent; the private switch (OB3-04b) and the photo the
+  // provider gave (signup-prefill), already in our storage.
+  if (input.identity !== undefined && input.identity !== 'REAL' && input.identity !== 'ALIAS') {
+    return error(422, 'VALIDATION_ERROR')
+  }
+  if (input.isPublic !== undefined && typeof input.isPublic !== 'boolean') {
+    return error(422, 'VALIDATION_ERROR')
+  }
+  if (input.avatarUrl !== undefined && typeof input.avatarUrl !== 'string') {
+    return error(422, 'VALIDATION_ERROR')
+  }
+  const identity = input.identity === 'ALIAS' ? 'ALIAS' : 'REAL'
+  const name = displayName && displayName !== username ? displayName : null
+  saveMockDisplayName(userId, name)
+
   const profile: RawProfile = {
     id: userId,
     username,
-    displayName: displayName && displayName !== username ? displayName : null,
+    identity,
+    signupProvider: emailOf(userId)?.endsWith('@gmail.com') ? 'GOOGLE' : 'EMAIL',
+    displayName: identity === 'ALIAS' ? null : name,
     usernameChangedAt: null,
-    avatarUrl: null,
+    avatarUrl: typeof input.avatarUrl === 'string' && input.avatarUrl ? input.avatarUrl : null,
     bio: null,
     countryCode: null,
     countrySource: null,
     language: typeof input.language === 'string' ? input.language : null,
-    isPublic: true,
+    isPublic: input.isPublic !== false,
     status: 'ACTIVE',
     createdAt: new Date().toISOString(),
     points: 0,

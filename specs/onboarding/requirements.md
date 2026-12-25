@@ -114,7 +114,7 @@ Cambian estos criterios; el resto sigue igual.
 
 ## Revisión 3: el onboarding nuevo (2026-12-25)
 
-> **Estado:** borrador, 2026-12-25. El PO aprobó la simulación (artifact "Onboarding de Asinko — estado actual", página "Simulación", versión del 2026-12-22). Juan decidió el 2026-12-25 que esta entrega **no incluye el cuestionario de 50 preguntas**: va en una spec aparte cuando el PO y legal aprueben su contenido. Juan cerró R3-Q1 a R3-Q7 el mismo día: R3-Q1 y R3-Q4 distintas de la recomendación (el perfil privado se ofrece con lo que hace hoy, y el banner entra); el resto, como se recomienda.
+> **Estado:** aprobado (Juan, 2026-12-25: "dale, empezá con la T3-01"). El PO aprobó la simulación (artifact "Onboarding de Asinko — estado actual", página "Simulación", versión del 2026-12-22). Juan decidió el 2026-12-25 que esta entrega **no incluye el cuestionario de 50 preguntas**: va en una spec aparte cuando el PO y legal aprueben su contenido. Juan cerró R3-Q1 a R3-Q7 el mismo día: R3-Q1 y R3-Q4 distintas de la recomendación (el perfil privado se ofrece con lo que hace hoy, y el banner entra); el resto, como se recomienda.
 >
 > **Fuentes:** la simulación; `onboarding-necesidades.md` (fuera del repo, 2026-12-22) y su sección "Respuesta del backend (23/12)"; la respuesta del backend del 2026-12-23 § 5 ([`docs/references/api/responses/2026-12-23-backend.md`](../../docs/references/api/responses/2026-12-23-backend.md)); el snapshot E01, ya al día.
 
@@ -195,7 +195,7 @@ Los de la revisión 2 siguen valiendo salvo lo que cambia acá (el modal, cerrar
 
 **En el perfil y en la salida**
 
-- [ ] **OB3-19** "Completa tu perfil" suma **"Responde 3 preguntas"** para quien no tiene respuestas guardadas; abre el modal en las preguntas (R3-Q6). El backend todavía no dice si alguien ya respondió: se propone `onboardingAnsweredAt` (P-073, design R3-7), y hasta entonces el paso no se muestra contra el backend real. Lo demás de la salida no cambia (OB-11, OB-12).
+- [ ] **OB3-19** "Completa tu perfil" suma **"Responde 3 preguntas"** para quien no tiene respuestas guardadas; abre el modal en las preguntas (R3-Q6). El backend todavía no dice si alguien ya respondió: se propone `onboardingAnsweredAt` (P-074, design R3-7), y hasta entonces el paso no se muestra contra el backend real. Lo demás de la salida no cambia (OB-11, OB-12).
 
 **Calidad**
 
@@ -214,6 +214,6 @@ Los de la revisión 2 siguen valiendo salvo lo que cambia acá (el modal, cerrar
 ### Dependencias
 
 - **PO:** las tres preguntas definitivas en es, en y pt (R3-Q5). Bloquean producción, no el desarrollo.
-- **Backend:** solo **P-073**, saber si alguien ya respondió las preguntas (para OB3-19; no bloquea lo demás). Los logins con Apple y LinkedIn, cuando se activen, usan esta misma pantalla sin cambios.
+- **Backend:** solo **P-074**, saber si alguien ya respondió las preguntas (para OB3-19; no bloquea lo demás). Los logins con Apple y LinkedIn, cuando se activen, usan esta misma pantalla sin cambios.
 - **Mocks:** las rutas nuevas están implementadas en `dev`; con `API_MOCKS=true` hacen falta sus mocks (`signup-prefill`, `onboarding/questions`, `onboarding-answers` y las sugerencias con sus campos nuevos).
 - Cambian `specs/auth` AU-11 (la bienvenida pasa a "Completa tu perfil") y `specs/profile-showcase` (un paso más en la tarjeta).

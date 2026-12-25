@@ -44,6 +44,29 @@ describe('the mocked POST /users (specs/auth design.md § 9)', () => {
     expect(long.profile).toBeUndefined()
   })
 
+  it('takes the identity, the private switch and the photo (onboarding revision 3)', () => {
+    const create = (extra: Record<string, unknown>) => {
+      const { id, accessToken } = token()
+      const username = `r3_${id.slice(0, 8)}`
+      const response = createMockProfile({
+        ...noRequest,
+        body: { ...body(username), displayName: 'Ana Pérez', ...extra },
+        accessToken,
+      })
+      return { response, profile: PROFILES.find((each) => each.id === id) }
+    }
+    expect(create({}).profile).toMatchObject({ identity: 'REAL', isPublic: true })
+    const alias = create({ identity: 'ALIAS', isPublic: false, avatarUrl: 'https://img/a.webp' })
+    expect(alias.profile).toMatchObject({
+      identity: 'ALIAS',
+      displayName: null,
+      isPublic: false,
+      avatarUrl: 'https://img/a.webp',
+    })
+    expect(create({ identity: 'BOTH' }).response.status).toBe(422)
+    expect(create({ isPublic: 'no' }).response.status).toBe(422)
+  })
+
   it('answers as the backend: no Bearer, invalid, terms, taken, twice', () => {
     const { accessToken } = token()
     const code = (input: unknown, auth: string | null = accessToken) =>

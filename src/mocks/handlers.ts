@@ -7,7 +7,10 @@ import {
   communityMemberSchema,
   communitySchema,
   interestsSchema,
+  onboardingAnswersResponseSchema,
+  onboardingQuestionsSchema,
   onboardingSuggestionsSchema,
+  signupPrefillSchema,
   favoriteResponseSchema,
   feedItemSchema,
   feedPageSchema,
@@ -48,7 +51,7 @@ import {
   type RawFeedReason,
 } from '@/lib/api/contract'
 import { noContentSchema, paginatedSchema } from '@/lib/api/schemas'
-import { mockCaller } from './auth'
+import { emailOf, mockCaller } from './auth'
 import { DEMO_USER } from './demo-user'
 import { AD_EVERY, randomAds } from './fixtures/ads'
 import { GLOSSARY_EVERY, randomGlossary } from './fixtures/glossary'
@@ -70,7 +73,16 @@ import { membersOf } from './fixtures/members'
 import { feedTheses, THESES, thesesBy, thesisById } from './fixtures/theses'
 import { answerMockThesis, unanswerMockThesis } from './thesis-agreement'
 import { mockSearch } from './search'
-import { mockInterests, onboardingSuggestions } from './onboarding'
+import {
+  mockInterests,
+  mockOnboardingQuestions,
+  mockSignupPrefill,
+  mockUser,
+  onboardingSuggestions,
+  option,
+  question,
+  saveMockOnboardingAnswers,
+} from './onboarding'
 import { withIdentity } from './thesis-identity'
 import { mockAssetPrices } from './asset-prices'
 import { createCommunity, updateCommunity } from './community-create'
@@ -942,8 +954,62 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     implemented: true,
     schema: onboardingSuggestionsSchema,
     example: { ...noRequest, query: { communities: '8', users: '0' } },
-    // Asked only with a session; the mock does not check it.
-    handler: ({ query }) => onboardingSuggestions(query),
+    // Asked only with a session; the mock does not check it. Without interests, the saved answers'.
+    handler: ({ query, accessToken }) => onboardingSuggestions(query, mockCaller(accessToken)),
+  },
+  // E01, revision 3 of the onboarding (backend answer 2026-12-23 § 5.3): the three questions, in
+  // the page's language. Public. `dev` has examples until the PO writes the real ones.
+  {
+    method: 'GET',
+    path: '/api/v1/onboarding/questions',
+    kind: 'contract',
+    implemented: true,
+    schema: onboardingQuestionsSchema,
+    example: { ...noRequest, query: { locale: 'en' } },
+    liveExample: { ...noRequest, query: { locale: 'en' } },
+    handler: ({ query }) => ({
+      status: 200,
+      body: { items: mockOnboardingQuestions(query.locale) },
+    }),
+  },
+  // E01 (§ 5.3): the answers, replacing the saved ones; the topics they suggest.
+  {
+    method: 'PUT',
+    path: '/api/v1/users/:userId/onboarding-answers',
+    kind: 'contract',
+    implemented: true,
+    schema: onboardingAnswersResponseSchema,
+    example: {
+      ...noRequest,
+      params: { userId: DEMO_USER.id },
+      body: { answers: [{ questionId: question(2), optionId: option(4) }] },
+    },
+    handler: ({ params, body, accessToken }) =>
+      saveMockOnboardingAnswers(params.userId ?? '', body, mockCaller(accessToken)),
+  },
+  // E01 (§ 5.2): what the provider gave, to fill the first step.
+  {
+    method: 'GET',
+    path: '/api/v1/users/:userId/signup-prefill',
+    kind: 'contract',
+    implemented: true,
+    schema: signupPrefillSchema,
+    example: { ...noRequest, params: { userId: DEMO_USER.id } },
+    handler: ({ params, accessToken }) => {
+      const caller = mockCaller(accessToken)
+      return mockSignupPrefill(params.userId ?? '', caller, emailOf(caller))
+    },
+  },
+  // E01 (§ 5.4): the User; for the owner, their interests and saved name, and P-074.
+  {
+    method: 'GET',
+    path: '/api/v1/users/:userId',
+    kind: 'contract',
+    implemented: true,
+    schema: userSchema,
+    example: { ...noRequest, params: { userId: DEMO_USER.id }, query: { locale: 'en' } },
+    handler: ({ params, query, accessToken }) =>
+      mockUser(params.userId ?? '', mockCaller(accessToken), query.locale),
   },
   // E01, MVP-152 (backend 2026-10-22, specs/onboarding): the topics to pick. Public.
   {

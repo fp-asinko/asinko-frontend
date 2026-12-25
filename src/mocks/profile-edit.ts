@@ -27,6 +27,25 @@ export function isProposedUserChange(body: unknown) {
   return PROPOSED_USER_FIELDS.some((field) => field in body)
 }
 
+/**
+ * The name each account saved (backend answer 2026-12-23 § 5.2): with ALIAS, `displayName` goes
+ * null everywhere and only the owner sees it, as `savedDisplayName`. Without an entry, the
+ * profile's own `displayName`.
+ */
+const SAVED_NAMES = new Map<string, string | null>()
+
+export function saveMockDisplayName(userId: string, name: string | null) {
+  SAVED_NAMES.set(userId, name)
+}
+
+export function savedDisplayNameOf(profile: RawProfile): string | null {
+  return SAVED_NAMES.has(profile.id)
+    ? (SAVED_NAMES.get(profile.id) ?? null)
+    : (profile.displayName ?? null)
+}
+
+const IDENTITIES = ['REAL', 'ALIAS']
+
 const isHttpUrl = (value: unknown) => {
   if (typeof value !== 'string') return false
   try {
@@ -78,6 +97,13 @@ export function updateUser(
     if (input.links.length > LINKS_MAX) return error(422, 'TOO_MANY_LINKS')
     if (!input.links.every(isHttpUrl)) return error(422, 'INVALID_LINK')
   }
+  // Revision 3 of the onboarding (§ 5.2): the identity and the private switch (OB3-04b).
+  if (input.identity !== undefined && !IDENTITIES.includes(input.identity as string)) {
+    return error(422, 'VALIDATION_ERROR')
+  }
+  if (input.isPublic !== undefined && typeof input.isPublic !== 'boolean') {
+    return error(422, 'VALIDATION_ERROR')
+  }
   // MVP-152 (specs/onboarding): true marks the onboarding once; false clears it, as the backend.
   if (input.onboardingCompleted !== undefined && typeof input.onboardingCompleted !== 'boolean') {
     return error(422, 'VALIDATION_ERROR')
@@ -89,7 +115,12 @@ export function updateUser(
   // "" or null removes it, as the backend does with displayName.
   const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value : null)
   if (typeof input.bio === 'string') profile.bio = input.bio || null
-  if ('displayName' in input) profile.displayName = text(input.displayName)
+  const saved = 'displayName' in input ? text(input.displayName) : savedDisplayNameOf(profile)
+  saveMockDisplayName(profile.id, saved)
+  if (input.identity === 'REAL' || input.identity === 'ALIAS') profile.identity = input.identity
+  if (typeof input.isPublic === 'boolean') profile.isPublic = input.isPublic
+  // With ALIAS the name is kept, but goes null everywhere.
+  profile.displayName = profile.identity === 'ALIAS' ? null : saved
   if ('avatarUrl' in input) profile.avatarUrl = text(input.avatarUrl)
   if ('countryCode' in input) {
     profile.countryCode = text(input.countryCode)
@@ -104,6 +135,7 @@ export function updateUser(
   const { id, username, usernameChangedAt, avatarUrl, bio, countryCode, countrySource } = profile
   const { language, isPublic, status, createdAt, headline, city, links, openTo } = profile
   const onboardingCompletedAt = profile.onboardingCompletedAt ?? null
+  const identity = profile.identity ?? 'REAL'
   return {
     status: 200,
     body: {
@@ -123,6 +155,9 @@ export function updateUser(
       links,
       openTo,
       onboardingCompletedAt,
+      identity,
+      savedDisplayName: savedDisplayNameOf(profile),
+      displayName: profile.displayName ?? null,
     },
   }
 }

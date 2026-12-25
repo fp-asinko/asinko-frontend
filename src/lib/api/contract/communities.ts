@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { feedTeaserSchema, topicSchema } from './onboarding'
 
 // E02 (docs/references/api/E02-comunidades.md). Raw backend shapes.
 
@@ -85,7 +86,15 @@ export const suggestedCommunitySchema = z.object({
   viewerMembership: membershipSchema.nullable(),
   description: z.string().nullable(),
   memberCount: z.number().int(),
-  topPost: z.object({ id: z.string(), title: z.string() }).nullable(),
+  /** Its main post; since 2026-12-23 (§ 5.4) with its author, type and short data. */
+  topPost: feedTeaserSchema.nullable(),
+  /**
+   * The new onboarding (§ 5.3, § 5.4): MATCH for the groups of the topics of the saved answers,
+   * first; null for the popular rest. Optional: an older backend.
+   */
+  reason: z.literal('MATCH').nullable().optional(),
+  /** Its topics, in the language asked for. */
+  topics: z.array(topicSchema).optional(),
 })
 
 export const onboardingSuggestionsSchema = z.object({
@@ -106,6 +115,15 @@ export const suggestedUserSchema = z.object({
   avatarUrl: z.string().nullable(),
   headline: z.string().nullable(),
   accuracyRate: z.number().nullable(),
+  // The new onboarding (§ 5.5): optional, an older backend does not send them.
+  identity: z.enum(['REAL', 'ALIAS']).optional(),
+  /** FOUNDER, LINKEDIN_VERIFIED; an unknown one is ignored. */
+  badges: z.array(z.string()).optional(),
+  /** Their resolved theses: under 5, the accuracy is not shown. */
+  resolvedTheses: z.number().int().optional(),
+  /** Where they published most in the last 90 days, up to 3. */
+  activeCommunities: z.array(z.object({ slug: z.string() })).optional(),
+  latestPost: feedTeaserSchema.nullable().optional(),
 })
 
 export type RawSuggestedUser = z.infer<typeof suggestedUserSchema>

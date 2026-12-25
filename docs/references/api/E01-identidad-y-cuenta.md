@@ -6,7 +6,7 @@
 >
 > - `User` suma `signupProvider` (`EMAIL | GOOGLE | APPLE | LINKEDIN`, o `null`, de solo lectura), `identity` (`REAL | ALIAS`; `REAL` si `POST /users` no la manda; se cambia con `PATCH`), `savedDisplayName` (solo para el dueño) y `badges` (`FOUNDER | LINKEDIN_VERIFIED`, en lugar de `verifiedVia`; una desconocida se ignora). Con `ALIAS`, `displayName` viaja `null` en toda la API.
 > - `GET /users/{userId}` trae `interests: [{ slug, name }]` solo para el dueño: la unión de los temas de sus grupos.
-> - Rutas nuevas: `GET /users/{userId}/signup-prefill`, `GET /onboarding/questions`, `PUT /users/{userId}/onboarding-answers` y el cuestionario (`GET /quiz`, `GET`, `PUT` y `DELETE /users/{userId}/quiz`).
+> - Rutas nuevas: `GET /users/{userId}/signup-prefill`, `GET /onboarding/questions` y `PUT /users/{userId}/onboarding-answers` (documentadas en § Sugerencias), y el cuestionario (`GET /quiz`, `GET`, `PUT` y `DELETE /users/{userId}/quiz`).
 > - Reddit queda afuera; Apple y LinkedIn, aceptados pero sin configurar.
 
 ---
@@ -223,6 +223,49 @@ Con `interests` (slugs de `GET /interests`, separados por coma): las comunidades
 Los temas para elegir en el onboarding (MVP-152, 2026-10-22): las mismas etiquetas que usa Explore para saber qué comunidades se parecen. `locale` acepta `es`, `en` y `pt`; sin él, o con otro valor, en español. Alfabéticos por `name` en ese idioma. El `slug` no cambia con el idioma. Un tema sin traducción viene en español (respuesta del 2026-12-15, `specs/backend-answer-1215`).
 
 Al terminar o saltear el onboarding: `PATCH /users/{userId}` con `{ "onboardingCompleted": true }`. Los intereses elegidos no se guardan.
+
+### `GET /api/v1/users/{userId}/signup-prefill` (2026-12-23)
+**Auth:** requerida; el `userId` es el de la sesión (`403 USER_MISMATCH`).
+
+```jsonc
+{
+  "provider": "GOOGLE",                  // EMAIL | GOOGLE | APPLE | LINKEDIN
+  "name": "string | null",
+  "avatarUrl": "string | null",          // ya copiada a nuestro storage (Google y LinkedIn), 400×400
+  "usernameSuggestion": "string | null", // libre al momento de pedirlo; Apple sin nombre: inversor_NNNN
+  "identitySuggestion": "ALIAS",         // GOOGLE y APPLE: ALIAS; LINKEDIN: REAL; EMAIL: null
+  "isPublicSuggestion": true             // APPLE: false; el resto: true; EMAIL: null
+}
+```
+
+Lo que la red dio al crear la cuenta, para llenar "Completa tu perfil". El front manda la identidad elegida en `POST /users`: si no la manda, queda `REAL`.
+
+### `GET /api/v1/onboarding/questions?locale=` (2026-12-23)
+**Auth:** no requerida.
+
+```jsonc
+{ "items": [{ "id": "uuid", "slug": "experience", "text": "string",
+              "showIf": { "questionId": "uuid", "optionIds": ["uuid"] } | null,
+              "options": [{ "id": "uuid", "slug": "beginner", "text": "string" }] }] }
+```
+
+Una pregunta con `showIf` se muestra solo si la respuesta a `questionId` es una de `optionIds`. En `dev` hay tres de ejemplo, marcadas `[ejemplo]`: las de verdad las define el PO.
+
+### `PUT /api/v1/users/{userId}/onboarding-answers` (2026-12-23)
+**Auth:** requerida; el `userId` es el de la sesión.
+
+```jsonc
+// Request
+{ "answers": [{ "questionId": "uuid", "optionId": "uuid" }] }
+// 200
+{ "suggestedTopics": ["crypto", "macro"] }   // slugs de temas que existen
+```
+
+Reemplaza las respuestas anteriores. `422 INVALID_ANSWER` con `index` si una opción no es de su pregunta, si una pregunta se repite, si no existe o si `showIf` la oculta con las demás respuestas. Con respuestas guardadas, `GET /onboarding/suggestions` sin `interests` usa sus temas: esos grupos vienen primero con `reason: "MATCH"`; el resto, populares, con `reason: null`.
+
+**Campos nuevos de las sugerencias (2026-12-23):** cada comunidad trae `topics: [{ slug, name }]` (en el idioma de `?locale=`) y `reason`; `topPost` y `latestPost` tienen la forma `{ id, title, type: POST | THESIS | POLL, community: { slug }, author: { username }, createdAt, meta }`, con en `meta` solo lo de su tipo (`score` y `commentCount`; `conviction` y `deadline`; `voteCount`). Cada persona suma `identity`, `badges`, `resolvedTheses`, `activeCommunities: [{ slug }]` (hasta 3, de los últimos 90 días) y `latestPost`.
+
+**Propuesta:** `onboardingAnsweredAt` en el `User` del dueño, para saber si ya respondió ([P-074](proposals/P-074-preguntas-respondidas.md)).
 
 ---
 

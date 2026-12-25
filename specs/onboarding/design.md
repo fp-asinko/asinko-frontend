@@ -233,7 +233,7 @@ Los pasos del modal tienen que viajar en el chunk que ya carga el formulario de 
 
 ## Revisión 3: el onboarding nuevo (2026-12-25)
 
-> Requisitos: `requirements.md § Revisión 3` (OB3-01 a OB3-22). Borrador, 2026-12-25. Verificado contra `dev` el mismo día: `GET /onboarding/questions?locale=es` responde la forma del § 5.3 del backend, con tres preguntas `[ejemplo]` y la tercera con `showIf` sobre la primera.
+> Requisitos: `requirements.md § Revisión 3` (OB3-01 a OB3-22). **Aprobado** (Juan, 2026-12-25). Verificado contra `dev` el mismo día: `GET /onboarding/questions?locale=es` responde la forma del § 5.3 del backend, con tres preguntas `[ejemplo]` y la tercera con `showIf` sobre la primera.
 
 ### R3-1. Recorrido
 
@@ -300,14 +300,14 @@ Reemplaza a `profile-form.tsx` en el modal y en `/welcome`. Sigue en `features/a
 
 ### R3-7. En el perfil (OB3-19)
 
-- **Falta un dato:** el backend no dice si una cuenta ya respondió las preguntas. **P-073:** `onboardingAnsweredAt: "ISO 8601" | null` en el `User` del dueño (como `onboardingCompletedAt`). Se propone en un archivo de `proposals/` y se suma a `para-backend-2026-12-25.md`.
+- **Falta un dato:** el backend no dice si una cuenta ya respondió las preguntas. **P-074:** `onboardingAnsweredAt: "ISO 8601" | null` en el `User` del dueño (como `onboardingCompletedAt`). Se propone en un archivo de `proposals/` y se suma a `para-backend-2026-12-25.md`.
 - Mientras no exista: el paso "Responde 3 preguntas" de "Completa tu perfil" **no se muestra** cuando el campo no viene (con `API_MOCKS=true`, el mock lo trae y se ve). Mostrarlo sin saber molestaría a quien ya respondió.
 - El paso abre el modal en `questions` (`openOnboarding('questions')`), como "Unirte a grupos" hoy.
 
 ### R3-8. Datos y mocks
 
-- **Contrato** (`src/lib/api/contract/`): `users.ts` suma `identity`, `savedDisplayName`, `signupProvider` y `onboardingAnsweredAt?` (P-073); `onboarding.ts`, las preguntas, las respuestas, el precargado, y los campos nuevos de las sugerencias (`reason`, `topics`, `topPost`, `identity`, `badges`, `resolvedTheses`, `activeCommunities`, `latestPost`), todos opcionales en el crudo para no romper con una respuesta vieja.
-- **Mocks** (`src/mocks/onboarding.ts`): `signup-prefill` (el demo: Google, con nombre y sin foto), `onboarding/questions` (tres preguntas de ejemplo en los tres idiomas, la tercera con `showIf`), `onboarding-answers` (en memoria, `422` con `index`) y las sugerencias con sus campos nuevos. Todas `implemented: true` salvo P-073.
+- **Contrato** (`src/lib/api/contract/`): `users.ts` suma `identity`, `savedDisplayName`, `signupProvider` y `onboardingAnsweredAt?` (P-074); `onboarding.ts`, las preguntas, las respuestas, el precargado, y los campos nuevos de las sugerencias (`reason`, `topics`, `topPost`, `identity`, `badges`, `resolvedTheses`, `activeCommunities`, `latestPost`), todos opcionales en el crudo para no romper con una respuesta vieja.
+- **Mocks** (`src/mocks/onboarding.ts`): `signup-prefill` (el demo: Google, con nombre y sin foto), `onboarding/questions` (tres preguntas de ejemplo en los tres idiomas, la tercera con `showIf`), `onboarding-answers` (en memoria, `422` con `index`) y las sugerencias con sus campos nuevos. Todas `implemented: true` salvo P-074.
 - **Snapshot E01:** documentar las rutas que hoy solo se nombran en su encabezado (precargado, preguntas y respuestas), con la forma del § 5 del backend.
 
 ### R3-9. Peso (OB3-21)
@@ -322,7 +322,7 @@ Reemplaza a `profile-form.tsx` en el modal y en `/welcome`. Sigue en `features/a
 | D3-01 | La pista es un estado del paso de preguntas, no un paso aparte                             | La barra cuenta pasos de decisión; la pista solo se lee                                         |
 | D3-02 | Tus intereses se calculan en el front durante el paso, con los `topics` de las sugerencias | Un `GET /users/{id}` por cada toque es lento, y el resultado es el mismo que calcula el backend |
 | D3-03 | El panel oscuro usa `bg-foreground text-background`                                        | Sin tokens nuevos; en el tema oscuro se invierte solo                                           |
-| D3-04 | "Responde 3 preguntas" espera a P-073                                                      | Sin saber si ya respondió, el paso molestaría a quien lo hizo                                   |
+| D3-04 | "Responde 3 preguntas" espera a P-074                                                      | Sin saber si ya respondió, el paso molestaría a quien lo hizo                                   |
 | D3-05 | La vista previa de "Completa tu perfil" es propia del feature                              | `profile-preview.tsx` es de `communities`, y los features no se importan entre sí               |
 | D3-06 | El precargado reemplaza el nombre y la foto de Google que hoy salen de la sesión (AU-23)   | Una sola fuente para todas las redes; el backend ya copia el avatar                             |
 
