@@ -190,7 +190,7 @@ export function PollCard({
         share={
           <ShareButton
             href={path}
-            post={{ title: poll.question, preview: pollImageRoute(poll.id) }}
+            share={{ kind: 'post', text: poll.question, preview: pollImageRoute(poll.id) }}
             className={cn(CARD_ACTION, 'min-w-8 justify-center')}
           >
             <ForwardIcon aria-hidden className="size-4" />
