@@ -1980,6 +1980,26 @@
       "sharedGroup": "Publica em {group}, como você",
       "mainGroup": "Publica em {first}",
       "mainGroups": "Publica em {first} e {second}"
+    },
+    "aside": {
+      "label": "Sua prévia",
+      "questionsTitle": "Três perguntas, uma pista.",
+      "questionsIntro": "No final damos uma pista de com qual grande investidor você se parece.",
+      "interests": "Seus interesses",
+      "interestsEmpty": "Vêm dos grupos em que você entra. Com eles sugerimos pessoas e preenchemos seu feed.",
+      "feed": "Seu feed, uma prévia",
+      "feedEmptyGroups": "Entre em um grupo e aqui você verá o que é publicado.",
+      "feedEmptyPeople": "Siga alguém e aqui você verá o que essa pessoa publica.",
+      "reach": "{count, plural, one {Seus grupos somam # pessoa} other {Seus grupos somam # pessoas}}",
+      "type": {
+        "POST": "Post",
+        "THESIS": "Tese",
+        "POLL": "Enquete"
+      },
+      "votes": "{count, plural, one {# voto} other {# votos}}",
+      "comments": "{count, plural, one {# comentário} other {# comentários}}",
+      "conviction": "{level, select, 1 {Convicção baixa} 2 {Convicção média} 3 {Convicção alta} other {Convicção extrema}}",
+      "ends": "Vence {when}"
     }
   }
 }

@@ -5,6 +5,8 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 type Joined = {
   /** Joined during this visit. */
   has: (slug: string) => boolean
+  /** What was joined during this visit, in the order joined (specs/onboarding OB3-12). */
+  joinedSlugs: readonly string[]
   /** Left during this visit (specs/community-pages CP-05). */
   hasLeft: (slug: string) => boolean
   mark: (slug: string) => void
@@ -16,6 +18,7 @@ type Joined = {
 // Without a provider (isolated component tests) nothing is ever marked.
 const JoinedContext = createContext<Joined>({
   has: () => false,
+  joinedSlugs: [],
   hasLeft: () => false,
   mark: () => {},
   markLeft: () => {},
@@ -36,8 +39,9 @@ export function JoinedProvider({ children }: { children: ReactNode }) {
     (slug: string, joined: boolean | null) =>
       setState((last) => {
         const next = new Map(last)
-        if (joined === null) next.delete(slug)
-        else next.set(slug, joined)
+        // Deleted first, so joining again goes last: the map's order is the order joined.
+        next.delete(slug)
+        if (joined !== null) next.set(slug, joined)
         return next
       }),
     [],
@@ -45,6 +49,7 @@ export function JoinedProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Joined>(
     () => ({
       has: (slug) => state.get(slug) === true,
+      joinedSlugs: [...state].flatMap(([slug, joined]) => (joined ? [slug] : [])),
       hasLeft: (slug) => state.get(slug) === false,
       mark: (slug) => set(slug, true),
       markLeft: (slug) => set(slug, false),

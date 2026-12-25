@@ -1980,6 +1980,26 @@
       "sharedGroup": "Posts in {group}, like you",
       "mainGroup": "Posts in {first}",
       "mainGroups": "Posts in {first} and {second}"
+    },
+    "aside": {
+      "label": "Your preview",
+      "questionsTitle": "Three questions, one hint.",
+      "questionsIntro": "At the end we give you a hint of which great investor you resemble.",
+      "interests": "Your interests",
+      "interestsEmpty": "They come from the groups you join. With them we suggest people and fill your feed.",
+      "feed": "Your feed, a preview",
+      "feedEmptyGroups": "Join a group and you’ll see what’s posted here.",
+      "feedEmptyPeople": "Follow someone and you’ll see what they post here.",
+      "reach": "{count, plural, one {Your groups add up to # person} other {Your groups add up to # people}}",
+      "type": {
+        "POST": "Post",
+        "THESIS": "Thesis",
+        "POLL": "Poll"
+      },
+      "votes": "{count, plural, one {# vote} other {# votes}}",
+      "comments": "{count, plural, one {# comment} other {# comments}}",
+      "conviction": "{level, select, 1 {Low conviction} 2 {Medium conviction} 3 {High conviction} other {Extreme conviction}}",
+      "ends": "Ends {when}"
     }
   }
 }
