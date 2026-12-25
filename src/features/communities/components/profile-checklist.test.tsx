@@ -40,11 +40,17 @@ function renderChecklist(
   profile: Partial<typeof STEP_PROFILE> = {},
   featured = 0,
   groupCount: number | null = 3,
+  questionsPending = false,
 ) {
   return renderWithIntl(
     <EditProfileProvider profile={PROFILE}>
       <ProfileChecklist
-        steps={profileSteps({ ...STEP_PROFILE, ...profile }, featured, groupCount)}
+        steps={profileSteps(
+          { ...STEP_PROFILE, ...profile },
+          featured,
+          groupCount,
+          questionsPending,
+        )}
         postsPath="/user/demo"
         groupCount={groupCount ?? 0}
       />
@@ -89,6 +95,13 @@ describe('ProfileChecklist (specs/profile-showcase PS-01 to PS-03, PS-13)', () =
     expect(openOnboarding).toHaveBeenLastCalledWith('groups')
     await userEvent.click(screen.getByRole('button', { name: 'Find people' }))
     expect(openOnboarding).toHaveBeenLastCalledWith('people')
+  })
+
+  it('offers Answer 3 questions first without saved answers, opening the questions (specs/onboarding OB3-19)', async () => {
+    renderChecklist({ followingCount: 0 }, 0, 1, true)
+    expect(screen.getAllByRole('heading', { level: 3 })[0]).toHaveTextContent('Answer 3 questions')
+    await userEvent.click(screen.getByRole('button', { name: 'Answer the questions' }))
+    expect(openOnboarding).toHaveBeenLastCalledWith('questions')
   })
 
   it('leads to your posts to feature one, the last step', () => {

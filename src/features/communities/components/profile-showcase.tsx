@@ -2,6 +2,7 @@ import { cookies } from 'next/headers'
 import type { FeaturedItem, ProfileDetails } from '../communities.types'
 import { CHECKLIST_COOKIE } from '../lib/checklist-cookie'
 import { toEditableProfile } from '../lib/editable-profile'
+import { hasPendingAnswers } from '../lib/answers-pending-api'
 import { getMyGroupCount } from '../lib/my-groups-api'
 import { profileSteps } from '../lib/profile-steps'
 import { EditProfileProvider } from './edit-profile-button'
@@ -23,8 +24,11 @@ export async function ProfileShowcase({
   pagePath: string
 }) {
   const hidden = profile.isSelf && (await cookies()).get(CHECKLIST_COOKIE)?.value === 'hidden'
-  // One more request, only where the checklist shows (specs/onboarding D-06).
-  const groupCount = profile.isSelf && !hidden ? await getMyGroupCount() : null
+  // Two more requests, only where the checklist shows (specs/onboarding D-06, OB3-19).
+  const [groupCount, questionsPending] =
+    profile.isSelf && !hidden
+      ? await Promise.all([getMyGroupCount(), hasPendingAnswers(profile.id)])
+      : [null, false]
 
   return (
     <>
@@ -32,7 +36,7 @@ export async function ProfileShowcase({
         // Its steps open "Edit profile" too: a window of its own, as the header's.
         <EditProfileProvider profile={toEditableProfile(profile)}>
           <ProfileChecklist
-            steps={profileSteps(profile, featured.length, groupCount)}
+            steps={profileSteps(profile, featured.length, groupCount, questionsPending)}
             postsPath={pagePath}
             groupCount={groupCount ?? 0}
           />

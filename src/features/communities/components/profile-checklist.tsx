@@ -5,6 +5,7 @@ import {
   ImageIcon,
   LinkIcon,
   MapPinIcon,
+  MessageCircleQuestionIcon,
   NotebookPenIcon,
   UserRoundPlusIcon,
   UsersIcon,
@@ -20,6 +21,7 @@ import { EditProfilePrompt } from './edit-profile-button'
 import { OnboardingPrompt } from './onboarding-prompt'
 
 const ICONS: Record<ProfileStep['id'], LucideIcon> = {
+  questions: MessageCircleQuestionIcon,
   groups: UsersIcon,
   people: UserRoundPlusIcon,
   avatar: CameraIcon,

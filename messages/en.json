@@ -658,6 +658,11 @@
       "progressLabel": "Profile completed",
       "progress": "{done, number} of {total, number}",
       "steps": {
+        "questions": {
+          "title": "Answer 3 questions",
+          "body": "A first hint of which great investor you resemble, and groups for you.",
+          "action": "Answer the questions"
+        },
         "groups": {
           "title": "Join groups",
           "body": "Groups fill your Following feed with what you care about.",

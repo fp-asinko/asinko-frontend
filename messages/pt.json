@@ -658,6 +658,11 @@
       "progressLabel": "Perfil completo",
       "progress": "{done, number} de {total, number}",
       "steps": {
+        "questions": {
+          "title": "Responda 3 perguntas",
+          "body": "Uma primeira pista de com qual grande investidor você se parece, e grupos para você.",
+          "action": "Responder as perguntas"
+        },
         "groups": {
           "title": "Entre em grupos",
           "body": "Os grupos enchem seu feed Seguindo com o que te interessa.",

@@ -6,6 +6,7 @@ export const GROUPS_GOAL = 3
 /** A step of "Complete your profile" (specs/profile-showcase PS-02, specs/onboarding OB-13). */
 export type ProfileStep = {
   id:
+    | 'questions'
     | 'groups'
     | 'people'
     | 'avatar'
@@ -37,7 +38,8 @@ type StepProfile = Pick<
 >
 
 /**
- * The ten steps, in their order. First, joining groups and following someone (specs/onboarding
+ * The ten steps, in their order, after "Answer 3 questions" while the account has no saved answers
+ * (specs/onboarding OB3-19: it is not offered otherwise, so it never shows as done). First, joining groups and following someone (specs/onboarding
  * D-06): they fill Following, and whoever skipped the onboarding finds them here. Then what
  * LinkedIn's suggestions ask first (PS-02). A step is done when its part is there; the groups, with
  * GROUPS_GOAL joined, or when they could not be counted (`null`: nothing is offered that could not
@@ -47,8 +49,12 @@ export function profileSteps(
   profile: StepProfile,
   featuredCount: number,
   groupCount: number | null,
+  questionsPending = false,
 ): ProfileStep[] {
   return [
+    ...(questionsPending
+      ? [{ id: 'questions' as const, done: false, field: null, onboarding: 'questions' as const }]
+      : []),
     {
       id: 'groups',
       done: groupCount === null || groupCount >= GROUPS_GOAL,

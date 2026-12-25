@@ -58,6 +58,13 @@ describe('profileSteps (specs/profile-showcase PS-02)', () => {
     ).toEqual(['avatar', 'headline', 'bio', 'links', 'openTo', 'banner', 'featured'])
   })
 
+  it('offers Answer 3 questions first only while there are no saved answers (specs/onboarding OB3-19)', () => {
+    const [first, ...rest] = profileSteps(EMPTY, 0, 0, true)
+    expect(first).toEqual({ id: 'questions', done: false, field: null, onboarding: 'questions' })
+    expect(rest).toHaveLength(10)
+    expect(profileSteps(EMPTY, 0, 0).map((step) => step.id)).not.toContain('questions')
+  })
+
   it('counts the groups and the people from the data (specs/onboarding D-06, OB-14)', () => {
     const state = (groups: number | null, followingCount = 0) =>
       profileSteps({ ...EMPTY, followingCount }, 0, groups)
