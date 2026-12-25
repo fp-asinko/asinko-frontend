@@ -23,6 +23,7 @@ const VALID = {
   openTo: ['QUESTIONS'],
   avatarUrl: null,
   bannerUrl: null,
+  isPublic: true,
 }
 
 const issue = (input: unknown) => editProfileSchema.safeParse(input).error?.issues[0]?.message
@@ -39,6 +40,7 @@ describe('editProfileSchema (specs/profile-edit PE-04, specs/profile-presentatio
       openTo: ['QUESTIONS'],
       avatarUrl: null,
       bannerUrl: null,
+      isPublic: true,
     })
   })
 

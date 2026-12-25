@@ -40,6 +40,8 @@ const profileFields = z.object({
   /** An uploaded image's URL, or null to go back to the initials or the color (PP-07). */
   avatarUrl: z.string().nullable(),
   bannerUrl: z.string().nullable(),
+  /** The private switch (specs/onboarding OB3-04b): false, only you can open your profile. */
+  isPublic: z.boolean(),
 })
 
 /** The window's form: links as objects for its list, leaving as plain URLs. */

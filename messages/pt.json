@@ -821,7 +821,9 @@
       "previewPlaceholder": {
         "name": "Seu nome",
         "headline": "O que você analisa"
-      }
+      },
+      "private": "Perfil privado",
+      "privateHint": "Ninguém mais pode abrir seu perfil."
     },
     "follows": {
       "close": "Fechar",

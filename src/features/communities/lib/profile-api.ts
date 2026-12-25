@@ -46,6 +46,7 @@ export function toProfileDetails(profile: RawProfile, viewerName: string | null)
     cancelledCount: profile.cancelledCount,
     currentStreak: profile.currentStreak,
     joinedAt: profile.createdAt,
+    isPublic: profile.isPublic,
     isSelf: viewerName === profile.username,
   }
 }

@@ -25,6 +25,7 @@ const PROFILE: EditableProfile = {
   bio: null,
   avatarUrl: null,
   bannerUrl: null,
+  isPublic: true,
   links: [],
   openTo: [],
 }

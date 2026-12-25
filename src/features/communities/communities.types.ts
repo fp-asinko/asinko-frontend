@@ -33,6 +33,8 @@ export type ProfileDetails = {
   openTo: OpenTo[]
   /** Their own banner; null: the personal channel's, or the color of their identity. */
   bannerUrl: string | null
+  /** False: a private profile, which only its owner can open (specs/onboarding OB3-04b). */
+  isPublic: boolean
   followerCount: number
   followingCount: number
   accuracyRate: number | null
@@ -61,6 +63,7 @@ export type EditableProfile = Pick<
   | 'avatarUrl'
   | 'bannerUrl'
   | 'openTo'
+  | 'isPublic'
 > & { links: string[] }
 
 /**

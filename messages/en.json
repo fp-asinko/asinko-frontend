@@ -821,7 +821,9 @@
       "previewPlaceholder": {
         "name": "Your name",
         "headline": "What you analyze"
-      }
+      },
+      "private": "Private profile",
+      "privateHint": "No one else can open your profile."
     },
     "follows": {
       "close": "Close",

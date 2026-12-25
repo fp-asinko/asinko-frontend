@@ -12,6 +12,7 @@ export function toEditableProfile(profile: ProfileDetails): EditableProfile {
     avatarUrl: profile.avatarUrl,
     bannerUrl: profile.bannerUrl,
     openTo: profile.openTo,
+    isPublic: profile.isPublic,
     links: profile.links.map((link) => link.url),
   }
 }

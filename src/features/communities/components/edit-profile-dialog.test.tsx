@@ -47,6 +47,7 @@ const PROFILE: EditableProfile = {
   bio: 'On-chain analyst.',
   avatarUrl: null,
   bannerUrl: null,
+  isPublic: true,
   openTo: [],
   links: ['https://x.com/juan'],
 }
@@ -124,6 +125,13 @@ describe('EditProfileDialog (specs/profile-edit, specs/profile-presentation, spe
     })
     expect(onSaved).toHaveBeenCalledOnce()
     expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('switches the profile to private, and sends it (OB3-04b)', async () => {
+    renderDialog()
+    await userEvent.click(screen.getByRole('switch', { name: /private profile/i }))
+    await userEvent.click(save())
+    expect(action.updateProfile).toHaveBeenCalledWith({ isPublic: false })
   })
 
   it('sends what the action takes: links as plain URLs (a bug: they went as objects)', async () => {

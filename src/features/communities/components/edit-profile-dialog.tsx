@@ -39,6 +39,7 @@ import { edgeLine, EditPreviewPanel, PreviewToggle } from './edit-preview-panel'
 import { findCamera, ProfileImages, type ProfileImageKind } from './edit-profile-images'
 import { LinksField } from './edit-profile-links'
 import { OpenToField } from './edit-profile-open-to'
+import { PrivateProfileField } from './edit-profile-private'
 import { ProfilePreview } from './profile-preview'
 
 /** The cropper (and its library) comes when an image is picked (seo.md). */
@@ -143,6 +144,7 @@ export function EditProfileDialog({
       openTo: profile.openTo,
       avatarUrl: profile.avatarUrl,
       bannerUrl: profile.bannerUrl,
+      isPublic: profile.isPublic,
     },
     mode: 'onChange',
   })
@@ -454,6 +456,7 @@ export function EditProfileDialog({
                         errors={formState.errors.links}
                       />
                     </div>
+                    <PrivateProfileField id={id('private')} control={control} />
                   </div>
                 </div>
                 {serverError && (

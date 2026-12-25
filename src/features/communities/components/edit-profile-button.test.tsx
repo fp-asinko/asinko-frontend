@@ -17,6 +17,7 @@ const PROFILE: EditableProfile = {
   bio: 'On-chain analyst.',
   avatarUrl: null,
   bannerUrl: null,
+  isPublic: true,
   openTo: [],
   links: [],
 }
