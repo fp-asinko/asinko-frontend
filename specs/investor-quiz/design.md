@@ -1,6 +1,6 @@
 # El cuestionario del gran inversor — Design
 
-> **Estado:** borrador (2026-12-26), sobre `requirements.md` aprobado. MVP-631.
+> **Estado:** aprobado (Juan, 2026-12-26: "dale"), sobre `requirements.md` aprobado. MVP-631. **Las preguntas, las opciones y los inversores vienen del backend** (D-01 y `tasks.md`).
 
 ## 1. Arquitectura
 
