@@ -115,12 +115,30 @@ describe('QuizRunner (specs/investor-quiz § 5)', () => {
     mocks.save.mockResolvedValue({ ok: false, error: 'quiz.errors.save' })
     renderRunner({ ...empty, answered: 1, answers: { q1: 'q1-b' } })
     await userEvent.click(screen.getByText('No'))
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'We couldn’t save your answer. Try again.',
-    )
+    expect(await screen.findByRole('alert')).toHaveTextContent('We couldn’t save your answer.')
     expect(screen.getByRole('heading', { level: 1, name: 'Second?' })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'No' })).toBeChecked()
     expect(mocks.openGate).not.toHaveBeenCalled()
+
+    // The chosen radio says nothing when tapped again: Try again saves it once more.
+    mocks.save.mockResolvedValue(saved({ q1: 'q1-b', q2: 'q2-a' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(mocks.save).toHaveBeenLastCalledWith({ questionId: 'q2', optionId: 'q2-a' })
+    expect(await screen.findByRole('heading', { level: 1, name: 'Third?' })).toHaveFocus()
+  })
+
+  it('goes on after Back without changing the answer, and waits while saving (QZ-07)', async () => {
+    renderRunner({ ...empty, answered: 2, answers: { q1: 'q1-b', q2: 'q2-a' } })
+    expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Third?' })).toHaveFocus()
+    expect(mocks.save).not.toHaveBeenCalled()
+
+    mocks.save.mockReturnValue(new Promise(() => {}))
+    await userEvent.click(screen.getByText('Yes'))
+    expect(screen.getByRole('button', { name: 'Back' })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('status')).toHaveTextContent('Saving your answer…')
   })
 
   it('opens the account modal when the session is gone', async () => {

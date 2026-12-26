@@ -58,12 +58,16 @@ test.describe('The investor quiz (specs/investor-quiz)', () => {
     ).toBeChecked()
     await main(page).getByRole('radio', { name: '[example] Strongly agree' }).click()
     await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 5 of 12')
+    // Back and Next, keeping the answer: nothing to save (QZ-07).
+    await main(page).getByRole('button', { name: 'Back' }).click()
+    await main(page).getByRole('button', { name: 'Next' }).click()
+    await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 5 of 12')
 
     // The 5th answer brings the preview, never a name (QZ-09).
     await answer(page, 5, 5)
-    const preview = main(page).getByRole('complementary')
-    await expect(preview).toContainText(/You’re \d+% like this investor/)
-    await expect(preview).not.toContainText('[ejemplo]')
+    const preview = main(page).getByText(/You’re \d+% like this investor/)
+    await expect(preview).toBeVisible()
+    await expect(main(page).getByText('[ejemplo]', { exact: false })).toHaveCount(0)
     await expectNoA11yViolations(page)
 
     // Continue later, to the profile; its step in "Complete your profile" brings you back, on the

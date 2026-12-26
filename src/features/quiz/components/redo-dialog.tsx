@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl'
 import {
   AlertDialog,
+  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -8,7 +9,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { PRIMARY_PILL } from './pills'
 
 /**
  * "Redo the quiz?" (QZ-12): loaded with the first tap on Redo, so the dialog does not travel with
@@ -41,16 +41,17 @@ export function RedoDialog({
             {te('restart')}
           </p>
         )}
+        <p role="status" className="sr-only">
+          {redoing ? t('redoing') : ''}
+        </p>
         <AlertDialogFooter>
           <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
-          <button
-            type="button"
-            onClick={onConfirm}
+          <AlertDialogAction
+            onClick={() => !redoing && onConfirm()}
             aria-disabled={redoing || undefined}
-            className={PRIMARY_PILL}
           >
             {t('confirm')}
-          </button>
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

@@ -19,7 +19,7 @@ export function InvestorPortrait({
   size: 56 | 168
   className?: string
 }) {
-  const box = size === 56 ? 'size-14 text-[1.625rem]' : 'size-42 text-[4.5rem]'
+  const box = size === 56 ? 'size-14 text-[1.625rem]' : 'size-42 text-7xl'
   if (!photoUrl) return <MysteryMark className={cn(box, className)} />
   return (
     <Image

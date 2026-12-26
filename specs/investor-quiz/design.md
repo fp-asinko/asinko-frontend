@@ -121,8 +121,9 @@ Se copia al snapshot `docs/references/api/E01-identidad-y-cuenta.md` (§ El cues
 - **Avanzar (QZ-06):** al elegir, se marca la opción, se llama a `saveQuizAnswer` y, si sale bien, se espera **350 ms** desde el toque (para ver lo elegido; si el servidor tardó más, sin espera extra) y se pasa a la siguiente sin responder. El estado nuevo (`preview`, `result`, `answered`) es el que devuelve el `PUT`.
 - Con `result`, pasa a la pantalla del resultado.
 - **Mientras guarda,** las opciones quedan `aria-disabled` (sin doble envío, `security.md § 7`) y "Atrás" también.
-- **Al fallar,** la pregunta se queda con lo elegido y el error arriba (`role="alert"`). Volver a tocar una opción reintenta.
-- **"Atrás" (QZ-07):** la pregunta anterior en orden, con su respuesta marcada. En la primera no aparece.
+- **Al fallar,** la pregunta se queda con lo elegido y el error arriba (`role="alert"`), con "Reintentar": un grupo de radios no avisa cuando se toca la opción que ya está elegida (lo encontró el `ui-reviewer`). Elegir otra también guarda.
+- **"Atrás" (QZ-07):** la pregunta anterior en orden, con su respuesta marcada. En la primera no aparece. Una pregunta ya respondida muestra "Siguiente", que pasa a la que sigue sin guardar (por lo mismo: tocar la respuesta marcada no hace nada).
+- **Los porcentajes** con `useFormatter` (`style: 'percent'`): "64 %" en es, "64%" en en y pt. El adelanto se anuncia al cambiar (`aria-live="polite"`), porque el foco ya está en la pregunta siguiente.
 - **El foco (QZ-17):** al cambiar de pregunta, el título de la pregunta nueva (`tabIndex={-1}`), como los pasos del onboarding.
 - **Al salir después de guardar** (D-05), `router.refresh()` una vez: vacía el caché del router.
 

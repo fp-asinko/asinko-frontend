@@ -40,7 +40,7 @@ export function DimensionCompare({
             </p>
             <div aria-hidden className="relative h-2.5 rounded-full bg-muted">
               <span
-                className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary bg-background"
+                className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary bg-background"
                 style={{ left: `${clamp(each.investor)}%` }}
               />
               <span

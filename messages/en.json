@@ -2046,15 +2046,17 @@
       "progress": "Question {current} of {total}",
       "back": "Back",
       "later": "Continue later",
-      "saving": "Saving your answer…"
+      "saving": "Saving your answer…",
+      "next": "Next",
+      "retry": "Try again"
     },
     "preview": {
-      "title": "You’re {pct}% like this investor",
+      "title": "You’re {pct} like this investor",
       "more": "Answer more to see them better."
     },
     "result": {
       "label": "Your great investor",
-      "match": "{pct}% alike",
+      "match": "{pct} alike",
       "photoLicense": "Photo: {license}",
       "dimensions": "You and your investor",
       "you": "You",
@@ -2066,7 +2068,8 @@
         "title": "Redo the quiz?",
         "body": "Your answers and this result are deleted, and you start again from the first question.",
         "confirm": "Redo",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "redoing": "Starting again…"
       }
     },
     "empty": {
@@ -2074,7 +2077,7 @@
       "body": "Come back in a while."
     },
     "errors": {
-      "save": "We couldn’t save your answer. Try again.",
+      "save": "We couldn’t save your answer.",
       "restart": "We couldn’t start the quiz again. Try again."
     }
   }

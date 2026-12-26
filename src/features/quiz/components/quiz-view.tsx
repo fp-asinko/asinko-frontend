@@ -20,17 +20,21 @@ export async function QuizView({ viewer }: { viewer: { id: string; username: str
 
   if (data.questions.length === 0) {
     const t = await getTranslations('quiz')
+    // EmptyState's title is a paragraph: the page keeps its h1.
     return (
-      <EmptyState
-        icon={<UserRoundIcon />}
-        title={t('empty.title')}
-        description={t('empty.body')}
-        action={
-          <Link href={profilePath} className={PRIMARY_PILL}>
-            {t('result.profile')}
-          </Link>
-        }
-      />
+      <>
+        <h1 className="sr-only">{t('metaTitle')}</h1>
+        <EmptyState
+          icon={<UserRoundIcon />}
+          title={t('empty.title')}
+          description={t('empty.body')}
+          action={
+            <Link href={profilePath} className={PRIMARY_PILL}>
+              {t('result.profile')}
+            </Link>
+          }
+        />
+      </>
     )
   }
 

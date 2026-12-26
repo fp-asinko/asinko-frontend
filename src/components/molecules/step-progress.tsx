@@ -20,7 +20,7 @@ export function StepProgress({ current, total, label, valueText }: StepProgressP
       <div
         role="progressbar"
         aria-label={label}
-        aria-valuemin={1}
+        aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={current}
         aria-valuetext={valueText}

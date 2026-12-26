@@ -161,6 +161,12 @@ export function QuizRunner({
             saving={saving}
             error={error}
             onChoose={choose}
+            onRetry={() => chosen && choose(chosen)}
+            onNext={
+              progress.answers[question.id] && index < questions.length - 1
+                ? () => go(() => setIndex(index + 1))
+                : undefined
+            }
             titleRef={title}
           />
           {progress.preview && <QuizPreviewCard preview={progress.preview} />}

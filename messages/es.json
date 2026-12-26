@@ -2046,15 +2046,17 @@
       "progress": "Pregunta {current} de {total}",
       "back": "Atrás",
       "later": "Seguir después",
-      "saving": "Guardando tu respuesta…"
+      "saving": "Guardando tu respuesta…",
+      "next": "Siguiente",
+      "retry": "Reintentar"
     },
     "preview": {
-      "title": "Te pareces en un {pct} % a este inversor",
+      "title": "Te pareces en un {pct} a este inversor",
       "more": "Responde más para verlo mejor."
     },
     "result": {
       "label": "Tu gran inversor",
-      "match": "{pct} % de parecido",
+      "match": "{pct} de parecido",
       "photoLicense": "Foto: {license}",
       "dimensions": "Tú y tu inversor",
       "you": "Tú",
@@ -2066,7 +2068,8 @@
         "title": "¿Rehacer el cuestionario?",
         "body": "Se borran tus respuestas y este resultado, y empiezas de nuevo desde la primera pregunta.",
         "confirm": "Rehacer",
-        "cancel": "Cancelar"
+        "cancel": "Cancelar",
+        "redoing": "Empezando de nuevo…"
       }
     },
     "empty": {
@@ -2074,7 +2077,7 @@
       "body": "Vuelve en un rato."
     },
     "errors": {
-      "save": "No pudimos guardar tu respuesta. Inténtalo de nuevo.",
+      "save": "No pudimos guardar tu respuesta.",
       "restart": "No pudimos empezar el cuestionario de nuevo. Inténtalo de nuevo."
     }
   }

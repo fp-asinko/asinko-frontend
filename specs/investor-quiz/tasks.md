@@ -27,7 +27,7 @@ Cada tarea trae sus tests y sus textos en en, es y pt (`i18n.md`). Un commit por
 - [x] **T-09 (M)** `QuizResult`, `DimensionCompare` y `SimilarityRanking`: el inversor con su foto nítida y su licencia (o el "?"), el porcentaje, tus dimensiones contra las suyas con los valores para el lector de pantalla, los 5 más parecidos, "Rehacer el cuestionario" con `AlertDialog` y "Ver mi perfil"; `animate-emblem-in` y `stagger`. → QZ-11 a QZ-13, QZ-18
 - [x] **T-10 (S)** Las entradas: `loadOnboardingStep` suma `quiz: { total } | null` con el flag; `HintCard` con la frase y la caja "Cuestionario completo" que lleva a la página, también en `/onboarding`; `getQuizStatus` en `communities/lib` y el paso `quiz` en `profileSteps` mientras no esté terminado. Con el flag apagado, todo como hoy. Se anota en `specs/onboarding` y `specs/profile-showcase`. → QZ-14 a QZ-16
 - [x] **T-11 (M)** e2e (`e2e/investor-quiz.spec.ts`) contra los mocks, mobile y desktop: empezar, el adelanto, "Seguir después" y retomar, terminar, rehacer; las entradas desde la pista y el perfil; es y pt; axe. El 404 con el flag apagado, en un test unitario de la página (el build del e2e corre con el flag prendido). La página en `performance.spec.ts`, y el peso de las demás rutas antes y después. → QZ-17, QZ-20, QZ-21
-- [ ] **T-12 (S)** Cierre: `ui-reviewer` y sus arreglos, `seo.md` con el peso medido, `status.md` con dónde quedó y qué falta para salir al público (el contenido y prender el flag). → QZ-20
+- [x] **T-12 (S)** Cierre: `ui-reviewer` y sus arreglos, `seo.md` con el peso medido, `status.md` con dónde quedó y qué falta para salir al público (el contenido y prender el flag). → QZ-20
 
 ## Orden
 

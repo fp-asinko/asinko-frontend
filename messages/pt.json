@@ -2046,15 +2046,17 @@
       "progress": "Pergunta {current} de {total}",
       "back": "Voltar",
       "later": "Continuar depois",
-      "saving": "Salvando sua resposta…"
+      "saving": "Salvando sua resposta…",
+      "next": "Próxima",
+      "retry": "Tentar de novo"
     },
     "preview": {
-      "title": "Você se parece {pct}% com este investidor",
+      "title": "Você se parece {pct} com este investidor",
       "more": "Responda mais para ver melhor."
     },
     "result": {
       "label": "Seu grande investidor",
-      "match": "{pct}% de semelhança",
+      "match": "{pct} de semelhança",
       "photoLicense": "Foto: {license}",
       "dimensions": "Você e seu investidor",
       "you": "Você",
@@ -2066,7 +2068,8 @@
         "title": "Refazer o questionário?",
         "body": "Suas respostas e este resultado são apagados, e você começa de novo pela primeira pergunta.",
         "confirm": "Refazer",
-        "cancel": "Cancelar"
+        "cancel": "Cancelar",
+        "redoing": "Começando de novo…"
       }
     },
     "empty": {
@@ -2074,7 +2077,7 @@
       "body": "Volte daqui a pouco."
     },
     "errors": {
-      "save": "Não conseguimos salvar sua resposta. Tente de novo.",
+      "save": "Não conseguimos salvar sua resposta.",
       "restart": "Não conseguimos recomeçar o questionário. Tente de novo."
     }
   }

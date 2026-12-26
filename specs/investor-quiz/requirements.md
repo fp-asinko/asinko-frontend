@@ -39,39 +39,39 @@ Cerradas por Juan el 2026-12-26: todas como se recomienda.
 
 ### La página
 
-- [ ] **QZ-01** Con el flag prendido, la página del cuestionario existe en los tres idiomas (Q4). Con el flag apagado, da 404 y ninguna parte del sitio la enlaza (Q1, Q5).
-- [ ] **QZ-02** Sin sesión, pide entrar y vuelve al cuestionario (Q11).
-- [ ] **QZ-03** La primera vez muestra una portada: qué es, cuánto lleva ("N preguntas · unos 10 minutos", con el total del backend) y el aviso "Es un juego: no es un perfil de riesgo ni una recomendación de inversión". "Empezar" va a la primera pregunta.
-- [ ] **QZ-04** Con respuestas guardadas y sin terminar, retoma en la primera pregunta sin responder (Q2). Con el cuestionario terminado, muestra el resultado.
+- [x] **QZ-01** Con el flag prendido, la página del cuestionario existe en los tres idiomas (Q4). Con el flag apagado, da 404 y ninguna parte del sitio la enlaza (Q1, Q5).
+- [x] **QZ-02** Sin sesión, pide entrar y vuelve al cuestionario (Q11).
+- [x] **QZ-03** La primera vez muestra una portada: qué es, cuánto lleva ("N preguntas · unos 10 minutos", con el total del backend) y el aviso "Es un juego: no es un perfil de riesgo ni una recomendación de inversión". "Empezar" va a la primera pregunta.
+- [x] **QZ-04** Con respuestas guardadas y sin terminar, retoma en la primera pregunta sin responder (Q2). Con el cuestionario terminado, muestra el resultado.
 
 ### Las preguntas
 
-- [ ] **QZ-05** Una pregunta por pantalla (Q6), con "Pregunta N de M" (el total del backend, 12 en `dev` y 50 con el contenido final) y una barra de avance.
-- [ ] **QZ-06** Elegir una opción la guarda (`PUT`, Q7) y pasa a la siguiente. Un `422 INVALID_ANSWER` o un error de red deja la pregunta en pantalla con el error y lo elegido.
-- [ ] **QZ-07** "Atrás" vuelve a la pregunta anterior con su respuesta marcada; cambiarla guarda la nueva.
-- [ ] **QZ-08** "Seguir después" sale del cuestionario sin perder nada y vuelve al perfil.
-- [ ] **QZ-09** Desde la 5.ª respuesta, la tarjeta del adelanto (Q8): el porcentaje y la foto con el nivel de borroso del backend, o el "?" sepia si no hay foto (Q3). Nunca el nombre.
-- [ ] **QZ-10** El aviso de juego está en todas las pantallas del cuestionario.
+- [x] **QZ-05** Una pregunta por pantalla (Q6), con "Pregunta N de M" (el total del backend, 12 en `dev` y 50 con el contenido final) y una barra de avance.
+- [x] **QZ-06** Elegir una opción la guarda (`PUT`, Q7) y pasa a la siguiente. Un `422 INVALID_ANSWER` o un error de red deja la pregunta en pantalla con el error y lo elegido.
+- [x] **QZ-07** "Atrás" vuelve a la pregunta anterior con su respuesta marcada; cambiarla guarda la nueva.
+- [x] **QZ-08** "Seguir después" sale del cuestionario sin perder nada y vuelve al perfil.
+- [x] **QZ-09** Desde la 5.ª respuesta, la tarjeta del adelanto (Q8): el porcentaje y la foto con el nivel de borroso del backend, o el "?" sepia si no hay foto (Q3). Nunca el nombre.
+- [x] **QZ-10** El aviso de juego está en todas las pantallas del cuestionario.
 
 ### El resultado
 
-- [ ] **QZ-11** Al responder la última, el resultado (Q9): el inversor (nombre, descripción, foto nítida con su licencia, o el "?"), el porcentaje, tus dimensiones al lado de las suyas y "Tu ranking de parecidos" con los 5.
-- [ ] **QZ-12** "Rehacer el cuestionario" pide confirmación, borra las respuestas (`DELETE`) y vuelve a la primera pregunta.
-- [ ] **QZ-13** "Ver mi perfil" lleva al propio perfil.
+- [x] **QZ-11** Al responder la última, el resultado (Q9): el inversor (nombre, descripción, foto nítida con su licencia, o el "?"), el porcentaje, tus dimensiones al lado de las suyas y "Tu ranking de parecidos" con los 5.
+- [x] **QZ-12** "Rehacer el cuestionario" pide confirmación, borra las respuestas (`DELETE`) y vuelve a la primera pregunta.
+- [x] **QZ-13** "Ver mi perfil" lleva al propio perfil.
 
 ### Las entradas
 
-- [ ] **QZ-14** Con el flag prendido, la pista del onboarding suma la caja "Cuestionario completo" con el total de preguntas, que lleva a la página, y dice "Para saberlo, completa el cuestionario desde tu perfil" en lugar de "Pronto podrás descubrir con quién" (Q10).
-- [ ] **QZ-15** Con el flag prendido, "Completa tu perfil" suma el paso del cuestionario mientras no esté terminado (Q10).
-- [ ] **QZ-16** Con el flag apagado, la pista y "Completa tu perfil" quedan como hoy.
+- [x] **QZ-14** Con el flag prendido, la pista del onboarding suma la caja "Cuestionario completo" con el total de preguntas, que lleva a la página, y dice "Para saberlo, completa el cuestionario desde tu perfil" en lugar de "Pronto podrás descubrir con quién" (Q10).
+- [x] **QZ-15** Con el flag prendido, "Completa tu perfil" suma el paso del cuestionario mientras no esté terminado (Q10).
+- [x] **QZ-16** Con el flag apagado, la pista y "Completa tu perfil" quedan como hoy.
 
 ### Calidad
 
-- [ ] **QZ-17** Mobile first: funciona a 360 px, con teclado y lector de pantalla; las opciones son un grupo de radio con la pregunta como rótulo; el foco va a la pregunta nueva al avanzar.
-- [ ] **QZ-18** El movimiento de la simulación (la pregunta que entra, la barra, el adelanto que se aclara), con los tokens de `design-system.md` y la regla de movimiento reducido.
-- [ ] **QZ-19** Textos en en, es y pt. El contenido (preguntas, opciones, inversores) llega del backend en el idioma de la página (`?locale=`).
-- [ ] **QZ-20** El presupuesto de JS (`seo.md`): la página nueva entra en la medición, y las entradas no suman peso a las demás rutas más allá de lo medido.
-- [ ] **QZ-21** Tests unitarios de cada componente, hook, esquema y action; e2e del recorrido (empezar, seguir después, retomar, terminar, rehacer) contra el contenido de ejemplo de los mocks, con axe.
+- [x] **QZ-17** Mobile first: funciona a 360 px, con teclado y lector de pantalla; las opciones son un grupo de radio con la pregunta como rótulo; el foco va a la pregunta nueva al avanzar.
+- [x] **QZ-18** El movimiento de la simulación (la pregunta que entra, la barra, el adelanto que se aclara), con los tokens de `design-system.md` y la regla de movimiento reducido.
+- [x] **QZ-19** Textos en en, es y pt. El contenido (preguntas, opciones, inversores) llega del backend en el idioma de la página (`?locale=`).
+- [x] **QZ-20** El presupuesto de JS (`seo.md`): la página nueva entra en la medición, y las entradas no suman peso a las demás rutas más allá de lo medido.
+- [x] **QZ-21** Tests unitarios de cada componente, hook, esquema y action; e2e del recorrido (empezar, seguir después, retomar, terminar, rehacer) contra el contenido de ejemplo de los mocks, con axe.
 
 ## Fuera de alcance
 

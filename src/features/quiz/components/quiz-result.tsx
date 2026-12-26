@@ -1,5 +1,5 @@
 import dynamic from 'next/dynamic'
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import { useState, type Ref } from 'react'
 import { Link } from '@/i18n/navigation'
 import { compareDimensions } from '../lib/quiz-progress'
@@ -34,6 +34,7 @@ export function QuizResult({
   titleRef?: Ref<HTMLHeadingElement>
 }) {
   const t = useTranslations('quiz.result')
+  const format = useFormatter()
   const [confirming, setConfirming] = useState(false)
   // Mounted from the first tap on Redo, and kept: closing animates.
   const [asked, setAsked] = useState(false)
@@ -60,7 +61,7 @@ export function QuizResult({
           className="motion-safe:animate-emblem-in"
         />
         {investor.photoUrl && investor.photoLicense && (
-          <p className="type-caption text-muted-foreground">
+          <p className="type-caption wrap-anywhere text-muted-foreground">
             {t('photoLicense', { license: investor.photoLicense })}
           </p>
         )}
@@ -70,7 +71,9 @@ export function QuizResult({
         <h1 ref={titleRef} tabIndex={-1} className={SCREEN_TITLE}>
           {investor.name}
         </h1>
-        <p className="type-post-title">{t('match', { pct: result.pct })}</p>
+        <p className="type-post-title">
+          {t('match', { pct: format.number(result.pct / 100, { style: 'percent' }) })}
+        </p>
         <p className="type-post-body text-muted-foreground">{investor.description}</p>
       </div>
       <DimensionCompare
