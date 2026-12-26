@@ -51,7 +51,7 @@ export function OnboardingDialog({
   )
   const [finishing, setFinishing] = useState(false)
   // What the questions tell the panel (R3-12).
-  const [quiz, setQuiz] = useState<QuizProgress>({ answered: 0, total: 3, revealed: false })
+  const [quiz, setQuiz] = useState<QuizProgress>({ answered: 0, total: 0, revealed: false })
   const data = loaded[step]
 
   useEffect(() => {
@@ -162,7 +162,7 @@ export function OnboardingDialog({
           </div>
 
           {!data ? (
-            <StepSkeleton />
+            <StepSkeleton step={step} />
           ) : step === 'questions' ? (
             <QuestionsStep
               questions={

@@ -21,11 +21,12 @@ const RecoveryStep = dynamic(
   () => import('./recovery-step').then((mod) => arriving(mod.RecoveryStep)),
   { ssr: false, loading: () => <FormSkeleton fields={1} /> },
 )
+// In the wide modal, as the onboarding's first step (specs/onboarding R3-12): its frame meanwhile.
 const ProfileForm = dynamic(
   () => import('./profile-form').then((mod) => arriving(mod.ProfileForm)),
   {
     ssr: false,
-    loading: () => <FormSkeleton fields={2} />,
+    loading: () => <FormSkeleton fields={2} wide />,
   },
 )
 // Same import as the profile's form: one chunk for both (specs/onboarding R2-5). While it arrives
@@ -34,7 +35,7 @@ const ProfileForm = dynamic(
 // profile at 243.0 (JS budget, seo.md). Nothing from the dialog here either: it is deferred.
 const OnboardingDialog = dynamic(
   () => import('./profile-form').then((mod) => arriving(mod.OnboardingDialog)),
-  { ssr: false, loading: () => <FormSkeleton fields={2} /> },
+  { ssr: false, loading: () => <FormSkeleton fields={2} wide /> },
 )
 
 /**

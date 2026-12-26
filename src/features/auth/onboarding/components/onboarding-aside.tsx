@@ -94,7 +94,8 @@ export function OnboardingAside({
               <span className="type-meta font-semibold">{t('you')}</span>
             </li>
           </ul>
-          <p className="type-small text-muted-foreground">
+          {/* Its place kept until the questions load and say how many (none yet: 0). */}
+          <p className={`type-small text-muted-foreground ${quiz.total ? '' : 'invisible'}`}>
             {t('answered', { count: quiz.answered, total: quiz.total })}
           </p>
         </div>
