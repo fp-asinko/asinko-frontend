@@ -43,8 +43,11 @@ test.describe('Log in and sign up (specs/auth)', () => {
     await page.getByRole('button', { name: 'Create account' }).click()
 
     // Step 2 in the same modal, with the username suggested from the email.
-    const second = page.getByRole('dialog', { name: 'Choose your username' })
+    const second = page.getByRole('dialog', { name: 'Complete your profile' })
     await expect(second.getByLabel('Username')).toHaveValue(username)
+    // By email, an alias: no name to fill in (specs/onboarding OB3-02).
+    await expect(second.getByRole('radio', { name: 'With an alias' })).toBeChecked()
+    await expect(second.getByLabel('Name', { exact: true })).toBeHidden()
     await expect(page).toHaveURL(/\/en\/hub\/defi$/)
     const go = second.getByRole('button', { name: 'Continue', exact: true })
     await expect(go).toBeDisabled()
@@ -72,7 +75,7 @@ test.describe('Log in and sign up (specs/auth)', () => {
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
       'base64',
     )
-    await page.locator('input[type=file]').setInputFiles({
+    await page.locator('input[type=file]').first().setInputFiles({
       name: 'me.png',
       mimeType: 'image/png',
       buffer: png,
@@ -188,18 +191,20 @@ test.describe('Log in and sign up (specs/auth)', () => {
     await dialog.getByRole('link', { name: 'Continue with Google' }).click()
 
     // Back on the same page, with step 2 open by itself and the mark gone from the address.
-    const second = page.getByRole('dialog', { name: 'Choose your username' })
+    const second = page.getByRole('dialog', { name: 'Complete your profile' })
     await expect(second).toBeVisible()
     await expect(page).toHaveURL(/\/en\/hub\/defi$/)
     await expect(second.getByLabel('Username')).toHaveValue('new_trader')
-    // The Google name and photo, already there (AU-22, AU-23).
-    await expect(second.getByLabel('Name (optional)')).toHaveValue('New Trader')
-    await expect(second.getByRole('button', { name: 'Remove' })).toBeVisible()
+    // The prefill: the identity the network suggests, and the Google name kept behind it
+    // (specs/onboarding OB3-01, OB3-02).
+    await expect(second.getByRole('radio', { name: 'With an alias' })).toBeChecked()
+    await second.getByRole('radio', { name: 'With your name' }).click()
+    await expect(second.getByLabel('Name', { exact: true })).toHaveValue('New Trader')
 
     // Closed, the bar offers only that, and it opens the step again.
     await page.keyboard.press('Escape')
     await page.getByRole('banner').getByRole('button', { name: 'Choose username' }).click()
-    await expect(second.getByRole('button', { name: 'Remove' })).toBeVisible()
+    await expect(second.getByLabel('Username')).toBeVisible()
     const username = freshUsername('g')
     await second.getByLabel('Username').fill(username)
     await second.getByRole('checkbox', { name: /I’m 18 or older/ }).click()
@@ -207,11 +212,6 @@ test.describe('Log in and sign up (specs/auth)', () => {
     // Google was asked for from the bar: the new profile too (specs/signup-landing SL-05).
     await skipOnboardingInModal(page, new RegExp(`/en/user/${username}$`))
     await signedIn(page)
-    // Uploaded with the profile: your own photo in the composer, not the initials.
-    await page.goto('/en')
-    await expect(
-      page.getByRole('main').getByTestId('user-avatar').first().locator('img'),
-    ).toBeVisible()
   })
 
   test('only Google: Reddit, Instagram and X are gone (AU-12, specs/backend-answer-1223 BA-15)', async ({

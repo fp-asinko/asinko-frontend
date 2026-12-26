@@ -114,28 +114,29 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
           {/* The viewer's zone for every date (specs/local-time). */}
           <TimeZoneSync />
           <Providers nonce={nonce}>
-            <AuthGateProvider
-              signedIn={signedIn}
-              needsProfile={needsProfile}
-              viewerAvatar={
-                viewer && (
-                  <UserAvatar name={viewer.username} imageUrl={viewer.avatarUrl} size="xs" />
-                )
-              }
-              viewerName={viewer?.username ?? null}
-              // Log in and sign up inside the modal, and log out (specs/auth AU-01, AU-14).
-              forms={
-                <AuthGateForms
-                  suggestion={session?.suggestion ?? null}
-                  suggestedName={session?.nameSuggestion ?? null}
-                  // The email's link, for "Choose a new password" (password-recovery § 12).
-                  hasRecoveryLink={(await readRecovery()) !== null}
-                />
-              }
-              logOut={logOut}
-            >
-              {/* Joined communities of this visit: every join button hides at once (specs/community-first). */}
-              <JoinedProvider>
+            {/* Joined communities of this visit: every join button hides at once (specs/community-first).
+                Around the account modal too: the onboarding joins and follows in it (specs/onboarding OB3-11). */}
+            <JoinedProvider>
+              <AuthGateProvider
+                signedIn={signedIn}
+                needsProfile={needsProfile}
+                viewerAvatar={
+                  viewer && (
+                    <UserAvatar name={viewer.username} imageUrl={viewer.avatarUrl} size="xs" />
+                  )
+                }
+                viewerName={viewer?.username ?? null}
+                // Log in and sign up inside the modal, and log out (specs/auth AU-01, AU-14).
+                forms={
+                  <AuthGateForms
+                    suggestion={session?.suggestion ?? null}
+                    suggestedName={session?.nameSuggestion ?? null}
+                    // The email's link, for "Choose a new password" (password-recovery § 12).
+                    hasRecoveryLink={(await readRecovery()) !== null}
+                  />
+                }
+                logOut={logOut}
+              >
                 {/* The page's community for every "Create" (specs/submit-page SU-02). */}
                 <ComposeProvider>
                   <AppShell
@@ -171,8 +172,8 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
                   {/* Hover cards of groups, people and assets (specs/mention-preview). */}
                   <MentionPreviews />
                 </ComposeProvider>
-              </JoinedProvider>
-            </AuthGateProvider>
+              </AuthGateProvider>
+            </JoinedProvider>
           </Providers>
         </NextIntlClientProvider>
       </body>

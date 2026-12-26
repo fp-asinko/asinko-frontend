@@ -24,7 +24,7 @@ async function voteAsGuest(page: Page) {
 }
 
 async function chooseUsername(page: Page, username: string) {
-  const second = page.getByRole('dialog', { name: 'Choose your username' })
+  const second = page.getByRole('dialog', { name: 'Complete your profile' })
   await second.getByLabel('Username').fill(username)
   await second.getByRole('checkbox', { name: /I’m 18 or older/ }).click()
   await second.getByRole('button', { name: 'Continue', exact: true }).click()

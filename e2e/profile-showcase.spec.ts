@@ -31,17 +31,23 @@ test.describe('The profile as a showcase, as LinkedIn', () => {
     await expect(checklist(page).getByText('Only you see this')).toBeVisible()
     await expect(checklist(page).getByRole('progressbar')).toHaveAttribute(
       'aria-valuetext',
-      /^\d+ of 10$/,
+      // "Answer 3 questions" and the ten: the demo never saves answers in the e2e (OB3-19).
+      /^\d+ of 11$/,
     )
-    // Groups and people go first, and open the onboarding in the modal (specs/onboarding D-06,
-    // OB-13 rev. 2): the demo follows no one in the mocks.
+    // The questions go first, then groups and people, and open the onboarding in the modal
+    // (specs/onboarding OB3-19, D-06, OB-13 rev. 2): the demo follows no one in the mocks.
+    await checklist(page).getByRole('button', { name: 'Answer the questions' }).click()
+    const questions = page.getByRole('dialog', { name: 'Tell us about you' })
+    await expect(questions).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(questions).toBeHidden()
     await checklist(page).getByRole('button', { name: 'Find people' }).click()
     const onboarding = page.getByRole('dialog', { name: 'People who get it right' })
     await expect(onboarding).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(onboarding).toBeHidden()
     // The next suggestion's button opens "Edit profile" (or leads to the posts, the last step).
-    const step = checklist(page).getByRole('listitem').nth(1)
+    const step = checklist(page).getByRole('listitem').nth(2)
     const action = step.getByRole('button')
     if (await action.count()) {
       await action.click()

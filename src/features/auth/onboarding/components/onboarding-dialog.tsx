@@ -100,7 +100,12 @@ export function OnboardingDialog({
   // Each step's title takes the focus, so the screen reader says where it is (design § 9).
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
-    title.current?.focus({ preventScroll: true })
+    const focus = () => title.current?.focus({ preventScroll: true })
+    focus()
+    // Coming from "Complete your profile", its Continue just left the DOM: Base UI gives the
+    // focus to the dialog after this effect, so the title takes it again on the next frame.
+    const frame = requestAnimationFrame(focus)
+    return () => cancelAnimationFrame(frame)
   }, [step])
 
   const order = stepOrder(identity)
@@ -114,7 +119,7 @@ export function OnboardingDialog({
   const onwardLabel = t(following ? 'continue' : 'finish')
 
   return (
-    <div className="flex flex-col lg:min-h-[640px] lg:flex-row">
+    <div className="flex flex-col lg:min-h-160 lg:flex-row">
       <div className="flex min-w-0 flex-1 flex-col gap-5 lg:max-h-[92dvh] lg:overflow-y-auto lg:px-6 lg:pt-7 lg:pb-6">
         {/* Room on the right for the modal's ×, below lg (from lg it sits over the panel). */}
         <div className="flex min-h-11 items-center gap-2 pr-10 md:min-h-10 lg:pr-0">

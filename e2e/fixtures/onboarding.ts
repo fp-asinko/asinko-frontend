@@ -18,7 +18,7 @@ export async function skipOnboarding(page: Page, destination: RegExp) {
  * it all (D-09) and lands where the sign-up was going.
  */
 export async function skipOnboardingInModal(page: Page, destination: RegExp) {
-  const dialog = page.getByRole('dialog', { name: 'What are you into?' })
+  const dialog = page.getByRole('dialog', { name: 'Tell us about you' })
   await expect(dialog).toBeVisible()
   await dialog.getByRole('button', { name: 'Close' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
