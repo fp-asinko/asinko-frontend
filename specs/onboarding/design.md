@@ -271,7 +271,7 @@ Reemplaza a `profile-form.tsx` en el modal y en `/welcome`. Sigue en `features/a
 - **Visibles:** `visibleQuestions(questions, answers)`, pura y con test: una pregunta con `showIf` se ve si la respuesta a `questionId` está en `optionIds`. Al cambiar una respuesta, las que dejan de verse pierden la suya (OB3-05).
 - **Componente:** `QuestionsStep` con un `RadioGroup` por pregunta (rótulo = el texto de la pregunta, `fieldset` + `legend`). "Ver mi pista" llama a la action `saveOnboardingAnswers.action.ts`, que valida `{ answers: [{ questionId, optionId }] }` con zod y toma el `userId` de la sesión.
 - **Errores:** `422 INVALID_ANSWER` con `index` → la action devuelve `fieldErrors` con el `questionId` de ese índice y el paso marca esa pregunta. Otro error, `ActionResult` con su `errorKey` arriba (OB3-06).
-- **La pista:** `HintCard`, el "?" serif blanco sobre sepia de la simulación (`MYSTERY_MARK`, el mismo del panel; sin foto de nadie), la frase, "Pronto podrás descubrir con quién" y el aviso de juego. `suggestedTopics` no se muestra: solo sirve al backend.
+- **La pista:** `HintCard`, el "?" serif negro sobre sepia (`--hint-ink`; Juan, 2026-12-26: negro, no el blanco de la simulación) (`MYSTERY_MARK`, el mismo del panel; sin foto de nadie), la frase, "Pronto podrás descubrir con quién" y el aviso de juego. `suggestedTopics` no se muestra: solo sirve al backend.
 - **Saltar** (OB3-08) no llama al `PUT`.
 
 ### R3-4. Grupos (OB3-10 a OB3-13)
