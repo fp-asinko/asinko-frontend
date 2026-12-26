@@ -308,6 +308,12 @@ Reemplaza a `profile-form.tsx` en el modal y en `/welcome`. Sigue en `features/a
 - Mientras no exista: el paso "Responde 3 preguntas" de "Completa tu perfil" **no se muestra** cuando el campo no viene (con `API_MOCKS=true`, el mock lo trae y se ve). Mostrarlo sin saber molestaría a quien ya respondió.
 - El paso abre el modal en `questions` (`openOnboarding('questions')`), como "Unirte a grupos" hoy.
 
+### R3-7b. El cuestionario del gran inversor (`specs/investor-quiz` QZ-14 a QZ-16, 2026-12-26)
+
+- Con el flag `QUIZ_ENABLED` prendido, `loadOnboardingStep` (paso `questions`) y la página `/onboarding` traen `quiz: { total }` (`getQuizEntryOf`, de `GET /users/{id}/quiz`). La pista dice "Para saberlo, completa el cuestionario desde tu perfil, cuando quieras." en lugar de "Pronto podrás descubrir con quién", y suma la caja "Cuestionario completo · N preguntas · unos M minutos", un link a la página del cuestionario.
+- En el modal, el link lo cierra **sin** terminar el onboarding (`close()` del modal, no el ×): "Completa tu perfil" lo vuelve a ofrecer.
+- Con el flag apagado, o si el avance no carga, la pista queda como antes. El panel oscuro no cambia.
+
 ### R3-8. Datos y mocks
 
 - **Contrato** (`src/lib/api/contract/`): `users.ts` suma `identity`, `savedDisplayName`, `signupProvider` y `onboardingAnsweredAt?` (P-074); `onboarding.ts`, las preguntas, las respuestas, el precargado, y los campos nuevos de las sugerencias (`reason`, `topics`, `topPost`, `identity`, `badges`, `resolvedTheses`, `activeCommunities`, `latestPost`), todos opcionales en el crudo para no romper con una respuesta vieja.

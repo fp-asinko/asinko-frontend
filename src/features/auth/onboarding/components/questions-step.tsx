@@ -6,7 +6,7 @@ import { flushSync } from 'react-dom'
 import { ChoiceGroup } from '@/components/molecules/choice-group'
 import { saveOnboardingAnswers } from '../actions/save-onboarding-answers.action'
 import { answerQuestion, visibleQuestions } from '../lib/questions'
-import type { Loaded, OnboardingQuestion, QuestionAnswers } from '../onboarding.types'
+import type { Loaded, OnboardingQuestion, QuestionAnswers, QuizEntry } from '../onboarding.types'
 import { HintCard } from './hint-card'
 import { PRIMARY_PILL, QUIET_PILL, SCROLL } from './pills'
 
@@ -25,6 +25,7 @@ export function QuestionsStep({
   headingLevel = 3,
   onProgress,
   panel = false,
+  quiz = null,
 }: {
   questions: Loaded<OnboardingQuestion[]>
   /** To the next step: after the hint, on Skip, or when the questions did not load. */
@@ -37,6 +38,8 @@ export function QuestionsStep({
   onProgress?: (progress: { answered: number; total: number; revealed: boolean }) => void
   /** Beside the modal's dark panel, which shows the hint's portrait from lg (R3-12). */
   panel?: boolean
+  /** The investor quiz's entry in the hint, with the flag on (specs/investor-quiz QZ-14). */
+  quiz?: QuizEntry | null
 }) {
   const t = useTranslations('onboarding')
   const ids = useId()
@@ -76,7 +79,7 @@ export function QuestionsStep({
       <div className="flex flex-col gap-5 lg:min-h-0 lg:flex-1">
         {/* In the modal's column from lg, the hint sits in the middle of the height left. */}
         <div className="flex flex-col motion-safe:animate-fade-up lg:flex-1 lg:justify-center">
-          <HintCard headingLevel={headingLevel} panel={panel} />
+          <HintCard headingLevel={headingLevel} panel={panel} quiz={quiz} />
         </div>
         <div className="mt-auto flex items-center justify-between gap-3">
           <button

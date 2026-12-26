@@ -7,6 +7,7 @@ import {
   getOnboardingQuestions,
   getOwnIdentity,
   getPeopleSuggestions,
+  getQuizEntryOf,
 } from '../lib/onboarding-api'
 import type { OnboardingStepData } from '../onboarding.types'
 import { parseOnboardingParams } from '../schemas/onboarding-params.schema'
@@ -28,9 +29,13 @@ export async function loadOnboardingStep(raw: {
   const identity = getOwnIdentity(viewer.id)
 
   if (step === 'questions') {
-    const [questions, own] = await Promise.all([getOnboardingQuestions(), identity])
+    const [questions, own, quiz] = await Promise.all([
+      getOnboardingQuestions(),
+      identity,
+      getQuizEntryOf(viewer.id),
+    ])
     return questions.ok
-      ? { ok: true, data: { step, questions: questions.data, identity: own } }
+      ? { ok: true, data: { step, questions: questions.data, quiz, identity: own } }
       : failed
   }
   if (step === 'groups') {

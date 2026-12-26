@@ -41,6 +41,7 @@ function renderChecklist(
   featured = 0,
   groupCount: number | null = 3,
   questionsPending = false,
+  quiz: Parameters<typeof profileSteps>[4] = null,
 ) {
   return renderWithIntl(
     <EditProfileProvider profile={PROFILE}>
@@ -50,6 +51,7 @@ function renderChecklist(
           featured,
           groupCount,
           questionsPending,
+          quiz,
         )}
         postsPath="/user/demo"
         groupCount={groupCount ?? 0}
@@ -159,5 +161,19 @@ describe('ProfileChecklist (specs/profile-showcase PS-01 to PS-03, PS-13)', () =
     act(() => writeChecklistHidden(false))
     expect(screen.getByRole('region', { name: 'Complete your profile' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
+  })
+
+  it('links the quiz step to its page, saying where you left it (specs/investor-quiz QZ-15)', () => {
+    renderChecklist({}, 0, 3, false, { answered: 0, total: 12, finished: false })
+    expect(screen.getByRole('heading', { name: 'Take the investor quiz' })).toBeInTheDocument()
+    expect(
+      screen.getByText('12 questions to find out which great investor you’re most like.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Take the quiz' })).toHaveAttribute('href', '/quiz')
+  })
+
+  it('offers to continue a started quiz', () => {
+    renderChecklist({}, 0, 3, false, { answered: 4, total: 12, finished: false })
+    expect(screen.getByRole('link', { name: 'Continue the quiz' })).toBeInTheDocument()
   })
 })

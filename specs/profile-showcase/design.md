@@ -36,6 +36,8 @@ Mocks (`kind: 'proposal'`, `implemented: false`):
 - `profileSteps(profile, featuredCount)` (`lib/profile-steps.ts`, puro, con tests) devuelve los 8 pasos con su estado. La tarjeta muestra el avance y las dos primeras sugerencias pendientes.
 - `ProfileChecklist` es un Server Component, con su propio `EditProfileProvider` (otra ventana, como la de la cabecera). _Con PS-13: `HideableChecklist` (cliente) envuelve la tarjeta; la ✕ (`HideChecklistButton`) la cambia por la línea con Deshacer, que toma el foco (un ref y un efecto después del cambio); Deshacer devuelve la tarjeta y el foco a la ✕. PS-14: la ventana lee la cookie al abrirse y, oculta, muestra "Mostrar «Completa tu perfil»"; al tocarlo la borra, lo anuncia con `role="status"` y refresca la página detrás._ Los botones de los campos son `EditProfilePrompt` (ya existe, cliente) con el `field` del paso. `EditProfileField` suma `avatar`, `banner`, `bio`, `location` y `openTo`, y la ventana enfoca esa sección como hoy con `links`.
 
+- **El cuestionario del gran inversor** (`specs/investor-quiz` QZ-15, 2026-12-26): con el flag `QUIZ_ENABLED` prendido, `ProfileShowcase` pide el avance (`getQuizStatus`, `lib/quiz-status-api.ts`) y `profileSteps` suma el paso `quiz` después de "Seguir a alguien" mientras no esté terminado. Es un link a la página ("Hacer el cuestionario", o "Seguir el cuestionario" si ya empezó), nunca un paso hecho. Apagado, la lista queda como antes (QZ-16).
+
 ### Acerca de (PS-04)
 
 - `BIO_MAX = 2000`. En la ventana, la bio pasa a `Textarea` (crece hasta 8 líneas) con el contador.

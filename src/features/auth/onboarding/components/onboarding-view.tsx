@@ -4,6 +4,7 @@ import {
   getOnboardingQuestions,
   getOwnIdentity,
   getPeopleSuggestions,
+  getQuizEntryOf,
 } from '../lib/onboarding-api'
 import { nextStep } from '../lib/onboarding-steps'
 import { parseOnboardingParams } from '../schemas/onboarding-params.schema'
@@ -37,6 +38,7 @@ export async function OnboardingView({
           questions={await getOnboardingQuestions()}
           onward={following ?? 'groups'}
           next={next}
+          quiz={viewer ? await getQuizEntryOf(viewer.id) : null}
         />
       ) : step === 'groups' ? (
         <GroupsStep groups={await getGroupSuggestions()} onward={following} next={next} />

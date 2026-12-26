@@ -9,6 +9,7 @@ export type ProfileStep = {
     | 'questions'
     | 'groups'
     | 'people'
+    | 'quiz'
     | 'avatar'
     | 'headline'
     | 'bio'
@@ -22,6 +23,8 @@ export type ProfileStep = {
   field: EditProfileField | null
   /** The onboarding's step it opens (specs/onboarding OB-13, OB3-19). */
   onboarding?: 'questions' | 'groups' | 'people'
+  /** The investor quiz's step: its total and how many answered (specs/investor-quiz QZ-15). */
+  quiz?: { total: number; answered: number }
 }
 
 type StepProfile = Pick<
@@ -40,7 +43,8 @@ type StepProfile = Pick<
 /**
  * The ten steps, in their order, after "Answer 3 questions" while the account has no saved answers
  * (specs/onboarding OB3-19: it is not offered otherwise, so it never shows as done). First, joining groups and following someone (specs/onboarding
- * D-06): they fill Following, and whoever skipped the onboarding finds them here. Then what
+ * D-06): they fill Following, and whoever skipped the onboarding finds them here. The investor quiz
+ * after them, while it is on and not finished (specs/investor-quiz QZ-15). Then what
  * LinkedIn's suggestions ask first (PS-02). A step is done when its part is there; the groups, with
  * GROUPS_GOAL joined, or when they could not be counted (`null`: nothing is offered that could not
  * be checked); featuring, with one featured at least.
@@ -50,6 +54,7 @@ export function profileSteps(
   featuredCount: number,
   groupCount: number | null,
   questionsPending = false,
+  quiz: { answered: number; total: number; finished: boolean } | null = null,
 ): ProfileStep[] {
   return [
     ...(questionsPending
@@ -62,6 +67,17 @@ export function profileSteps(
       onboarding: 'groups',
     },
     { id: 'people', done: profile.followingCount > 0, field: null, onboarding: 'people' },
+    // While the quiz is on and not finished (QZ-15): a link to its page, never shown as done.
+    ...(quiz && !quiz.finished
+      ? [
+          {
+            id: 'quiz' as const,
+            done: false,
+            field: null,
+            quiz: { total: quiz.total, answered: quiz.answered },
+          },
+        ]
+      : []),
     { id: 'avatar', done: profile.avatarUrl !== null, field: 'avatar' },
     { id: 'headline', done: profile.headline !== null, field: 'headline' },
     { id: 'bio', done: profile.bio !== null, field: 'bio' },

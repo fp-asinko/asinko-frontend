@@ -63,8 +63,14 @@ export type Loaded<T> = { ok: true; data: T } | { ok: false }
  * A step's data for the modal (specs/onboarding R2-3): what `loadOnboardingStep` answers, with the
  * identity that orders the steps (R3-1).
  */
+/**
+ * The investor quiz's entry in the hint (specs/investor-quiz QZ-14): its total of questions, from
+ * the backend. Null with the flag off, or when the progress did not load: the hint as before.
+ */
+export type QuizEntry = { total: number }
+
 export type OnboardingStepData = (
-  | { step: 'questions'; questions: OnboardingQuestion[] }
+  | { step: 'questions'; questions: OnboardingQuestion[]; quiz: QuizEntry | null }
   | { step: 'groups'; groups: GroupSuggestion[] }
   | { step: 'people'; people: PersonSuggestion[] }
 ) & { identity: Identity }

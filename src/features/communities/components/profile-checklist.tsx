@@ -10,11 +10,14 @@ import {
   UserRoundPlusIcon,
   UsersIcon,
   PinIcon,
+  SparklesIcon,
   TypeIcon,
   type LucideIcon,
 } from 'lucide-react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
+import { quizPath } from '@/i18n/quiz-path'
+import type { Locale } from '@/i18n/routing'
 import { HideableChecklist, HideChecklistButton } from './hideable-checklist'
 import { GROUPS_GOAL, type ProfileStep } from '../lib/profile-steps'
 import { EditProfilePrompt } from './edit-profile-button'
@@ -24,6 +27,7 @@ const ICONS: Record<ProfileStep['id'], LucideIcon> = {
   questions: MessageCircleQuestionIcon,
   groups: UsersIcon,
   people: UserRoundPlusIcon,
+  quiz: SparklesIcon,
   avatar: CameraIcon,
   headline: TypeIcon,
   bio: NotebookPenIcon,
@@ -58,6 +62,7 @@ export function ProfileChecklist({
   groupCount: number
 }) {
   const t = useTranslations('communities.checklist')
+  const locale = useLocale() as Locale
   const done = steps.filter((step) => step.done).length
   const next = steps.filter((step) => !step.done).slice(0, SHOWN)
   if (next.length === 0) return null
@@ -113,12 +118,18 @@ export function ProfileChecklist({
                   <div className="min-w-0">
                     <h3 className="type-small font-bold">{t(`steps.${step.id}.title`)}</h3>
                     <p className="mt-0.5 type-meta text-muted-foreground">
-                      {t(`steps.${step.id}.body`)}
+                      {step.quiz
+                        ? t('steps.quiz.body', { total: step.quiz.total })
+                        : t(`steps.${step.id}.body`)}
                     </p>
                   </div>
                 </div>
                 <div className="mt-auto">
-                  {step.onboarding ? (
+                  {step.quiz ? (
+                    <Link href={quizPath(locale)} className={OUTLINE_PILL}>
+                      {step.quiz.answered > 0 ? t('steps.quiz.resume') : t('steps.quiz.action')}
+                    </Link>
+                  ) : step.onboarding ? (
                     <OnboardingPrompt step={step.onboarding} className={OUTLINE_PILL}>
                       {step.id === 'groups'
                         ? t('steps.groups.action', {

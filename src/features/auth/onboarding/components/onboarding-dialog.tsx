@@ -178,6 +178,7 @@ export function OnboardingDialog({
               busy={finishing}
               onProgress={setQuiz}
               panel
+              quiz={data.ok && data.data.step === 'questions' ? data.data.quiz : null}
             />
           ) : (
             <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1">

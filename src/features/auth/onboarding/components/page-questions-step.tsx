@@ -2,7 +2,7 @@
 
 import { useRouter } from '@/i18n/navigation'
 import { onboardingHref } from '../lib/onboarding-path'
-import type { Loaded, OnboardingQuestion, OnboardingStep } from '../onboarding.types'
+import type { Loaded, OnboardingQuestion, OnboardingStep, QuizEntry } from '../onboarding.types'
 import { QuestionsStep } from './questions-step'
 
 /**
@@ -13,16 +13,19 @@ export function PageQuestionsStep({
   questions,
   onward,
   next,
+  quiz,
 }: {
   questions: Loaded<OnboardingQuestion[]>
   onward: OnboardingStep
   next: string
+  quiz?: QuizEntry | null
 }) {
   const router = useRouter()
   return (
     <QuestionsStep
       questions={questions}
       headingLevel={2}
+      quiz={quiz}
       onContinue={() => router.push(onboardingHref(onward, { next }))}
     />
   )

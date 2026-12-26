@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { QuizQuestion } from '../quiz.types'
-import {
-  compareDimensions,
-  initialScreen,
-  nextIndex,
-  quizMinutes,
-  resumeIndex,
-} from './quiz-progress'
+import { compareDimensions, initialScreen, nextIndex, resumeIndex } from './quiz-progress'
 
 const questions: QuizQuestion[] = ['a', 'b', 'c', 'd'].map((id) => ({
   id,
@@ -16,13 +10,6 @@ const questions: QuizQuestion[] = ['a', 'b', 'c', 'd'].map((id) => ({
 }))
 
 describe('quiz progress helpers', () => {
-  it('counts about 12 seconds per question, rounded up (QZ-03)', () => {
-    expect(quizMinutes(50)).toBe(10)
-    expect(quizMinutes(12)).toBe(3)
-    expect(quizMinutes(1)).toBe(1)
-    expect(quizMinutes(0)).toBe(1)
-  })
-
   it('starts on the cover, a question or the result (QZ-04)', () => {
     expect(initialScreen({ answered: 0, result: null })).toBe('cover')
     expect(initialScreen({ answered: 3, result: null })).toBe('question')

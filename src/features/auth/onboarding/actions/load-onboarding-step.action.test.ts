@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   people: vi.fn(),
   questions: vi.fn(),
   identity: vi.fn(),
+  quiz: vi.fn(),
 }))
 vi.mock('@/lib/session', () => ({ getViewer: mocks.viewer }))
 vi.mock('../lib/onboarding-api', () => ({
@@ -15,6 +16,7 @@ vi.mock('../lib/onboarding-api', () => ({
   getPeopleSuggestions: mocks.people,
   getOnboardingQuestions: mocks.questions,
   getOwnIdentity: mocks.identity,
+  getQuizEntryOf: mocks.quiz,
 }))
 
 describe('loadOnboardingStep (specs/onboarding R2-3, R3-1)', () => {
@@ -25,18 +27,26 @@ describe('loadOnboardingStep (specs/onboarding R2-3, R3-1)', () => {
     mocks.groups.mockResolvedValue({ ok: true, data: [] })
     mocks.people.mockResolvedValue({ ok: false })
     mocks.identity.mockResolvedValue('ALIAS')
+    mocks.quiz.mockResolvedValue(null)
   })
 
   it('answers each step with its data and the identity that orders the steps', async () => {
     expect(await loadOnboardingStep({ step: 'questions' })).toEqual({
       ok: true,
-      data: { step: 'questions', questions: [], identity: 'ALIAS' },
+      data: { step: 'questions', questions: [], quiz: null, identity: 'ALIAS' },
     })
     expect(await loadOnboardingStep({ step: 'groups' })).toEqual({
       ok: true,
       data: { step: 'groups', groups: [], identity: 'ALIAS' },
     })
     expect(mocks.identity).toHaveBeenCalledWith('u-1')
+  })
+
+  it("brings the quiz's entry with the questions (specs/investor-quiz QZ-14)", async () => {
+    mocks.quiz.mockResolvedValue({ total: 12 })
+    const result = await loadOnboardingStep({ step: 'questions' })
+    expect(result.ok && result.data.step === 'questions' && result.data.quiz).toEqual({ total: 12 })
+    expect(mocks.quiz).toHaveBeenCalledWith('u-1')
   })
 
   it('checks the step as the page does: an unknown one is the questions', async () => {

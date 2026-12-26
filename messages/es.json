@@ -673,6 +673,12 @@
           "body": "Mira qué dicen quienes tienen un historial de aciertos.",
           "action": "Buscar personas"
         },
+        "quiz": {
+          "title": "Haz el cuestionario del inversor",
+          "body": "{total, plural, one {# pregunta} other {# preguntas}} para descubrir a qué gran inversor te pareces más.",
+          "action": "Hacer el cuestionario",
+          "resume": "Seguir el cuestionario"
+        },
         "avatar": {
           "title": "Agrega una foto",
           "body": "La gente sigue caras más que nombres de usuario.",
@@ -1969,7 +1975,10 @@
       "hint": {
         "label": "Tu pista",
         "title": "Tienes una semejanza con un gran inversor",
-        "soon": "Pronto podrás descubrir con quién."
+        "soon": "Pronto podrás descubrir con quién.",
+        "quizIntro": "Para saberlo, completa el cuestionario desde tu perfil, cuando quieras.",
+        "quizTitle": "Cuestionario completo",
+        "quizLength": "{total, plural, one {# pregunta} other {# preguntas}} · unos {minutes, plural, one {# minuto} other {# minutos}}"
       }
     },
     "groups": {

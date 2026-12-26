@@ -4,6 +4,7 @@ import { CHECKLIST_COOKIE } from '../lib/checklist-cookie'
 import { toEditableProfile } from '../lib/editable-profile'
 import { hasPendingAnswers } from '../lib/answers-pending-api'
 import { getMyGroupCount } from '../lib/my-groups-api'
+import { getQuizStatus } from '../lib/quiz-status-api'
 import { profileSteps } from '../lib/profile-steps'
 import { EditProfileProvider } from './edit-profile-button'
 import { FeaturedSection } from './featured-section'
@@ -24,11 +25,16 @@ export async function ProfileShowcase({
   pagePath: string
 }) {
   const hidden = profile.isSelf && (await cookies()).get(CHECKLIST_COOKIE)?.value === 'hidden'
-  // Two more requests, only where the checklist shows (specs/onboarding D-06, OB3-19).
-  const [groupCount, questionsPending] =
+  // More requests, only where the checklist shows (specs/onboarding D-06, OB3-19); the quiz's,
+  // only with its flag on (specs/investor-quiz QZ-15).
+  const [groupCount, questionsPending, quiz] =
     profile.isSelf && !hidden
-      ? await Promise.all([getMyGroupCount(), hasPendingAnswers(profile.id)])
-      : [null, false]
+      ? await Promise.all([
+          getMyGroupCount(),
+          hasPendingAnswers(profile.id),
+          getQuizStatus(profile.id),
+        ])
+      : [null, false, null]
 
   return (
     <>
@@ -36,7 +42,7 @@ export async function ProfileShowcase({
         // Its steps open "Edit profile" too: a window of its own, as the header's.
         <EditProfileProvider profile={toEditableProfile(profile)}>
           <ProfileChecklist
-            steps={profileSteps(profile, featured.length, groupCount, questionsPending)}
+            steps={profileSteps(profile, featured.length, groupCount, questionsPending, quiz)}
             postsPath={pagePath}
             groupCount={groupCount ?? 0}
           />

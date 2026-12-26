@@ -673,6 +673,12 @@
           "body": "See what people with a track record are calling.",
           "action": "Find people"
         },
+        "quiz": {
+          "title": "Take the investor quiz",
+          "body": "{total, plural, one {# question} other {# questions}} to find out which great investor you’re most like.",
+          "action": "Take the quiz",
+          "resume": "Continue the quiz"
+        },
         "avatar": {
           "title": "Add a photo",
           "body": "People follow faces more than usernames.",
@@ -1969,7 +1975,10 @@
       "hint": {
         "label": "Your hint",
         "title": "You resemble a great investor",
-        "soon": "Soon you’ll be able to find out who."
+        "soon": "Soon you’ll be able to find out who.",
+        "quizIntro": "To find out, complete the quiz from your profile, whenever you like.",
+        "quizTitle": "Full quiz",
+        "quizLength": "{total, plural, one {# question} other {# questions}} · about {minutes, plural, one {# minute} other {# minutes}}"
       }
     },
     "groups": {

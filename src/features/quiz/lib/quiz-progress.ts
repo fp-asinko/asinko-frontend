@@ -7,16 +7,8 @@ import type {
   QuizScreen,
 } from '../quiz.types'
 
-// Pure helpers of the quiz (specs/investor-quiz T-03): where to resume, where to go next, how long
-// it takes. Nothing counts with 50: everything comes from the content and the progress.
-
-/** Seconds per question for "about N minutes" (QZ-03): 50 questions are 10 minutes. */
-export const SECONDS_PER_QUESTION = 12
-
-/** "About N minutes" for `total` questions, rounded up; at least 1. */
-export function quizMinutes(total: number): number {
-  return Math.max(1, Math.ceil((total * SECONDS_PER_QUESTION) / 60))
-}
+// Pure helpers of the quiz (specs/investor-quiz T-03): where to resume and where
+// to go. Nothing counts with 50: everything comes from the content and the progress.
 
 /** The first screen (QZ-04): the result if finished, a question if started, else the cover. */
 export function initialScreen(progress: Pick<QuizProgress, 'answered' | 'result'>): QuizScreen {

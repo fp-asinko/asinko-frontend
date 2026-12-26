@@ -7,6 +7,7 @@ import {
   onboardingQuestionSchema,
   onboardingQuestionsSchema,
   onboardingSuggestionsSchema,
+  quizProgressSchema,
   signupPrefillSchema,
   type RawFeedTeaser,
   type RawOnboardingQuestion,
@@ -18,6 +19,7 @@ import {
 } from '@/lib/api/contract'
 import { communityPath, mentionOf } from '@/lib/communities/paths'
 import { allowedImageUrl } from '@/lib/images'
+import { isQuizEnabled } from '@/lib/quiz-flag'
 import { GROUP_SUGGESTIONS, PEOPLE_SUGGESTIONS } from '../onboarding.constants'
 import type {
   FeedTeaser,
@@ -26,6 +28,7 @@ import type {
   Loaded,
   OnboardingQuestion,
   PersonSuggestion,
+  QuizEntry,
   SignupPrefill,
   Topic,
 } from '../onboarding.types'
@@ -242,4 +245,20 @@ export async function markOnboardingDone(userId: string): Promise<boolean> {
     schema: userSchema,
   })
   return result.ok
+}
+
+/**
+ * The investor quiz's entry in the hint (specs/investor-quiz QZ-14): with the flag on, its total
+ * from GET /users/{userId}/quiz. Null with the flag off or when it fails: the hint as before.
+ * The quiz feature reads the same route: features do not import each other (design § 5).
+ */
+export async function getQuizEntryOf(userId: string): Promise<QuizEntry | null> {
+  if (!isQuizEnabled()) return null
+  const result = await apiRequest({
+    method: 'GET',
+    path: '/api/v1/users/:userId/quiz',
+    params: { userId },
+    schema: quizProgressSchema,
+  })
+  return result.ok && result.data.total > 0 ? { total: result.data.total } : null
 }

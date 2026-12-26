@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl'
 import type { Ref } from 'react'
 import { MysteryMark } from '@/components/ui/mystery-mark'
-import { quizMinutes } from '../lib/quiz-progress'
+import { quizMinutes } from '@/lib/quiz-length'
 import { PRIMARY_PILL, SCREEN_TITLE } from './pills'
 
 /**

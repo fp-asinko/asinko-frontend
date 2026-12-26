@@ -1,9 +1,16 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { ChevronRightIcon } from 'lucide-react'
+import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useId, useRef } from 'react'
-import { cn } from '@/lib/utils'
+import { useGateDialog } from '@/components/organisms/auth-gate'
 import { MysteryMark } from '@/components/ui/mystery-mark'
+import { Link } from '@/i18n/navigation'
+import { quizPath } from '@/i18n/quiz-path'
+import type { Locale } from '@/i18n/routing'
+import { quizMinutes } from '@/lib/quiz-length'
+import { cn } from '@/lib/utils'
+import type { QuizEntry } from '../onboarding.types'
 
 /**
  * The hint after the questions (specs/onboarding OB3-07, R3-Q2): the sepia "?" (MysteryMark), never
@@ -13,13 +20,22 @@ import { MysteryMark } from '@/components/ui/mystery-mark'
 export function HintCard({
   headingLevel = 3,
   panel = false,
+  quiz = null,
 }: {
   /** Under the step's title: an h2 in the modal (its title), an h1 on the page. */
   headingLevel?: 2 | 3
   /** The modal's dark panel shows the portrait from lg (R3-12): here, only below. */
   panel?: boolean
+  /**
+   * With the investor quiz on (specs/investor-quiz QZ-14): "to find out, complete the quiz" and
+   * its box, a link to its page. In the modal, the link closes it without ending the onboarding:
+   * "Complete your profile" brings it back.
+   */
+  quiz?: QuizEntry | null
 }) {
   const t = useTranslations('onboarding.questions')
+  const locale = useLocale() as Locale
+  const gate = useGateDialog()
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
   const titleId = useId()
   const title = useRef<HTMLHeadingElement>(null)
@@ -54,9 +70,24 @@ export function HintCard({
           {t('hint.title')}
         </Heading>
         <p className="mt-1 type-post-body lg:text-[1.0625rem] lg:leading-[1.55]">
-          {t('hint.soon')}
+          {quiz ? t('hint.quizIntro') : t('hint.soon')}
         </p>
       </div>
+      {quiz && (
+        <Link
+          href={quizPath(locale)}
+          onClick={() => gate?.close()}
+          className="flex tap items-center gap-3 rounded-xl border bg-surface px-4 py-3 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:animate-pop-in"
+        >
+          <span className="flex flex-1 flex-col gap-0.5">
+            <span className="type-action">{t('hint.quizTitle')}</span>{' '}
+            <span className="type-meta text-muted-foreground">
+              {t('hint.quizLength', { total: quiz.total, minutes: quizMinutes(quiz.total) })}
+            </span>
+          </span>
+          <ChevronRightIcon aria-hidden className="size-4 text-muted-foreground" />
+        </Link>
+      )}
       <p className="type-meta text-muted-foreground">{t('game')}</p>
     </section>
   )

@@ -5,6 +5,7 @@ import type { MockRoute } from '@/mocks/types'
 import {
   getGroupSuggestions,
   getPeopleSuggestions,
+  getQuizEntryOf,
   getOnboardingQuestions,
   getOwnIdentity,
   getSignupPrefillOf,
@@ -21,6 +22,8 @@ import { option, question } from '@/mocks/onboarding'
 const state = vi.hoisted(() => ({ routes: [] as readonly MockRoute[], locale: 'en' }))
 
 vi.mock('next-intl/server', () => ({ getLocale: async () => state.locale }))
+const flag = vi.hoisted(() => ({ on: true }))
+vi.mock('@/lib/quiz-flag', () => ({ isQuizEnabled: () => flag.on }))
 
 vi.mock('@/lib/api', async () => {
   const { createApiClient } = await import('@/lib/api/create-client')
@@ -298,5 +301,27 @@ describe('the questions, the answers and the prefill (revision 3)', () => {
     expect(await getOwnIdentity(DEMO_USER.id)).toMatch(/^(REAL|ALIAS)$/)
     state.routes = []
     expect(await getOwnIdentity(DEMO_USER.id)).toBe('REAL')
+  })
+})
+
+describe('getQuizEntryOf (specs/investor-quiz QZ-14, QZ-16)', () => {
+  beforeEach(() => {
+    state.routes = MOCK_ROUTES
+    flag.on = true
+  })
+
+  it("answers the quiz's total with the flag on", async () => {
+    expect(await getQuizEntryOf(DEMO_USER.id)).toEqual({ total: 12 })
+  })
+
+  it('answers nothing with the flag off, without asking', async () => {
+    flag.on = false
+    state.routes = []
+    expect(await getQuizEntryOf(DEMO_USER.id)).toBeNull()
+  })
+
+  it('answers nothing when the progress fails', async () => {
+    state.routes = without('/api/v1/users/:userId/quiz')
+    expect(await getQuizEntryOf(DEMO_USER.id)).toBeNull()
   })
 })

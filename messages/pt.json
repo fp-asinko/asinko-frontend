@@ -673,6 +673,12 @@
           "body": "Veja o que dizem as pessoas com histórico de acertos.",
           "action": "Encontrar pessoas"
         },
+        "quiz": {
+          "title": "Faça o questionário do investidor",
+          "body": "{total, plural, one {# pergunta} other {# perguntas}} para descobrir com qual grande investidor você mais se parece.",
+          "action": "Fazer o questionário",
+          "resume": "Continuar o questionário"
+        },
         "avatar": {
           "title": "Adicione uma foto",
           "body": "As pessoas seguem rostos mais do que nomes de usuário.",
@@ -1969,7 +1975,10 @@
       "hint": {
         "label": "Sua pista",
         "title": "Você tem uma semelhança com um grande investidor",
-        "soon": "Em breve você poderá descobrir com quem."
+        "soon": "Em breve você poderá descobrir com quem.",
+        "quizIntro": "Para descobrir, complete o questionário pelo seu perfil, quando quiser.",
+        "quizTitle": "Questionário completo",
+        "quizLength": "{total, plural, one {# pergunta} other {# perguntas}} · cerca de {minutes, plural, one {# minuto} other {# minutos}}"
       }
     },
     "groups": {
