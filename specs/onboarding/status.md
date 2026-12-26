@@ -1,6 +1,6 @@
 # Onboarding guiado — Estado
 
-> **Revisión 3 implementada el 2026-12-25** en `feature/onboarding-new-flow` (la simulación aprobada: "Completa tu perfil", tres preguntas con su pista, grupos y personas en el orden de tu identidad, y el panel oscuro). Falta la prueba a mano contra `dev` (Juan, con una cuenta nueva) antes de mergear. El detalle sigue en `requirements.md`, `design.md` y `tasks.md`.
+> **Revisión 3 implementada el 2026-12-25 y ajustada el 2026-12-26** (el "?" sepia como marca, "Rehacer", la pista a lo alto, el scroll de las listas largas y el movimiento de la simulación) en `feature/onboarding-new-flow` (la simulación aprobada: "Completa tu perfil", tres preguntas con su pista, grupos y personas en el orden de tu identidad, y el panel oscuro). Falta la prueba a mano contra `dev` (Juan, con una cuenta nueva) antes de mergear. El detalle sigue en `requirements.md`, `design.md` y `tasks.md`.
 
 ## Qué está hecho
 
@@ -18,7 +18,7 @@
   - "Completa tu perfil" en el propio perfil: "Responde 3 preguntas" (sin respuestas guardadas, P-074), "Unirte a grupos" (menos de 3) y "Encontrar personas" abren el modal en su paso.
   - **Por URL nunca se abre el modal.**
 - **Tests:** unitarios de cada componente, hook y action; `e2e/onboarding.spec.ts` con seudónimo (página), con tu nombre (modal), salteado, desde el perfil (unirse y seguir, con el demo), tres idiomas, 360 px y axe en claro y oscuro. `auth`, `signup-landing`, `profile-showcase`, `password-recovery` y `theses` pasan por "Completa tu perfil" o el onboarding.
-- **Peso (2026-12-25, macOS):** el Home 201,1 KB; un grupo 204,2; el perfil 204,1; `/onboarding` 202,0. **Margen: 0,8 KB en un grupo** sobre el tope de 205 (`docs/ai-guidelines/seo.md`).
+- **Peso (2026-12-26, macOS):** el Home 201,2 KB; un grupo 204,4; el perfil 204,2; `/onboarding` 202,6. **Margen: 0,6 KB en un grupo** sobre el tope de 205 (`docs/ai-guidelines/seo.md`).
 
 ## Arreglos que salieron de la revisión 3
 
