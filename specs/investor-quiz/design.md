@@ -92,7 +92,7 @@ Se copia al snapshot `docs/references/api/E01-identidad-y-cuenta.md` (§ El cues
 - `QuizContent { dimensions: Dimension[]; questions: QuizQuestion[] }`, con `QuizQuestion { id; dimension; text; options: { id; text }[] }` ya ordenadas.
 - `QuizProgress { answered; total; answers: Record<questionId, optionId>; preview: Preview | null; result: QuizResult | null }`.
 - `Preview { pct; blurLevel: 0 | 1 | 2 | 3; photoUrl: string | null }`.
-- `QuizResult { investor: { name; description; photoUrl; photoLicense }; pct; dimensions: { slug; name; leftLabel; rightLabel; you; investor }[]; ranking: { slug; name; pct }[] }`: el mapper junta `you` e `investorProfile` con los nombres de `dimensions`, en el orden del contenido. Una dimensión que falta en uno de los dos no se muestra.
+- `QuizResult { investor: { name; description; photoUrl; photoLicense }; pct; you; investorProfile; ranking: { slug; name; pct }[] }`. El avance llega también en la respuesta del `PUT`, que no trae el contenido: por eso `compareDimensions` (`quiz-progress.ts`, puro) junta `you` e `investorProfile` con los nombres de `dimensions` en la pantalla del resultado, en el orden del contenido. Una dimensión que falta en uno de los dos no se muestra (T-03).
 
 ## 3. El flag (Q5)
 
