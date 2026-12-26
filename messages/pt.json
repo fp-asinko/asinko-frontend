@@ -1959,6 +1959,7 @@
       "intro": "Três perguntas rápidas para uma primeira pista de com qual grande investidor você se parece.",
       "game": "É um jogo: não é um perfil de risco nem uma recomendação de investimento.",
       "see": "Ver minha pista",
+      "redo": "Refazer",
       "answerAll": "Responda todas as perguntas para ver sua pista, ou pule esta etapa.",
       "failed": "Não conseguimos carregar as perguntas. Você pode continuar e vamos sugerir os grupos mais populares.",
       "errors": {

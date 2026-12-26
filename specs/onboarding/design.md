@@ -272,6 +272,7 @@ Reemplaza a `profile-form.tsx` en el modal y en `/welcome`. Sigue en `features/a
 - **Componente:** `QuestionsStep` con un `RadioGroup` por pregunta (rótulo = el texto de la pregunta, `fieldset` + `legend`). "Ver mi pista" llama a la action `saveOnboardingAnswers.action.ts`, que valida `{ answers: [{ questionId, optionId }] }` con zod y toma el `userId` de la sesión.
 - **Errores:** `422 INVALID_ANSWER` con `index` → la action devuelve `fieldErrors` con el `questionId` de ese índice y el paso marca esa pregunta. Otro error, `ActionResult` con su `errorKey` arriba (OB3-06).
 - **La pista:** `HintCard`, el "?" serif negro sobre sepia (`--hint-ink`; Juan, 2026-12-26: negro, no el blanco de la simulación) (`MYSTERY_MARK`, el mismo del panel; sin foto de nadie), la frase, "Pronto podrás descubrir con quién" y el aviso de juego. `suggestedTopics` no se muestra: solo sirve al backend.
+- **Rehacer** (OB3-07b): a la izquierda de "Continuar" en la pista, con el estilo de "Saltar". Vuelve al estado de las preguntas sin borrar `answers`, y el foco va a la opción elegida de la primera pregunta (el botón sale del DOM). El panel vuelve a la ronda de "?" con "Respondiste N de M".
 - **Saltar** (OB3-08) no llama al `PUT`.
 
 ### R3-4. Grupos (OB3-10 a OB3-13)

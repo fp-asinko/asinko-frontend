@@ -1959,6 +1959,7 @@
       "intro": "Three quick questions for a first hint of which great investor you resemble.",
       "game": "It’s a game: not a risk profile or investment advice.",
       "see": "See my hint",
+      "redo": "Redo",
       "answerAll": "Answer every question to see your hint, or skip this step.",
       "failed": "We couldn’t load the questions. You can continue and we’ll suggest the most popular groups.",
       "errors": {

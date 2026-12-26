@@ -1,7 +1,8 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useEffect, useId, useState, useTransition } from 'react'
+import { useEffect, useId, useRef, useState, useTransition } from 'react'
+import { flushSync } from 'react-dom'
 import { ChoiceGroup } from '@/components/molecules/choice-group'
 import { saveOnboardingAnswers } from '../actions/save-onboarding-answers.action'
 import { answerQuestion, visibleQuestions } from '../lib/questions'
@@ -13,7 +14,8 @@ import { PRIMARY_PILL, QUIET_PILL, SCROLL } from './pills'
  * The three questions and their hint (specs/onboarding OB3-05 to OB3-08, R3-3). One radio group
  * per visible question; a question with `showIf` shows when its condition holds, and loses its
  * answer when it stops holding. "See my hint" waits for every visible question, saves them and
- * shows the hint; Skip goes on without saving. A refused answer marks its question; another
+ * shows the hint; Skip goes on without saving. Redo, on the hint, goes back to the questions with
+ * the answers chosen (OB3-07b). A refused answer marks its question; another
  * failure is said on top, and what was chosen stays.
  */
 export function QuestionsStep({
@@ -44,6 +46,7 @@ export function QuestionsStep({
   const [hinted, setHinted] = useState(false)
   const [revealed, setRevealed] = useState(false)
   const [pending, startTransition] = useTransition()
+  const scroll = useRef<HTMLDivElement>(null)
   const list = questions.ok ? questions.data : []
   const visible = visibleQuestions(list, answers)
   const complete = visible.every((question) => answers[question.id] !== undefined)
@@ -54,11 +57,33 @@ export function QuestionsStep({
     onProgress?.({ answered, total: visible.length, revealed })
   }, [onProgress, answered, visible.length, revealed])
 
+  // Back to the questions with the answers chosen (OB3-07b). Redo leaves the DOM, so the focus
+  // goes to the first answer; in the modal, Base UI gives it to the dialog after this, so it is
+  // set again on the next frame (as the hint's title).
+  const redo = () => {
+    if (busy) return
+    flushSync(() => setRevealed(false))
+    const focus = () =>
+      scroll.current
+        ?.querySelector<HTMLElement>('[data-slot=radio-group-item][data-checked]')
+        ?.focus()
+    focus()
+    requestAnimationFrame(focus)
+  }
+
   if (revealed) {
     return (
       <div className="flex flex-col gap-5 lg:min-h-0 lg:flex-1">
         <HintCard headingLevel={headingLevel} panel={panel} />
-        <div className="mt-auto flex justify-end">
+        <div className="mt-auto flex items-center justify-between gap-3">
+          <button
+            type="button"
+            className={`${QUIET_PILL} -ml-3`}
+            aria-disabled={busy || undefined}
+            onClick={redo}
+          >
+            {t('questions.redo')}
+          </button>
           <button
             type="button"
             className={PRIMARY_PILL}
@@ -116,7 +141,7 @@ export function QuestionsStep({
 
   return (
     <div className="flex flex-col gap-4.5 lg:min-h-0 lg:flex-1">
-      <div className={`${SCROLL} gap-4.5`}>
+      <div ref={scroll} className={`${SCROLL} gap-4.5`}>
         {/* Always there, so the screen reader hears the failure when it comes. */}
         <p role="alert" className="type-ui text-destructive empty:hidden">
           {failed ? t('questions.errors.failed') : null}

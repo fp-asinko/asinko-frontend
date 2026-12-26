@@ -18,7 +18,7 @@ const progress = (scope: Locator) => scope.getByRole('progressbar', { name: 'You
 const freshUsername = (prefix: string) =>
   `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
-/** Answers the questions so only two show ("A few years" hides the third) and sees the hint. */
+/** Answers the questions so only two show ("A few years" hides the third), sees the hint, redoes. */
 async function answerQuestions(scope: Locator) {
   const see = scope.getByRole('button', { name: 'See my hint' })
   await expect(see).toHaveAttribute('aria-disabled', 'true')
@@ -33,7 +33,14 @@ async function answerQuestions(scope: Locator) {
     .getByRole('radio', { name: 'Crypto' })
     .click()
   await see.click()
-  await expect(scope.getByRole('heading', { name: 'You resemble a great investor' })).toBeFocused()
+  const hint = scope.getByRole('heading', { name: 'You resemble a great investor' })
+  await expect(hint).toBeFocused()
+  // Redo goes back with the answers, the focus on the first one, and saves again (OB3-07b).
+  await scope.getByRole('button', { name: 'Redo' }).click()
+  await expect(first.getByRole('radio', { name: 'A few years' })).toBeChecked()
+  await expect(first.getByRole('radio', { name: 'A few years' })).toBeFocused()
+  await see.click()
+  await expect(hint).toBeFocused()
   await scope.getByRole('button', { name: 'Continue' }).click()
 }
 

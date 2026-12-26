@@ -169,6 +169,7 @@ Los de la revisión 2 siguen valiendo salvo lo que cambia acá (el modal, cerrar
 - [ ] **OB3-05** Las preguntas de `GET /onboarding/questions` en el idioma de la página, una debajo de otra, cada una con sus opciones como una lista de radio (un toque elige). Una pregunta con `showIf` aparece solo cuando su condición se cumple, y si deja de cumplirse se borra su respuesta.
 - [ ] **OB3-06** "Ver mi pista" se habilita con todas las preguntas visibles respondidas y manda `PUT /onboarding-answers`. Un `422 INVALID_ANSWER` marca la pregunta de su `index`; otro error se dice arriba y lo elegido se conserva.
 - [ ] **OB3-07** **La pista:** silueta con "?", "Tienes una semejanza con un gran inversor" y "Pronto podrás descubrir con quién" (R3-Q2). Nunca un nombre, una cara ni un porcentaje. El aviso "Es un juego: no es un perfil de riesgo ni una recomendación de inversión" va en las preguntas y en la pista. "Continuar" sigue al paso siguiente.
+- [ ] **OB3-07b** **Rehacer** (Juan, 2026-12-26, como la simulación): en la pista, "Rehacer" vuelve a las preguntas con las respuestas elegidas; "Ver mi pista" las guarda otra vez (`PUT` las reemplaza).
 - [ ] **OB3-08** Se puede saltar: "Saltar" sigue sin guardar respuestas, y los grupos se sugieren por popularidad.
 
 **Orden de los pasos**

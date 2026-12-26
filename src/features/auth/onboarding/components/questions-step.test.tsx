@@ -111,6 +111,34 @@ describe('QuestionsStep (specs/onboarding OB3-05 to OB3-08)', () => {
     expect(onContinue).toHaveBeenCalledOnce()
   })
 
+  it('redoes the questions with the answers chosen, and saves them again (OB3-07b)', async () => {
+    renderStep()
+    await pick('Just starting')
+    await pick('Learn')
+    await pick('Stocks')
+    await userEvent.click(see())
+    await screen.findByRole('heading', { name: 'You resemble a great investor' })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Redo' }))
+    // Back with the answers, the focus on the first one (Redo left the DOM).
+    expect(screen.getByRole('radio', { name: 'Just starting' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Learn' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Just starting' })).toHaveFocus()
+
+    await pick('Crypto')
+    await userEvent.click(see())
+    expect(action.saveOnboardingAnswers).toHaveBeenLastCalledWith({
+      answers: [
+        { questionId: id(1), optionId: id(11) },
+        { questionId: id(2), optionId: id(21) },
+        { questionId: id(3), optionId: id(31) },
+      ],
+    })
+    expect(
+      await screen.findByRole('heading', { name: 'You resemble a great investor' }),
+    ).toBeInTheDocument()
+  })
+
   it('marks the refused question and keeps the rest (OB3-06)', async () => {
     action.saveOnboardingAnswers.mockResolvedValue({
       ok: false,
