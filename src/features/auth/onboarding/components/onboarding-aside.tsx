@@ -62,17 +62,23 @@ export function OnboardingAside({
   return (
     <OnboardingPanel label={t('label')}>
       {step === 'questions' && quiz.revealed ? (
-        <div className="my-auto flex flex-col items-center gap-3.5 pb-12 text-center motion-safe:animate-fade-up">
-          <span aria-hidden className={`${MYSTERY_MARK} size-42 text-[4.5rem]`}>
+        <div
+          key="revealed"
+          className="my-auto flex stagger flex-col items-center gap-3.5 pb-12 text-center"
+        >
+          <span
+            aria-hidden
+            className={`${MYSTERY_MARK} size-42 text-[4.5rem] motion-safe:animate-emblem-in`}
+          >
             ?
           </span>
           <p className={PANEL_TITLE}>{t('revealTitle')}</p>
           <p className="type-ui text-muted-foreground">{hint('soon')}</p>
         </div>
       ) : step === 'questions' ? (
-        <div className="flex flex-col gap-4.5">
+        <div key="questions" className="flex stagger flex-col gap-4.5">
           <p className={PANEL_TITLE}>{t('questionsTitle')}</p>
-          <ul aria-hidden className="grid grid-cols-3 gap-x-2 gap-y-4">
+          <ul aria-hidden className="grid emblem-stagger grid-cols-3 gap-x-2 gap-y-4">
             {INVESTORS.map((index) => (
               <li key={index} className="flex justify-center">
                 <span
@@ -98,7 +104,8 @@ export function OnboardingAside({
           </p>
         </div>
       ) : (
-        <>
+        // Again on each step: the panel follows it (R3-12).
+        <div key={step} className="flex stagger flex-col gap-7">
           <section className="flex flex-col gap-3.5">
             <h3 className={SECTION}>{t('interests')}</h3>
             {interests.length > 0 ? (
@@ -138,7 +145,7 @@ export function OnboardingAside({
               <p className="type-meta text-muted-foreground">{t('reach', { count: reach })}</p>
             )}
           </section>
-        </>
+        </div>
       )}
     </OnboardingPanel>
   )

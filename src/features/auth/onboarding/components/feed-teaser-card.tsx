@@ -25,7 +25,7 @@ export function FeedTeaserCard({ teaser, now }: { teaser: FeedTeaser; now: Date 
   }
 
   return (
-    <li className="flex flex-col gap-1.5 rounded-xl bg-muted p-3">
+    <li className="flex flex-col gap-1.5 rounded-xl bg-muted p-3 motion-safe:animate-pop-in">
       {(teaser.communityHandle || teaser.authorHandle) && (
         <p className="flex min-w-0 items-center gap-1.5 type-meta text-muted-foreground">
           {teaser.communityHandle && (

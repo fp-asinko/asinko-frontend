@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl'
+import type { CSSProperties } from 'react'
 
 /**
  * "Step N of 4" with its bar (specs/onboarding OB-02, OB3-09), the same on the page and in the
@@ -19,9 +20,15 @@ export function StepProgress({ current, total }: { current: number; total: numbe
         aria-valuetext={t('progress', { current, total })}
         className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
       >
+        {/* Grows from the step before when it mounts, and to the next as it changes (R3-12). */}
         <div
-          className="h-full rounded-full bg-primary"
-          style={{ width: `${(current / total) * 100}%` }}
+          className="h-full origin-left rounded-full bg-primary transition-transform duration-300 ease-out motion-safe:animate-progress-grow"
+          style={
+            {
+              transform: `scaleX(${current / total})`,
+              '--progress-from': Math.max(current - 1, 0) / total,
+            } as CSSProperties
+          }
         />
       </div>
       <span aria-hidden className="shrink-0 type-meta text-muted-foreground tabular-nums">

@@ -75,7 +75,7 @@ export function QuestionsStep({
     return (
       <div className="flex flex-col gap-5 lg:min-h-0 lg:flex-1">
         {/* In the modal's column from lg, the hint sits in the middle of the height left. */}
-        <div className="flex flex-col lg:flex-1 lg:justify-center">
+        <div className="flex flex-col motion-safe:animate-fade-up lg:flex-1 lg:justify-center">
           <HintCard headingLevel={headingLevel} panel={panel} />
         </div>
         <div className="mt-auto flex items-center justify-between gap-3">
@@ -144,7 +144,7 @@ export function QuestionsStep({
 
   return (
     <div className="flex flex-col gap-4.5 lg:min-h-0 lg:flex-1">
-      <div ref={scroll} className={`${SCROLL} gap-4.5`}>
+      <div ref={scroll} className={`${SCROLL} stagger gap-4.5`}>
         {/* Always there, so the screen reader hears the failure when it comes. */}
         <p role="alert" className="type-ui text-destructive empty:hidden">
           {failed ? t('questions.errors.failed') : null}

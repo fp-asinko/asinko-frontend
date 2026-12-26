@@ -46,7 +46,7 @@ export function GroupList({
             </Heading>
             <p className="type-meta text-muted-foreground">{t('forYouHint')}</p>
           </div>
-          <ul className="-mx-2">
+          <ul className="-mx-2 stagger">
             {forYou.map((group) => (
               <GroupRow key={group.slug} group={group} />
             ))}
@@ -59,14 +59,14 @@ export function GroupList({
             <Heading id={`${ids}-more`} className="type-small font-semibold text-muted-foreground">
               {t('more')}
             </Heading>
-            <ul className="-mx-2">
+            <ul className="-mx-2 stagger">
               {more.map((group) => (
                 <GroupRow key={group.slug} group={group} />
               ))}
             </ul>
           </section>
         ) : (
-          <ul className="-mx-2">
+          <ul className="-mx-2 stagger">
             {more.map((group) => (
               <GroupRow key={group.slug} group={group} />
             ))}

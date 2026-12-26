@@ -33,10 +33,14 @@ export function HintCard({
   }, [])
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-4">
+    <section aria-labelledby={titleId} className="flex stagger flex-col gap-4">
       <span
         aria-hidden
-        className={cn(MYSTERY_MARK, 'size-16 text-[1.625rem]', panel && 'lg:hidden')}
+        className={cn(
+          MYSTERY_MARK,
+          'size-16 text-[1.625rem] motion-safe:animate-emblem-in',
+          panel && 'lg:hidden',
+        )}
       >
         ?
       </span>

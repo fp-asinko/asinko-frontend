@@ -29,7 +29,7 @@ export function InterestPills({
         <li
           key={topic.slug}
           className={cn(
-            'inline-flex h-7 shrink-0 items-center rounded-full px-3 type-meta font-semibold',
+            'inline-flex h-7 shrink-0 items-center rounded-full px-3 type-meta font-semibold motion-safe:animate-pop-in',
             TONE[tone],
           )}
         >

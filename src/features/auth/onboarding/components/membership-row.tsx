@@ -56,7 +56,7 @@ export function MembershipRow({
             member ? 'bg-muted text-foreground' : 'bg-primary text-primary-foreground',
           )}
         >
-          {member && <CheckIcon className="size-3.5" />}
+          {member && <CheckIcon className="size-3.5 motion-safe:animate-check-in" />}
           {member ? actions(follow ? 'following' : 'joined') : t(follow ? 'follow' : 'label')}
         </span>
       </button>

@@ -387,6 +387,13 @@
      slower than closing. */
   --animate-unfold-in: unfold-in 200ms var(--ease-out);
   --animate-unfold-out: unfold-out 150ms var(--ease-out) forwards;
+  /* The onboarding (specs/onboarding R3-12, from the simulation): a card that arrives, lifting
+     and growing a little (never from scale 0); the sepia "?" landing with a small turn, and the ✓
+     of a join, shorter; the step bar growing from the step before. */
+  --animate-pop-in: pop-in 250ms var(--ease-out) backwards;
+  --animate-emblem-in: emblem-in 300ms var(--ease-out) backwards;
+  --animate-check-in: emblem-in 200ms var(--ease-out) backwards;
+  --animate-progress-grow: progress-grow 300ms var(--ease-out);
 
   @keyframes vote-pop {
     50% {
@@ -425,6 +432,23 @@
   @keyframes fade-in {
     from {
       opacity: 0;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
+  }
+  @keyframes emblem-in {
+    from {
+      opacity: 0;
+      transform: scale(0.8) rotate(-8deg);
+    }
+  }
+  @keyframes progress-grow {
+    from {
+      transform: scaleX(var(--progress-from, 0));
     }
   }
   @keyframes comment-flash {
@@ -529,6 +553,30 @@
   }
   & > :nth-child(n + 5) {
     animation-delay: 160ms;
+  }
+}
+
+/* The onboarding's row of "?" (specs/onboarding R3-12): each lands after the one before, once
+   the panel's title is in. */
+@utility emblem-stagger {
+  & > * {
+    animation: var(--animate-emblem-in);
+    animation-delay: 150ms;
+  }
+  & > :nth-child(2) {
+    animation-delay: 200ms;
+  }
+  & > :nth-child(3) {
+    animation-delay: 250ms;
+  }
+  & > :nth-child(4) {
+    animation-delay: 300ms;
+  }
+  & > :nth-child(5) {
+    animation-delay: 350ms;
+  }
+  & > :nth-child(n + 6) {
+    animation-delay: 400ms;
   }
 }
 
