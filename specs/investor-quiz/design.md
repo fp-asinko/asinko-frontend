@@ -124,6 +124,7 @@ Se copia al snapshot `docs/references/api/E01-identidad-y-cuenta.md` (§ El cues
 - **Al fallar,** la pregunta se queda con lo elegido y el error arriba (`role="alert"`). Volver a tocar una opción reintenta.
 - **"Atrás" (QZ-07):** la pregunta anterior en orden, con su respuesta marcada. En la primera no aparece.
 - **El foco (QZ-17):** al cambiar de pregunta, el título de la pregunta nueva (`tabIndex={-1}`), como los pasos del onboarding.
+- **Al salir después de guardar** (D-05), `router.refresh()` una vez: vacía el caché del router.
 
 ### `QuizQuestion`
 
@@ -152,7 +153,7 @@ Se copia al snapshot `docs/references/api/E01-identidad-y-cuenta.md` (§ El cues
 ### Las entradas
 
 - **La pista del onboarding (QZ-14):** `loadOnboardingStep` (paso `questions`) suma `quiz: { total } | null` cuando el flag está prendido; `total` sale de `GET /users/{id}/quiz`. `HintCard` recibe `quiz`: con valor, la frase "Para saberlo, completa el cuestionario desde tu perfil, cuando quieras." y la caja "Cuestionario completo · N preguntas · unos 10 minutos", que es un link a la página (con `quizPath`). En la página `/onboarding`, lo mismo desde su vista de servidor.
-- **"Completa tu perfil" (QZ-15):** `ProfileShowcase` pide el avance (`getQuizStatus` en `communities/lib`, con su propio esquema mínimo de `answered`, `total` y si hay `result`) solo con el flag prendido y en el propio perfil, como `hasPendingAnswers`. `profileSteps` suma el paso `quiz` mientras no esté terminado, con un link a la página en lugar de abrir el modal.
+- **"Completa tu perfil" (QZ-15):** `ProfileShowcase` pide el avance (`getQuizStatus` en `communities/lib`, con su propio esquema mínimo de `answered`, `total` y si hay `result`) solo con el flag prendido y en el propio perfil, como `hasPendingAnswers`. `profileSteps` suma el paso `quiz` mientras no esté terminado, con un link a la página en lugar de abrir el modal: después de "Seguir a alguien" y, ya empezado, primero (lo encontró el e2e: "Seguir después" lleva al perfil y la tarjeta muestra solo los primeros pasos pendientes, así que el cuestionario a medias quedaba fuera de la vista).
 - `getQuizStatus` duplica una lectura que también hace `quiz-api.ts`, a propósito: los features no se importan (regla de tres: es la segunda).
 
 ## 6. Estados y errores
@@ -197,6 +198,7 @@ Con los tokens que ya existen (`design-system.md § Movimiento`, los del onboard
 - **D-02. Lo compartido sube a `components/`:** la barra de pasos (`molecules/step-progress`) y el "?" sepia (`ui/mystery-mark`). El onboarding cambia sus imports en el mismo PR, sin cambiar lo que se ve.
 - **D-03. En el shell, no un cuadro encima.** La simulación lo muestra como un cuadro a pantalla completa porque es un prototipo de una sola página. Una página propia se puede compartir, retomar y volver con "atrás"; la barra superior queda para no encerrar a la persona durante 10 minutos.
 - **D-04. Una respuesta por request.** El `PUT` acepta varias, pero guardar una por vez es lo que permite "Seguir después" sin perder nada (Q7).
+- **D-05. El caché del router se vacía al salir, no en cada respuesta.** El router guarda 30 s una página visitada (`staleTimes`, `specs/feed-navigation` FN-04): volver antes al cuestionario lo mostraba como llegó, en la portada y sin las respuestas de después (lo encontró el e2e). `revalidatePath` en la action volvería a dibujar la página en cada respuesta: dos `GET` más por respuesta, que con alguien rápido se acercan al límite de 60 por minuto (`specs/rate-limit-ip`). `QuizRunner` llama a `router.refresh()` al desmontarse si guardó algo: un pedido de la página de destino.
 
 ## 11. Tests (QZ-21)
 

@@ -85,16 +85,25 @@ describe('profileSteps (specs/profile-showcase PS-02)', () => {
   it('offers the quiz after people while it is on and not finished (specs/investor-quiz QZ-15)', () => {
     const ids = (quiz: Parameters<typeof profileSteps>[4]) =>
       profileSteps(EMPTY, 0, 0, false, quiz).map((step) => step.id)
-    expect(ids({ answered: 3, total: 12, finished: false }).slice(0, 3)).toEqual([
+    expect(ids({ answered: 0, total: 12, finished: false }).slice(0, 3)).toEqual([
       'groups',
       'people',
       'quiz',
     ])
-    expect(
-      profileSteps(EMPTY, 0, 0, false, { answered: 3, total: 12, finished: false })[2],
-    ).toEqual({ id: 'quiz', done: false, field: null, quiz: { total: 12, answered: 3 } })
     expect(ids({ answered: 12, total: 12, finished: true })).not.toContain('quiz')
     // QZ-16: off, as before.
     expect(ids(null)).not.toContain('quiz')
+  })
+
+  it('puts a started quiz first: "Continue later" leads to the profile (QZ-15)', () => {
+    const steps = profileSteps(EMPTY, 0, 0, true, { answered: 5, total: 12, finished: false })
+    expect(steps.map((step) => step.id).slice(0, 2)).toEqual(['quiz', 'questions'])
+    expect(steps[0]).toEqual({
+      id: 'quiz',
+      done: false,
+      field: null,
+      quiz: { total: 12, answered: 5 },
+    })
+    expect(steps.filter((step) => step.id === 'quiz')).toHaveLength(1)
   })
 })

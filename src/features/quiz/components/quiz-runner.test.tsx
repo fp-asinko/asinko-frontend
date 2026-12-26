@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { router } from '@/test/navigation-mock'
 import { renderWithIntl } from '@/test/render-with-intl'
 import type { QuizContent, QuizProgress } from '../quiz.types'
 import { QuizRunner } from './quiz-runner'
@@ -41,7 +42,7 @@ const saved = (answers: Record<string, string>, extra: Partial<QuizProgress> = {
 })
 
 function renderRunner(progress: QuizProgress = empty) {
-  renderWithIntl(
+  return renderWithIntl(
     <QuizRunner content={content} initialProgress={progress} profilePath="/user/ana" />,
   )
 }
@@ -82,6 +83,21 @@ describe('QuizRunner (specs/investor-quiz § 5)', () => {
     expect(mocks.save).toHaveBeenCalledWith({ questionId: 'q1', optionId: 'q1-b' })
     expect(screen.getByRole('radio', { name: 'Yes' })).toBeChecked()
     expect(await screen.findByRole('heading', { level: 1, name: 'Second?' })).toHaveFocus()
+  })
+
+  it('clears the router cache when leaving after a save, not without one', async () => {
+    const quiet = renderRunner()
+    quiet.unmount()
+    expect(router.refresh).not.toHaveBeenCalled()
+
+    mocks.save.mockResolvedValue(saved({ q1: 'q1-b' }))
+    const answered = renderRunner()
+    await userEvent.click(screen.getByRole('button', { name: 'Start' }))
+    await userEvent.click(screen.getByText('Yes'))
+    await screen.findByRole('heading', { level: 1, name: 'Second?' })
+    expect(router.refresh).not.toHaveBeenCalled()
+    answered.unmount()
+    expect(router.refresh).toHaveBeenCalledTimes(1)
   })
 
   it('goes back with the answer marked, and saves a change (QZ-07)', async () => {
@@ -131,7 +147,7 @@ describe('QuizRunner (specs/investor-quiz § 5)', () => {
     await userEvent.click(screen.getByText('Yes'))
     expect(await screen.findByRole('heading', { level: 1, name: 'Warren' })).toHaveFocus()
     await userEvent.click(screen.getByRole('button', { name: 'Redo the quiz' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Redo' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Redo' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'First?' })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'Yes' })).not.toBeChecked()
   })

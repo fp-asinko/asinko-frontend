@@ -31,8 +31,9 @@ test.describe('The profile as a showcase, as LinkedIn', () => {
     await expect(checklist(page).getByText('Only you see this')).toBeVisible()
     await expect(checklist(page).getByRole('progressbar')).toHaveAttribute(
       'aria-valuetext',
-      // "Answer 3 questions" and the ten: the demo never saves answers in the e2e (OB3-19).
-      /^\d+ of 11$/,
+      // "Answer 3 questions" and the ten: the demo never saves answers in the e2e (OB3-19); and
+      // the investor quiz's, on in this build and never finished by the demo (investor-quiz QZ-15).
+      /^\d+ of 12$/,
     )
     // The questions go first, then groups and people, and open the onboarding in the modal
     // (specs/onboarding OB3-19, D-06, OB-13 rev. 2): the demo follows no one in the mocks.

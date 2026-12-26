@@ -1,14 +1,6 @@
+import dynamic from 'next/dynamic'
 import { useTranslations } from 'next-intl'
 import { useState, type Ref } from 'react'
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
 import { Link } from '@/i18n/navigation'
 import { compareDimensions } from '../lib/quiz-progress'
 import type { QuizDimension, QuizResult as Result } from '../quiz.types'
@@ -16,6 +8,11 @@ import { DimensionCompare } from './dimension-compare'
 import { InvestorPortrait } from './investor-portrait'
 import { PRIMARY_PILL, QUIET_PILL, SCREEN_TITLE } from './pills'
 import { SimilarityRanking } from './similarity-ranking'
+
+// The confirmation, with its first use: Base UI's dialog would weigh on the page (seo.md).
+const RedoDialog = dynamic(() => import('./redo-dialog').then((mod) => mod.RedoDialog), {
+  ssr: false,
+})
 
 /**
  * The result (QZ-11 to QZ-13): the investor with the sharp photo and its license (or the "?"), how
@@ -37,8 +34,9 @@ export function QuizResult({
   titleRef?: Ref<HTMLHeadingElement>
 }) {
   const t = useTranslations('quiz.result')
-  const te = useTranslations('quiz.errors')
   const [confirming, setConfirming] = useState(false)
+  // Mounted from the first tap on Redo, and kept: closing animates.
+  const [asked, setAsked] = useState(false)
   const [redoing, setRedoing] = useState(false)
   const [failed, setFailed] = useState(false)
   const { investor } = result
@@ -84,41 +82,30 @@ export function QuizResult({
         <Link href={profilePath} className={PRIMARY_PILL}>
           {t('profile')}
         </Link>
-        <button type="button" onClick={() => setConfirming(true)} className={QUIET_PILL}>
+        <button
+          type="button"
+          onClick={() => {
+            setAsked(true)
+            setConfirming(true)
+          }}
+          className={QUIET_PILL}
+        >
           {t('redo')}
         </button>
       </div>
-      <AlertDialog
-        open={confirming}
-        onOpenChange={(open) => {
-          if (redoing) return
-          setConfirming(open)
-          if (!open) setFailed(false)
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('confirm.title')}</AlertDialogTitle>
-            <AlertDialogDescription>{t('confirm.body')}</AlertDialogDescription>
-          </AlertDialogHeader>
-          {failed && (
-            <p role="alert" className="type-ui text-destructive">
-              {te('restart')}
-            </p>
-          )}
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('confirm.cancel')}</AlertDialogCancel>
-            <button
-              type="button"
-              onClick={redo}
-              aria-disabled={redoing || undefined}
-              className={PRIMARY_PILL}
-            >
-              {t('confirm.confirm')}
-            </button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {asked && (
+        <RedoDialog
+          open={confirming}
+          onOpenChange={(open) => {
+            if (redoing) return
+            setConfirming(open)
+            if (!open) setFailed(false)
+          }}
+          onConfirm={redo}
+          redoing={redoing}
+          failed={failed}
+        />
+      )}
     </section>
   )
 }

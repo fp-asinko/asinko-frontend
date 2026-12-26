@@ -1,0 +1,137 @@
+import { expect, test, type Page } from '@playwright/test'
+import { expectNoA11yViolations } from './fixtures/axe'
+import { asGuest } from './fixtures/settings'
+import { main, signUp } from './fixtures/theses'
+
+// specs/investor-quiz against the production build with API_MOCKS=true: the example content of
+// `dev` (12 questions). The paths that answer sign up an account of their own, so each test has its
+// own progress; the demo only reads. The 404 with the flag off is a unit test of the page
+// (quiz-page.test.tsx): this build runs with the flag on (preview).
+
+const progress = (page: Page) => main(page).getByRole('progressbar', { name: 'Your progress' })
+const title = (page: Page) => main(page).getByRole('heading', { level: 1 })
+
+/** Answers from question `from` to `to` with "[example] Agree", waiting for each next one. */
+async function answer(page: Page, from: number, to: number) {
+  for (let n = from; n <= to; n++) {
+    await expect(progress(page)).toHaveAttribute('aria-valuetext', `Question ${n} of 12`)
+    await main(page).getByRole('radio', { name: '[example] Agree', exact: true }).click()
+    if (n < 12) {
+      await expect(progress(page)).toHaveAttribute('aria-valuetext', `Question ${n + 1} of 12`)
+    }
+  }
+}
+
+test.describe('The investor quiz (specs/investor-quiz)', () => {
+  test('asks a guest to log in and comes back (QZ-02)', async ({ page, baseURL }) => {
+    await asGuest(page.context(), baseURL)
+    await page.goto('/en/quiz')
+    await expect(page).toHaveURL(/\/en\/login\?next=%2Fen%2Fquiz$/)
+  })
+
+  test('start, the preview, continue later, resume, finish and redo (QZ-03 to QZ-13)', async ({
+    page,
+    baseURL,
+  }) => {
+    const username = await signUp(page, baseURL!)
+    await page.goto('/en/quiz')
+
+    // The cover, with the backend's total and the game notice (QZ-03, QZ-10).
+    await expect(title(page)).toHaveText('Which great investor are you?')
+    await expect(main(page).getByText('12 questions · about 3 minutes')).toBeVisible()
+    await expect(main(page).getByText(/It’s a game/)).toBeVisible()
+    await expectNoA11yViolations(page)
+    await main(page).getByRole('button', { name: 'Start' }).click()
+
+    // One question per screen, the focus on it, no Back on the first (QZ-05, QZ-17).
+    await expect(title(page)).toHaveText('[example] Una caída del 30% no me haría vender.')
+    await expect(title(page)).toBeFocused()
+    await expect(main(page).getByRole('button', { name: 'Back' })).toHaveCount(0)
+    await answer(page, 1, 4)
+    await expect(main(page).getByText(/like this investor/)).toHaveCount(0)
+
+    // Back with the answer marked; changing it saves and goes on (QZ-07).
+    await main(page).getByRole('button', { name: 'Back' }).click()
+    await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 4 of 12')
+    await expect(
+      main(page).getByRole('radio', { name: '[example] Agree', exact: true }),
+    ).toBeChecked()
+    await main(page).getByRole('radio', { name: '[example] Strongly agree' }).click()
+    await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 5 of 12')
+
+    // The 5th answer brings the preview, never a name (QZ-09).
+    await answer(page, 5, 5)
+    const preview = main(page).getByRole('complementary')
+    await expect(preview).toContainText(/You’re \d+% like this investor/)
+    await expect(preview).not.toContainText('[ejemplo]')
+    await expectNoA11yViolations(page)
+
+    // Continue later, to the profile; its step in "Complete your profile" brings you back, on the
+    // first open question (QZ-04, QZ-08, QZ-15).
+    await main(page).getByRole('link', { name: 'Continue later' }).click()
+    await expect(page).toHaveURL(new RegExp(`/en/user/${username}$`))
+    await page
+      .getByRole('region', { name: 'Complete your profile' })
+      .getByRole('link', { name: 'Continue the quiz' })
+      .click()
+    await expect(page).toHaveURL(/\/en\/quiz$/)
+    await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 6 of 12')
+
+    // The last answer brings the result (QZ-11).
+    await answer(page, 6, 12)
+    await expect(title(page)).toHaveText(/^\[ejemplo\] /)
+    await expect(title(page)).toBeFocused()
+    await expect(main(page).getByRole('heading', { name: 'You and your investor' })).toBeVisible()
+    await expect(
+      main(page).getByRole('heading', { name: 'Your ranking of look-alikes' }),
+    ).toBeVisible()
+    await expect(main(page).getByText(/It’s a game/)).toBeVisible()
+    await expectNoA11yViolations(page)
+
+    // Redo asks, deletes and goes to the first question (QZ-12).
+    await main(page).getByRole('button', { name: 'Redo the quiz' }).click()
+    const confirm = page.getByRole('alertdialog', { name: 'Redo the quiz?' })
+    await confirm.getByRole('button', { name: 'Redo', exact: true }).click()
+    await expect(confirm).toHaveCount(0)
+    await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 1 of 12')
+    await expect(main(page).getByRole('radio', { checked: true })).toHaveCount(0)
+  })
+
+  test('the hint of the onboarding points to the quiz (QZ-14)', async ({ page, baseURL }) => {
+    await signUp(page, baseURL!)
+    await page.goto('/en/onboarding?step=questions')
+    const scope = main(page)
+    await scope
+      .getByRole('radiogroup', { name: 'How long have you been investing?' })
+      .getByRole('radio', { name: 'A few years' })
+      .click()
+    await scope
+      .getByRole('radiogroup', { name: 'What interests you most?' })
+      .getByRole('radio', { name: 'Crypto' })
+      .click()
+    await scope.getByRole('button', { name: 'See my hint' }).click()
+    await expect(
+      scope.getByText('To find out, complete the quiz from your profile, whenever you like.'),
+    ).toBeVisible()
+    await scope.getByRole('link', { name: /Full quiz 12 questions · about 3 minutes/ }).click()
+    await expect(page).toHaveURL(/\/en\/quiz$/)
+    await expect(title(page)).toHaveText('Which great investor are you?')
+  })
+
+  test('in Spanish and Portuguese, with the content in the page language (QZ-01, QZ-19)', async ({
+    page,
+  }) => {
+    await page.goto('/es/cuestionario')
+    await expect(title(page)).toHaveText('¿Qué gran inversor eres?')
+    await expect(main(page).getByText('12 preguntas · unos 3 minutos')).toBeVisible()
+    // Another locale's word goes to the page's (308).
+    await page.goto('/pt/quiz')
+    await expect(page).toHaveURL(/\/pt\/questionario$/)
+    await expect(title(page)).toHaveText('Qual grande investidor é você?')
+    await main(page).getByRole('button', { name: 'Começar' }).click()
+    await expect(title(page)).toHaveText('[exemplo] Una caída del 30% no me haría vender.')
+    await expect(
+      main(page).getByRole('radio', { name: '[exemplo] Concordo totalmente' }),
+    ).toBeVisible()
+  })
+})

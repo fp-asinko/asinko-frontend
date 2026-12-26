@@ -44,16 +44,16 @@ describe('QuizResult (specs/investor-quiz QZ-11 to QZ-13)', () => {
   it('asks before redoing, and redoes', async () => {
     const onRedo = renderResult()
     await userEvent.click(screen.getByRole('button', { name: 'Redo the quiz' }))
-    expect(screen.getByRole('alertdialog', { name: 'Redo the quiz?' })).toBeInTheDocument()
+    expect(await screen.findByRole('alertdialog', { name: 'Redo the quiz?' })).toBeInTheDocument()
     expect(onRedo).not.toHaveBeenCalled()
-    await userEvent.click(screen.getByRole('button', { name: 'Redo' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Redo' }))
     expect(onRedo).toHaveBeenCalledOnce()
   })
 
   it('keeps the confirmation with the error when redoing fails', async () => {
     renderResult(vi.fn().mockResolvedValue(false))
     await userEvent.click(screen.getByRole('button', { name: 'Redo the quiz' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Redo' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Redo' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'We couldn’t start the quiz again. Try again.',
     )

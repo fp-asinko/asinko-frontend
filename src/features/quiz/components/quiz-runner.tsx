@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 import { StepProgress } from '@/components/molecules/step-progress'
 import { useAuthGate } from '@/components/organisms/auth-gate'
-import { Link } from '@/i18n/navigation'
+import { Link, useRouter } from '@/i18n/navigation'
 import { restartQuiz } from '../actions/restart-quiz.action'
 import { saveQuizAnswer } from '../actions/save-quiz-answer.action'
 import { initialScreen, nextIndex, resumeIndex } from '../lib/quiz-progress'
@@ -49,7 +49,19 @@ export function QuizRunner({
   const [error, setError] = useState<string | null>(null)
   const title = useRef<HTMLHeadingElement>(null)
   const moved = useRef(false)
+  const wrote = useRef(false)
+  const router = useRouter()
   const question = questions[index]
+
+  // The router keeps a visited page 30 s (staleTimes, specs/feed-navigation FN-04): coming back
+  // within them would show the quiz as it arrived, without the answers since. Leaving after a
+  // write clears that cache once (design § 5), instead of a render of the page per answer.
+  useEffect(
+    () => () => {
+      if (wrote.current) router.refresh()
+    },
+    [router],
+  )
 
   // The new screen's title takes the focus (QZ-17), only after the person moved: not on arrival.
   useEffect(() => {
@@ -77,6 +89,7 @@ export function QuizRunner({
       setError(t('errors.save'))
       return
     }
+    wrote.current = true
     // The chosen option shows for a moment; a slow save waits no more.
     await wait(Math.max(0, ADVANCE_MS - (Date.now() - started)))
     setSaving(false)
@@ -96,6 +109,7 @@ export function QuizRunner({
       if (done.error === UNAUTHENTICATED_KEY) openGate('login')
       return false
     }
+    wrote.current = true
     go(() => {
       setProgress({ ...progress, answered: 0, answers: {}, preview: null, result: null })
       setIndex(0)
