@@ -1,7 +1,7 @@
 # El cuestionario del gran inversor — Requirements
 
-> **Estado:** borrador (2026-12-26). Falta que Juan cierre Q4 a Q11.
-> **Ticket:** ninguno en Jira todavía (MVP-152, el onboarding, lo dejó afuera: `specs/onboarding` R3-Q2).
+> **Estado:** aprobado (Juan, 2026-12-26: "si ambas cosas"). Juan cerró Q4 a Q11 como se recomienda, el mismo día del borrador.
+> **Ticket:** MVP-631 ("Cuestionario del gran inversor (estructura)"). MVP-152, el onboarding, lo dejó afuera (`specs/onboarding` R3-Q2).
 > **Fuente:**
 >
 > - La respuesta del backend del 2026-12-23 (`docs/references/api/responses/2026-12-23-backend.md § 5.6`): **el motor y las rutas están listos** (`GET /api/v1/quiz`, `GET`, `PUT` y `DELETE /api/v1/users/{userId}/quiz`). El contenido de `dev` es de ejemplo: 12 preguntas en 4 dimensiones y 4 inversores inventados, sin fotos.
@@ -21,6 +21,8 @@
 - Como alguien que cambió de forma de invertir, quiero rehacer el cuestionario, para que el resultado diga lo que hago hoy.
 
 ## Preguntas
+
+Cerradas por Juan el 2026-12-26: todas como se recomienda.
 
 | #   | Pregunta                                                                                                           | Recomendación                                                                                                                                                                                                                                         |
 | --- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
