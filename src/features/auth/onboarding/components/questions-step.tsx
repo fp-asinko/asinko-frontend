@@ -74,7 +74,10 @@ export function QuestionsStep({
   if (revealed) {
     return (
       <div className="flex flex-col gap-5 lg:min-h-0 lg:flex-1">
-        <HintCard headingLevel={headingLevel} panel={panel} />
+        {/* In the modal's column from lg, the hint sits in the middle of the height left. */}
+        <div className="flex flex-col lg:flex-1 lg:justify-center">
+          <HintCard headingLevel={headingLevel} panel={panel} />
+        </div>
         <div className="mt-auto flex items-center justify-between gap-3">
           <button
             type="button"

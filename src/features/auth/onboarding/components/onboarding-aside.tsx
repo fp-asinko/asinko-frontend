@@ -62,7 +62,7 @@ export function OnboardingAside({
   return (
     <OnboardingPanel label={t('label')}>
       {step === 'questions' && quiz.revealed ? (
-        <div className="flex flex-col items-center gap-3.5 pt-3 text-center motion-safe:animate-fade-up">
+        <div className="my-auto flex flex-col items-center gap-3.5 pb-12 text-center motion-safe:animate-fade-up">
           <span aria-hidden className={`${MYSTERY_MARK} size-42 text-[4.5rem]`}>
             ?
           </span>

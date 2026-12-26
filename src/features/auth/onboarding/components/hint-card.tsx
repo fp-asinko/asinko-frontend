@@ -49,11 +49,13 @@ export function HintCard({
           id={titleId}
           ref={title}
           tabIndex={-1}
-          className="text-[1.875rem] leading-[1.15] font-bold tracking-[-0.02em] outline-none"
+          className="text-[1.875rem] leading-[1.15] font-bold tracking-[-0.02em] outline-none lg:text-[2.25rem] lg:leading-[1.1]"
         >
           {t('hint.title')}
         </Heading>
-        <p className="mt-1 type-ui">{t('hint.soon')}</p>
+        <p className="mt-1 type-post-body lg:text-[1.0625rem] lg:leading-[1.55]">
+          {t('hint.soon')}
+        </p>
       </div>
       <p className="type-meta text-muted-foreground">{t('game')}</p>
     </section>

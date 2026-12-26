@@ -152,7 +152,11 @@ export function OnboardingDialog({
           aria-busy={!data || finishing}
           className="flex flex-col gap-4.5 motion-safe:animate-fade-up lg:min-h-0 lg:flex-1"
         >
-          <div className="flex flex-col gap-1.5">
+          {/* With the hint, its own title takes the column: the step's stays for the screen reader
+              (the dialog's name), as the simulation (R3-12). */}
+          <div
+            className={step === 'questions' && quiz.revealed ? 'sr-only' : 'flex flex-col gap-1.5'}
+          >
             <DialogTitle ref={title} tabIndex={-1} className={STEP_TITLE}>
               {t(`${step}.title`)}
             </DialogTitle>
