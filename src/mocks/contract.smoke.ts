@@ -11,6 +11,10 @@ import {
   featuredSchema,
   feedItemSchema,
   profileSchema,
+  quizContentSchema,
+  quizDimensionSchema,
+  quizInvestorSchema,
+  quizQuestionSchema,
   searchCommunitySchema,
   searchResultSchema,
   searchUserSchema,
@@ -109,6 +113,32 @@ describe(`contract smoke against ${baseUrl}`, () => {
       schema: paginatedSchema(userCommentSchema),
     })
     expect(comments, JSON.stringify(failures.at(-1) ?? comments)).toMatchObject({ ok: true })
+  })
+
+  // The investor quiz (E01 § 5.6, specs/investor-quiz): the lists are read item by item, so the
+  // route's schema alone would not see an item change. Every item of the three languages, and the
+  // same question ids in all of them.
+  it('GET /api/v1/quiz answers items with the contract shape in every language', async () => {
+    const ids: string[][] = []
+    for (const locale of ['es', 'en', 'pt']) {
+      const quiz = await api({
+        method: 'GET',
+        path: '/api/v1/quiz',
+        query: { locale },
+        schema: quizContentSchema,
+      })
+      if (!quiz.ok) throw new Error(JSON.stringify(quiz))
+      const issues = [
+        ...quiz.data.dimensions.map((each) => quizDimensionSchema.safeParse(each)),
+        ...quiz.data.questions.map((each) => quizQuestionSchema.safeParse(each)),
+        ...quiz.data.investors.map((each) => quizInvestorSchema.safeParse(each)),
+      ].flatMap((parsed) => (parsed.success ? [] : parsed.error.issues.map((i) => i.path)))
+      expect(issues, locale).toEqual([])
+      expect(quiz.data.questions.length, locale).toBeGreaterThan(0)
+      ids.push(quiz.data.questions.map((each) => quizQuestionSchema.parse(each).id).sort())
+    }
+    expect(ids[1]).toEqual(ids[0])
+    expect(ids[2]).toEqual(ids[0])
   })
 
   // P-003 (adopted 2026-10-18): an asset's page with its price, stale or not.

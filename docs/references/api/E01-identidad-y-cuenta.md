@@ -6,7 +6,7 @@
 >
 > - `User` suma `signupProvider` (`EMAIL | GOOGLE | APPLE | LINKEDIN`, o `null`, de solo lectura), `identity` (`REAL | ALIAS`; `REAL` si `POST /users` no la manda; se cambia con `PATCH`), `savedDisplayName` (solo para el dueño) y `badges` (`FOUNDER | LINKEDIN_VERIFIED`, en lugar de `verifiedVia`; una desconocida se ignora). Con `ALIAS`, `displayName` viaja `null` en toda la API.
 > - `GET /users/{userId}` trae `interests: [{ slug, name }]` solo para el dueño: la unión de los temas de sus grupos.
-> - Rutas nuevas: `GET /users/{userId}/signup-prefill`, `GET /onboarding/questions` y `PUT /users/{userId}/onboarding-answers` (documentadas en § Sugerencias), y el cuestionario (`GET /quiz`, `GET`, `PUT` y `DELETE /users/{userId}/quiz`).
+> - Rutas nuevas: `GET /users/{userId}/signup-prefill`, `GET /onboarding/questions` y `PUT /users/{userId}/onboarding-answers` (documentadas en § Sugerencias), y el cuestionario (`GET /quiz`, `GET`, `PUT` y `DELETE /users/{userId}/quiz`, documentadas en § El cuestionario).
 > - Reddit queda afuera; Apple y LinkedIn, aceptados pero sin configurar.
 
 ---
@@ -266,6 +266,53 @@ Reemplaza las respuestas anteriores. `422 INVALID_ANSWER` con `index` si una opc
 **Campos nuevos de las sugerencias (2026-12-23):** cada comunidad trae `topics: [{ slug, name }]` (en el idioma de `?locale=`) y `reason`; `topPost` y `latestPost` tienen la forma `{ id, title, type: POST | THESIS | POLL, community: { slug }, author: { username }, createdAt, meta }`, con en `meta` solo lo de su tipo (`score` y `commentCount`; `conviction` y `deadline`; `voteCount`). Cada persona suma `identity`, `badges`, `resolvedTheses`, `activeCommunities: [{ slug }]` (hasta 3, de los últimos 90 días) y `latestPost`.
 
 **Propuesta:** `onboardingAnsweredAt` en el `User` del dueño, para saber si ya respondió ([P-074](proposals/P-074-preguntas-respondidas.md)).
+
+---
+
+## El cuestionario (2026-12-23 § 5.6; forma leída de `dev` el 2026-12-26)
+
+El motor y las rutas están listos. El contenido de `dev` es de ejemplo: 12 preguntas en 4 dimensiones y 4 inversores inventados, sin fotos, con `[ejemplo]` (`[example]`, `[exemplo]`) en los textos. Las preguntas, los perfiles y las fotos reales los decide el PO con legal (`specs/investor-quiz`).
+
+### `GET /api/v1/quiz?locale=` (2026-12-23)
+**Auth:** no requerida.
+
+```jsonc
+{
+  "dimensions": [{ "slug": "risk", "name": "string", "leftLabel": "string", "rightLabel": "string" }],
+  "questions": [{ "id": "uuid", "position": 1, "dimension": "risk", "kind": "LIKERT", "text": "string",
+                  "options": [{ "id": "uuid", "text": "string" }] }],   // sin lo que vale cada opción
+  "investors": [{ "slug": "string", "name": "string", "description": "string" }]   // sin perfil ni foto
+}
+```
+
+Los ids son los mismos en los tres idiomas. En `dev`, `kind` es siempre `LIKERT` con 5 opciones; el front lo lee como texto.
+
+### `GET /api/v1/users/{userId}/quiz` · `PUT` · `DELETE` (2026-12-23)
+**Auth:** requerida; el `userId` es el de la sesión.
+
+```jsonc
+// PUT: request. Agrega o cambia respuestas, sin borrar las que no vienen.
+{ "answers": [{ "questionId": "uuid", "optionId": "uuid" }] }
+// GET y PUT: 200
+{
+  "answered": 12, "total": 50,
+  "answers": [{ "questionId": "uuid", "optionId": "uuid" }],
+  "preview": { "pct": 71, "blurLevel": 2, "photoUrl": "string | null" } | null,   // desde la 5.ª respuesta, hasta terminar
+  "result": {                                                                    // con todas respondidas
+    "investor": { "slug", "name", "description", "photoUrl": "string | null", "photoLicense": "string | null" },
+    "pct": 88,
+    "you": { "risk": 70 },              // 0..100 por dimensión
+    "investorProfile": { "risk": 80 },
+    "ranking": [{ "slug", "name", "pct" }],   // los 5 más parecidos
+    "completedAt": "ISO 8601"
+  } | null
+}
+// DELETE: 204, empieza de nuevo.
+```
+
+- **Errores:** `422 INVALID_ANSWER` con `index`; `422 VALIDATION_ERROR` si `answers` está vacío.
+- **El cálculo:** cada dimensión es el promedio de sus respuestas × 100; la semejanza, 100 − (diferencia promedio con el inversor) × 1,2, entre 40 y 97; el adelanto, pct × (0,75 + 0,25 × respondidas / total).
+- **Las fotos:** 4 versiones borrosas por foto (`blurLevel` 0 es la más borrosa); la foto sin borrar viaja solo en el resultado.
 
 ---
 

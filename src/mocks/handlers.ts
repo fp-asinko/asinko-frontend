@@ -9,6 +9,8 @@ import {
   interestsSchema,
   onboardingAnswersResponseSchema,
   onboardingQuestionsSchema,
+  quizContentSchema,
+  quizProgressSchema,
   onboardingSuggestionsSchema,
   signupPrefillSchema,
   favoriteResponseSchema,
@@ -120,6 +122,14 @@ import {
   patchNotificationPreferences,
 } from './notification-preferences'
 import { paginate } from './paginate'
+import {
+  mockQuizContent,
+  mockQuizProgress,
+  quizOptionId,
+  quizQuestionId,
+  resetMockQuiz,
+  saveMockQuizAnswers,
+} from './quiz'
 import { signPostImageUpload } from './post-image'
 import { checkMockUsername, createMockProfile } from './sign-up'
 import {
@@ -986,6 +996,55 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     },
     handler: ({ params, body, accessToken }) =>
       saveMockOnboardingAnswers(params.userId ?? '', body, mockCaller(accessToken)),
+  },
+  // E01, the investor quiz (backend answer 2026-12-23 § 5.6, specs/investor-quiz): the content, in
+  // the page's language. Public. `dev` has examples until the PO writes the real ones.
+  {
+    method: 'GET',
+    path: '/api/v1/quiz',
+    kind: 'contract',
+    implemented: true,
+    schema: quizContentSchema,
+    example: { ...noRequest, query: { locale: 'en' } },
+    liveExample: { ...noRequest, query: { locale: 'en' } },
+    handler: ({ query }) => ({ status: 200, body: mockQuizContent(query.locale) }),
+  },
+  // E01 (§ 5.6): what the person has answered, the preview and the result.
+  {
+    method: 'GET',
+    path: '/api/v1/users/:userId/quiz',
+    kind: 'contract',
+    implemented: true,
+    schema: quizProgressSchema,
+    example: { ...noRequest, params: { userId: DEMO_USER.id } },
+    handler: ({ params, accessToken }) =>
+      mockQuizProgress(params.userId ?? '', mockCaller(accessToken)),
+  },
+  // E01 (§ 5.6): adds or changes answers, keeps the rest.
+  {
+    method: 'PUT',
+    path: '/api/v1/users/:userId/quiz',
+    kind: 'contract',
+    implemented: true,
+    schema: quizProgressSchema,
+    example: {
+      ...noRequest,
+      params: { userId: DEMO_USER.id },
+      body: { answers: [{ questionId: quizQuestionId(1), optionId: quizOptionId(1, 4) }] },
+    },
+    handler: ({ params, body, accessToken }) =>
+      saveMockQuizAnswers(params.userId ?? '', body, mockCaller(accessToken)),
+  },
+  // E01 (§ 5.6): starts again.
+  {
+    method: 'DELETE',
+    path: '/api/v1/users/:userId/quiz',
+    kind: 'contract',
+    implemented: true,
+    schema: noContentSchema,
+    example: { ...noRequest, params: { userId: DEMO_USER.id } },
+    handler: ({ params, accessToken }) =>
+      resetMockQuiz(params.userId ?? '', mockCaller(accessToken)),
   },
   // E01 (§ 5.2): what the provider gave, to fill the first step.
   {
