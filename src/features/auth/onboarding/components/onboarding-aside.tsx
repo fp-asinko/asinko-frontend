@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { useJoined } from '@/components/organisms/join'
 import { Skeleton } from '@/components/ui/skeleton'
+import { cn } from '@/lib/utils'
 import { interestsOf, teasersOf } from '../lib/suggestions'
 import type { GroupSuggestion, OnboardingStep, PersonSuggestion } from '../onboarding.types'
 import { FeedTeaserCard } from './feed-teaser-card'
@@ -15,7 +16,7 @@ const SECTION = 'type-section text-muted-foreground'
 const PANEL_TITLE = 'text-[1.375rem] leading-[1.2] font-bold tracking-[-0.01em]'
 // Three empty cards, fading: written whole, so Tailwind finds them.
 const GHOSTS = ['opacity-100', 'opacity-60', 'opacity-30'] as const
-// The great investors, as the sepia "?": never a face or a name (R3-Q2, PO 2026-12-25).
+// The great investors, as the sepia "?" with a dashed edge, like "You?": never a face or a name (R3-Q2, PO 2026-12-25).
 const INVESTORS = [0, 1, 2, 3, 4] as const
 
 /** How far the questions went: what the panel shows beside them (R3-12). */
@@ -74,7 +75,14 @@ export function OnboardingAside({
           <ul aria-hidden className="grid grid-cols-3 gap-x-2 gap-y-4">
             {INVESTORS.map((index) => (
               <li key={index} className="flex justify-center">
-                <span className={`${MYSTERY_MARK} size-14 text-[1.625rem]`}>?</span>
+                <span
+                  className={cn(
+                    MYSTERY_MARK,
+                    'size-14 border-[1.5px] border-dashed border-hint-ink/60 text-[1.625rem]',
+                  )}
+                >
+                  ?
+                </span>
               </li>
             ))}
             <li className="flex flex-col items-center gap-1.5">
