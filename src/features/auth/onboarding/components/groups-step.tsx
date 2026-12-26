@@ -23,7 +23,7 @@ export function GroupsStep({
   const t = useTranslations('onboarding')
   return (
     <div className="flex flex-col gap-4">
-      <GroupList groups={groups} />
+      <GroupList groups={groups} headingLevel={2} />
       <StepEnd onward={onward} next={next} label={t(onward ? 'continue' : 'finish')} />
     </div>
   )

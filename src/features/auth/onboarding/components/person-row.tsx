@@ -48,9 +48,9 @@ export function PersonRow({ person }: { person: PersonSuggestion }) {
       <span className="flex min-w-0 items-center gap-1.5">
         <span className="truncate type-small font-bold">{person.displayName ?? person.handle}</span>
         {person.verified && (
-          <span className="inline-flex h-[1.125rem] shrink-0 items-center gap-0.5 rounded-full bg-muted px-1.5 text-[0.625rem] font-semibold">
+          <span className="inline-flex h-4.5 shrink-0 items-center gap-0.5 rounded-full bg-muted px-1.5 text-[0.625rem] font-semibold">
             <BadgeCheckIcon aria-hidden className="size-3" />
-            <span aria-hidden>LinkedIn</span>
+            <span aria-hidden>{t('linkedin')}</span>
             <span className="sr-only">{t('verified')}</span>
           </span>
         )}

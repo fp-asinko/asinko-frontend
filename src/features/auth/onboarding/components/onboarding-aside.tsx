@@ -50,7 +50,7 @@ export function OnboardingAside({
   return (
     <aside
       aria-label={t('label')}
-      className="hidden w-[340px] shrink-0 flex-col gap-7 bg-foreground px-7 py-8 text-background lg:flex"
+      className="hidden w-85 shrink-0 flex-col gap-7 bg-foreground px-7 py-8 text-background lg:flex"
     >
       {step === 'questions' ? (
         <div className="flex flex-col gap-2">

@@ -22,6 +22,7 @@ export function PageQuestionsStep({
   return (
     <QuestionsStep
       questions={questions}
+      headingLevel={2}
       onContinue={() => router.push(onboardingHref(onward, { next }))}
     />
   )

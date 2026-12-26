@@ -12,8 +12,16 @@ import { JoinedCount } from './joined-count'
  * joined ones. Without any "For you", only the rest, without a title. Without suggestions, or if
  * they fail, an empty state: a secondary section, so the step still goes on.
  */
-export function GroupList({ groups }: { groups: Loaded<GroupSuggestion[]> }) {
+export function GroupList({
+  groups,
+  headingLevel = 3,
+}: {
+  groups: Loaded<GroupSuggestion[]>
+  /** Under the step's title: an h2 in the modal (its title), an h1 on the page. */
+  headingLevel?: 2 | 3
+}) {
   const t = useTranslations('onboarding.groups')
+  const Heading = headingLevel === 2 ? 'h2' : 'h3'
   const ids = useId()
   const list = groups.ok ? groups.data : []
 
@@ -30,9 +38,9 @@ export function GroupList({ groups }: { groups: Loaded<GroupSuggestion[]> }) {
       {forYou.length > 0 && (
         <section aria-labelledby={`${ids}-for-you`} className="flex flex-col gap-1">
           <div className="flex flex-col">
-            <h3 id={`${ids}-for-you`} className="type-small font-semibold">
+            <Heading id={`${ids}-for-you`} className="type-small font-semibold">
               {t('forYou')}
-            </h3>
+            </Heading>
             <p className="type-meta text-muted-foreground">{t('forYouHint')}</p>
           </div>
           <ul className="-mx-3">
@@ -45,9 +53,9 @@ export function GroupList({ groups }: { groups: Loaded<GroupSuggestion[]> }) {
       {more.length > 0 &&
         (forYou.length > 0 ? (
           <section aria-labelledby={`${ids}-more`} className="flex flex-col gap-1">
-            <h3 id={`${ids}-more`} className="type-small font-semibold text-muted-foreground">
+            <Heading id={`${ids}-more`} className="type-small font-semibold text-muted-foreground">
               {t('more')}
-            </h3>
+            </Heading>
             <ul className="-mx-3">
               {more.map((group) => (
                 <GroupRow key={group.slug} group={group} />

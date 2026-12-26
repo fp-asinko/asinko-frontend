@@ -55,7 +55,16 @@ export function InterestsLine({
   return (
     <div className="flex min-w-0 items-center gap-2 lg:hidden">
       <p className="shrink-0 type-meta text-muted-foreground">{t('interests')}</p>
-      <InterestPills topics={topics} tone="light" className="min-w-0 overflow-x-auto" />
+      {/* Focusable, so the keyboard can scroll what does not fit (axe scrollable-region-focusable). */}
+      <div
+        role="region"
+        aria-label={t('interests')}
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region has to take the focus for the keyboard to scroll it
+        tabIndex={0}
+        className="min-w-0 overflow-x-auto rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <InterestPills topics={topics} tone="light" />
+      </div>
     </div>
   )
 }

@@ -1970,6 +1970,7 @@
       "empty": "No one to suggest right now. You’ll find people in the groups you joined.",
       "failed": "We couldn’t load the people. You can finish and find them in your groups.",
       "verified": "Verified with LinkedIn",
+      "linkedin": "LinkedIn",
       "theses": "· {count, plural, one {# thesis} other {# theses}}",
       "accuracyFull": "{accuracy} accuracy · {count, plural, one {# thesis} other {# theses}}",
       "new": "New",

@@ -44,7 +44,6 @@ export async function createProfile(raw: unknown): Promise<ActionResult<{ userna
       username: result.username,
       suggestion: null,
       nameSuggestion: null,
-      photoSuggestion: null,
     })
     return { ok: true, data: { username: result.username } }
   }

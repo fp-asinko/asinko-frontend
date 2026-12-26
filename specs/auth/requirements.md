@@ -63,6 +63,8 @@ Que cualquiera pueda crear su cuenta o entrar a Asinko, con email o con Google, 
 
   Al completarla, vuelve a donde estaba.
 
+  - **2026-12-25, `specs/onboarding` revisión 3 (OB3-01 a OB3-04b):** la bienvenida pasa a ser **"Completa tu perfil"**: precargado de la red (`signup-prefill`), cómo apareces (con tu nombre, que hace obligatorio el nombre, o con un seudónimo; por email, seudónimo), vista previa, foto y banner opcionales y perfil privado. Siguen el username sugerido, sus errores y el checkbox de 18 años. La foto de Google en la sesión (§ 15) se borró: la trae el precargado.
+
 - [x] **AU-12** **Reddit** queda como botón "Próximamente" (MVP-206). Instagram y X se sacan del modal (G-13). **Desde el 2026-12-23, Reddit también sale:** el backend no puede crear una cuenta sin email (`specs/backend-answer-1223` BA-15).
 - [x] **AU-21** **Foto en la bienvenida** (PO, 2026-10-29), opcional:
   - se elige una imagen (JPEG, PNG o WebP) y se ve redonda antes de continuar;

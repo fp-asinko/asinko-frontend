@@ -15,8 +15,6 @@ export type AuthTokens = {
   userId: string
   /** To suggest a username to a new account (specs/auth design.md § 11). */
   email: string | null
-  /** The provider's photo (Google), to offer it to a new account (design.md § 15). */
-  photoUrl?: string | null
   /** The provider's name (Google), the new account's display name (design.md § 16). */
   name?: string | null
 }
@@ -45,11 +43,9 @@ const tokensSchema = z.object({
   user: z.object({
     id: z.uuid(),
     email: z.string().nullish(),
-    // Google's photo: `avatar_url`, or `picture` as Google names it.
+    // Google's name: `full_name`, or `name`.
     user_metadata: z
       .object({
-        avatar_url: z.unknown(),
-        picture: z.unknown(),
         full_name: z.unknown(),
         name: z.unknown(),
       })
@@ -61,12 +57,6 @@ const tokensSchema = z.object({
 
 /** Supabase's error body: only the code is read, never the message. */
 const errorSchema = z.object({ error_code: z.string().optional(), code: z.unknown().optional() })
-
-/** The provider's photo when it is text; googlePhotoUrl checks where it points before using it. */
-function photoOf(metadata: { avatar_url?: unknown; picture?: unknown } | null | undefined) {
-  const url = metadata?.avatar_url ?? metadata?.picture
-  return typeof url === 'string' && url ? url : null
-}
 
 /** The provider's name, trimmed, when it is text (Google's `full_name`, or `name`). */
 function nameOf(metadata: { full_name?: unknown; name?: unknown } | null | undefined) {
@@ -165,7 +155,6 @@ export function createSupabaseAuth({
           expiresIn: expires_in,
           userId: user.id,
           email: user.email ?? null,
-          photoUrl: photoOf(user.user_metadata),
           name: nameOf(user.user_metadata),
         },
       }

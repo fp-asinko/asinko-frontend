@@ -20,12 +20,15 @@ export function QuestionsStep({
   questions,
   onContinue,
   busy = false,
+  headingLevel = 3,
 }: {
   questions: Loaded<OnboardingQuestion[]>
   /** To the next step: after the hint, on Skip, or when the questions did not load. */
   onContinue: () => void
   /** The onboarding is ending: the buttons wait (aria-disabled). */
   busy?: boolean
+  /** The hint's title level: an h2 on the page, under its h1. */
+  headingLevel?: 2 | 3
 }) {
   const t = useTranslations('onboarding')
   const ids = useId()
@@ -43,7 +46,7 @@ export function QuestionsStep({
   if (revealed) {
     return (
       <div className="flex flex-col gap-5">
-        <HintCard />
+        <HintCard headingLevel={headingLevel} />
         <div className="flex justify-end">
           <button
             type="button"

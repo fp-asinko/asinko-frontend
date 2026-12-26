@@ -8,12 +8,23 @@ import { useEffect, useId, useRef } from 'react'
  * a name, a face or a percent, and "soon you'll find out who". Its title takes the focus, so the
  * screen reader hears that the answers were saved and what came of them.
  */
-export function HintCard() {
+export function HintCard({
+  headingLevel = 3,
+}: {
+  /** Under the step's title: an h2 in the modal (its title), an h1 on the page. */
+  headingLevel?: 2 | 3
+}) {
   const t = useTranslations('onboarding.questions')
+  const Heading = headingLevel === 2 ? 'h2' : 'h3'
   const titleId = useId()
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
-    title.current?.focus({ preventScroll: true })
+    const focus = () => title.current?.focus({ preventScroll: true })
+    focus()
+    // In the modal, "See my hint" just left the DOM: Base UI gives the focus to the dialog after
+    // this effect, so the title takes it again on the next frame.
+    const frame = requestAnimationFrame(focus)
+    return () => cancelAnimationFrame(frame)
   }, [])
 
   return (
@@ -28,9 +39,9 @@ export function HintCard() {
         <div className="flex min-w-0 flex-col gap-1">
           <p className="type-section text-muted-foreground">{t('hint.label')}</p>
           {/* Focused only by code (tabIndex -1): no ring. */}
-          <h3 id={titleId} ref={title} tabIndex={-1} className="type-post-title outline-none">
+          <Heading id={titleId} ref={title} tabIndex={-1} className="type-post-title outline-none">
             {t('hint.title')}
-          </h3>
+          </Heading>
           <p className="type-ui text-muted-foreground">{t('hint.soon')}</p>
         </div>
       </div>
