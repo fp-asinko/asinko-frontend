@@ -25,11 +25,11 @@ export function FeedTeaserCard({ teaser, now }: { teaser: FeedTeaser; now: Date 
   }
 
   return (
-    <li className="flex flex-col gap-1.5 rounded-xl bg-background/10 p-3">
+    <li className="flex flex-col gap-1.5 rounded-xl bg-muted p-3">
       {(teaser.communityHandle || teaser.authorHandle) && (
-        <p className="flex min-w-0 items-center gap-1.5 type-meta text-background/75">
+        <p className="flex min-w-0 items-center gap-1.5 type-meta text-muted-foreground">
           {teaser.communityHandle && (
-            <span className="min-w-0 truncate font-bold text-background">
+            <span className="min-w-0 truncate font-bold text-foreground">
               {teaser.communityHandle}
             </span>
           )}
@@ -43,8 +43,8 @@ export function FeedTeaserCard({ teaser, now }: { teaser: FeedTeaser; now: Date 
       {teaser.title && (
         <p className="line-clamp-2 type-small font-semibold break-words">{teaser.title}</p>
       )}
-      <p className="flex flex-wrap items-center gap-2 type-caption text-background/75">
-        <span className="inline-flex h-4.5 items-center rounded-full bg-background/15 px-2 font-semibold text-background">
+      <p className="flex flex-wrap items-center gap-2 type-caption text-muted-foreground">
+        <span className="inline-flex h-4.5 items-center rounded-full bg-border-strong px-2 font-semibold text-foreground">
           {t(`type.${teaser.type}`)}
         </span>
         {meta.join(' · ')}

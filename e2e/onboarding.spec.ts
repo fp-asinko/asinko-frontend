@@ -91,10 +91,14 @@ test.describe('The onboarding (specs/onboarding revision 3)', () => {
     await page.getByRole('dialog').getByRole('button', { name: 'Create account' }).click()
 
     const profile = page.getByRole('dialog', { name: 'Complete your profile' })
+    await expect(profile).toBeVisible()
+    // The first step, in the wide modal with its panel (R3-12).
+    await expect(progress(profile)).toHaveAttribute('aria-valuetext', 'Step 1 of 4')
+    await expectNoA11yViolations(page)
     await profile.getByRole('radio', { name: 'With your name' }).click()
     await profile.getByLabel('Name', { exact: true }).fill('Real Trader')
     // The preview follows what is written (OB3-03).
-    await expect(profile.getByText('Real Trader').first()).toBeVisible()
+    await expect(profile.getByRole('figure').filter({ visible: true })).toContainText('Real Trader')
     await profile.getByRole('checkbox', { name: /I’m 18 or older/ }).click()
     await profile.getByRole('button', { name: 'Continue', exact: true }).click()
 

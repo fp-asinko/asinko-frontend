@@ -8,3 +8,8 @@ const BASE =
 export const PRIMARY_PILL = `${BASE} bg-primary text-primary-foreground hover:bg-primary/85`
 
 export const QUIET_PILL = `${BASE} text-muted-foreground hover:bg-muted hover:text-foreground`
+
+// Loose classes, not type-step-title: cn does not merge it with DialogTitle's text-base
+// (design-system.md). Focused only by code (tabIndex -1, never by Tab): no ring. Shared with
+// "Complete your profile", the first step (R3-12).
+export const STEP_TITLE = 'text-[1.75rem] leading-[1.15] font-bold tracking-[-0.02em] outline-none'

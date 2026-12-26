@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 
 /** A pill: 40px tall, or 32px for many short options (a deadline's shortcuts). */
 const pill = cva(
-  'inline-flex tap cursor-pointer items-center rounded-full bg-muted type-action text-foreground hover:bg-muted-hover has-data-checked:bg-primary has-data-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
+  'inline-flex tap cursor-pointer items-center rounded-full bg-muted type-action text-foreground hover:bg-muted-hover has-data-checked:bg-primary has-data-checked:text-primary-foreground has-data-checked:hover:bg-primary/85 has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
   {
     variants: {
       size: {
@@ -14,6 +14,10 @@ const pill = cva(
         md: 'h-10 gap-2 px-4',
         // Only the name: the black pill says which one is chosen.
         sm: 'h-8 px-3 [&_[data-slot=radio-group-item]]:sr-only',
+        // Two columns of 40px pills, the text on the left and no dot (specs/onboarding R3-12): a
+        // long option breaks in two lines and the pill grows with it.
+        // The radio covers the pill, transparent: it takes the taps and the focus.
+        grid: 'relative min-h-10 px-3.5 py-2 text-left leading-tight [&_[data-slot=radio-group-item]]:absolute [&_[data-slot=radio-group-item]]:inset-0 [&_[data-slot=radio-group-item]]:aspect-auto [&_[data-slot=radio-group-item]]:size-auto [&_[data-slot=radio-group-item]]:rounded-full [&_[data-slot=radio-group-item]]:opacity-0',
       },
     },
     defaultVariants: { size: 'md' },
@@ -49,7 +53,7 @@ export function ChoiceGroup<Value extends string>({
   invalid?: boolean
   /** One has to be chosen: said to assistive technology. */
   required?: boolean
-  size?: 'md' | 'sm'
+  size?: 'md' | 'sm' | 'grid'
 }) {
   return (
     <RadioGroup
@@ -62,7 +66,10 @@ export function ChoiceGroup<Value extends string>({
       value={value ?? null}
       onValueChange={(next) => onChange(next as Value)}
       // As wide as its pills (the radio group is w-full): what follows fits beside them.
-      className={cn('flex w-auto flex-wrap', size === 'sm' ? 'gap-1.5' : 'gap-2')}
+      className={cn(
+        size === 'grid' ? 'grid w-full grid-cols-2 gap-2' : 'flex w-auto flex-wrap',
+        size === 'sm' ? 'gap-1.5' : 'gap-2',
+      )}
     >
       {options.map((option) => (
         <label

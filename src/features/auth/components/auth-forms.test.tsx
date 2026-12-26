@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useEffect } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { renderWithIntl } from '@/test/render-with-intl'
 import { LogInForm } from './log-in-form'
 import { ProfileForm } from './profile-form'
@@ -204,6 +205,26 @@ describe('auth forms (specs/auth AU-02 to AU-11, AU-18)', () => {
       isPublic: false,
     }
 
+    it('in the modal, is the first of four steps, with the preview in the panel (R3-12)', async () => {
+      renderWithIntl(
+        <Dialog open>
+          <DialogContent showCloseButton={false}>
+            <ProfileForm suggestion="ana_perez" onDone={vi.fn()} inModal />
+          </DialogContent>
+        </Dialog>,
+      )
+      const dialog = await screen.findByRole('dialog', { name: 'Complete your profile' })
+      expect(screen.getByRole('progressbar', { name: 'Your progress' })).toHaveAttribute(
+        'aria-valuetext',
+        'Step 1 of 4',
+      )
+      expect(dialog).toHaveAccessibleDescription(/The images are optional/)
+      const panel = screen.getByRole('complementary', { name: 'How others see you' })
+      expect(panel).toHaveTextContent('@ana_perez')
+      await userEvent.click(screen.getByRole('switch', { name: 'Private profile' }))
+      expect(panel).toHaveTextContent('This profile is private.')
+    })
+
     it('fills what the provider gave, and sends its photo as is (OB3-01)', async () => {
       actions.getSignupPrefill.mockResolvedValueOnce(PREFILL)
       renderWithIntl(<ProfileForm suggestion="ana_perez" onDone={vi.fn()} />)
@@ -211,7 +232,7 @@ describe('auth forms (specs/auth AU-02 to AU-11, AU-18)', () => {
       expect(screen.getByRole('radio', { name: 'With your name' })).toBeChecked()
       expect(screen.getByLabelText('Name')).toHaveValue('Ana Pérez')
       expect(screen.getByRole('switch', { name: 'Private profile' })).toBeChecked()
-      expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Remove photo' })).toBeInTheDocument()
       await accept()
       await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
       expect(actions.createProfile).toHaveBeenCalledWith({
@@ -242,7 +263,7 @@ describe('auth forms (specs/auth AU-02 to AU-11, AU-18)', () => {
     it('removing the provider photo continues without one', async () => {
       actions.getSignupPrefill.mockResolvedValueOnce(PREFILL)
       renderWithIntl(<ProfileForm suggestion="ana_perez" onDone={vi.fn()} />)
-      await userEvent.click(await screen.findByRole('button', { name: 'Remove' }))
+      await userEvent.click(await screen.findByRole('button', { name: 'Remove photo' }))
       await accept()
       await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
       expect(actions.createProfile.mock.calls[0]![0]).not.toHaveProperty('avatarUrl')
@@ -251,7 +272,7 @@ describe('auth forms (specs/auth AU-02 to AU-11, AU-18)', () => {
 
     it('asks the name with your name, and keeps it while an alias hides it (OB3-02)', async () => {
       renderWithIntl(<ProfileForm suggestion="ana_perez" onDone={vi.fn()} />)
-      expect(screen.getByText('Only your @username shows.')).toBeInTheDocument()
+      expect(screen.getByText('People find and mention you by your @username.')).toBeInTheDocument()
       await userEvent.click(screen.getByRole('radio', { name: 'With your name' }))
       await accept()
       await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
@@ -289,7 +310,7 @@ describe('auth forms (specs/auth AU-02 to AU-11, AU-18)', () => {
         width: 2400,
         height: 480,
       })
-      expect(await screen.findAllByRole('button', { name: 'Change banner' })).toHaveLength(2)
+      expect(await screen.findByRole('button', { name: 'Change banner' })).toBeInTheDocument()
       await accept()
       await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
       expect(actions.setBanner).toHaveBeenCalledOnce()
@@ -384,7 +405,7 @@ describe('auth forms (specs/auth AU-02 to AU-11, AU-18)', () => {
         { x: 10, y: 20, width: 300, height: 300 },
         { width: 400, height: 400 },
       )
-      expect(await screen.findByRole('button', { name: 'Remove' })).toBeInTheDocument()
+      expect(await screen.findByRole('button', { name: 'Remove photo' })).toBeInTheDocument()
       expect(screen.queryByRole('heading', { name: 'Frame your photo' })).toBeNull()
       await accept()
       await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
@@ -397,8 +418,8 @@ describe('auth forms (specs/auth AU-02 to AU-11, AU-18)', () => {
       const { container } = renderWithIntl(<ProfileForm suggestion="ana_perez" onDone={vi.fn()} />)
       await pickPhoto(container)
       await userEvent.click(await screen.findByRole('button', { name: 'Back' }))
-      expect(screen.getAllByRole('button', { name: 'Add a photo' })).toHaveLength(2)
-      expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull()
+      expect(screen.getByRole('button', { name: 'Add a photo' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Remove photo' })).toBeNull()
       await accept()
       await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
       expect(actions.setAvatar).not.toHaveBeenCalled()
@@ -416,7 +437,7 @@ describe('auth forms (specs/auth AU-02 to AU-11, AU-18)', () => {
       const { container } = renderWithIntl(<ProfileForm suggestion="ana_perez" onDone={onDone} />)
       await pickPhoto(container)
       await userEvent.click(await screen.findByRole('button', { name: 'Apply' }))
-      await screen.findByRole('button', { name: 'Remove' })
+      await screen.findByRole('button', { name: 'Remove photo' })
       await accept()
       await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
       expect(await screen.findByText(/the photo didn’t upload/)).toBeInTheDocument()

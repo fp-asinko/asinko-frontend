@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { useEffect, useId, useRef } from 'react'
+import { cn } from '@/lib/utils'
 
 /**
  * The hint after the questions (specs/onboarding OB3-07, R3-Q2): a sepia portrait with "?", never
@@ -10,9 +11,12 @@ import { useEffect, useId, useRef } from 'react'
  */
 export function HintCard({
   headingLevel = 3,
+  panel = false,
 }: {
   /** Under the step's title: an h2 in the modal (its title), an h1 on the page. */
   headingLevel?: 2 | 3
+  /** The modal's dark panel shows the portrait from lg (R3-12): here, only below. */
+  panel?: boolean
 }) {
   const t = useTranslations('onboarding.questions')
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
@@ -28,22 +32,30 @@ export function HintCard({
   }, [])
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-3">
-      <div className="flex items-center gap-4 rounded-2xl bg-surface p-4">
-        <span
-          aria-hidden
-          className="flex size-14 shrink-0 items-center justify-center rounded-full border border-hint-dark bg-radial-[at_35%_30%] from-hint-light via-hint-mid via-60% to-hint-dark font-serif text-xl font-bold text-hint-ink italic"
+    <section aria-labelledby={titleId} className="flex flex-col gap-4">
+      <span
+        aria-hidden
+        className={cn(
+          'flex size-16 shrink-0 items-center justify-center rounded-full border border-hint-dark bg-radial-[at_35%_30%] from-hint-light via-hint-mid via-60% to-hint-dark font-serif text-2xl font-bold text-hint-ink italic',
+          panel && 'lg:hidden',
+        )}
+      >
+        ?
+      </span>
+      <div className="flex flex-col gap-1.5">
+        <p className="type-meta font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+          {t('hint.label')}
+        </p>
+        {/* Focused only by code (tabIndex -1): no ring. */}
+        <Heading
+          id={titleId}
+          ref={title}
+          tabIndex={-1}
+          className="text-[1.875rem] leading-[1.15] font-bold tracking-[-0.02em] outline-none"
         >
-          ?
-        </span>
-        <div className="flex min-w-0 flex-col gap-1">
-          <p className="type-section text-muted-foreground">{t('hint.label')}</p>
-          {/* Focused only by code (tabIndex -1): no ring. */}
-          <Heading id={titleId} ref={title} tabIndex={-1} className="type-post-title outline-none">
-            {t('hint.title')}
-          </Heading>
-          <p className="type-ui text-muted-foreground">{t('hint.soon')}</p>
-        </div>
+          {t('hint.title')}
+        </Heading>
+        <p className="mt-1 type-ui">{t('hint.soon')}</p>
       </div>
       <p className="type-meta text-muted-foreground">{t('game')}</p>
     </section>

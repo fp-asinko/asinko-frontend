@@ -18,10 +18,11 @@ import type {
 } from '../onboarding.types'
 import { GroupList } from './group-list'
 import { InterestsLine } from './interest-pills'
+import { JoinedCount } from './joined-count'
 import { NextStepButton } from './next-step-button'
-import { OnboardingAside } from './onboarding-aside'
+import { OnboardingAside, type QuizProgress } from './onboarding-aside'
 import { PeopleList } from './people-list'
-import { QUIET_PILL } from './pills'
+import { QUIET_PILL, STEP_TITLE } from './pills'
 import { QuestionsStep } from './questions-step'
 import { StepProgress } from './step-progress'
 import { StepSkeleton } from './step-skeleton'
@@ -49,6 +50,8 @@ export function OnboardingDialog({
     {},
   )
   const [finishing, setFinishing] = useState(false)
+  // What the questions tell the panel (R3-12).
+  const [quiz, setQuiz] = useState<QuizProgress>({ answered: 0, total: 3, revealed: false })
   const data = loaded[step]
 
   useEffect(() => {
@@ -120,7 +123,7 @@ export function OnboardingDialog({
 
   return (
     <div className="flex flex-col lg:min-h-160 lg:flex-row">
-      <div className="flex min-w-0 flex-1 flex-col gap-5 lg:max-h-[92dvh] lg:overflow-y-auto lg:px-6 lg:pt-7 lg:pb-6">
+      <div className="flex min-w-0 flex-1 flex-col gap-4.5 lg:max-h-[92dvh] lg:overflow-y-auto lg:px-8 lg:py-7">
         {/* Room on the right for the modal's ×, below lg (from lg it sits over the panel). */}
         <div className="flex min-h-11 items-center gap-2 pr-10 md:min-h-10 lg:pr-0">
           {previous && (
@@ -145,16 +148,10 @@ export function OnboardingDialog({
         <div
           key={step}
           aria-busy={!data || finishing}
-          className="flex flex-col gap-5 motion-safe:animate-fade-up"
+          className="flex flex-col gap-4.5 motion-safe:animate-fade-up"
         >
           <div className="flex flex-col gap-1.5">
-            {/* Loose classes, not type-page-title: cn does not merge it with DialogTitle's text-base
-                (design-system.md). Focused only by code (tabIndex -1, never by Tab): no ring. */}
-            <DialogTitle
-              ref={title}
-              tabIndex={-1}
-              className="text-[1.375rem] leading-[1.3] font-bold outline-none"
-            >
+            <DialogTitle ref={title} tabIndex={-1} className={STEP_TITLE}>
               {t(`${step}.title`)}
             </DialogTitle>
             <DialogDescription className="type-ui text-muted-foreground">
@@ -173,13 +170,18 @@ export function OnboardingDialog({
               }
               onContinue={onward}
               busy={finishing}
+              onProgress={setQuiz}
+              panel
             />
           ) : (
             <div className="flex flex-col gap-4">
               {step === 'groups' ? (
                 <>
                   <InterestsLine groups={groups} />
-                  <GroupList groups={data.ok ? { ok: true, data: groups } : { ok: false }} />
+                  <GroupList
+                    groups={data.ok ? { ok: true, data: groups } : { ok: false }}
+                    count={false}
+                  />
                 </>
               ) : (
                 <PeopleList
@@ -187,7 +189,12 @@ export function OnboardingDialog({
                   identity={identity}
                 />
               )}
-              <div className="flex justify-end">
+              <div className="flex items-center justify-between gap-3">
+                {step === 'groups' && groups.length > 0 ? (
+                  <JoinedCount slugs={groups.map((group) => group.slug)} />
+                ) : (
+                  <span />
+                )}
                 <NextStepButton
                   slugs={
                     step === 'groups'
@@ -203,7 +210,7 @@ export function OnboardingDialog({
           )}
         </div>
       </div>
-      <OnboardingAside step={step} groups={groups} people={people} />
+      <OnboardingAside step={step} groups={groups} people={people} quiz={quiz} />
     </div>
   )
 }

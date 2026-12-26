@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useId, useState, useTransition } from 'react'
+import { useEffect, useId, useState, useTransition } from 'react'
 import { ChoiceGroup } from '@/components/molecules/choice-group'
 import { saveOnboardingAnswers } from '../actions/save-onboarding-answers.action'
 import { answerQuestion, visibleQuestions } from '../lib/questions'
@@ -21,6 +21,8 @@ export function QuestionsStep({
   onContinue,
   busy = false,
   headingLevel = 3,
+  onProgress,
+  panel = false,
 }: {
   questions: Loaded<OnboardingQuestion[]>
   /** To the next step: after the hint, on Skip, or when the questions did not load. */
@@ -29,6 +31,10 @@ export function QuestionsStep({
   busy?: boolean
   /** The hint's title level: an h2 on the page, under its h1. */
   headingLevel?: 2 | 3
+  /** How many visible questions are answered, and whether the hint shows: for the panel (R3-12). */
+  onProgress?: (progress: { answered: number; total: number; revealed: boolean }) => void
+  /** Beside the modal's dark panel, which shows the hint's portrait from lg (R3-12). */
+  panel?: boolean
 }) {
   const t = useTranslations('onboarding')
   const ids = useId()
@@ -42,11 +48,16 @@ export function QuestionsStep({
   const visible = visibleQuestions(list, answers)
   const complete = visible.every((question) => answers[question.id] !== undefined)
   const waiting = busy || pending
+  const answered = visible.filter((question) => answers[question.id] !== undefined).length
+
+  useEffect(() => {
+    onProgress?.({ answered, total: visible.length, revealed })
+  }, [onProgress, answered, visible.length, revealed])
 
   if (revealed) {
     return (
       <div className="flex flex-col gap-5">
-        <HintCard headingLevel={headingLevel} />
+        <HintCard headingLevel={headingLevel} panel={panel} />
         <div className="flex justify-end">
           <button
             type="button"
@@ -104,7 +115,7 @@ export function QuestionsStep({
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4.5">
       {/* Always there, so the screen reader hears the failure when it comes. */}
       <p role="alert" className="type-ui text-destructive empty:hidden">
         {failed ? t('questions.errors.failed') : null}
@@ -115,7 +126,7 @@ export function QuestionsStep({
         const invalid = refused.includes(question.id)
         return (
           <div key={question.id} className="flex flex-col gap-2">
-            <p id={labelId} className="type-ui font-semibold">
+            <p id={labelId} className="type-post-body font-bold">
               {question.text}
             </p>
             <ChoiceGroup
@@ -130,6 +141,7 @@ export function QuestionsStep({
               }}
               invalid={invalid}
               required
+              size="grid"
             />
             {invalid && (
               <p id={`${labelId}-error`} className="type-meta text-destructive">

@@ -414,7 +414,7 @@
     "menu": {
       "logOut": "Log out"
     },
-    "profileValue": "It’s how people find you and mention you on Asinko. Add a photo if you like.",
+    "profileValue": "It’s how people find you and mention you on Asinko. The images are optional.",
     "recoverValue": "Enter your account’s email and we’ll send you a link to choose a new password.",
     "backToLogin": "Back to log in",
     "resetValue": "You’ll stay logged in here, and we’ll log you out on your other devices."
@@ -1535,7 +1535,8 @@
         "hint": "Shown on your profile above your username.",
         "long": "Up to 50 characters",
         "labelRequired": "Name",
-        "required": "Enter your name"
+        "required": "Enter your name",
+        "hidden": "Not shown"
       },
       "accepted": {
         "label": "I’m 18 or older and I accept the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>",
@@ -1571,13 +1572,16 @@
       "cropArea": "Photo to frame. Drag it, or move it with the arrow keys.",
       "zoom": "Zoom",
       "back": "Back",
-      "apply": "Apply"
+      "apply": "Apply",
+      "removeLabel": "Remove photo"
     },
     "identity": {
       "label": "How you appear",
       "real": "With your name",
       "alias": "With an alias",
-      "aliasHint": "Only your @username shows."
+      "aliasHint": "People find and mention you by your @username.",
+      "realSub": "Real name and photo",
+      "aliasSub": "Only your @username"
     },
     "banner": {
       "label": "Banner (optional)",
@@ -1585,14 +1589,28 @@
       "change": "Change banner",
       "remove": "Remove",
       "crop": "Frame your banner",
-      "cropArea": "Banner to frame. Drag it, or move it with the arrow keys."
+      "cropArea": "Banner to frame. Drag it, or move it with the arrow keys.",
+      "removeLabel": "Remove banner"
     },
     "private": {
       "label": "Private profile",
       "hint": "No one else can open your profile."
     },
     "preview": {
-      "label": "How others see you"
+      "label": "How others see you",
+      "labelPrivate": "How someone else sees you",
+      "public": "Public",
+      "private": "Private",
+      "statusPublic": "Their posts, comments and groups show on their profile.",
+      "statusPrivate": "This profile is private. No one else can open it.",
+      "hidden": "(hidden)",
+      "seen": {
+        "identityReal": "Your name, photo and @username",
+        "identityAlias": "Your @username and photo",
+        "record": "Your track record",
+        "posts": "Your posts and comments",
+        "network": "Who you follow and your groups"
+      }
     }
   },
   "thesisTicket": {
@@ -1983,7 +2001,9 @@
     "aside": {
       "label": "Your preview",
       "questionsTitle": "Three questions, one hint.",
-      "questionsIntro": "At the end we give you a hint of which great investor you resemble.",
+      "you": "You?",
+      "answered": "You answered {count} of {total}",
+      "revealTitle": "There’s a resemblance.",
       "interests": "Your interests",
       "interestsEmpty": "They come from the groups you join. With them we suggest people and fill your feed.",
       "feed": "Your feed, a preview",

@@ -20,7 +20,7 @@ export function GroupRow({ group }: { group: GroupSuggestion }) {
           colorKey={group.colorKey}
           imageUrl={group.avatarUrl}
           size="md"
-          className="shrink-0 rounded-md"
+          className="shrink-0 rounded-lg"
         />
       }
     >

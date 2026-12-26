@@ -22,6 +22,7 @@ export function AuthField({
   field,
   type = 'text',
   reveal = false,
+  prefix,
   ...input
 }: {
   id: string
@@ -33,6 +34,8 @@ export function AuthField({
   error?: string
   field: UseFormRegisterReturn
   reveal?: boolean
+  /** Shown inside the input, before what is typed: the "@" of a username. */
+  prefix?: string
 } & Pick<ComponentProps<'input'>, 'type' | 'autoComplete' | 'inputMode' | 'autoCapitalize'>) {
   const t = useTranslations('auth.fields.password')
   const [shown, setShown] = useState(false)
@@ -45,6 +48,14 @@ export function AuthField({
         {label}
       </FieldLabel>
       <div className="relative">
+        {prefix && (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-base text-muted-foreground"
+          >
+            {prefix}
+          </span>
+        )}
         <Input
           id={id}
           type={reveal && shown ? 'text' : type}
@@ -53,7 +64,11 @@ export function AuthField({
             [hint && hintId, error && errorId].filter(Boolean).join(' ') || undefined
           }
           // 16px: iOS does not zoom (design-system.md). Room on the right for the eye.
-          className={cn('h-11 rounded-xl px-3.5 text-base md:text-base', reveal && 'pr-11')}
+          className={cn(
+            'h-11 rounded-xl px-3.5 text-base md:text-base',
+            reveal && 'pr-11',
+            prefix && 'pl-8',
+          )}
           spellCheck={false}
           {...input}
           {...field}

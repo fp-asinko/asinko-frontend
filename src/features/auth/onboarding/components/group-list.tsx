@@ -15,8 +15,11 @@ import { JoinedCount } from './joined-count'
 export function GroupList({
   groups,
   headingLevel = 3,
+  count = true,
 }: {
   groups: Loaded<GroupSuggestion[]>
+  /** "You joined N groups" on top; the modal says it beside its button instead (R3-12). */
+  count?: boolean
   /** Under the step's title: an h2 in the modal (its title), an h1 on the page. */
   headingLevel?: 2 | 3
 }) {
@@ -34,7 +37,7 @@ export function GroupList({
   const more = list.filter((group) => !group.match)
   return (
     <div className="flex flex-col gap-4">
-      <JoinedCount slugs={list.map((group) => group.slug)} />
+      {count && <JoinedCount slugs={list.map((group) => group.slug)} />}
       {forYou.length > 0 && (
         <section aria-labelledby={`${ids}-for-you`} className="flex flex-col gap-1">
           <div className="flex flex-col">
@@ -43,7 +46,7 @@ export function GroupList({
             </Heading>
             <p className="type-meta text-muted-foreground">{t('forYouHint')}</p>
           </div>
-          <ul className="-mx-3">
+          <ul className="-mx-2">
             {forYou.map((group) => (
               <GroupRow key={group.slug} group={group} />
             ))}
@@ -56,14 +59,14 @@ export function GroupList({
             <Heading id={`${ids}-more`} className="type-small font-semibold text-muted-foreground">
               {t('more')}
             </Heading>
-            <ul className="-mx-3">
+            <ul className="-mx-2">
               {more.map((group) => (
                 <GroupRow key={group.slug} group={group} />
               ))}
             </ul>
           </section>
         ) : (
-          <ul className="-mx-3">
+          <ul className="-mx-2">
             {more.map((group) => (
               <GroupRow key={group.slug} group={group} />
             ))}

@@ -13,7 +13,7 @@ export function StepTitle({ children }: { children: string }) {
     ref.current?.focus({ preventScroll: true })
   }, [children])
   return (
-    <h1 ref={ref} tabIndex={-1} className="type-page-title outline-none">
+    <h1 ref={ref} tabIndex={-1} className="type-step-title outline-none">
       {children}
     </h1>
   )

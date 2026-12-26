@@ -7,8 +7,8 @@ import { interestsOf } from '../lib/suggestions'
 import type { Topic } from '../onboarding.types'
 
 const TONE = {
-  // On the dark panel (R3-6).
-  dark: 'bg-background/15 text-background',
+  // On the dark panel (R3-6), with its dark tokens: light pills, as the simulation.
+  dark: 'bg-foreground text-background',
   // On the step, in a phone (R3-Q7).
   light: 'bg-muted text-foreground',
 } as const

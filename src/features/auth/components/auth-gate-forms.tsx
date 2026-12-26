@@ -90,6 +90,7 @@ export function AuthGateForms({
         suggestion={suggested ?? suggestion}
         suggestedName={suggestedName}
         onDone={finish}
+        inModal
       />
     )
   }

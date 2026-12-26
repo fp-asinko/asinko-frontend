@@ -52,7 +52,8 @@ export function AuthGateDialog({
   // Choosing the new password, from the email's link (PR-06, design.md § 12): only its form.
   const reset = view === 'reset'
   // The onboarding brings its own title per step, and no providers (specs/onboarding R2-1, R2-3).
-  const onboarding = view === 'onboarding'
+  // "Complete your profile" is its first step, in the same wide modal with the dark panel (R3-12).
+  const onboarding = view === 'onboarding' || second
   // Where a new account lands after Google (specs/signup-landing SL-05): its profile when nothing
   // was pending, as in auth-gate-forms. Written here so the modal imports nothing new (seo.md).
   const landing = request.action === 'login' || request.action === 'signup' ? 'profile' : 'page'
@@ -85,8 +86,9 @@ export function AuthGateDialog({
               className={cn(
                 'absolute top-2 right-2 z-10 size-11',
                 // Over the onboarding's dark panel from lg (R3-6).
+                // The panel is dark in both themes: light on it, whichever the page's (R3-12).
                 onboarding &&
-                  'lg:text-background lg:hover:bg-background/15 lg:hover:text-background lg:focus-visible:border-background lg:focus-visible:ring-background/50',
+                  'lg:text-background lg:hover:bg-background/15 lg:hover:text-background lg:focus-visible:border-background lg:focus-visible:ring-background/50 lg:dark:text-foreground lg:dark:hover:bg-foreground/15 lg:dark:hover:text-foreground lg:dark:focus-visible:border-foreground lg:dark:focus-visible:ring-foreground/50',
               )}
               aria-label={t('close')}
             />
@@ -107,13 +109,7 @@ export function AuthGateDialog({
             <DialogTitle className="text-[1.375rem] leading-tight font-bold">{title}</DialogTitle>
             {/* The reason to have an account, under every title: the forms too. */}
             <DialogDescription className="leading-normal">
-              {second
-                ? t('profileValue')
-                : recover
-                  ? t('recoverValue')
-                  : reset
-                    ? t('resetValue')
-                    : t('value')}
+              {recover ? t('recoverValue') : reset ? t('resetValue') : t('value')}
             </DialogDescription>
           </div>
         )}

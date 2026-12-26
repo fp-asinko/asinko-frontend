@@ -31,12 +31,18 @@ export function ImagePicker({
   kind = 'avatar',
   suggested = null,
   onChange,
+  compact = false,
+  onError,
 }: {
   kind?: 'avatar' | 'banner'
   /** The provider's photo, already in our storage: sent as is, not uploaded again. */
   suggested?: string | null
   /** A new image, or null when removed. Called with neither while the suggestion stays. */
   onChange: (image: Blob | null) => void
+  /** Only its pill (and "Remove"): the form shows the image, over the banner (specs/onboarding R3-12). */
+  compact?: boolean
+  /** Who shows a refused file: the form, below the images. Without it, the picker. */
+  onError?: (message: string | null) => void
 }) {
   const t = useTranslations(kind === 'banner' ? 'auth.banner' : 'auth.photo')
   const tPhoto = useTranslations('auth.photo')
@@ -54,12 +60,17 @@ export function ImagePicker({
   useEffect(() => () => void (picked?.local && URL.revokeObjectURL(picked.url)), [picked])
   useEffect(() => () => void (framing && URL.revokeObjectURL(framing.source)), [framing])
 
+  function report(message: string | null) {
+    setError(message)
+    onError?.(message)
+  }
+
   function pick(file: File | undefined) {
     if (input.current) input.current.value = ''
     if (!file) return
-    setError(null)
+    report(null)
     if (!(IMAGE_TYPES as readonly string[]).includes(file.type)) {
-      setError(tErrors('photoType'))
+      report(tErrors('photoType'))
       return
     }
     setFraming({ file, source: URL.createObjectURL(file) })
@@ -77,17 +88,72 @@ export function ImagePicker({
   }
 
   const Icon = banner ? ImageIcon : CameraIcon
+  const file = (
+    <input
+      ref={input}
+      type="file"
+      accept={IMAGE_TYPES.join(',')}
+      hidden
+      onChange={(event) => pick(event.target.files?.[0])}
+    />
+  )
+  const cropper = framing && (
+    <PhotoCropper
+      file={framing.file}
+      source={framing.source}
+      kind={kind}
+      onApply={apply}
+      onBack={() => setFraming(null)}
+    />
+  )
+
+  if (compact) {
+    return (
+      <>
+        {cropper}
+        <div hidden={framing !== null} className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => input.current?.click()}
+            aria-describedby={hintId}
+            className={cn(
+              'inline-flex h-8 tap items-center gap-1.5 rounded-full px-3 type-meta font-semibold text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+              banner ? 'bg-background hover:bg-surface' : 'bg-muted hover:bg-muted-hover',
+            )}
+          >
+            <Icon aria-hidden className="size-3.5" />
+            {shown ? t('change') : t('add')}
+          </button>
+          {shown && (
+            <button
+              type="button"
+              onClick={remove}
+              aria-label={t('removeLabel')}
+              className={cn(
+                'inline-flex h-8 tap items-center rounded-full px-3 type-meta font-semibold text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                banner ? 'bg-background hover:bg-surface' : 'bg-muted hover:bg-muted-hover',
+              )}
+            >
+              {t('remove')}
+            </button>
+          )}
+          <span id={hintId} className="sr-only">
+            {tPhoto('hint')}
+          </span>
+          {file}
+        </div>
+        {error && !onError && (
+          <p role="alert" className="type-meta text-destructive">
+            {error}
+          </p>
+        )}
+      </>
+    )
+  }
+
   return (
     <>
-      {framing && (
-        <PhotoCropper
-          file={framing.file}
-          source={framing.source}
-          kind={kind}
-          onApply={apply}
-          onBack={() => setFraming(null)}
-        />
-      )}
+      {cropper}
       <div hidden={framing !== null} className="flex items-center gap-4">
         <button
           type="button"
@@ -130,19 +196,13 @@ export function ImagePicker({
               </button>
             )}
           </div>
-          {error && (
+          {error && !onError && (
             <p role="alert" className="type-meta text-destructive">
               {error}
             </p>
           )}
         </div>
-        <input
-          ref={input}
-          type="file"
-          accept={IMAGE_TYPES.join(',')}
-          hidden
-          onChange={(event) => pick(event.target.files?.[0])}
-        />
+        {file}
       </div>
     </>
   )

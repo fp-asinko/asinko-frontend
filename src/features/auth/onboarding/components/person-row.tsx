@@ -41,7 +41,7 @@ export function PersonRow({ person }: { person: PersonSuggestion }) {
           colorKey={person.username}
           imageUrl={person.avatarUrl}
           size="md"
-          className="shrink-0 rounded-full"
+          className="size-10 shrink-0 rounded-full"
         />
       }
     >

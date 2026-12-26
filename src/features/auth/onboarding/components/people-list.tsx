@@ -32,7 +32,7 @@ export function PeopleList({
   }
   const ordered = identity ? orderByIdentity(list, identity) : list
   return (
-    <ul className="-mx-3">
+    <ul className="-mx-2">
       {ordered.map((person) => (
         <PersonRow key={person.id} person={person} />
       ))}
