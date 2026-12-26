@@ -1,0 +1,204 @@
+# El cuestionario del gran inversor — Design
+
+> **Estado:** borrador (2026-12-26), sobre `requirements.md` aprobado. MVP-631.
+
+## 1. Arquitectura
+
+- **Un feature nuevo, `src/features/quiz/`**, con su `index.ts`. No es parte de `auth` (el onboarding) ni de `communities` (el perfil): tiene sus rutas, su página y sus estados.
+- **Los features no se importan entre sí** (`structure.md`). Las dos entradas (QZ-14, QZ-15) viven en sus features y solo necesitan dos cosas compartidas, que van en `src/lib` y `src/i18n`:
+  - `src/i18n/quiz-path.ts`: el segmento por idioma (`quiz`, `cuestionario`, `questionario`) y `quizPath(locale)`, como `settings-path.ts`.
+  - `src/lib/quiz-flag.ts` (`server-only`): `isQuizEnabled()`, que lee el flag (§ 3).
+- **Lectura en el servidor, escritura por Server Actions** (`api-integration.md`). El navegador nunca llama a la API.
+
+```
+src/features/quiz/
+├── components/
+│   ├── quiz-view.tsx            # Server: lee el contenido y el avance, elige la pantalla
+│   ├── quiz-runner.tsx          # 'use client': portada → preguntas → resultado
+│   ├── quiz-cover.tsx           # La portada (QZ-03)
+│   ├── quiz-question.tsx        # Una pregunta (QZ-05 a QZ-07)
+│   ├── quiz-preview-card.tsx    # El adelanto (QZ-09)
+│   ├── quiz-result.tsx          # El resultado (QZ-11 a QZ-13)
+│   ├── investor-portrait.tsx    # La foto (borrosa o nítida) o el "?" sepia (Q3)
+│   ├── dimension-compare.tsx    # Tus dimensiones al lado de las del inversor
+│   └── similarity-ranking.tsx   # Los 5 más parecidos
+├── actions/
+│   ├── save-quiz-answer.action.ts
+│   └── restart-quiz.action.ts
+├── lib/
+│   ├── quiz-api.ts              # server-only: GET /quiz, GET/PUT/DELETE /users/{id}/quiz + mappers
+│   └── quiz-progress.ts         # Puro: la pregunta donde retomar, la anterior, el número
+├── schemas/
+│   └── quiz-answer.schema.ts
+├── quiz.types.ts
+└── index.ts
+```
+
+## 2. Contrato (backend, 2026-12-23 § 5.6, y `GET /quiz` de `dev` leído el 2026-12-26)
+
+Se copia al snapshot `docs/references/api/E01-identidad-y-cuenta.md` (§ El cuestionario), que hoy solo nombra las rutas.
+
+### `GET /api/v1/quiz?locale=` (público)
+
+```jsonc
+{
+  "dimensions": [
+    { "slug": "risk", "name": "Riesgo", "leftLabel": "Prudente", "rightLabel": "Audaz" },
+  ],
+  "questions": [
+    {
+      "id": "uuid",
+      "position": 1,
+      "dimension": "risk",
+      "kind": "LIKERT", // el único en dev; se aceptan otros (ver abajo)
+      "text": "Una caída del 30 % no me haría vender.",
+      "options": [{ "id": "uuid", "text": "Nada de acuerdo" }], // sin lo que vale cada una
+    },
+  ],
+  "investors": [{ "slug": "string", "name": "string", "description": "string" }], // sin perfil ni foto
+}
+```
+
+- `kind` se lee como texto (`z.string()`), no como enum: la pantalla es la misma para todos (una lista de opciones), y un tipo nuevo del contenido final no rompe la página. Ninguna lógica depende de él.
+- Las preguntas se ordenan por `position`. Una pregunta mal formada se descarta con `keepValidItems` y se reporta (`api-integration.md § Listas`); si no queda ninguna, la página muestra el error (§ 6).
+- `investors` no se usa en esta entrega (el resultado trae lo suyo); el esquema lo acepta.
+
+### `GET /api/v1/users/{userId}/quiz` (la sesión)
+
+```jsonc
+{
+  "answered": 12,
+  "total": 50,
+  "answers": [{ "questionId": "uuid", "optionId": "uuid" }],
+  "preview": { "pct": 71, "blurLevel": 2, "photoUrl": "string | null" } | null, // desde la 5.ª, hasta terminar
+  "result": {
+    "investor": { "slug", "name", "description", "photoUrl": "string | null", "photoLicense": "string | null" },
+    "pct": 88,
+    "you": { "risk": 70 },               // 0..100 por dimensión
+    "investorProfile": { "risk": 80 },
+    "ranking": [{ "slug", "name", "pct" }], // los 5 más parecidos
+    "completedAt": "ISO 8601"
+  } | null
+}
+```
+
+- **`PUT`**, mismo path, con `{ answers: [{ questionId, optionId }] }`: agrega o cambia, sin borrar las que no vienen, y responde lo mismo. `422 INVALID_ANSWER` con `index`; `422 VALIDATION_ERROR` si `answers` está vacío.
+- **`DELETE`**: empieza de nuevo, `204`.
+- `photoUrl` se acepta solo del dominio de imágenes del backend (`REMOTE_IMAGE_HOSTS`, como las fotos de perfil); otra URL se toma como `null` y se reporta. `photoLicense` es texto plano.
+- `preview` y `result` pueden faltar o venir `null`: los dos se leen como opcionales.
+
+### Tipos de dominio (`quiz.types.ts`)
+
+- `QuizContent { dimensions: Dimension[]; questions: QuizQuestion[] }`, con `QuizQuestion { id; dimension; text; options: { id; text }[] }` ya ordenadas.
+- `QuizProgress { answered; total; answers: Record<questionId, optionId>; preview: Preview | null; result: QuizResult | null }`.
+- `Preview { pct; blurLevel: 0 | 1 | 2 | 3; photoUrl: string | null }`.
+- `QuizResult { investor: { name; description; photoUrl; photoLicense }; pct; dimensions: { slug; name; leftLabel; rightLabel; you; investor }[]; ranking: { slug; name; pct }[] }`: el mapper junta `you` e `investorProfile` con los nombres de `dimensions`, en el orden del contenido. Una dimensión que falta en uno de los dos no se muestra.
+
+## 3. El flag (Q5)
+
+- `QUIZ_ENABLED` en `serverEnvSchema`: `'true' | 'false'`, opcional. Sin valor: **prendido en `development` y `preview`, apagado en `production`**. `isQuizEnabled()` resuelve eso.
+- Va en `src/env.ts` (`runtimeEnv`) y en `.env.example`, con su explicación.
+- **Apagado:** la página llama a `notFound()`; `loadOnboardingStep` no manda el dato del cuestionario (la pista queda como hoy, QZ-16); el perfil no pide el avance ni suma el paso. Ninguna parte del sitio enlaza a la página.
+- Prenderlo en producción es cambiar la variable en Vercel cuando el PO y legal aprueben el contenido.
+
+## 4. La página (QZ-01 a QZ-04)
+
+- **Tres carpetas, una vista**, como Ajustes: `src/app/[locale]/quiz`, `cuestionario` y `questionario`, cada una con su `page.tsx` que llama a `checkQuizSegment` (el segmento de otro idioma redirige con 308 al del idioma) y dibuja `QuizView`.
+- **Fuera de `(main)` y sin `loading.tsx`**, como `/onboarding`: resuelve la sesión y el flag antes de mandar nada, así el 404 y la redirección son reales (`i18n.md § 404`).
+- **Sin sesión:** `redirect` a `/login?next=<la página>` (Q11, como `/onboarding`).
+- `noindex` (`robots: { index: false }`): es personal y, mientras el flag esté apagado, no existe.
+- **Dentro del shell, a lo ancho de la columna central**, como `/onboarding`: la columna izquierda plegada con `LeftColumnScope` (como crear post) y sin columna derecha propia. "Pantalla completa" en la simulación es un cuadro que tapa el sitio; acá la página es el foco y la barra superior sigue (buscar, avisos). Ver D-03.
+- `QuizView` (servidor) pide en paralelo el contenido y el avance:
+  - Si el contenido falla, el estado de error de la página (contenido principal: `getOrThrow`, `error.tsx`).
+  - Si el avance falla, se arranca como si no hubiera respuestas pero sin guardar a ciegas: la primera respuesta lo vuelve a pedir (lo devuelve el `PUT`).
+  - Elige la pantalla inicial: el resultado si `result`; la pregunta donde retomar si hay respuestas (QZ-04); la portada si no.
+
+## 5. Componentes
+
+### `QuizRunner` (cliente)
+
+- El estado: `screen` (`cover` | `question` | `result`), el índice de la pregunta, `answers` (lo guardado), `preview` y `result`. Lo inicial viene del servidor.
+- **Avanzar (QZ-06):** al elegir, se marca la opción, se llama a `saveQuizAnswer` y, si sale bien, se espera **350 ms** desde el toque (para ver lo elegido; si el servidor tardó más, sin espera extra) y se pasa a la siguiente sin responder. El estado nuevo (`preview`, `result`, `answered`) es el que devuelve el `PUT`.
+- Con `result`, pasa a la pantalla del resultado.
+- **Mientras guarda,** las opciones quedan `aria-disabled` (sin doble envío, `security.md § 7`) y "Atrás" también.
+- **Al fallar,** la pregunta se queda con lo elegido y el error arriba (`role="alert"`). Volver a tocar una opción reintenta.
+- **"Atrás" (QZ-07):** la pregunta anterior en orden, con su respuesta marcada. En la primera no aparece.
+- **El foco (QZ-17):** al cambiar de pregunta, el título de la pregunta nueva (`tabIndex={-1}`), como los pasos del onboarding.
+
+### `QuizQuestion`
+
+- `ChoiceGroup` (molécula del sitio) con `size="grid"` en una columna en mobile, la pregunta como rótulo (`labelledBy`). Las opciones de una escala van en el orden del backend.
+- Arriba, "Pregunta N de M" y la barra de avance (`StepProgress` del onboarding no se puede importar: es de otro feature). La barra se sube a `src/components/molecules/step-progress.tsx` y las dos la usan. Ver D-02.
+- Abajo, "Seguir después" (QZ-08, a `/user/<username>`) y "Atrás".
+
+### `QuizPreviewCard` (QZ-09)
+
+- Desde que llega `preview`. La tarjeta oscura de la simulación: `InvestorPortrait` (56 px) y "Te pareces en un N % a este inversor" con "Respondé más para verlo mejor". El número se anima al cambiar (`animate-count-up`, ya existe).
+
+### `InvestorPortrait` (Q3)
+
+- Con `photoUrl`: `next/image` redondo, sepia (`sepia` de Tailwind) como la simulación; el borroso viene hecho del backend (no se agrega `blur`).
+- Sin foto: el "?" sepia. `MYSTERY_MARK` vive en el feature `auth`: se sube a `src/components/ui/mystery-mark.tsx` (átomo de marca, como `asinko-logo`), y el onboarding lo importa de ahí. Ver D-02.
+- Decorativo en el adelanto (`aria-hidden`); en el resultado, `alt` con el nombre del inversor.
+
+### `QuizResult` (QZ-11 a QZ-13)
+
+- El inversor: `InvestorPortrait` grande (168 px, nítido), el nombre como `h1`, la descripción y el porcentaje. La licencia de la foto debajo, en `type-caption`.
+- `DimensionCompare`: una fila por dimensión con sus dos extremos (`leftLabel` y `rightLabel`), tu punto y el del inversor sobre la misma línea, y los valores en texto para el lector de pantalla ("Tú: 70. Warren Buffett: 80.").
+- `SimilarityRanking`: los 5 con su porcentaje; el primero es el resultado.
+- "Rehacer el cuestionario" abre una confirmación (`AlertDialog` de shadcn, como salir de un grupo): sí borra (`restartQuiz`) y va a la primera pregunta. "Ver mi perfil".
+- El aviso de juego al pie.
+
+### Las entradas
+
+- **La pista del onboarding (QZ-14):** `loadOnboardingStep` (paso `questions`) suma `quiz: { total } | null` cuando el flag está prendido; `total` sale de `GET /users/{id}/quiz`. `HintCard` recibe `quiz`: con valor, la frase "Para saberlo, completa el cuestionario desde tu perfil, cuando quieras." y la caja "Cuestionario completo · N preguntas · unos 10 minutos", que es un link a la página (con `quizPath`). En la página `/onboarding`, lo mismo desde su vista de servidor.
+- **"Completa tu perfil" (QZ-15):** `ProfileShowcase` pide el avance (`getQuizStatus` en `communities/lib`, con su propio esquema mínimo de `answered`, `total` y si hay `result`) solo con el flag prendido y en el propio perfil, como `hasPendingAnswers`. `profileSteps` suma el paso `quiz` mientras no esté terminado, con un link a la página en lugar de abrir el modal.
+- `getQuizStatus` duplica una lectura que también hace `quiz-api.ts`, a propósito: los features no se importan (regla de tres: es la segunda).
+
+## 6. Estados y errores
+
+| Caso                     | Qué se ve                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| Flag apagado             | 404                                                                             |
+| Sin sesión               | Redirección a entrar, y vuelve                                                  |
+| El contenido no carga    | `error.tsx` con reintentar                                                      |
+| El contenido llega vacío | "El cuestionario no está disponible ahora", con "Ver mi perfil"                 |
+| Guardar falla            | La pregunta con lo elegido y "No pudimos guardar tu respuesta. Probá otra vez." |
+| `422 INVALID_ANSWER`     | El mismo mensaje (el contenido cambió): se recarga el contenido al reintentar   |
+| `401` al guardar         | El modal de cuenta (`api-integration.md`)                                       |
+| Rehacer falla            | El resultado sigue, con el error en la confirmación                             |
+
+## 7. Movimiento (QZ-18)
+
+Con los tokens que ya existen (`design-system.md § Movimiento`, los del onboarding):
+
+- La pregunta nueva entra con `animate-fade-up` (con `key` por pregunta); las opciones, con `stagger`.
+- La barra crece con `animate-progress-grow` y su transición.
+- La tarjeta del adelanto entra con `animate-pop-in` la primera vez; el número, `animate-count-up`.
+- El resultado: el retrato con `animate-emblem-in`, el resto con `stagger`.
+- Sin tokens nuevos.
+
+## 8. Peso (QZ-20)
+
+- La página es una entrada nueva: se suma a `e2e/performance.spec.ts`. `QuizRunner` y sus pantallas viajan solo ahí.
+- Las entradas: la caja de la pista va en el chunk diferido del modal (como la pista) y el paso del perfil es una fila más de la lista que ya existe. No deben sumar a las otras rutas; se mide antes y después.
+- `zod` no llega al navegador: los esquemas viven en `lib` y `actions` (servidor).
+
+## 9. Mocks
+
+- `src/mocks/quiz.ts` con el contenido de ejemplo de `dev` (4 dimensiones, 12 preguntas, 4 inversores, con `[ejemplo]` en los textos en los tres idiomas) y un estado en memoria por usuario, como el onboarding. El cálculo del adelanto y del resultado copia la fórmula del backend (§ 5.6) para que los números se muevan como en `dev`.
+- Las rutas, `implemented: true` (las tiene `dev`): con `API_MOCKS=missing` van al backend.
+- `fixtures.test.ts` valida cada handler contra su esquema. Los mocks simulan `401`, `422 INVALID_ANSWER` y el `DELETE`.
+- `pnpm api:smoke` suma `GET /quiz` con el mismo esquema.
+
+## 10. Decisiones
+
+- **D-01. El texto de la pregunta lo trae el backend; los textos de la interfaz, `messages/`** (namespace `quiz`, en `CLIENT_NAMESPACES`). El contenido de ejemplo tiene "[ejemplo]": así se ve en desarrollo, a propósito.
+- **D-02. Lo compartido sube a `components/`:** la barra de pasos (`molecules/step-progress`) y el "?" sepia (`ui/mystery-mark`). El onboarding cambia sus imports en el mismo PR, sin cambiar lo que se ve.
+- **D-03. En el shell, no un cuadro encima.** La simulación lo muestra como un cuadro a pantalla completa porque es un prototipo de una sola página. Una página propia se puede compartir, retomar y volver con "atrás"; la barra superior queda para no encerrar a la persona durante 10 minutos.
+- **D-04. Una respuesta por request.** El `PUT` acepta varias, pero guardar una por vez es lo que permite "Seguir después" sin perder nada (Q7).
+
+## 11. Tests (QZ-21)
+
+- **Unitarios:** `quiz-api` (esquemas, mappers, foto de otro dominio, pregunta mal formada), `quiz-progress` (retomar, anterior, última), las dos actions (sesión, input inválido, `userId` de la sesión), `isQuizEnabled` (los tres entornos y la variable), cada componente (portada, pregunta con avance y error, adelanto con y sin foto, resultado con confirmación, retrato), `HintCard` con y sin `quiz`, `profileSteps` con el paso.
+- **e2e (`e2e/investor-quiz.spec.ts`), contra los mocks:** empezar, responder hasta el adelanto, "Seguir después" y retomar en la misma pregunta, terminar y ver el resultado, rehacer con confirmación; la entrada desde la pista y desde el perfil; el 404 con el flag apagado; mobile y desktop, en es y pt, con axe.
