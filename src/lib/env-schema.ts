@@ -32,6 +32,12 @@ export const serverEnvSchema = {
    * RL-05); at least 32 characters, as the backend's.
    */
   API_FRONT_KEY: z.string().min(32).optional(),
+  /**
+   * The investor quiz (specs/investor-quiz Q5): `true` or `false`. Without a value, on in
+   * development and preview and off in production, until the PO and legal approve the content.
+   * Read by src/lib/quiz-flag.ts.
+   */
+  QUIZ_ENABLED: z.enum(['true', 'false']).optional(),
 }
 
 // Set by Next.js; shared by server and client.
