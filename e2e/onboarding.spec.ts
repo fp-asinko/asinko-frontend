@@ -165,6 +165,22 @@ test.describe('The onboarding (specs/onboarding revision 3)', () => {
     await expect(page).toHaveURL(new RegExp(`${NEXT}$`))
   })
 
+  test('a long list scrolls inside the modal and its end stays in reach (R3-12)', async ({
+    page,
+  }, testInfo) => {
+    // The fixed height and its two columns are from lg: on a laptop 700 px tall, the people's
+    // list used to push "Finish" off the bottom.
+    test.skip(testInfo.project.name !== 'desktop', 'the fixed height is from lg')
+    await page.setViewportSize({ width: 1366, height: 700 })
+    await page.goto('/en/user/demo')
+    await page.getByRole('button', { name: 'Find people' }).click()
+    const onboarding = page.getByRole('dialog', { name: 'People who get it right' })
+    await expect(onboarding.getByRole('list').first()).toBeVisible()
+    await expect(onboarding.getByRole('button', { name: /finish|skip/i }).last()).toBeInViewport({
+      ratio: 1,
+    })
+  })
+
   test('skips it all from any step (OB-12)', async ({ page }) => {
     await page.goto(start('people'))
     await main(page).getByRole('button', { name: 'Skip all' }).click()
