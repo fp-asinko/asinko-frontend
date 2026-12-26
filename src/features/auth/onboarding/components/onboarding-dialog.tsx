@@ -22,7 +22,7 @@ import { JoinedCount } from './joined-count'
 import { NextStepButton } from './next-step-button'
 import { OnboardingAside, type QuizProgress } from './onboarding-aside'
 import { PeopleList } from './people-list'
-import { QUIET_PILL, STEP_TITLE } from './pills'
+import { QUIET_PILL, SCROLL, STEP_TITLE } from './pills'
 import { QuestionsStep } from './questions-step'
 import { StepProgress } from './step-progress'
 import { StepSkeleton } from './step-skeleton'
@@ -122,8 +122,10 @@ export function OnboardingDialog({
   const onwardLabel = t(following ? 'continue' : 'finish')
 
   return (
-    <div className="flex flex-col lg:min-h-160 lg:flex-row">
-      <div className="flex min-w-0 flex-1 flex-col gap-4.5 lg:max-h-[92dvh] lg:overflow-y-auto lg:px-8 lg:py-7">
+    // From lg, the modal's whole height: the list in the middle scrolls, the button stays at the
+    // bottom (R3-12).
+    <div className="flex flex-col lg:h-full lg:flex-row">
+      <div className="flex min-w-0 flex-1 flex-col gap-4.5 lg:min-h-0 lg:px-8 lg:py-7">
         {/* Room on the right for the modal's ×, below lg (from lg it sits over the panel). */}
         <div className="flex min-h-11 items-center gap-2 pr-10 md:min-h-10 lg:pr-0">
           {previous && (
@@ -148,7 +150,7 @@ export function OnboardingDialog({
         <div
           key={step}
           aria-busy={!data || finishing}
-          className="flex flex-col gap-4.5 motion-safe:animate-fade-up"
+          className="flex flex-col gap-4.5 motion-safe:animate-fade-up lg:min-h-0 lg:flex-1"
         >
           <div className="flex flex-col gap-1.5">
             <DialogTitle ref={title} tabIndex={-1} className={STEP_TITLE}>
@@ -174,22 +176,24 @@ export function OnboardingDialog({
               panel
             />
           ) : (
-            <div className="flex flex-col gap-4">
-              {step === 'groups' ? (
-                <>
-                  <InterestsLine groups={groups} />
-                  <GroupList
-                    groups={data.ok ? { ok: true, data: groups } : { ok: false }}
-                    count={false}
+            <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1">
+              <div className={SCROLL}>
+                {step === 'groups' ? (
+                  <>
+                    <InterestsLine groups={groups} />
+                    <GroupList
+                      groups={data.ok ? { ok: true, data: groups } : { ok: false }}
+                      count={false}
+                    />
+                  </>
+                ) : (
+                  <PeopleList
+                    people={data.ok ? { ok: true, data: people } : { ok: false }}
+                    identity={identity}
                   />
-                </>
-              ) : (
-                <PeopleList
-                  people={data.ok ? { ok: true, data: people } : { ok: false }}
-                  identity={identity}
-                />
-              )}
-              <div className="flex items-center justify-between gap-3">
+                )}
+              </div>
+              <div className="mt-auto flex items-center justify-between gap-3">
                 {step === 'groups' && groups.length > 0 ? (
                   <JoinedCount slugs={groups.map((group) => group.slug)} />
                 ) : (

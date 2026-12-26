@@ -7,7 +7,7 @@ import { saveOnboardingAnswers } from '../actions/save-onboarding-answers.action
 import { answerQuestion, visibleQuestions } from '../lib/questions'
 import type { Loaded, OnboardingQuestion, QuestionAnswers } from '../onboarding.types'
 import { HintCard } from './hint-card'
-import { PRIMARY_PILL, QUIET_PILL } from './pills'
+import { PRIMARY_PILL, QUIET_PILL, SCROLL } from './pills'
 
 /**
  * The three questions and their hint (specs/onboarding OB3-05 to OB3-08, R3-3). One radio group
@@ -56,9 +56,9 @@ export function QuestionsStep({
 
   if (revealed) {
     return (
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-5 lg:min-h-0 lg:flex-1">
         <HintCard headingLevel={headingLevel} panel={panel} />
-        <div className="flex justify-end">
+        <div className="mt-auto flex justify-end">
           <button
             type="button"
             className={PRIMARY_PILL}
@@ -74,9 +74,9 @@ export function QuestionsStep({
 
   if (list.length === 0) {
     return (
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-5 lg:min-h-0 lg:flex-1">
         <p className="type-ui text-muted-foreground">{t('questions.failed')}</p>
-        <div className="flex justify-end">
+        <div className="mt-auto flex justify-end">
           <button
             type="button"
             className={PRIMARY_PILL}
@@ -115,46 +115,51 @@ export function QuestionsStep({
   }
 
   return (
-    <div className="flex flex-col gap-4.5">
-      {/* Always there, so the screen reader hears the failure when it comes. */}
-      <p role="alert" className="type-ui text-destructive empty:hidden">
-        {failed ? t('questions.errors.failed') : null}
-      </p>
+    <div className="flex flex-col gap-4.5 lg:min-h-0 lg:flex-1">
+      <div className={`${SCROLL} gap-4.5`}>
+        {/* Always there, so the screen reader hears the failure when it comes. */}
+        <p role="alert" className="type-ui text-destructive empty:hidden">
+          {failed ? t('questions.errors.failed') : null}
+        </p>
 
-      {visible.map((question) => {
-        const labelId = `${ids}-${question.id}`
-        const invalid = refused.includes(question.id)
-        return (
-          <div key={question.id} className="flex flex-col gap-2">
-            <p id={labelId} className="type-post-body font-bold">
-              {question.text}
-            </p>
-            <ChoiceGroup
-              labelledBy={labelId}
-              describedBy={invalid ? `${labelId}-error` : undefined}
-              options={question.options.map((option) => ({ value: option.id, label: option.text }))}
-              value={answers[question.id]}
-              onChange={(optionId) => {
-                setAnswers((previous) => answerQuestion(list, previous, question.id, optionId))
-                setRefused((previous) => previous.filter((id) => id !== question.id))
-                setHinted(false)
-              }}
-              invalid={invalid}
-              required
-              size="grid"
-            />
-            {invalid && (
-              <p id={`${labelId}-error`} className="type-meta text-destructive">
-                {t('questions.errors.invalid')}
+        {visible.map((question) => {
+          const labelId = `${ids}-${question.id}`
+          const invalid = refused.includes(question.id)
+          return (
+            <div key={question.id} className="flex flex-col gap-2">
+              <p id={labelId} className="type-post-body font-bold">
+                {question.text}
               </p>
-            )}
-          </div>
-        )
-      })}
+              <ChoiceGroup
+                labelledBy={labelId}
+                describedBy={invalid ? `${labelId}-error` : undefined}
+                options={question.options.map((option) => ({
+                  value: option.id,
+                  label: option.text,
+                }))}
+                value={answers[question.id]}
+                onChange={(optionId) => {
+                  setAnswers((previous) => answerQuestion(list, previous, question.id, optionId))
+                  setRefused((previous) => previous.filter((id) => id !== question.id))
+                  setHinted(false)
+                }}
+                invalid={invalid}
+                required
+                size="grid"
+              />
+              {invalid && (
+                <p id={`${labelId}-error`} className="type-meta text-destructive">
+                  {t('questions.errors.invalid')}
+                </p>
+              )}
+            </div>
+          )
+        })}
 
-      <p className="type-meta text-muted-foreground">{t('questions.game')}</p>
+        <p className="type-meta text-muted-foreground">{t('questions.game')}</p>
+      </div>
 
-      <div className="flex items-start justify-between gap-3">
+      <div className="mt-auto flex items-start justify-between gap-3">
         <button
           type="button"
           className={`${QUIET_PILL} -ml-3`}

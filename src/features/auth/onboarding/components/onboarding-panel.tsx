@@ -13,7 +13,7 @@ export function OnboardingPanel({ label, children }: { label: string; children: 
   return (
     <aside
       aria-label={label}
-      className="dark hidden w-85 shrink-0 flex-col gap-7 bg-background px-7 py-8 text-foreground lg:flex"
+      className="dark hidden w-85 shrink-0 flex-col gap-7 overflow-y-auto bg-background px-7 py-8 text-foreground lg:flex"
     >
       {/* Decorative: the modal's title says what it is about. */}
       <div aria-hidden>

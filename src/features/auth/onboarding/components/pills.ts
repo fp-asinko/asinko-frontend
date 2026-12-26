@@ -13,3 +13,8 @@ export const QUIET_PILL = `${BASE} text-muted-foreground hover:bg-muted hover:te
 // (design-system.md). Focused only by code (tabIndex -1, never by Tab): no ring. Shared with
 // "Complete your profile", the first step (R3-12).
 export const STEP_TITLE = 'text-[1.75rem] leading-[1.15] font-bold tracking-[-0.02em] outline-none'
+
+// The middle of a step in the modal, from lg: it takes the height left and scrolls by itself, with
+// room on the sides for the rows' focus ring (R3-12). Nothing below lg, nor on the page.
+export const SCROLL =
+  'flex flex-col gap-4 lg:-mx-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:px-3 lg:py-0.5'

@@ -321,8 +321,8 @@ export function ProfileForm({
   if (!inModal) return fields
 
   return (
-    <div className="flex flex-col lg:min-h-160 lg:flex-row">
-      <div className="flex min-w-0 flex-1 flex-col gap-4 lg:max-h-[92dvh] lg:overflow-y-auto lg:px-8 lg:py-7">
+    <div className="flex flex-col lg:h-full lg:flex-row">
+      <div className="flex min-w-0 flex-1 flex-col gap-4 lg:min-h-0 lg:overflow-y-auto lg:px-8 lg:py-7">
         {/* Room on the right for the modal's ×, below lg (from lg it sits over the panel). */}
         <div className="flex min-h-11 items-center pr-10 md:min-h-10 lg:pr-0">
           <StepProgress current={1} total={4} />

@@ -14,10 +14,10 @@ const pill = cva(
         md: 'h-10 gap-2 px-4',
         // Only the name: the black pill says which one is chosen.
         sm: 'h-8 px-3 [&_[data-slot=radio-group-item]]:sr-only',
-        // Two columns of 40px pills, the text on the left and no dot (specs/onboarding R3-12): a
+        // Two columns of 40px white pills with a line, the text on the left and no dot (specs/onboarding R3-12): a
         // long option breaks in two lines and the pill grows with it.
         // The radio covers the pill, transparent: it takes the taps and the focus.
-        grid: 'relative min-h-10 px-3.5 py-2 text-left leading-tight [&_[data-slot=radio-group-item]]:absolute [&_[data-slot=radio-group-item]]:inset-0 [&_[data-slot=radio-group-item]]:aspect-auto [&_[data-slot=radio-group-item]]:size-auto [&_[data-slot=radio-group-item]]:rounded-full [&_[data-slot=radio-group-item]]:opacity-0',
+        grid: 'relative min-h-10 border border-faint bg-background px-3.5 hover:bg-surface has-data-checked:border-primary py-2 text-left leading-tight [&_[data-slot=radio-group-item]]:absolute [&_[data-slot=radio-group-item]]:inset-0 [&_[data-slot=radio-group-item]]:aspect-auto [&_[data-slot=radio-group-item]]:size-auto [&_[data-slot=radio-group-item]]:rounded-full [&_[data-slot=radio-group-item]]:opacity-0',
       },
     },
     defaultVariants: { size: 'md' },

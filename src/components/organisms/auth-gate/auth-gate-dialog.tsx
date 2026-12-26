@@ -74,8 +74,11 @@ export function AuthGateDialog({
         className={cn(
           'top-auto bottom-0 left-0 max-h-[92dvh] max-w-none translate-x-0 translate-y-0 gap-5 overflow-y-auto overscroll-contain rounded-b-none px-5 pt-7 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:max-w-none md:top-1/2 md:bottom-auto md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-b-xl md:px-6 md:pb-6 data-open:slide-in-from-bottom-10 data-open:zoom-in-100 md:data-open:slide-in-from-bottom-0 md:data-open:zoom-in-95 data-closed:slide-out-to-bottom-10 data-closed:zoom-out-100 md:data-closed:slide-out-to-bottom-0 md:data-closed:zoom-out-95',
           // Lists of groups and people want more room than a form (R2-1); from lg, the dark panel
-          // beside the step (specs/onboarding R3-6), edge to edge: the step brings its padding.
-          onboarding ? 'md:max-w-xl lg:max-w-220 lg:p-0' : 'md:max-w-sm',
+          // beside the step (specs/onboarding R3-6), edge to edge: the step brings its padding. A
+          // fixed height, as the simulation: each step fills it and scrolls inside (R3-12).
+          onboarding
+            ? 'md:max-w-xl lg:h-[min(40rem,92dvh)] lg:max-w-220 lg:overflow-hidden lg:p-0'
+            : 'md:max-w-sm',
         )}
       >
         <DialogClose
