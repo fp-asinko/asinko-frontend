@@ -2021,5 +2021,52 @@
       "conviction": "{level, select, 1 {Convicción baja} 2 {Convicción media} 3 {Convicción alta} other {Convicción extrema}}",
       "ends": "Vence {when}"
     }
+  },
+  "quiz": {
+    "metaTitle": "Cuestionario del inversor",
+    "game": "Es un juego: no es un perfil de riesgo ni una recomendación de inversión.",
+    "cover": {
+      "label": "Cuestionario del inversor",
+      "title": "¿Qué gran inversor eres?",
+      "body": "Responde unas frases sobre cómo inviertes y descubre a qué inversor famoso te pareces más.",
+      "length": "{total, plural, one {# pregunta} other {# preguntas}} · unos {minutes, plural, one {# minuto} other {# minutos}}",
+      "start": "Empezar"
+    },
+    "question": {
+      "progressLabel": "Tu avance",
+      "progress": "Pregunta {current} de {total}",
+      "back": "Atrás",
+      "later": "Seguir después",
+      "saving": "Guardando tu respuesta…"
+    },
+    "preview": {
+      "title": "Te pareces en un {pct} % a este inversor",
+      "more": "Responde más para verlo mejor."
+    },
+    "result": {
+      "label": "Tu gran inversor",
+      "match": "{pct} % de parecido",
+      "photoLicense": "Foto: {license}",
+      "dimensions": "Tú y tu inversor",
+      "you": "Tú",
+      "values": "Tú: {you}. {name}: {investor}.",
+      "ranking": "Tu ranking de parecidos",
+      "redo": "Rehacer el cuestionario",
+      "profile": "Ver mi perfil",
+      "confirm": {
+        "title": "¿Rehacer el cuestionario?",
+        "body": "Se borran tus respuestas y este resultado, y empiezas de nuevo desde la primera pregunta.",
+        "confirm": "Rehacer",
+        "cancel": "Cancelar"
+      }
+    },
+    "empty": {
+      "title": "El cuestionario no está disponible ahora",
+      "body": "Vuelve en un rato."
+    },
+    "errors": {
+      "save": "No pudimos guardar tu respuesta. Inténtalo de nuevo.",
+      "restart": "No pudimos empezar el cuestionario de nuevo. Inténtalo de nuevo."
+    }
   }
 }

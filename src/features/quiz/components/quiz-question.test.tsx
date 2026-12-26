@@ -1,0 +1,63 @@
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { renderWithIntl } from '@/test/render-with-intl'
+import { QuizQuestion } from './quiz-question'
+
+const question = {
+  id: 'q1',
+  dimension: 'risk',
+  text: 'A 30% drop would not make me sell.',
+  options: [
+    { id: 'o1', text: 'Disagree' },
+    { id: 'o2', text: 'Agree' },
+  ],
+}
+
+describe('QuizQuestion (specs/investor-quiz QZ-05 to QZ-07, QZ-17)', () => {
+  it('is a radio group named by the question, in the backend order', async () => {
+    const onChoose = vi.fn()
+    renderWithIntl(
+      <QuizQuestion
+        question={question}
+        value={undefined}
+        saving={false}
+        error={null}
+        onChoose={onChoose}
+      />,
+    )
+    const group = screen.getByRole('radiogroup', { name: question.text })
+    expect(group).toHaveClass('grid-cols-1')
+    expect(screen.getAllByRole('radio').map((each) => each.closest('label')?.textContent)).toEqual([
+      'Disagree',
+      'Agree',
+    ])
+    await userEvent.click(screen.getByText('Agree'))
+    expect(onChoose).toHaveBeenCalledWith('o2')
+  })
+
+  it('marks the saved answer and says an error on top, with what was chosen', () => {
+    renderWithIntl(
+      <QuizQuestion
+        question={question}
+        value="o1"
+        saving={false}
+        error="Nope"
+        onChoose={vi.fn()}
+      />,
+    )
+    expect(screen.getByRole('radio', { name: 'Disagree' })).toBeChecked()
+    expect(screen.getByRole('alert')).toHaveTextContent('Nope')
+    expect(screen.getByRole('radiogroup')).toHaveAccessibleDescription('Nope')
+  })
+
+  it('waits while saving: no double send', async () => {
+    const onChoose = vi.fn()
+    renderWithIntl(
+      <QuizQuestion question={question} value="o1" saving error={null} onChoose={onChoose} />,
+    )
+    expect(screen.getByRole('status')).toHaveTextContent('Saving your answer…')
+    await userEvent.click(screen.getByText('Agree'), { pointerEventsCheck: 0 })
+    expect(onChoose).not.toHaveBeenCalled()
+  })
+})

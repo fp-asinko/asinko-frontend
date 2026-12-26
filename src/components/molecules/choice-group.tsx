@@ -42,6 +42,7 @@ export function ChoiceGroup<Value extends string>({
   invalid = false,
   required = false,
   size = 'md',
+  columns = 2,
 }: {
   id?: string
   /** The id of the visible label that names the group. */
@@ -54,6 +55,8 @@ export function ChoiceGroup<Value extends string>({
   /** One has to be chosen: said to assistive technology. */
   required?: boolean
   size?: 'md' | 'sm' | 'grid'
+  /** For `grid`: two columns, or one under the other for longer options (a quiz's scale). */
+  columns?: 1 | 2
 }) {
   return (
     <RadioGroup
@@ -67,7 +70,9 @@ export function ChoiceGroup<Value extends string>({
       onValueChange={(next) => onChange(next as Value)}
       // As wide as its pills (the radio group is w-full): what follows fits beside them.
       className={cn(
-        size === 'grid' ? 'grid w-full grid-cols-2 gap-2' : 'flex w-auto flex-wrap',
+        size === 'grid'
+          ? cn('grid w-full gap-2', columns === 1 ? 'grid-cols-1' : 'grid-cols-2')
+          : 'flex w-auto flex-wrap',
         size === 'sm' ? 'gap-1.5' : 'gap-2',
       )}
     >

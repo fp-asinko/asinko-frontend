@@ -58,6 +58,8 @@ describe('client messages (i18n.md § Server y Client Components)', () => {
       'preview',
       // The profile menu (specs/profile-menu).
       'profileMenu',
+      // The investor quiz's runner (specs/investor-quiz).
+      'quiz',
       'rightColumn',
       // The search's panel (specs/search).
       'search',

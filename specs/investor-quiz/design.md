@@ -127,7 +127,7 @@ Se copia al snapshot `docs/references/api/E01-identidad-y-cuenta.md` (§ El cues
 
 ### `QuizQuestion`
 
-- `ChoiceGroup` (molécula del sitio) con `size="grid"` en una columna en mobile, la pregunta como rótulo (`labelledBy`). Las opciones de una escala van en el orden del backend.
+- `ChoiceGroup` (molécula del sitio) con `size="grid"` y `columns={1}` (la prop nueva que pone las opciones una debajo de la otra), la pregunta como rótulo (`labelledBy`). Las opciones de una escala van en el orden del backend.
 - Arriba, "Pregunta N de M" y la barra de avance (`StepProgress` del onboarding no se puede importar: es de otro feature). La barra se sube a `src/components/molecules/step-progress.tsx` y las dos la usan. Ver D-02.
 - Abajo, "Seguir después" (QZ-08, a `/user/<username>`) y "Atrás".
 
@@ -146,7 +146,7 @@ Se copia al snapshot `docs/references/api/E01-identidad-y-cuenta.md` (§ El cues
 - El inversor: `InvestorPortrait` grande (168 px, nítido), el nombre como `h1`, la descripción y el porcentaje. La licencia de la foto debajo, en `type-caption`.
 - `DimensionCompare`: una fila por dimensión con sus dos extremos (`leftLabel` y `rightLabel`), tu punto y el del inversor sobre la misma línea, y los valores en texto para el lector de pantalla ("Tú: 70. Warren Buffett: 80.").
 - `SimilarityRanking`: los 5 con su porcentaje; el primero es el resultado.
-- "Rehacer el cuestionario" abre una confirmación (`AlertDialog` de shadcn, como salir de un grupo): sí borra (`restartQuiz`) y va a la primera pregunta. "Ver mi perfil".
+- "Rehacer el cuestionario" abre una confirmación (`AlertDialog` de shadcn, como salir de un grupo; el botón de confirmar no la cierra, para que el error quede adentro): sí borra (`restartQuiz`) y va a la primera pregunta. "Ver mi perfil".
 - El aviso de juego al pie.
 
 ### Las entradas

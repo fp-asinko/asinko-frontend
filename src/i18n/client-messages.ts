@@ -44,6 +44,8 @@ export const CLIENT_NAMESPACES = [
   'preview',
   'rightColumn.recent',
   'profileMenu',
+  // The investor quiz's runner (specs/investor-quiz).
+  'quiz',
   'search',
   // "Notify me at launch" (specs/season-tokens-banner).
   'seasonTokens',

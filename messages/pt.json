@@ -2021,5 +2021,52 @@
       "conviction": "{level, select, 1 {Convicção baixa} 2 {Convicção média} 3 {Convicção alta} other {Convicção extrema}}",
       "ends": "Vence {when}"
     }
+  },
+  "quiz": {
+    "metaTitle": "Questionário do investidor",
+    "game": "É um jogo: não é um perfil de risco nem uma recomendação de investimento.",
+    "cover": {
+      "label": "Questionário do investidor",
+      "title": "Qual grande investidor é você?",
+      "body": "Responda algumas frases sobre como você investe e descubra com qual investidor famoso você mais se parece.",
+      "length": "{total, plural, one {# pergunta} other {# perguntas}} · cerca de {minutes, plural, one {# minuto} other {# minutos}}",
+      "start": "Começar"
+    },
+    "question": {
+      "progressLabel": "Seu progresso",
+      "progress": "Pergunta {current} de {total}",
+      "back": "Voltar",
+      "later": "Continuar depois",
+      "saving": "Salvando sua resposta…"
+    },
+    "preview": {
+      "title": "Você se parece {pct}% com este investidor",
+      "more": "Responda mais para ver melhor."
+    },
+    "result": {
+      "label": "Seu grande investidor",
+      "match": "{pct}% de semelhança",
+      "photoLicense": "Foto: {license}",
+      "dimensions": "Você e seu investidor",
+      "you": "Você",
+      "values": "Você: {you}. {name}: {investor}.",
+      "ranking": "Seu ranking de semelhanças",
+      "redo": "Refazer o questionário",
+      "profile": "Ver meu perfil",
+      "confirm": {
+        "title": "Refazer o questionário?",
+        "body": "Suas respostas e este resultado são apagados, e você começa de novo pela primeira pergunta.",
+        "confirm": "Refazer",
+        "cancel": "Cancelar"
+      }
+    },
+    "empty": {
+      "title": "O questionário não está disponível agora",
+      "body": "Volte daqui a pouco."
+    },
+    "errors": {
+      "save": "Não conseguimos salvar sua resposta. Tente de novo.",
+      "restart": "Não conseguimos recomeçar o questionário. Tente de novo."
+    }
   }
 }
