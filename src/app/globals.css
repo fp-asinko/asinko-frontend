@@ -71,7 +71,6 @@
   --hint-light: #f1e6cf;
   --hint-mid: #d4bf98;
   --hint-dark: #b89b72;
-  --hint-ink: #4a3720;
   /* The one shadow: a card floating over the page on hover (specs/mention-preview, PO 2026-10-08). */
   --float-shadow: 0 8px 28px rgb(23 24 26 / 0.14), 0 2px 6px rgb(23 24 26 / 0.06);
   /* The second: the open left column, towards the content, as Reddit's (specs/sidebar-toggle
@@ -177,7 +176,6 @@
   --hint-light: #f1e6cf;
   --hint-mid: #d4bf98;
   --hint-dark: #b89b72;
-  --hint-ink: #4a3720;
   --float-shadow: 0 8px 28px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.35);
   --rail-shadow: 4px 0 16px -8px rgb(0 0 0 / 0.6);
   --border: #2e2f33;
@@ -264,7 +262,6 @@
   --color-hint-light: var(--hint-light);
   --color-hint-mid: var(--hint-mid);
   --color-hint-dark: var(--hint-dark);
-  --color-hint-ink: var(--hint-ink);
   /* The system's color emoji fonts: the picker draws each device's own (specs/emoji-picker). */
   --font-emoji: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
   --color-border: var(--border);

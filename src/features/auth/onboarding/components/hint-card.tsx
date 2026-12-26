@@ -3,9 +3,10 @@
 import { useTranslations } from 'next-intl'
 import { useEffect, useId, useRef } from 'react'
 import { cn } from '@/lib/utils'
+import { MYSTERY_MARK } from './pills'
 
 /**
- * The hint after the questions (specs/onboarding OB3-07, R3-Q2): a sepia portrait with "?", never
+ * The hint after the questions (specs/onboarding OB3-07, R3-Q2): the sepia "?" (MYSTERY_MARK), never
  * a name, a face or a percent, and "soon you'll find out who". Its title takes the focus, so the
  * screen reader hears that the answers were saved and what came of them.
  */
@@ -35,10 +36,7 @@ export function HintCard({
     <section aria-labelledby={titleId} className="flex flex-col gap-4">
       <span
         aria-hidden
-        className={cn(
-          'flex size-16 shrink-0 items-center justify-center rounded-full border border-hint-dark bg-radial-[at_35%_30%] from-hint-light via-hint-mid via-60% to-hint-dark font-serif text-2xl font-bold text-hint-ink italic',
-          panel && 'lg:hidden',
-        )}
+        className={cn(MYSTERY_MARK, 'size-16 text-[1.625rem]', panel && 'lg:hidden')}
       >
         ?
       </span>

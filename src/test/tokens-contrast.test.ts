@@ -102,8 +102,6 @@ const TEXT_PAIRS: Array<[string, string]> = [
   ['accuracy-low-foreground', 'accuracy-low'],
   // The Season Tokens banner's button (specs/season-tokens-banner ST-06).
   ['brand-dot-foreground', 'brand-dot'],
-  // The hint's "?" on its portrait (specs/onboarding R3-3).
-  ['hint-ink', 'hint-mid'],
 ]
 
 // Non-text: icons, separators, focus rings and borders of active inputs (3:1).

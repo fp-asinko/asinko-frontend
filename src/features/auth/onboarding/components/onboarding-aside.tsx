@@ -1,6 +1,5 @@
 'use client'
 
-import { UserRoundIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { useJoined } from '@/components/organisms/join'
@@ -10,23 +9,21 @@ import type { GroupSuggestion, OnboardingStep, PersonSuggestion } from '../onboa
 import { FeedTeaserCard } from './feed-teaser-card'
 import { InterestPills } from './interest-pills'
 import { OnboardingPanel } from './onboarding-panel'
+import { MYSTERY_MARK } from './pills'
 
 const SECTION = 'type-section text-muted-foreground'
 const PANEL_TITLE = 'text-[1.375rem] leading-[1.2] font-bold tracking-[-0.01em]'
-const SEPIA =
-  'border border-hint-dark bg-radial-[at_35%_30%] from-hint-light via-hint-mid via-60% to-hint-dark'
-
 // Three empty cards, fading: written whole, so Tailwind finds them.
 const GHOSTS = ['opacity-100', 'opacity-60', 'opacity-30'] as const
-// The great investors, as sepia silhouettes: never a face or a name (R3-Q2, PO 2026-12-25).
-const SILHOUETTES = [0, 1, 2, 3, 4] as const
+// The great investors, as the sepia "?": never a face or a name (R3-Q2, PO 2026-12-25).
+const INVESTORS = [0, 1, 2, 3, 4] as const
 
 /** How far the questions went: what the panel shows beside them (R3-12). */
 export type QuizProgress = { answered: number; total: number; revealed: boolean }
 
 /**
  * The dark panel beside the onboarding's steps, from lg (specs/onboarding OB3-17, OB3-18, R3-6,
- * R3-12), as the simulation. In the questions, the great investors as silhouettes, a dashed "You?"
+ * R3-12), as the simulation. In the questions, the great investors as sepia "?", a dashed "You?"
  * and how many you answered; after them, the sepia "?" of the hint. In groups and people, your
  * interests and a preview of your feed from what you joined or followed in this visit, newest
  * first, or three empty cards inviting you to.
@@ -65,10 +62,7 @@ export function OnboardingAside({
     <OnboardingPanel label={t('label')}>
       {step === 'questions' && quiz.revealed ? (
         <div className="flex flex-col items-center gap-3.5 pt-3 text-center motion-safe:animate-fade-up">
-          <span
-            aria-hidden
-            className={`flex size-42 items-center justify-center rounded-full font-serif text-[4.5rem] font-bold text-white italic [text-shadow:0_1px_12px_rgb(23_24_26/0.35)] ${SEPIA}`}
-          >
+          <span aria-hidden className={`${MYSTERY_MARK} size-42 text-[4.5rem]`}>
             ?
           </span>
           <p className={PANEL_TITLE}>{t('revealTitle')}</p>
@@ -78,13 +72,9 @@ export function OnboardingAside({
         <div className="flex flex-col gap-4.5">
           <p className={PANEL_TITLE}>{t('questionsTitle')}</p>
           <ul aria-hidden className="grid grid-cols-3 gap-x-2 gap-y-4">
-            {SILHOUETTES.map((index) => (
+            {INVESTORS.map((index) => (
               <li key={index} className="flex justify-center">
-                <span
-                  className={`flex size-14 items-center justify-center rounded-full text-hint-ink ${SEPIA}`}
-                >
-                  <UserRoundIcon className="size-7" strokeWidth={1.75} />
-                </span>
+                <span className={`${MYSTERY_MARK} size-14 text-[1.625rem]`}>?</span>
               </li>
             ))}
             <li className="flex flex-col items-center gap-1.5">
