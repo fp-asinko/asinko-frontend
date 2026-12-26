@@ -4,13 +4,12 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { useJoined } from '@/components/organisms/join'
 import { Skeleton } from '@/components/ui/skeleton'
-import { cn } from '@/lib/utils'
 import { interestsOf, teasersOf } from '../lib/suggestions'
 import type { GroupSuggestion, OnboardingStep, PersonSuggestion } from '../onboarding.types'
 import { FeedTeaserCard } from './feed-teaser-card'
 import { InterestPills } from './interest-pills'
 import { OnboardingPanel } from './onboarding-panel'
-import { MYSTERY_MARK } from './pills'
+import { MysteryMark } from '@/components/ui/mystery-mark'
 
 const SECTION = 'type-section text-muted-foreground'
 const PANEL_TITLE = 'text-[1.375rem] leading-[1.2] font-bold tracking-[-0.01em]'
@@ -66,12 +65,7 @@ export function OnboardingAside({
           key="revealed"
           className="my-auto flex stagger flex-col items-center gap-3.5 pb-12 text-center"
         >
-          <span
-            aria-hidden
-            className={`${MYSTERY_MARK} size-42 text-[4.5rem] motion-safe:animate-emblem-in`}
-          >
-            ?
-          </span>
+          <MysteryMark className="size-42 text-[4.5rem] motion-safe:animate-emblem-in" />
           <p className={PANEL_TITLE}>{t('revealTitle')}</p>
           <p className="type-ui text-muted-foreground">{hint('soon')}</p>
         </div>
@@ -81,14 +75,7 @@ export function OnboardingAside({
           <ul aria-hidden className="grid emblem-stagger grid-cols-3 gap-x-2 gap-y-4">
             {INVESTORS.map((index) => (
               <li key={index} className="flex justify-center">
-                <span
-                  className={cn(
-                    MYSTERY_MARK,
-                    'size-14 border-[1.5px] border-dashed border-hint-ink/60 text-[1.625rem]',
-                  )}
-                >
-                  ?
-                </span>
+                <MysteryMark className="size-14 border-[1.5px] border-dashed border-hint-ink/60 text-[1.625rem]" />
               </li>
             ))}
             <li className="flex flex-col items-center gap-1.5">

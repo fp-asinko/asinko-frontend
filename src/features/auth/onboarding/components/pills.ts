@@ -18,9 +18,3 @@ export const STEP_TITLE = 'text-[1.75rem] leading-[1.15] font-bold tracking-[-0.
 // room on the sides for the rows' focus ring (R3-12). Nothing below lg, nor on the page.
 export const SCROLL =
   'flex flex-col gap-4 lg:-mx-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:px-3 lg:py-0.5'
-
-// The onboarding's mark: the great investor you may be, a black serif "?" on the sepia of the
-// hint (R3-12; Juan, 2026-12-26: black, not the simulation's white). Drawn, never a face nor a name (R3-Q2). Size it with size-*
-// and text-*.
-export const MYSTERY_MARK =
-  'flex shrink-0 items-center justify-center rounded-full border border-hint-dark bg-radial-[at_35%_30%] from-hint-light via-hint-mid via-60% to-hint-dark font-serif font-bold text-hint-ink italic'
