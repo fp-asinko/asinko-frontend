@@ -2039,7 +2039,9 @@
       "title": "Qual grande investidor é você?",
       "body": "Responda algumas frases sobre como você investe e descubra com qual investidor famoso você mais se parece.",
       "length": "{total, plural, one {# pergunta} other {# perguntas}} · cerca de {minutes, plural, one {# minuto} other {# minutos}}",
-      "start": "Começar"
+      "start": "Começar",
+      "discover": "O que você vai descobrir",
+      "range": "De {left} a {right}"
     },
     "question": {
       "progressLabel": "Seu progresso",

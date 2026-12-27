@@ -2039,7 +2039,9 @@
       "title": "¿Qué gran inversor eres?",
       "body": "Responde unas frases sobre cómo inviertes y descubre a qué inversor famoso te pareces más.",
       "length": "{total, plural, one {# pregunta} other {# preguntas}} · unos {minutes, plural, one {# minuto} other {# minutos}}",
-      "start": "Empezar"
+      "start": "Empezar",
+      "discover": "Lo que vas a descubrir",
+      "range": "De {left} a {right}"
     },
     "question": {
       "progressLabel": "Tu avance",

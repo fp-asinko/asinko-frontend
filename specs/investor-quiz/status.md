@@ -34,7 +34,7 @@ Juan, al probarlo en la demo: faltaba la barra por secciones. La pantalla quedó
 
 ## El adelanto en la columna derecha (2026-12-27)
 
-Juan, en la demo: la columna derecha aparecía vacía. Ahora muestra el panel del adelanto, oscuro como el del onboarding: la foto en misterio, el "?" hasta la 5.ª respuesta y después cuánto te pareces, y cuántas van. Sigue a cada respuesta sin pedir nada (`quiz-live.ts`). En mobile y tablet, sin columna derecha, la tarjeta sigue arriba de la pregunta. `/quiz` pesa 204,0 KB (+1,3); el grupo sigue siendo la ruta más pesada, 204,5.
+Juan, en la demo: la columna derecha aparecía vacía. Ahora muestra el panel del adelanto, oscuro como el del onboarding: la foto en misterio, el "?" hasta la 5.ª respuesta y después cuánto te pareces, y cuántas van. Sigue a cada respuesta sin pedir nada (`quiz-live.ts`). En mobile y tablet, sin columna derecha, la tarjeta sigue arriba de la pregunta. Después, la portada: empieza arriba y debajo de "Empezar" lista lo que vas a descubrir, cada dimensión con sus dos extremos; el panel no aparece en la portada (repetía su "?") y llega al empezar. `/quiz` pesa 204,2 KB (+1,5); el grupo sigue siendo la ruta más pesada, 204,5.
 
 ## Qué falta para salir al público
 

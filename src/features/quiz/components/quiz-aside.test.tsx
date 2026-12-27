@@ -4,7 +4,7 @@ import { renderWithIntl } from '@/test/render-with-intl'
 import { publishQuizLive } from '../lib/quiz-live'
 import { QuizAside } from './quiz-aside'
 
-const waiting = { preview: null, answered: 2, total: 12, finished: false }
+const waiting = { preview: null, answered: 2, total: 12, screen: 'question' as const }
 
 afterEach(() => {
   act(() => publishQuizLive(null))
@@ -25,7 +25,7 @@ describe('QuizAside (specs/investor-quiz § 5)', () => {
         preview: { pct: 64, blurLevel: 1, photoUrl: null },
         answered: 5,
         total: 12,
-        finished: false,
+        screen: 'question',
       }),
     )
     const pct = screen.getByText('You’re 64% like this investor')
@@ -33,8 +33,11 @@ describe('QuizAside (specs/investor-quiz § 5)', () => {
     expect(screen.getByText('5 of 12 answered')).toBeInTheDocument()
   })
 
-  it('shows nothing with the result: the page shows it whole', () => {
-    renderWithIntl(<QuizAside initial={{ ...waiting, finished: true }} />)
-    expect(screen.queryByRole('region')).not.toBeInTheDocument()
-  })
+  it.each(['cover', 'result'] as const)(
+    'shows nothing on the %s: the page has its own',
+    (screenName) => {
+      renderWithIntl(<QuizAside initial={{ ...waiting, screen: screenName }} />)
+      expect(screen.queryByRole('region')).not.toBeInTheDocument()
+    },
+  )
 })

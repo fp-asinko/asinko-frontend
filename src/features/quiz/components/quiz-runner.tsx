@@ -63,9 +63,9 @@ export function QuizRunner({
       preview: progress.preview,
       answered: progress.answered,
       total,
-      finished: progress.result !== null,
+      screen,
     })
-  }, [progress, total])
+  }, [progress, total, screen])
   useEffect(() => () => publishQuizLive(null), [])
 
   // The router keeps a visited page 30 s (staleTimes, specs/feed-navigation FN-04): coming back
@@ -138,6 +138,7 @@ export function QuizRunner({
       {screen === 'cover' && (
         <QuizCover
           total={questions.length}
+          dimensions={content.dimensions}
           titleRef={title}
           onStart={() => go(() => setScreen('question'))}
         />

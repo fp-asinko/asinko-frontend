@@ -2039,7 +2039,9 @@
       "title": "Which great investor are you?",
       "body": "Answer a few statements about how you invest and find out which famous investor you’re most like.",
       "length": "{total, plural, one {# question} other {# questions}} · about {minutes, plural, one {# minute} other {# minutes}}",
-      "start": "Start"
+      "start": "Start",
+      "discover": "What you’ll find out",
+      "range": "{left} to {right}"
     },
     "question": {
       "progressLabel": "Your progress",

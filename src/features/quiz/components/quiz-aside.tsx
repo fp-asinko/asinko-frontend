@@ -10,14 +10,15 @@ import { InvestorPortrait } from './investor-portrait'
  * onboarding's beside its steps: the preview has a place of its own and the question stays alone
  * in the middle. Before the preview, the sepia "?" and when it comes; then how alike, as the card
  * above the question on smaller screens. The server's progress on arrival; then what the runner
- * publishes. Nothing with the result: the page shows it whole.
+ * publishes. Nothing on the cover, which has its own "?" (Juan, 2026-12-27): the panel arrives with
+ * the first question. Nothing with the result either: the page shows it whole.
  */
 export function QuizAside({ initial }: { initial: QuizLive }) {
   const t = useTranslations('quiz.aside')
   const preview = useTranslations('quiz.preview')
   const format = useFormatter()
   const live = useSyncExternalStore(subscribeQuizLive, readQuizLive, () => null) ?? initial
-  if (live.finished) return null
+  if (live.screen !== 'question') return null
   return (
     <section
       aria-label={t('label')}

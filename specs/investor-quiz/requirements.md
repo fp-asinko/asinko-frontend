@@ -41,7 +41,7 @@ Cerradas por Juan el 2026-12-26: todas como se recomienda.
 
 - [x] **QZ-01** Con el flag prendido, la página del cuestionario existe en los tres idiomas (Q4). Con el flag apagado, da 404 y ninguna parte del sitio la enlaza (Q1, Q5).
 - [x] **QZ-02** Sin sesión, pide entrar y vuelve al cuestionario (Q11).
-- [x] **QZ-03** La primera vez muestra una portada: qué es, cuánto lleva ("N preguntas · unos 10 minutos", con el total del backend) y el aviso "Es un juego: no es un perfil de riesgo ni una recomendación de inversión". "Empezar" va a la primera pregunta.
+- [x] **QZ-03** La primera vez muestra una portada: qué es, cuánto lleva ("N preguntas · unos 10 minutos", con el total del backend) y el aviso "Es un juego: no es un perfil de riesgo ni una recomendación de inversión". "Empezar" va a la primera pregunta. Debajo, "Lo que vas a descubrir": cada dimensión con sus dos extremos, como las manda el backend (Juan, 2026-12-27).
 - [x] **QZ-04** Con respuestas guardadas y sin terminar, retoma en la primera pregunta sin responder (Q2). Con el cuestionario terminado, muestra el resultado.
 
 ### Las preguntas

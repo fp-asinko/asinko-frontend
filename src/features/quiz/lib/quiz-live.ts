@@ -1,11 +1,11 @@
-import type { QuizPreview } from '../quiz.types'
+import type { QuizPreview, QuizScreen } from '../quiz.types'
 
-/** What the right column's panel shows: the preview and how far the quiz went. */
+/** What the right column's panel shows: the preview, how far the quiz went and on which screen. */
 export type QuizLive = {
   preview: QuizPreview | null
   answered: number
   total: number
-  finished: boolean
+  screen: QuizScreen
 }
 
 // The quiz's progress for the panel in the right column (specs/investor-quiz § 5): the column is

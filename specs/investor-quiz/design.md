@@ -108,7 +108,7 @@ Se copia al snapshot `docs/references/api/E01-identidad-y-cuenta.md` (§ El cues
 - **Fuera de `(main)` y sin `loading.tsx`**, como `/onboarding`: resuelve la sesión y el flag antes de mandar nada, así el 404 y la redirección son reales (`i18n.md § 404`).
 - **Sin sesión:** `redirect` a `/login?next=<la página>` (Q11, como `/onboarding`).
 - `noindex` (`robots: { index: false }`): es personal y, mientras el flag esté apagado, no existe.
-- **Dentro del shell, a lo ancho de la columna central**, como `/onboarding`: la columna izquierda plegada con `LeftColumnScope` (como crear post). **La columna derecha muestra el adelanto** (Juan, 2026-12-27: vacía no tenía sentido): `@right/{quiz,cuestionario,questionario}` dibuja `QuizRight` (servidor), que con el flag, sesión y avance pone en `RightColumn` el panel `QuizAside`, oscuro (`bg-foreground`) como el del onboarding, con la foto del inversor en misterio, el adelanto (o el "?" y "Desde tu 5.ª respuesta…" antes) y cuántas van. Sin flag, sesión o avance, la columna de siempre. Con el resultado, nada: el resultado ya ocupa la página. El avance lo pide con `cache` de React, así la página y la columna hacen un solo pedido. En la página la tarjeta del adelanto queda solo debajo de `lg` (`lg:hidden`), donde no hay columna derecha.
+- **Dentro del shell, a lo ancho de la columna central**, como `/onboarding`: la columna izquierda plegada con `LeftColumnScope` (como crear post). **La columna derecha muestra el adelanto** (Juan, 2026-12-27: vacía no tenía sentido): `@right/{quiz,cuestionario,questionario}` dibuja `QuizRight` (servidor), que con el flag, sesión y avance pone en `RightColumn` el panel `QuizAside`, oscuro (`bg-foreground`) como el del onboarding, con la foto del inversor en misterio, el adelanto (o el "?" y "Desde tu 5.ª respuesta…" antes) y cuántas van. Sin flag, sesión o avance, la columna de siempre. En la portada y con el resultado, nada: la portada tiene su propio "?" y el panel llega con la primera pregunta; el resultado ya ocupa la página. El panel sabe la pantalla porque el runner la publica junto al avance (`screen` en `QuizLive`); al llegar, la toma de `initialScreen`. El avance lo pide con `cache` de React, así la página y la columna hacen un solo pedido. En la página la tarjeta del adelanto queda solo debajo de `lg` (`lg:hidden`), donde no hay columna derecha.
 - **El panel sigue a las respuestas sin pedir nada:** la columna es otra entrada y no comparte estado con la página, así que `QuizRunner` publica su avance en un store de módulo (`lib/quiz-live.ts`, `useSyncExternalStore`) y lo borra al irse; el panel arranca con lo que trajo el servidor y después toma lo publicado. "Pantalla completa" en la simulación es un cuadro que tapa el sitio; acá la página es el foco y la barra superior sigue (buscar, avisos). Ver D-03.
 - `QuizView` (servidor) pide en paralelo el contenido y el avance:
   - Si el contenido falla, el estado de error de la página (contenido principal: `getOrThrow`, `error.tsx`).
@@ -185,13 +185,13 @@ Con los tokens que ya existen (`design-system.md § Movimiento`, los del onboard
 - El resultado: el retrato con `animate-emblem-in`, el resto con `stagger`.
 - Sin tokens nuevos.
 
-**El alto (Juan, 2026-12-27):** desde `md`, la página ocupa el alto de la pantalla bajo la barra superior, como el modal del onboarding: arriba "← Tu perfil", la barra y el adelanto; la pregunta en el medio del espacio que queda; "Anterior" y "Siguiente" abajo, con el aviso de juego. La portada, en el medio. En un teléfono el contenido ya es más alto que la pantalla: sigue el scroll.
+**El alto (Juan, 2026-12-27):** desde `md`, la página ocupa el alto de la pantalla bajo la barra superior, como el modal del onboarding: arriba "← Tu perfil", la barra y el adelanto; la pregunta en el medio del espacio que queda; "Anterior" y "Siguiente" abajo, con el aviso de juego. La portada empieza arriba, y debajo de "Empezar" lista las dimensiones con sus dos extremos (`quiz.cover.discover`): centrada flotaba, y arriba sola dejaba vacío el resto (Juan, 2026-12-27). En un teléfono el contenido ya es más alto que la pantalla: sigue el scroll.
 
 ## 8. Peso (QZ-20)
 
 - La página es una entrada nueva: se suma a `e2e/performance.spec.ts`. `QuizRunner` y sus pantallas viajan solo ahí.
 - Las entradas: la caja de la pista va en el chunk diferido del modal (como la pista) y el paso del perfil es una fila más de la lista que ya existe. No deben sumar a las otras rutas; se mide antes y después.
-- El panel de la columna derecha suma 1,3 KB a `/quiz` (202,7 → 204,0 KB); no toca las otras rutas.
+- El panel de la columna derecha y las dimensiones de la portada suman 1,5 KB a `/quiz` (202,7 → 204,2 KB); no toca las otras rutas.
 - `zod` no llega al navegador: los esquemas viven en `lib` y `actions` (servidor).
 
 ## 9. Mocks
