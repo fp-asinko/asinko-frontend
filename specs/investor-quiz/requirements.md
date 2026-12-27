@@ -72,6 +72,7 @@ Cerradas por Juan el 2026-12-26: todas como se recomienda.
 - [x] **QZ-19** Textos en en, es y pt. El contenido (preguntas, opciones, inversores) llega del backend en el idioma de la página (`?locale=`).
 - [x] **QZ-20** El presupuesto de JS (`seo.md`): la página nueva entra en la medición, y las entradas no suman peso a las demás rutas más allá de lo medido.
 - [x] **QZ-22** La columna derecha de la portada, desde `lg`: el banner de Season Tokens (el del Home), "¿Cuál de ellos eres?" con un "?" por inversor del contenido (nunca un nombre) y cuántas personas ya lo hicieron con los inversores que más salen (P-075). Con el resultado, solo el banner. Si un dato falla, su tarjeta no aparece. Sin scroll en una pantalla de 900 px de alto (Juan, 2026-12-27).
+- [x] **QZ-23** En las preguntas, debajo del panel de la columna derecha (desde `lg`), el avance de cada sección: su nombre, cuántas van de cuántas y su barra; la actual resaltada y una terminada con ✓. Nunca dice nada del resultado (Juan, 2026-12-27).
 - [x] **QZ-21** Tests unitarios de cada componente, hook, esquema y action; e2e del recorrido (empezar, seguir después, retomar, terminar, rehacer) contra el contenido de ejemplo de los mocks, con axe.
 
 ## Fuera de alcance

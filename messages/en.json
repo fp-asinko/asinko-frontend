@@ -2061,7 +2061,11 @@
       "label": "Your preview",
       "title": "Who are you like?",
       "waiting": "From your 5th answer you’ll see how alike you are to a great investor.",
-      "answered": "{answered} of {total} answered"
+      "answered": "{answered} of {total} answered",
+      "sections": {
+        "label": "Your progress",
+        "count": "{answered} of {size}"
+      }
     },
     "column": {
       "investors": {

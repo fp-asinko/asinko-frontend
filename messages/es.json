@@ -2061,7 +2061,11 @@
       "label": "Tu adelanto",
       "title": "¿A quién te pareces?",
       "waiting": "Desde tu 5.ª respuesta verás cuánto te pareces a un gran inversor.",
-      "answered": "{answered} de {total} respondidas"
+      "answered": "{answered} de {total} respondidas",
+      "sections": {
+        "label": "Tu avance",
+        "count": "{answered} de {size}"
+      }
     },
     "column": {
       "investors": {

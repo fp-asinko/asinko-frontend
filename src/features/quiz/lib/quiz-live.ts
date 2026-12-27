@@ -1,10 +1,14 @@
-import type { QuizPreview, QuizScreen } from '../quiz.types'
+import type { QuizPreview, QuizScreen, QuizSection } from '../quiz.types'
 
-/** What the right column's panel shows: the preview, how far the quiz went and on which screen. */
+/**
+ * What the right column's panel shows: the preview, how far the quiz went, each section's progress
+ * and on which screen.
+ */
 export type QuizLive = {
   preview: QuizPreview | null
   answered: number
   total: number
+  sections: QuizSection[]
   screen: QuizScreen
 }
 

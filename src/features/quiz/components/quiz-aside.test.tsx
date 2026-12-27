@@ -4,7 +4,11 @@ import { renderWithIntl } from '@/test/render-with-intl'
 import { publishQuizLive } from '../lib/quiz-live'
 import { QuizAside } from './quiz-aside'
 
-const waiting = { preview: null, answered: 2, total: 12, screen: 'question' as const }
+const sections = [
+  { slug: 'horizon', name: 'Your horizon', size: 6, answered: 2, current: true },
+  { slug: 'risk', name: 'Your risk', size: 6, answered: 0, current: false },
+]
+const waiting = { preview: null, answered: 2, total: 12, sections, screen: 'question' as const }
 
 afterEach(() => {
   act(() => publishQuizLive(null))
@@ -25,12 +29,20 @@ describe('QuizAside (specs/investor-quiz § 5)', () => {
         preview: { pct: 64, blurLevel: 1, photoUrl: null },
         answered: 5,
         total: 12,
+        sections,
         screen: 'question',
       }),
     )
     const pct = screen.getByText('You’re 64% like this investor')
     expect(pct.closest('[aria-live]')).toHaveAttribute('aria-live', 'polite')
     expect(screen.getByText('5 of 12 answered')).toBeInTheDocument()
+  })
+
+  it("shows each section's progress under the panel (QZ-23)", () => {
+    renderWithIntl(<QuizAside initial={waiting} />)
+    const card = screen.getByRole('region', { name: 'Your progress' })
+    expect(card).toHaveTextContent('Your horizon')
+    expect(card).toHaveTextContent('2 of 6')
   })
 
   it.each(['cover', 'result'] as const)(

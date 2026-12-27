@@ -4,7 +4,7 @@ import { isQuizEnabled } from '@/lib/quiz-flag'
 // By its path: the column's index also brings "Recently viewed" (seo.md).
 import { RightColumn } from '@/components/organisms/right-column/right-column'
 import { getQuizContent, getQuizProgressOf, getQuizStats } from '../lib/quiz-api'
-import { initialScreen } from '../lib/quiz-progress'
+import { initialScreen, quizSections, resumeIndex } from '../lib/quiz-progress'
 import { QuizAside } from './quiz-aside'
 import { QuizInvestorsCard } from './quiz-investors-card'
 import { QuizStatsCard } from './quiz-stats-card'
@@ -28,10 +28,18 @@ export async function QuizRight({ banner }: { banner?: ReactNode }) {
   if (!progress.ok) return <RightColumn />
   const { preview, answered, total } = progress.data
   const investors = content.ok ? content.data.investorCount : 0
+  const sections = content.ok
+    ? quizSections(
+        content.data.questions,
+        content.data.dimensions,
+        progress.data.answers,
+        resumeIndex(content.data.questions, progress.data.answers),
+      )
+    : []
   return (
     <RightColumn>
       <QuizAside
-        initial={{ preview, answered, total, screen: initialScreen(progress.data) }}
+        initial={{ preview, answered, total, sections, screen: initialScreen(progress.data) }}
         cover={
           <>
             {banner}

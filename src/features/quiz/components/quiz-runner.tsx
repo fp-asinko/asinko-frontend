@@ -2,7 +2,7 @@
 
 import { ChevronLeftIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAuthGate } from '@/components/organisms/auth-gate'
 import { Link, useRouter } from '@/i18n/navigation'
 import { quizMinutes } from '@/lib/quiz-length'
@@ -58,14 +58,19 @@ export function QuizRunner({
   const position = t('question.progress', { current: index + 1, total })
 
   // The right column's panel follows the progress (quiz-aside.tsx), and forgets it on leaving.
+  const sections = useMemo(
+    () => quizSections(questions, content.dimensions, progress.answers, index),
+    [questions, content.dimensions, progress.answers, index],
+  )
   useEffect(() => {
     publishQuizLive({
       preview: progress.preview,
       answered: progress.answered,
       total,
+      sections,
       screen,
     })
-  }, [progress, total, screen])
+  }, [progress, total, sections, screen])
   useEffect(() => () => publishQuizLive(null), [])
 
   // The router keeps a visited page 30 s (staleTimes, specs/feed-navigation FN-04): coming back
@@ -161,7 +166,7 @@ export function QuizRunner({
               </span>
             </div>
             <QuizSections
-              sections={quizSections(questions, content.dimensions, progress.answers, index)}
+              sections={sections}
               label={t('question.progressLabel')}
               valueText={position}
               current={index + 1}

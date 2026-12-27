@@ -6,7 +6,13 @@ describe('quiz live store', () => {
   it('tells its listeners what the runner publishes, until they leave', () => {
     const listener = vi.fn()
     const leave = subscribeQuizLive(listener)
-    const live = { preview: null, answered: 2, total: 12, screen: 'question' as const }
+    const live = {
+      preview: null,
+      answered: 2,
+      total: 12,
+      sections: [],
+      screen: 'question' as const,
+    }
     publishQuizLive(live)
     expect(readQuizLive()).toBe(live)
     expect(listener).toHaveBeenCalledOnce()

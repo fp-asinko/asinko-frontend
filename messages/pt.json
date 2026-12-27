@@ -2061,7 +2061,11 @@
       "label": "Sua prévia",
       "title": "Com quem você se parece?",
       "waiting": "A partir da 5ª resposta, você verá o quanto se parece com um grande investidor.",
-      "answered": "{answered} de {total} respondidas"
+      "answered": "{answered} de {total} respondidas",
+      "sections": {
+        "label": "Seu progresso",
+        "count": "{answered} de {size}"
+      }
     },
     "column": {
       "investors": {
