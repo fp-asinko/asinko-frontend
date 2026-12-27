@@ -185,7 +185,7 @@ Con los tokens que ya existen (`design-system.md § Movimiento`, los del onboard
 - El resultado: el retrato con `animate-emblem-in`, el resto con `stagger`.
 - Sin tokens nuevos.
 
-**El alto (Juan, 2026-12-27):** desde `md`, la página ocupa el alto de la pantalla bajo la barra superior, como el modal del onboarding: arriba "← Tu perfil", la barra y el adelanto; la pregunta en el medio del espacio que queda; "Anterior" y "Siguiente" abajo, con el aviso de juego. La portada empieza arriba, y debajo de "Empezar" lista las dimensiones con sus dos extremos (`quiz.cover.discover`): centrada flotaba, y arriba sola dejaba vacío el resto (Juan, 2026-12-27). En un teléfono el contenido ya es más alto que la pantalla: sigue el scroll.
+**El alto (Juan, 2026-12-27):** desde `md`, la página ocupa el alto de la pantalla bajo la barra superior, como el modal del onboarding: arriba "← Tu perfil", la barra y el adelanto; la pregunta en el medio del espacio que queda; "Anterior" y "Siguiente" abajo, con el aviso de juego. Desde `lg` la página arranca a la altura de la primera tarjeta de la columna derecha, no 50 px más abajo (Juan, 2026-12-27). La portada empieza arriba, y debajo de "Empezar" lista las dimensiones con sus dos extremos (`quiz.cover.discover`): centrada flotaba, y arriba sola dejaba vacío el resto (Juan, 2026-12-27). En un teléfono el contenido ya es más alto que la pantalla: sigue el scroll.
 
 ## 8. Peso (QZ-20)
 

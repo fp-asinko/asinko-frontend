@@ -50,8 +50,10 @@ export async function QuizPage({ locale }: { locale: Locale }) {
         initialOpen={submitOpen((await cookies()).get(LEFT_COLUMN_SUBMIT_COOKIE)?.value)}
       />
       {/* As tall as the screen under the top bar from md, as the onboarding's modal: the question in
-          the middle, Previous and Next at the bottom. */}
-      <div className="mx-auto flex w-full max-w-xl flex-col px-4 py-6 md:min-h-[calc(100dvh-3.75rem-1px)] md:py-10">
+          the middle, Previous and Next at the bottom. From lg it starts level with the right
+          column's first card (14 px under the top bar; the main's own padding is 24): Juan,
+          2026-12-27. */}
+      <div className="mx-auto flex w-full max-w-xl flex-col px-4 py-6 md:min-h-[calc(100dvh-3.75rem-1px)] md:py-10 lg:-mt-2.5 lg:pt-0">
         <QuizView viewer={viewer} />
       </div>
     </PageColumns>
