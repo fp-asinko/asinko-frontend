@@ -196,7 +196,7 @@ Con los tokens que ya existen (`design-system.md § Movimiento`, los del onboard
 
 ## 9. Mocks
 
-- `src/mocks/quiz.ts` con el contenido de ejemplo de `dev` (4 dimensiones, 12 preguntas, 4 inversores, con `[ejemplo]` en los textos en los tres idiomas) y un estado en memoria por usuario, como el onboarding. El cálculo del adelanto y del resultado copia la fórmula del backend (§ 5.6) para que los números se muevan como en `dev`.
+- `src/mocks/quiz.ts` con el contenido de la simulación del onboarding: 50 preguntas en 5 bloques de 10, una dimensión por bloque, y sus 10 inversores con sus perfiles. Reemplazó al contenido de ejemplo de `dev` (12 preguntas con `[ejemplo]`) para que la demo se vea como el producto (Juan, 2026-12-27). Las preguntas van en español en los tres idiomas, como hace `dev`; la escala y las dimensiones, traducidas. Cada opción lleva lo que vale (una pregunta puede ir al revés o tener opciones propias), y un estado en memoria por usuario, como el onboarding. El cálculo del adelanto y del resultado copia la fórmula del backend (§ 5.6). Sin fotos: el "?" sepia.
 - Las rutas, `implemented: true` (las tiene `dev`): con `API_MOCKS=missing` van al backend.
 - `fixtures.test.ts` valida cada handler contra su esquema. Los mocks simulan `401`, `422 INVALID_ANSWER` y el `DELETE`.
 - `pnpm api:smoke` suma `GET /quiz` con el mismo esquema.

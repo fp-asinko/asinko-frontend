@@ -36,6 +36,10 @@ Juan, al probarlo en la demo: faltaba la barra por secciones. La pantalla quedó
 
 Juan, en la demo: la columna derecha aparecía vacía. Ahora muestra el panel del adelanto, oscuro como el del onboarding: la foto en misterio, el "?" hasta la 5.ª respuesta y después cuánto te pareces, y cuántas van. Sigue a cada respuesta sin pedir nada (`quiz-live.ts`). En mobile y tablet, sin columna derecha, la tarjeta sigue arriba de la pregunta. Después, la portada: empieza arriba y debajo de "Empezar" lista lo que vas a descubrir, cada dimensión con sus dos extremos; el panel no aparece en la portada (repetía su "?") y llega al empezar. `/quiz` pesa 204,2 KB (+1,5); el grupo sigue siendo la ruta más pesada, 204,5.
 
+## El contenido de la simulación en los mocks (2026-12-27)
+
+Juan: sacar los `[ejemplo]`. El mock pasó del contenido de ejemplo de `dev` (12 preguntas, 4 dimensiones, 4 inversores inventados) al de la simulación: 50 preguntas, 5 dimensiones (horizonte, riesgo, la corriente, la mirada y lo nuevo) y sus 10 inversores (Buffett, Druckenmiller, Burry…). `dev` sigue con sus 12 de ejemplo hasta que el backend cargue el contenido real; el front no cambia.
+
 ## Qué falta para salir al público
 
 1. **El contenido** (backend): las 50 preguntas, las dimensiones y los inversores reales, con sus textos en es, en y pt, sus fotos (dominio de imágenes del backend) y la licencia de cada una. El front no cambia: toma lo que mande.

@@ -3,21 +3,24 @@ import { expectNoA11yViolations } from './fixtures/axe'
 import { asGuest } from './fixtures/settings'
 import { main, signUp } from './fixtures/theses'
 
-// specs/investor-quiz against the production build with API_MOCKS=true: the example content of
-// `dev` (12 questions). The paths that answer sign up an account of their own, so each test has its
+// specs/investor-quiz against the production build with API_MOCKS=true: the simulation's content
+// (50 questions, src/mocks/quiz.ts). The paths that answer sign up an account of their own, so each test has its
 // own progress; the demo only reads. The 404 with the flag off is a unit test of the page
 // (quiz-page.test.tsx): this build runs with the flag on (preview).
 
 const progress = (page: Page) => main(page).getByRole('progressbar', { name: 'Your progress' })
 const title = (page: Page) => main(page).getByRole('heading', { level: 1 })
+/** The investors of the mock: the preview never names one (QZ-09). */
+const INVESTOR =
+  /Buffett|Druckenmiller|Burry|Icahn|Satoshi|Wolf of Wall Street|Jeppe|Pietari|Hamernik|Parry Jones/
 
-/** Answers from question `from` to `to` with "[example] Agree", waiting for each next one. */
+/** Answers from question `from` to `to` with the 4th option (every question has 4 or 5). */
 async function answer(page: Page, from: number, to: number) {
   for (let n = from; n <= to; n++) {
-    await expect(progress(page)).toHaveAttribute('aria-valuetext', `Question ${n} of 12`)
-    await main(page).getByRole('radio', { name: '[example] Agree', exact: true }).click()
-    if (n < 12) {
-      await expect(progress(page)).toHaveAttribute('aria-valuetext', `Question ${n + 1} of 12`)
+    await expect(progress(page)).toHaveAttribute('aria-valuetext', `Question ${n} of 50`)
+    await main(page).getByRole('radio').nth(3).click()
+    if (n < 50) {
+      await expect(progress(page)).toHaveAttribute('aria-valuetext', `Question ${n + 1} of 50`)
     }
   }
 }
@@ -34,18 +37,19 @@ test.describe('The investor quiz (specs/investor-quiz)', () => {
     baseURL,
     isMobile,
   }) => {
+    test.setTimeout(180_000) // 50 answers, each shown for a moment before going on.
     const username = await signUp(page, baseURL!)
     await page.goto('/en/quiz')
 
     // The cover, with the backend's total and the game notice (QZ-03, QZ-10).
     await expect(title(page)).toHaveText('Which great investor are you?')
-    await expect(main(page).getByText('12 questions · about 3 minutes')).toBeVisible()
+    await expect(main(page).getByText('50 questions · about 10 minutes')).toBeVisible()
     await expect(main(page).getByText(/It’s a game/)).toBeVisible()
     await expectNoA11yViolations(page)
     await main(page).getByRole('button', { name: 'Start' }).click()
 
     // One question per screen, the focus on it, Previous disabled on the first (QZ-05, QZ-17).
-    await expect(title(page)).toHaveText('[example] Una caída del 30% no me haría vender.')
+    await expect(title(page)).toHaveText('Cuando compro algo, pienso en tenerlo años, no semanas.')
     await expect(title(page)).toBeFocused()
     await expect(main(page).getByRole('button', { name: 'Previous' })).toBeDisabled()
     await answer(page, 1, 4)
@@ -53,16 +57,14 @@ test.describe('The investor quiz (specs/investor-quiz)', () => {
 
     // Previous with the answer marked; changing it saves and goes on (QZ-07).
     await main(page).getByRole('button', { name: 'Previous' }).click()
-    await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 4 of 12')
-    await expect(
-      main(page).getByRole('radio', { name: '[example] Agree', exact: true }),
-    ).toBeChecked()
-    await main(page).getByRole('radio', { name: '[example] Strongly agree' }).click()
-    await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 5 of 12')
+    await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 4 of 50')
+    await expect(main(page).getByRole('radio', { name: 'Quite a lot', exact: true })).toBeChecked()
+    await main(page).getByRole('radio', { name: 'Totally me' }).click()
+    await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 5 of 50')
     // Previous and Next, keeping the answer: nothing to save (QZ-07).
     await main(page).getByRole('button', { name: 'Previous' }).click()
     await main(page).getByRole('button', { name: 'Next' }).click()
-    await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 5 of 12')
+    await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 5 of 50')
 
     // The 5th answer brings the preview, never a name (QZ-09): above the question on a phone, in
     // the right column's panel on a desktop, which waited with the "?" until then.
@@ -71,7 +73,7 @@ test.describe('The investor quiz (specs/investor-quiz)', () => {
     await answer(page, 5, 5)
     const where = isMobile ? main(page) : panel
     await expect(where.getByText(/You’re \d+% like this investor/)).toBeVisible()
-    await expect(page.getByText('[ejemplo]', { exact: false })).toHaveCount(0)
+    await expect(page.getByText(INVESTOR)).toHaveCount(0)
     await expectNoA11yViolations(page)
 
     // "Your profile" (continue later); its step in "Complete your profile" brings you back, on the
@@ -83,11 +85,11 @@ test.describe('The investor quiz (specs/investor-quiz)', () => {
       .getByRole('link', { name: 'Continue the quiz' })
       .click()
     await expect(page).toHaveURL(/\/en\/quiz$/)
-    await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 6 of 12')
+    await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 6 of 50')
 
     // The last answer brings the result (QZ-11).
-    await answer(page, 6, 12)
-    await expect(title(page)).toHaveText(/^\[ejemplo\] /)
+    await answer(page, 6, 50)
+    await expect(title(page)).toHaveText(INVESTOR)
     await expect(title(page)).toBeFocused()
     await expect(main(page).getByRole('heading', { name: 'You and your investor' })).toBeVisible()
     await expect(
@@ -101,7 +103,7 @@ test.describe('The investor quiz (specs/investor-quiz)', () => {
     const confirm = page.getByRole('alertdialog', { name: 'Redo the quiz?' })
     await confirm.getByRole('button', { name: 'Redo', exact: true }).click()
     await expect(confirm).toHaveCount(0)
-    await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 1 of 12')
+    await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 1 of 50')
     await expect(main(page).getByRole('radio', { checked: true })).toHaveCount(0)
   })
 
@@ -121,7 +123,7 @@ test.describe('The investor quiz (specs/investor-quiz)', () => {
     await expect(
       scope.getByText('To find out, complete the quiz from your profile, whenever you like.'),
     ).toBeVisible()
-    await scope.getByRole('link', { name: /Full quiz 12 questions · about 3 minutes/ }).click()
+    await scope.getByRole('link', { name: /Full quiz 50 questions · about 10 minutes/ }).click()
     await expect(page).toHaveURL(/\/en\/quiz$/)
     await expect(title(page)).toHaveText('Which great investor are you?')
   })
@@ -131,15 +133,13 @@ test.describe('The investor quiz (specs/investor-quiz)', () => {
   }) => {
     await page.goto('/es/cuestionario')
     await expect(title(page)).toHaveText('¿Qué gran inversor eres?')
-    await expect(main(page).getByText('12 preguntas · unos 3 minutos')).toBeVisible()
+    await expect(main(page).getByText('50 preguntas · unos 10 minutos')).toBeVisible()
     // Another locale's word goes to the page's (308).
     await page.goto('/pt/quiz')
     await expect(page).toHaveURL(/\/pt\/questionario$/)
     await expect(title(page)).toHaveText('Qual grande investidor é você?')
     await main(page).getByRole('button', { name: 'Começar' }).click()
-    await expect(title(page)).toHaveText('[exemplo] Una caída del 30% no me haría vender.')
-    await expect(
-      main(page).getByRole('radio', { name: '[exemplo] Concordo totalmente' }),
-    ).toBeVisible()
+    await expect(title(page)).toHaveText('Cuando compro algo, pienso en tenerlo años, no semanas.')
+    await expect(main(page).getByRole('radio', { name: 'Totalmente eu' })).toBeVisible()
   })
 })

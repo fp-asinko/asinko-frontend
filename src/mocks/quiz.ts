@@ -1,265 +1,286 @@
 import type { RawQuizProgress, RawQuizQuestion, RawQuizResult } from '@/lib/api/contract'
 import type { MockResponse } from './types'
 
-// The investor quiz (E01; backend answer of 2026-12-23 § 5.6, specs/investor-quiz § 9): the example
-// content of `dev` (read from GET /quiz?locale= on 2026-12-26, with its ids) and each person's
-// answers in memory, scored with the backend's formula so the numbers move as in `dev`. The real
-// questions, investors and photos are the PO's: this is for CI and for working without a backend.
+// The investor quiz (E01; backend answer of 2026-12-23 § 5.6, specs/investor-quiz § 9): the content
+// of the onboarding simulation (50 questions in 5 blocks, one dimension per block, and its 10
+// investors; Juan, 2026-12-27, instead of the 12 marked examples of `dev`) and each person's
+// answers in memory, scored with the backend's formula. The real questions, investors and photos
+// are the PO's: this is for CI and for working without a backend.
 
 type QuizLocale = 'es' | 'en' | 'pt'
 
 const languageOf = (locale: string | undefined): QuizLocale =>
   locale === 'en' || locale === 'pt' ? locale : 'es'
 
-/** `dev` marks every text of the example content, in its language. */
-const EXAMPLE: Record<QuizLocale, string> = { es: '[ejemplo]', en: '[example]', pt: '[exemplo]' }
-
 type Localized = Record<QuizLocale, string>
 
+/** In the simulation's order: each block of 10 questions is one of these, from the first. */
 const DIMENSIONS: { slug: string; name: Localized; left: Localized; right: Localized }[] = [
   {
-    slug: 'risk',
-    name: { es: 'Riesgo', en: 'Risk', pt: 'Risco' },
-    left: { es: 'Prudente', en: 'Cautious', pt: 'Prudente' },
-    right: { es: 'Audaz', en: 'Bold', pt: 'Ousado' },
-  },
-  {
     slug: 'horizon',
-    name: { es: 'Horizonte', en: 'Horizon', pt: 'Horizonte' },
+    name: { es: 'Tu horizonte', en: 'Your horizon', pt: 'Seu horizonte' },
     left: { es: 'Corto plazo', en: 'Short term', pt: 'Curto prazo' },
     right: { es: 'Largo plazo', en: 'Long term', pt: 'Longo prazo' },
   },
   {
-    slug: 'style',
-    name: { es: 'Estilo', en: 'Style', pt: 'Estilo' },
-    left: { es: 'Valor', en: 'Value', pt: 'Valor' },
-    right: { es: 'Crecimiento', en: 'Growth', pt: 'Crescimento' },
+    slug: 'risk',
+    name: { es: 'Tu riesgo', en: 'Your risk', pt: 'Seu risco' },
+    left: { es: 'Prudente', en: 'Cautious', pt: 'Prudente' },
+    right: { es: 'Arriesgado', en: 'Daring', pt: 'Arrojado' },
   },
   {
-    slug: 'conviction',
-    name: { es: 'Convicción', en: 'Conviction', pt: 'Convicção' },
-    left: { es: 'Diversificado', en: 'Diversified', pt: 'Diversificado' },
-    right: { es: 'Concentrado', en: 'Concentrated', pt: 'Concentrado' },
+    slug: 'crowd',
+    name: { es: 'La corriente', en: 'The crowd', pt: 'A corrente' },
+    left: { es: 'Con la corriente', en: 'With the crowd', pt: 'A favor da corrente' },
+    right: { es: 'Contra la corriente', en: 'Against the crowd', pt: 'Contra a corrente' },
+  },
+  {
+    slug: 'lens',
+    name: { es: 'Tu mirada', en: 'Your lens', pt: 'Seu olhar' },
+    left: { es: 'Cada empresa', en: 'Each company', pt: 'Cada empresa' },
+    right: { es: 'El panorama global', en: 'The big picture', pt: 'O panorama global' },
+  },
+  {
+    slug: 'novelty',
+    name: { es: 'Lo nuevo', en: 'The new', pt: 'O novo' },
+    left: { es: 'Lo probado', en: 'The proven', pt: 'O comprovado' },
+    right: { es: 'Lo nuevo', en: 'The new', pt: 'O novo' },
   },
 ]
 
-/** The five-step scale every example question uses, worth 0, 0.25 … 1 (the backend hides it). */
+/** The agreement scale, worth 0, 0.25 … 1 toward the right end ('L'), or the other way ('R'). */
 const SCALE: Record<QuizLocale, string[]> = {
-  es: ['Nada de acuerdo', 'Poco de acuerdo', 'Neutral', 'De acuerdo', 'Muy de acuerdo'],
-  en: ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree'],
-  pt: ['Discordo totalmente', 'Discordo', 'Neutro', 'Concordo', 'Concordo totalmente'],
+  es: ['Nada que ver conmigo', 'Poco', 'A veces', 'Bastante', 'Totalmente yo'],
+  en: ['Not me at all', 'A little', 'Sometimes', 'Quite a lot', 'Totally me'],
+  pt: ['Nada a ver comigo', 'Pouco', 'Às vezes', 'Bastante', 'Totalmente eu'],
 }
-
-/** `dev` keeps the question's Spanish text in every language, with that language's mark. */
-const QUESTIONS: { id: string; dimension: string; text: string; options: string[] }[] = [
-  {
-    id: 'd7f523f7-0639-47a0-9460-d30ef0cce61f',
-    dimension: 'risk',
-    text: 'Una caída del 30% no me haría vender.',
-    options: [
-      'e9d690a6-d6cf-4b8b-ae12-aa3cfe99b1d2',
-      '4f981d62-78c1-4af5-9088-160e5732ae39',
-      '10cd802d-e536-4761-90d5-0ccba0c0f2ca',
-      '7e199d5d-bc6f-42d7-b641-94b87fbae31f',
-      'dda35522-5b8d-4b2b-bc1d-39249c0e519e',
-    ],
-  },
-  {
-    id: '3c1dc366-cfc9-4bed-9a24-0a6f80b4ce85',
-    dimension: 'risk',
-    text: 'Prefiero ganar mucho aunque pueda perder mucho.',
-    options: [
-      '5b79eaea-972d-4c62-872f-fc0d503e758f',
-      '7da56e4e-adc9-4464-82fa-d4a82718d94f',
-      '0b97b971-638e-4f65-8d1d-7401cb694d17',
-      'b5ba64f8-ebca-4a3e-a436-ea9df9f1a05b',
-      '3b3309a3-85a2-44ef-a8df-864b1499d6b9',
-    ],
-  },
-  {
-    id: '305e63f7-b1d2-48e4-b188-13a3eb222301',
-    dimension: 'risk',
-    text: 'Pondría plata en una empresa que recién arranca.',
-    options: [
-      '2f6ad684-d565-42f9-84e9-09e200682dba',
-      '26ada197-b01e-48a5-bef5-beeddd62b2c4',
-      '92d6fe1b-93e9-48e4-9578-02b30f17e949',
-      '67ca2092-d12e-4a69-9c54-9ef13d8154a7',
-      'fb2d862e-784f-4b90-9e43-538024e1866e',
-    ],
-  },
-  {
-    id: '00c98708-1e56-4e6f-81e4-099379084357',
-    dimension: 'horizon',
-    text: 'Compro pensando en diez años o más.',
-    options: [
-      '6ac569ae-2b59-4ca3-93ed-6d1f58429d60',
-      'f0149b2c-893a-45bf-a015-4f2e262abc00',
-      'c44c96c3-eb49-48ac-a110-03bf808223f2',
-      'c2b25838-2801-4a68-999e-ccd8c2c2b5b0',
-      '6a4bb422-b453-48bc-b40c-11c660458dc4',
-    ],
-  },
-  {
-    id: 'cfef3e8d-6c96-4f45-9777-049684a80f75',
-    dimension: 'horizon',
-    text: 'No miro el precio todos los días.',
-    options: [
-      '4cffabce-08d0-4185-87b3-d05cb12ce62b',
-      '06e6fb88-7fd7-4cc3-a0b2-e3f414d42067',
-      '91ea298b-e463-4a90-95eb-485d81a4abdb',
-      '44b6a75c-1fe1-4e85-b929-1830b786555f',
-      '7902bcbc-173c-4c0a-9516-265d882ee2e2',
-    ],
-  },
-  {
-    id: 'fb75343a-6fce-4ada-8987-ea5dd3f53d90',
-    dimension: 'horizon',
-    text: 'Me da igual lo que pase este trimestre.',
-    options: [
-      '8f8d48b2-689b-4cc7-81b0-1704d79b3153',
-      'db99d8bc-82da-4704-9de9-e538b2ce4041',
-      '7cbb45ad-fd11-4ba1-8464-5b3e78fe49ef',
-      '308c2d86-de39-4955-b3dc-4241a0aef678',
-      'acb23221-abe2-4ca2-b5a6-013ad65718a0',
-    ],
-  },
-  {
-    id: '941d3dcb-6fee-439a-b02a-4abc7671f421',
-    dimension: 'style',
-    text: 'Pago caro por una empresa que crece rápido.',
-    options: [
-      '4116abfa-ddbb-4d36-b260-cb8eeb86ec6f',
-      '0081e8bb-ea35-46b4-a86f-1005501571e4',
-      'e9d258b2-2abe-43d8-a407-afa65a0408e7',
-      '9658b7f5-41b8-42a1-a1f5-934ecea5b6c4',
-      '3367ad35-000a-41c3-8166-59b627aacf49',
-    ],
-  },
-  {
-    id: '2530891a-069f-4aab-afde-c3c3711ebb93',
-    dimension: 'style',
-    text: 'Me importa más el futuro que las ganancias de hoy.',
-    options: [
-      '821bad57-ae54-418c-a858-71e2e5ee91e5',
-      '3a78c773-52b6-4b4f-9a05-fa2f018b3d3b',
-      'cb9bf769-4083-4073-aceb-125f990bcb19',
-      '28714cc7-e5bf-486c-a49a-456307b7da12',
-      '75192087-ebc0-42b7-8750-45d2a8ca1f26',
-    ],
-  },
-  {
-    id: '8bf52edf-cf0e-4730-a91a-e3a3efe79623',
-    dimension: 'style',
-    text: 'Las empresas tecnológicas me atraen más que las clásicas.',
-    options: [
-      '0f615b46-cdc8-4932-9d89-ae8ca22e88b8',
-      '312bfed3-f76a-490a-a691-dcce18cd194f',
-      'b1f8dd4d-f850-4457-803c-08719352e4b3',
-      '559b01ed-8d28-4200-b9f1-6c46f3191729',
-      '21c1615f-2467-4d02-8916-3c8741a9ab2b',
-    ],
-  },
-  {
-    id: '68e9af63-a6c4-4cd4-a514-e6c13fa29027',
-    dimension: 'conviction',
-    text: 'Prefiero pocas inversiones que conozco bien.',
-    options: [
-      '387c5571-a13c-4f52-9ed5-8821000fd892',
-      'd1a89c4b-5aff-4361-9b6f-face5d303a97',
-      '4cc4597c-bdff-4f03-bb89-7c982e2c2f1d',
-      'c809b682-5031-44ca-9046-668a19fed544',
-      '1673dc73-873e-4500-81ea-5fe16d456a05',
-    ],
-  },
-  {
-    id: '27682077-8cdf-44e5-8d10-699be3359586',
-    dimension: 'conviction',
-    text: 'Pondría la mitad de mi cartera en una sola idea.',
-    options: [
-      'a968cd8a-15eb-4815-9001-3b8a3c15f454',
-      'd4f7632b-5126-406a-b9e0-43f6b0762e2e',
-      '2f741aeb-8beb-42a0-af38-9d2c5bcd1bd9',
-      'ef4e721d-db19-49f6-a02d-8f3bd536b88f',
-      'd2887df7-b889-4673-ace3-5f83b644b385',
-    ],
-  },
-  {
-    id: '35805117-bba2-453e-a189-0e1f77364893',
-    dimension: 'conviction',
-    text: 'Diversificar demasiado es no saber qué hacer.',
-    options: [
-      'ef59e77f-647c-4d87-9ebb-1a7dd5bdad62',
-      '7a06e02e-66d1-46cc-9a3a-1bdd44ebb290',
-      'c100180f-b901-4590-91ba-8089ee12a71c',
-      'c6e60b26-307e-4b80-bf2c-2904ec43c177',
-      'c0f9ed3f-9af5-45d0-aeb5-e89ec139b04b',
-    ],
-  },
-]
 
 /**
- * The example investors. Their names stay Spanish in every language, as in `dev`; the profiles
- * (0..100 per dimension) are made up here: the backend does not send them.
+ * The questions, in Spanish in every language as `dev` does (only the scale is translated): the
+ * agreement scale ('L', or 'R' reversed) or options of their own with what each is worth.
  */
-const INVESTORS: { slug: string; name: string; profile: Record<string, number> }[] = [
-  {
-    slug: 'ejemplo-indexador',
-    name: 'El Indexador',
-    profile: { risk: 30, horizon: 90, style: 40, conviction: 10 },
-  },
-  {
-    slug: 'ejemplo-paciente',
-    name: 'La Paciente',
-    profile: { risk: 40, horizon: 95, style: 20, conviction: 60 },
-  },
-  {
-    slug: 'ejemplo-trader',
-    name: 'La Trader',
-    profile: { risk: 85, horizon: 10, style: 60, conviction: 70 },
-  },
-  {
-    slug: 'ejemplo-visionario',
-    name: 'El Visionario',
-    profile: { risk: 90, horizon: 80, style: 95, conviction: 90 },
-  },
+const CONTENT: [text: string, options: 'L' | 'R' | [text: string, value: number][]][] = [
+  ['Cuando compro algo, pienso en tenerlo años, no semanas.', 'L'],
+  ['Reviso mis inversiones varias veces al día.', 'R'],
+  [
+    'Compras una acción y en una semana sube un 15 %. ¿Qué haces?',
+    [
+      ['Vendo y tomo la ganancia', 0],
+      ['Vendo una parte', 0.35],
+      ['La dejo: compré por otra cosa', 0.8],
+      ['Compro más si la idea sigue en pie', 1],
+    ],
+  ],
+  ['Me aburre esperar a que una inversión madure.', 'R'],
+  ['Prefiero el interés compuesto a los golpes de suerte.', 'L'],
+  [
+    '¿Cuánto tiempo sueles mantener una posición?',
+    [
+      ['Horas o días', 0],
+      ['Semanas', 0.33],
+      ['Meses', 0.66],
+      ['Años', 1],
+    ],
+  ],
+  ['Las noticias del día cambian poco mis decisiones.', 'L'],
+  ['Me gusta entrar y salir rápido del mercado.', 'R'],
+  ['Si el precio cae pero el negocio sigue bien, no vendo.', 'L'],
+  ['Mido mis resultados por mes, no por década.', 'R'],
+  ['Estoy cómodo perdiendo un 30 % en el camino si la idea es buena.', 'L'],
+  ['Uso stop loss en casi todo lo que compro.', 'R'],
+  [
+    '¿Qué parte de tu cartera pondrías en una sola idea?',
+    [
+      ['Menos del 5 %', 0],
+      ['Del 5 al 15 %', 0.33],
+      ['Del 15 al 40 %', 0.66],
+      ['Más del 40 %', 1],
+    ],
+  ],
+  ['He usado o usaría apalancamiento.', 'L'],
+  ['Prefiero ganar poco seguro que mucho con dudas.', 'R'],
+  ['Las opciones y los derivados me atraen.', 'L'],
+  [
+    'Algo que compraste cae un 40 % en un mes. ¿Qué haces?',
+    [
+      ['Vendo todo', 0],
+      ['Vendo una parte', 0.33],
+      ['No toco nada', 0.66],
+      ['Compro más', 1],
+    ],
+  ],
+  ['Diversificar es para quien no sabe lo que hace.', 'L'],
+  ['Duermo mal cuando el mercado está volátil.', 'R'],
+  ['Busco apuestas que puedan multiplicarse por diez.', 'L'],
+  ['Me gusta comprar lo que nadie quiere.', 'L'],
+  ['Si todos hablan de una acción, ya llegué tarde.', 'L'],
+  ['Lo que sube suele seguir subiendo.', 'R'],
+  [
+    'El mercado entra en pánico y todo cae. ¿Qué haces?',
+    [
+      ['Salgo hasta que se calme', 0],
+      ['Espero', 0.4],
+      ['Busco gangas', 0.8],
+      ['Es lo que estaba esperando', 1],
+    ],
+  ],
+  ['Confío más en mi análisis que en el consenso.', 'L'],
+  ['Me incomoda pensar distinto que la mayoría.', 'R'],
+  ['Alguna vez aposté contra el mercado.', 'L'],
+  ['Los analistas famosos suelen tener razón.', 'R'],
+  [
+    '¿Dónde buscas ideas?',
+    [
+      ['Lo más comentado en redes', 0],
+      ['Lo que recomiendan los expertos', 0.3],
+      ['Rankings y filtros', 0.6],
+      ['Donde nadie está mirando', 1],
+    ],
+  ],
+  ['Prefiero equivocarme solo que acertar con la multitud.', 'L'],
+  ['Las tasas de interés pesan en todo lo que decido.', 'L'],
+  ['Leo los balances de una empresa con detalle.', 'R'],
+  [
+    'Antes de invertir, ¿qué miras primero?',
+    [
+      ['La empresa y su negocio', 0],
+      ['El sector', 0.33],
+      ['El país y su economía', 0.66],
+      ['La economía global', 1],
+    ],
+  ],
+  ['Sigo las decisiones de la Fed y de otros bancos centrales.', 'L'],
+  ['Me importa más quién dirige una empresa que el ciclo económico.', 'R'],
+  ['Paso de acciones a bonos, monedas o commodities según el momento.', 'L'],
+  ['Un buen negocio vale aunque la economía vaya mal.', 'R'],
+  [
+    '¿Qué noticia te mueve más?',
+    [
+      ['Los resultados de una empresa', 0],
+      ['Una fusión o una compra', 0.25],
+      ['Un dato de inflación', 0.75],
+      ['Una guerra o una elección', 1],
+    ],
+  ],
+  ['Veo el mundo como un tablero por donde se mueve el dinero.', 'L'],
+  ['Puedo pasar horas con el informe anual de una empresa.', 'R'],
+  ['Tengo o tendría cripto en mi cartera.', 'L'],
+  ['Desconfío de lo que no genera flujo de caja.', 'R'],
+  [
+    'Aparece una tecnología que promete cambiarlo todo. ¿Qué haces?',
+    [
+      ['La ignoro', 0],
+      ['Espero a que se pruebe', 0.33],
+      ['Pongo algo chico', 0.66],
+      ['Entro fuerte desde temprano', 1],
+    ],
+  ],
+  ['Las finanzas descentralizadas son el futuro.', 'L'],
+  ['Prefiero empresas con décadas de historia.', 'R'],
+  ['Me gusta entrar antes de que algo sea masivo.', 'L'],
+  ['El oro y los bonos me dan tranquilidad.', 'R'],
+  [
+    '¿Qué te parece más arriesgado?',
+    [
+      ['Una cripto nueva', 0],
+      ['Una startup', 0.33],
+      ['El bono de un país emergente', 0.66],
+      ['Dejar la plata quieta en el banco', 1],
+    ],
+  ],
+  ['Leo sobre tecnología tanto como sobre finanzas.', 'L'],
+  ['Los lanzamientos y las salidas a bolsa me entusiasman.', 'L'],
 ]
 
-const DESCRIPTION: Localized = {
-  es: 'Inversor inventado para probar el test.',
-  en: 'Made-up investor to test the quiz.',
-  pt: 'Investidor inventado para testar o quiz.',
+/** A uuid of its own per question (`n`) and option (`o`), stable between runs. */
+const pad = (n: number, size: number) => String(n).padStart(size, '0')
+const questionUuid = (n: number) => `00000000-0000-4000-8000-0000000${pad(n, 3)}00`
+const optionUuid = (n: number, o: number) =>
+  `00000000-0000-4000-8000-0000000${pad(n, 3)}${pad(o, 2)}`
+
+type MockQuestion = {
+  id: string
+  dimension: string
+  text: string
+  /** The option's own text (in Spanish), or its place on the scale. */
+  options: { id: string; text: string | number; value: number }[]
 }
+
+const QUESTIONS: MockQuestion[] = CONTENT.map(([text, options], index) => {
+  const n = index + 1
+  const scale = options === 'L' || options === 'R'
+  const values = scale
+    ? [0, 0.25, 0.5, 0.75, 1].map((value) => (options === 'R' ? 1 - value : value))
+    : options.map(([, value]) => value)
+  return {
+    id: questionUuid(n),
+    dimension: DIMENSIONS[Math.floor(index / 10)]?.slug ?? '',
+    text,
+    options: values.map((value, o) => ({
+      id: optionUuid(n, o + 1),
+      text: scale ? o : (options[o]?.[0] ?? ''),
+      value,
+    })),
+  }
+})
+
+/**
+ * The simulation's investors and their profiles (0..100 per dimension), as it has them. The photos
+ * are the backend's: without them, the sepia "?".
+ */
+const INVESTORS: {
+  slug: string
+  name: string
+  description: string
+  profile: Record<string, number>
+}[] = [
+  ['buffett', 'Warren Buffett', 'Inversor de valor · Berkshire Hathaway', [95, 25, 60, 15, 5]],
+  ['druckenmiller', 'Stanley Druckenmiller', 'Macro global · Duquesne', [40, 75, 50, 95, 40]],
+  ['burry', 'Michael Burry', 'Contrarian · anticipó la crisis de 2008', [70, 70, 95, 40, 15]],
+  ['icahn', 'Carl Icahn', 'Inversor activista', [65, 70, 75, 10, 10]],
+  ['satoshi', 'Satoshi Nakamoto', 'Creador de Bitcoin', [95, 60, 90, 70, 100]],
+  ['wolf', 'Wolf of Wall Street', 'El de la película', [5, 100, 10, 20, 50]],
+  ['jeppe', 'Jeppe Kirk Bonde', 'Popular Investor en eToro', [80, 35, 40, 40, 35]],
+  ['pietari', 'Pietari Laurila', 'Popular Investor en eToro', [70, 40, 35, 30, 60]],
+  ['dan', 'Dan Hamernik', 'Popular Investor en eToro', [50, 50, 50, 50, 30]],
+  ['thomas', 'Thomas Parry Jones', 'Popular Investor en eToro', [60, 30, 45, 60, 20]],
+].map(([slug, name, description, values]) => ({
+  slug: slug as string,
+  name: name as string,
+  description: description as string,
+  profile: Object.fromEntries(
+    DIMENSIONS.map((dimension, d) => [dimension.slug, (values as number[])[d] ?? 50]),
+  ),
+}))
 
 /** The id of question `n` (from 1), and of its option `o` (from 1): for tests and examples. */
 export const quizQuestionId = (n: number): string => QUESTIONS[n - 1]?.id ?? ''
-export const quizOptionId = (n: number, o: number): string => QUESTIONS[n - 1]?.options[o - 1] ?? ''
+export const quizOptionId = (n: number, o: number): string =>
+  QUESTIONS[n - 1]?.options[o - 1]?.id ?? ''
 export const QUIZ_TOTAL = QUESTIONS.length
 
 /** GET /api/v1/quiz?locale=: without a locale, or with one it does not know, in Spanish. */
 export function mockQuizContent(locale: string | undefined) {
   const language = languageOf(locale)
-  const mark = (text: string) => `${EXAMPLE[language]} ${text}`
   return {
     dimensions: DIMENSIONS.map((each) => ({
       slug: each.slug,
-      name: mark(each.name[language]),
-      leftLabel: mark(each.left[language]),
-      rightLabel: mark(each.right[language]),
+      name: each.name[language],
+      leftLabel: each.left[language],
+      rightLabel: each.right[language],
     })),
     questions: QUESTIONS.map((each, index): RawQuizQuestion => ({
       id: each.id,
       position: index + 1,
       dimension: each.dimension,
-      kind: 'LIKERT',
-      text: mark(each.text),
-      options: each.options.map((id, o) => ({ id, text: mark(SCALE[language][o] ?? '') })),
+      kind: typeof each.options[0]?.text === 'number' ? 'LIKERT' : 'CHOICE',
+      text: each.text,
+      options: each.options.map(({ id, text }) => ({
+        id,
+        text: typeof text === 'number' ? (SCALE[language][text] ?? '') : text,
+      })),
     })),
-    investors: INVESTORS.map((each) => ({
-      slug: each.slug,
-      name: `${EXAMPLE.es} ${each.name}`,
-      description: mark(DESCRIPTION[language]),
-    })),
+    investors: INVESTORS.map(({ slug, name, description }) => ({ slug, name, description })),
   }
 }
 
@@ -279,12 +300,10 @@ function refusal(userId: string, caller: string | null): MockResponse | null {
   return null
 }
 
-/** What an option is worth: its place on the scale, from 0 to 1. */
+/** What an option is worth toward the right end of its dimension, from 0 to 1. */
 function valueOf(questionId: string, optionId: string): number | null {
   const question = QUESTIONS.find((each) => each.id === questionId)
-  const index = question?.options.indexOf(optionId) ?? -1
-  if (!question || index < 0) return null
-  return index / (question.options.length - 1)
+  return question?.options.find((each) => each.id === optionId)?.value ?? null
 }
 
 /** Each answered dimension: the average of its answers × 100. */
@@ -326,8 +345,8 @@ function progressOf(userId: string): RawQuizProgress {
       ? {
           investor: {
             slug: best.each.slug,
-            name: `${EXAMPLE.es} ${best.each.name}`,
-            description: `${EXAMPLE.es} ${DESCRIPTION.es}`,
+            name: best.each.name,
+            description: best.each.description,
             photoUrl: null,
             photoLicense: null,
           },
@@ -336,7 +355,7 @@ function progressOf(userId: string): RawQuizProgress {
           investorProfile: best.each.profile,
           ranking: ranked.slice(0, 5).map(({ each, pct }) => ({
             slug: each.slug,
-            name: `${EXAMPLE.es} ${each.name}`,
+            name: each.name,
             pct,
           })),
           completedAt: COMPLETED.get(userId) ?? new Date().toISOString(),
@@ -347,7 +366,7 @@ function progressOf(userId: string): RawQuizProgress {
     total: QUIZ_TOTAL,
     answers: [...answers].map(([questionId, optionId]) => ({ questionId, optionId })),
     // From the 5th answer until the last: the best match, shrunk by what is missing; the photo is
-    // less blurred as the answers grow (`dev` has no photos).
+    // less blurred as the answers grow (no photos here).
     preview:
       answered >= 5 && !finished && best
         ? {

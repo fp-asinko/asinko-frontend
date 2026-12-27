@@ -28,7 +28,7 @@ beforeEach(() => {
 
 describe('getQuizStatus (specs/investor-quiz QZ-15, QZ-16)', () => {
   it('says where the quiz stands with the flag on', async () => {
-    expect(await getQuizStatus(DEMO_USER.id)).toEqual({ answered: 0, total: 12, finished: false })
+    expect(await getQuizStatus(DEMO_USER.id)).toEqual({ answered: 0, total: 50, finished: false })
   })
 
   it('says finished when the result came', async () => {

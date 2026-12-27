@@ -90,9 +90,9 @@ describe('getQuizContent', () => {
     state.locale = 'en'
     const result = await getQuizContent()
     if (!result.ok) throw new Error('failed')
-    expect(result.data.questions).toHaveLength(12)
-    expect(result.data.questions[0]?.text).toBe('[example] Una caída del 30% no me haría vender.')
-    expect(result.data.dimensions[0]?.name).toBe('[example] Risk')
+    expect(result.data.questions).toHaveLength(50)
+    expect(result.data.questions[0]?.options[0]?.text).toBe('Not me at all')
+    expect(result.data.dimensions[0]?.name).toBe('Your horizon')
   })
 
   it('orders by position, takes any kind and drops a malformed question', async () => {
@@ -122,7 +122,7 @@ describe('the progress', () => {
     const empty = await getQuizProgressOf(DEMO_USER.id)
     expect(empty).toEqual({
       ok: true,
-      data: { answered: 0, total: 12, answers: {}, preview: null, result: null },
+      data: { answered: 0, total: 50, answers: {}, preview: null, result: null },
     })
     const saved = await saveQuizAnswerAs(DEMO_USER.id, {
       questionId: quizQuestionId(1),
@@ -150,14 +150,14 @@ describe('the progress', () => {
 
   it('answers the result after the last answer', async () => {
     let last
-    for (let n = 1; n <= 12; n++) {
+    for (let n = 1; n <= 50; n++) {
       last = await saveQuizAnswerAs(DEMO_USER.id, {
         questionId: quizQuestionId(n),
-        optionId: quizOptionId(n, 5),
+        optionId: quizOptionId(n, 4),
       })
     }
-    expect(last?.ok && last.data.result?.investor.name).toBe('[ejemplo] El Visionario')
-    expect(last?.ok && last.data.result?.ranking.length).toBe(4)
+    expect(last?.ok && last.data.result?.investor.name).toMatch(/\S/)
+    expect(last?.ok && last.data.result?.ranking.length).toBe(5)
   })
 })
 

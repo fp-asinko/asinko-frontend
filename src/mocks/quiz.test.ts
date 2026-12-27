@@ -17,7 +17,7 @@ import {
   saveMockQuizAnswers,
 } from './quiz'
 
-// The investor quiz (specs/investor-quiz T-01): the example content of `dev` and each person's
+// The investor quiz (specs/investor-quiz T-01): the simulation's content and each person's
 // answers, scored with the backend's formula (§ 5.6). QZ-19, QZ-21.
 const ME = 'quiz-test-user'
 const answer = (n: number, o: number) => ({
@@ -27,7 +27,7 @@ const answer = (n: number, o: number) => ({
 const save = (answers: unknown[], userId = ME, caller: string | null = ME) =>
   saveMockQuizAnswers(userId, { answers }, caller)
 const progress = (body: unknown) => quizProgressSchema.parse(body)
-/** Answers questions `from`..`to` with option `o` (1 = strongly disagree, 5 = strongly agree). */
+/** Answers questions `from`..`to` with option `o` (from 1; the questions of their own have 4). */
 const range = (from: number, to: number, o: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => answer(from + i, o))
 
@@ -50,19 +50,32 @@ describe('quiz content mock', () => {
       )
     }
     const english = mockQuizContent('en')
-    expect(english.questions).toHaveLength(12)
-    expect(english.questions[0]?.text).toBe('[example] Una caída del 30% no me haría vender.')
-    expect(english.questions[0]?.options[0]?.text).toBe('[example] Strongly disagree')
-    expect(english.dimensions[0]).toEqual({
-      slug: 'risk',
-      name: '[example] Risk',
-      leftLabel: '[example] Cautious',
-      rightLabel: '[example] Bold',
-    })
-    expect(mockQuizContent(undefined).questions[0]?.text).toMatch(/^\[ejemplo\] /)
-    expect(mockQuizContent('pt').questions[0]?.options[4]?.text).toBe(
-      '[exemplo] Concordo totalmente',
+    expect(english.questions).toHaveLength(50)
+    expect(english.dimensions).toHaveLength(5)
+    expect(english.investors).toHaveLength(10)
+    // The question in Spanish in every language, as `dev`; the scale in the page's language.
+    expect(english.questions[0]?.text).toBe(
+      'Cuando compro algo, pienso en tenerlo años, no semanas.',
     )
+    expect(english.questions[0]?.options[0]?.text).toBe('Not me at all')
+    expect(english.dimensions[0]).toEqual({
+      slug: 'horizon',
+      name: 'Your horizon',
+      leftLabel: 'Short term',
+      rightLabel: 'Long term',
+    })
+    expect(mockQuizContent(undefined).questions[0]?.options[4]?.text).toBe('Totalmente yo')
+    expect(mockQuizContent('pt').questions[0]?.options[4]?.text).toBe('Totalmente eu')
+    // A question with options of its own keeps them, in Spanish.
+    expect(english.questions[2]?.options.map((each) => each.text)).toEqual([
+      'Vendo y tomo la ganancia',
+      'Vendo una parte',
+      'La dejo: compré por otra cosa',
+      'Compro más si la idea sigue en pie',
+    ])
+    // Ten per dimension, in its order.
+    expect(english.questions[10]?.dimension).toBe('risk')
+    expect(english.questions[49]?.dimension).toBe('novelty')
   })
 
   it('keeps the same ids in every language, in order of position', () => {
@@ -70,7 +83,7 @@ describe('quiz content mock', () => {
     expect(ids('en')).toEqual(ids('es'))
     expect(ids('pt')).toEqual(ids('es'))
     expect(mockQuizContent('es').questions.map((each) => each.position)).toEqual(
-      Array.from({ length: 12 }, (_, i) => i + 1),
+      Array.from({ length: 50 }, (_, i) => i + 1),
     )
   })
 })
@@ -97,34 +110,47 @@ describe('quiz progress mock', () => {
   })
 
   it('shows a preview from the 5th answer, shrunk by what is missing', () => {
-    expect(progress(save(range(1, 4, 5)).body).preview).toBeNull()
-    const preview = progress(save([answer(5, 5)]).body).preview
+    expect(progress(save(range(1, 4, 4)).body).preview).toBeNull()
+    const preview = progress(save([answer(5, 4)]).body).preview
     expect(preview).not.toBeNull()
     expect(preview?.photoUrl).toBeNull()
-    expect(preview?.blurLevel).toBe(1)
-    // The best match with 5 of 12 is below the whole number: × (0.75 + 0.25 × 5 / 12).
+    // The most blurred photo until a quarter of the answers.
+    expect(preview?.blurLevel).toBe(0)
+    // The best match with 5 of 50 is below the whole number: × (0.75 + 0.25 × 5 / 50).
     expect(preview?.pct).toBeLessThan(97)
   })
 
+  it('scores a reversed question the other way, and an option of its own by its worth', () => {
+    save(range(1, 50, 1))
+    // Question 3's third option, "La dejo: compré por otra cosa", is worth 0.8.
+    const done = progress(save([answer(3, 3)]).body)
+    // Horizon: questions 1-10 with the first option, worth 0 but 1 in the reversed 2, 4, 8 and
+    // 10, plus 0.8 in question 3: 4.8 / 10 → 48.
+    expect(done.result?.you.horizon).toBe(48)
+  })
+
   it('gives the result with every question answered, and no preview', () => {
-    // Bold, long term, growth and concentrated: the visionary.
-    const done = progress(save(range(1, 12, 5)).body)
-    expect(done.answered).toBe(12)
+    const done = progress(save(range(1, 50, 4)).body)
+    expect(done.answered).toBe(50)
     expect(done.preview).toBeNull()
-    expect(done.result?.investor.slug).toBe('ejemplo-visionario')
-    expect(done.result?.you).toEqual({ risk: 100, horizon: 100, style: 100, conviction: 100 })
-    // 100 − ((10 + 20 + 5 + 10) / 4) × 1.2 = 86.5 → 87.
-    expect(done.result?.pct).toBe(87)
-    expect(done.result?.ranking).toHaveLength(4)
+    expect(done.result?.investor.name).toBeTruthy()
+    expect(Object.keys(done.result?.you ?? {})).toEqual([
+      'horizon',
+      'risk',
+      'crowd',
+      'lens',
+      'novelty',
+    ])
+    expect(done.result?.ranking).toHaveLength(5)
     expect(done.result?.ranking[0]).toEqual({
-      slug: 'ejemplo-visionario',
-      name: '[ejemplo] El Visionario',
-      pct: 87,
+      slug: done.result?.investor.slug,
+      name: done.result?.investor.name,
+      pct: done.result?.pct,
     })
   })
 
   it('keeps the similarity between 40 and 97', () => {
-    const done = progress(save(range(1, 12, 1)).body)
+    const done = progress(save(range(1, 50, 1)).body)
     for (const each of done.result?.ranking ?? []) {
       expect(each.pct).toBeGreaterThanOrEqual(40)
       expect(each.pct).toBeLessThanOrEqual(97)
@@ -132,7 +158,7 @@ describe('quiz progress mock', () => {
   })
 
   it('starts again with DELETE (204)', () => {
-    save(range(1, 12, 3))
+    save(range(1, 50, 3))
     expect(resetMockQuiz(ME, ME)).toEqual({ status: 204 })
     expect(progress(mockQuizProgress(ME, ME).body).answered).toBe(0)
   })
