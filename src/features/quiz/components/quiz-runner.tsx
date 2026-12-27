@@ -8,6 +8,7 @@ import { Link, useRouter } from '@/i18n/navigation'
 import { quizMinutes } from '@/lib/quiz-length'
 import { restartQuiz } from '../actions/restart-quiz.action'
 import { saveQuizAnswer } from '../actions/save-quiz-answer.action'
+import { publishQuizLive } from '../lib/quiz-live'
 import { initialScreen, nextIndex, quizSections, resumeIndex } from '../lib/quiz-progress'
 import { UNAUTHENTICATED_KEY } from '../quiz.constants'
 import type { QuizContent, QuizProgress, QuizScreen } from '../quiz.types'
@@ -55,6 +56,17 @@ export function QuizRunner({
   const question = questions[index]
   const total = questions.length
   const position = t('question.progress', { current: index + 1, total })
+
+  // The right column's panel follows the progress (quiz-aside.tsx), and forgets it on leaving.
+  useEffect(() => {
+    publishQuizLive({
+      preview: progress.preview,
+      answered: progress.answered,
+      total,
+      finished: progress.result !== null,
+    })
+  }, [progress, total])
+  useEffect(() => () => publishQuizLive(null), [])
 
   // The router keeps a visited page 30 s (staleTimes, specs/feed-navigation FN-04): coming back
   // within them would show the quiz as it arrived, without the answers since. Leaving after a
@@ -155,7 +167,12 @@ export function QuizRunner({
               total={total}
             />
           </div>
-          {progress.preview && <QuizPreviewCard preview={progress.preview} />}
+          {/* From lg it is the right column's panel (quiz-aside.tsx). */}
+          {progress.preview && (
+            <div className="lg:hidden">
+              <QuizPreviewCard preview={progress.preview} />
+            </div>
+          )}
           <QuizQuestion
             key={question.id}
             question={question}

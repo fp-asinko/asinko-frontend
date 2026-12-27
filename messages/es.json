@@ -2055,6 +2055,12 @@
       "title": "Te pareces en un {pct} a este inversor",
       "more": "Responde más para verlo mejor."
     },
+    "aside": {
+      "label": "Tu adelanto",
+      "title": "¿A quién te pareces?",
+      "waiting": "Desde tu 5.ª respuesta verás cuánto te pareces a un gran inversor.",
+      "answered": "{answered} de {total} respondidas"
+    },
     "result": {
       "label": "Tu gran inversor",
       "match": "{pct} de parecido",

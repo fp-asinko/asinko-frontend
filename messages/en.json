@@ -2055,6 +2055,12 @@
       "title": "You’re {pct} like this investor",
       "more": "Answer more to see them better."
     },
+    "aside": {
+      "label": "Your preview",
+      "title": "Who are you like?",
+      "waiting": "From your 5th answer you’ll see how alike you are to a great investor.",
+      "answered": "{answered} of {total} answered"
+    },
     "result": {
       "label": "Your great investor",
       "match": "{pct} alike",

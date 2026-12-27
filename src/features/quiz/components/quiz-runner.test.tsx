@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { router } from '@/test/navigation-mock'
 import { renderWithIntl } from '@/test/render-with-intl'
+import { readQuizLive } from '../lib/quiz-live'
 import type { QuizContent, QuizProgress } from '../quiz.types'
 import { QuizRunner } from './quiz-runner'
 
@@ -84,6 +85,20 @@ describe('QuizRunner (specs/investor-quiz § 5)', () => {
     expect(mocks.save).toHaveBeenCalledWith({ questionId: 'q1', optionId: 'q1-b' })
     expect(screen.getByRole('radio', { name: 'Yes' })).toBeChecked()
     expect(await screen.findByRole('heading', { level: 1, name: 'Second?' })).toHaveFocus()
+  })
+
+  it('tells the right column its progress, and forgets it on leaving', async () => {
+    mocks.save.mockResolvedValue(
+      saved({ q1: 'q1-b' }, { preview: { pct: 61, blurLevel: 1, photoUrl: null } }),
+    )
+    const view = renderRunner()
+    expect(readQuizLive()).toEqual({ preview: null, answered: 0, total: 3, finished: false })
+    await userEvent.click(screen.getByRole('button', { name: 'Start' }))
+    await userEvent.click(screen.getByText('Yes'))
+    await screen.findByRole('heading', { level: 1, name: 'Second?' })
+    expect(readQuizLive()).toMatchObject({ preview: { pct: 61 }, answered: 1 })
+    view.unmount()
+    expect(readQuizLive()).toBeNull()
   })
 
   it('clears the router cache when leaving after a save, not without one', async () => {

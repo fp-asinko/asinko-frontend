@@ -2055,6 +2055,12 @@
       "title": "Você se parece {pct} com este investidor",
       "more": "Responda mais para ver melhor."
     },
+    "aside": {
+      "label": "Sua prévia",
+      "title": "Com quem você se parece?",
+      "waiting": "A partir da 5ª resposta, você verá o quanto se parece com um grande investidor.",
+      "answered": "{answered} de {total} respondidas"
+    },
     "result": {
       "label": "Seu grande investidor",
       "match": "{pct} de semelhança",

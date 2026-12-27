@@ -1,5 +1,6 @@
 import 'server-only'
 import { getLocale } from 'next-intl/server'
+import { cache } from 'react'
 import { z } from 'zod'
 import {
   apiRequest,
@@ -91,8 +92,13 @@ export function toQuizProgress(raw: RawQuizProgress): QuizProgress {
 const map = (result: ApiResult<RawQuizProgress>): ApiResult<QuizProgress> =>
   result.ok ? { ok: true, data: toQuizProgress(result.data) } : result
 
-/** What the person has answered, the preview and the result: GET /users/{userId}/quiz. */
-export async function getQuizProgressOf(userId: string): Promise<ApiResult<QuizProgress>> {
+/**
+ * What the person has answered, the preview and the result: GET /users/{userId}/quiz. Once per
+ * request (`cache`): the page and its right column both read it.
+ */
+export const getQuizProgressOf = cache(async function getQuizProgressOf(
+  userId: string,
+): Promise<ApiResult<QuizProgress>> {
   return map(
     await apiRequest({
       method: 'GET',
@@ -101,7 +107,7 @@ export async function getQuizProgressOf(userId: string): Promise<ApiResult<QuizP
       schema: quizProgressSchema,
     }),
   )
-}
+})
 
 const answerSchema = z.object({ questionId: z.uuid(), optionId: z.uuid() })
 

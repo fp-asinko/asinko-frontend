@@ -32,6 +32,10 @@
 
 Juan, al probarlo en la demo: faltaba la barra por secciones. La pantalla quedó como la de 50 preguntas de la simulación: "← Tu perfil" y lo guardado arriba, la barra con un segmento por dimensión (en mobile, solo el nombre de la actual), el adelanto, "PREGUNTA N DE M" sobre la pregunta, las opciones como cajas de 48 px (`ChoiceGroup` `size="list"`, que reemplaza a `columns` y deja las opciones en 44 px o más, lo que pedía el reviewer) y "Anterior" y "Siguiente" abajo. La pausa de la simulación cada 10 preguntas ("Bloque N de 5 listo") no está: no estaba en la spec.
 
+## El adelanto en la columna derecha (2026-12-27)
+
+Juan, en la demo: la columna derecha aparecía vacía. Ahora muestra el panel del adelanto, oscuro como el del onboarding: la foto en misterio, el "?" hasta la 5.ª respuesta y después cuánto te pareces, y cuántas van. Sigue a cada respuesta sin pedir nada (`quiz-live.ts`). En mobile y tablet, sin columna derecha, la tarjeta sigue arriba de la pregunta. `/quiz` pesa 204,0 KB (+1,3); el grupo sigue siendo la ruta más pesada, 204,5.
+
 ## Qué falta para salir al público
 
 1. **El contenido** (backend): las 50 preguntas, las dimensiones y los inversores reales, con sus textos en es, en y pt, sus fotos (dominio de imágenes del backend) y la licencia de cada una. El front no cambia: toma lo que mande.

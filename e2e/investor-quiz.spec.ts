@@ -32,6 +32,7 @@ test.describe('The investor quiz (specs/investor-quiz)', () => {
   test('start, the preview, continue later, resume, finish and redo (QZ-03 to QZ-13)', async ({
     page,
     baseURL,
+    isMobile,
   }) => {
     const username = await signUp(page, baseURL!)
     await page.goto('/en/quiz')
@@ -63,11 +64,14 @@ test.describe('The investor quiz (specs/investor-quiz)', () => {
     await main(page).getByRole('button', { name: 'Next' }).click()
     await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 5 of 12')
 
-    // The 5th answer brings the preview, never a name (QZ-09).
+    // The 5th answer brings the preview, never a name (QZ-09): above the question on a phone, in
+    // the right column's panel on a desktop, which waited with the "?" until then.
+    const panel = page.getByRole('region', { name: 'Your preview' })
+    if (!isMobile) await expect(panel).toContainText('Who are you like?')
     await answer(page, 5, 5)
-    const preview = main(page).getByText(/You’re \d+% like this investor/)
-    await expect(preview).toBeVisible()
-    await expect(main(page).getByText('[ejemplo]', { exact: false })).toHaveCount(0)
+    const where = isMobile ? main(page) : panel
+    await expect(where.getByText(/You’re \d+% like this investor/)).toBeVisible()
+    await expect(page.getByText('[ejemplo]', { exact: false })).toHaveCount(0)
     await expectNoA11yViolations(page)
 
     // "Your profile" (continue later); its step in "Complete your profile" brings you back, on the
