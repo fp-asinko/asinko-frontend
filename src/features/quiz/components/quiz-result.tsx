@@ -78,7 +78,10 @@ export function QuizResult({
         dimensions={compareDimensions(dimensions, result)}
         investorName={investor.name}
       />
-      <SimilarityRanking ranking={result.ranking} />
+      {/* From lg it is in the right column (quiz-aside.tsx). */}
+      <div className="lg:hidden">
+        <SimilarityRanking ranking={result.ranking} />
+      </div>
       <div className="flex flex-wrap gap-2">
         <Link href={profilePath} className={PRIMARY_PILL}>
           {t('profile')}

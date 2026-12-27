@@ -63,6 +63,7 @@ export function QuizRunner({
       preview: progress.preview,
       answered: progress.answered,
       total,
+      ranking: progress.result?.ranking ?? null,
       screen,
     })
   }, [progress, total, screen])

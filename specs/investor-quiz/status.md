@@ -42,13 +42,17 @@ Juan: sacar los `[ejemplo]`. El mock pasó del contenido de ejemplo de `dev` (12
 
 ## La columna de la portada (2026-12-27)
 
-Juan probó tres opciones en la demo y eligió las tres juntas, con el banner primero: el banner de Season Tokens, "¿Cuál de ellos eres?" (un "?" por inversor) y cuántos ya lo hicieron con los que más salen. Lo último no existe en el backend: es P-075, mockeada. Con el resultado queda solo el banner. Achicadas para que no haya scroll en 900 px de alto.
+Juan probó tres opciones en la demo y eligió las tres juntas, con el banner primero: el banner de Season Tokens, "¿Cuál de ellos eres?" (un "?" por inversor) y cuántos ya lo hicieron con los que más salen. Lo último no existe en el backend: es P-075, mockeada. Achicadas para que no haya scroll en 900 px de alto.
 
 El banner trae su botón de cliente y dejó a `/quiz` en 205,0 KB: Juan subió el tope de 205 a 206 KB (`seo.md`; la guía pide que lo apruebe el PO).
 
 ## Debajo del panel en las preguntas (2026-12-27)
 
 Quedaba blanco debajo del panel. Primero probamos el avance por sección, pero repetía la barra de arriba de la pregunta: Juan lo descartó. Después probamos "Cómo responder" con el banner de Season Tokens debajo, pero la columna medía 1094 px y daba scroll: quedó solo "Cómo responder" (QZ-23).
+
+## El ranking del resultado en la columna (2026-12-27)
+
+La página del resultado era larga y el ranking quedaba al final. Desde `lg` va en la columna derecha, sin el banner de Season Tokens (Juan); debajo de `lg` sigue en la página.
 
 ## Qué falta para salir al público
 

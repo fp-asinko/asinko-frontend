@@ -93,7 +93,13 @@ describe('QuizRunner (specs/investor-quiz § 5)', () => {
       saved({ q1: 'q1-b' }, { preview: { pct: 61, blurLevel: 1, photoUrl: null } }),
     )
     const view = renderRunner()
-    expect(readQuizLive()).toEqual({ preview: null, answered: 0, total: 3, screen: 'cover' })
+    expect(readQuizLive()).toEqual({
+      preview: null,
+      answered: 0,
+      total: 3,
+      ranking: null,
+      screen: 'cover',
+    })
     await userEvent.click(screen.getByRole('button', { name: 'Start' }))
     expect(readQuizLive()).toMatchObject({ answered: 0, screen: 'question' })
     await userEvent.click(screen.getByText('Yes'))

@@ -55,7 +55,7 @@ Cerradas por Juan el 2026-12-26: todas como se recomienda.
 
 ### El resultado
 
-- [x] **QZ-11** Al responder la última, el resultado (Q9): el inversor (nombre, descripción, foto nítida con su licencia, o el "?"), el porcentaje, tus dimensiones al lado de las suyas y "Tu ranking de parecidos" con los 5.
+- [x] **QZ-11** Al responder la última, el resultado (Q9): el inversor (nombre, descripción, foto nítida con su licencia, o el "?"), el porcentaje, tus dimensiones al lado de las suyas y "Tu ranking de parecidos" con los 5: desde `lg`, en la columna derecha y sin el banner; debajo, en la página (Juan, 2026-12-27).
 - [x] **QZ-12** "Rehacer el cuestionario" pide confirmación, borra las respuestas (`DELETE`) y vuelve a la primera pregunta.
 - [x] **QZ-13** "Ver mi perfil" lleva al propio perfil.
 
@@ -71,7 +71,7 @@ Cerradas por Juan el 2026-12-26: todas como se recomienda.
 - [x] **QZ-18** El movimiento de la simulación (la pregunta que entra, la barra, el adelanto que se aclara), con los tokens de `design-system.md` y la regla de movimiento reducido.
 - [x] **QZ-19** Textos en en, es y pt. El contenido (preguntas, opciones, inversores) llega del backend en el idioma de la página (`?locale=`).
 - [x] **QZ-20** El presupuesto de JS (`seo.md`): la página nueva entra en la medición, y las entradas no suman peso a las demás rutas más allá de lo medido.
-- [x] **QZ-22** La columna derecha de la portada, desde `lg`: el banner de Season Tokens (el del Home), "¿Cuál de ellos eres?" con un "?" por inversor del contenido (nunca un nombre) y cuántas personas ya lo hicieron con los inversores que más salen (P-075). Con el resultado, solo el banner. Si un dato falla, su tarjeta no aparece. Sin scroll en una pantalla de 900 px de alto (Juan, 2026-12-27).
+- [x] **QZ-22** La columna derecha de la portada, desde `lg`: el banner de Season Tokens (el del Home), "¿Cuál de ellos eres?" con un "?" por inversor del contenido (nunca un nombre) y cuántas personas ya lo hicieron con los inversores que más salen (P-075). Si un dato falla, su tarjeta no aparece. Sin scroll en una pantalla de 900 px de alto (Juan, 2026-12-27).
 - [x] **QZ-23** En las preguntas, debajo del panel de la columna derecha (desde `lg`): "Cómo responder" (no hay respuestas correctas, ir con lo primero que pienses y cuánto lleva, que cada respuesta se guarda). Sin el banner de Season Tokens, que daba scroll. Sin scroll en una pantalla de 900 px de alto (Juan, 2026-12-27).
 - [x] **QZ-21** Tests unitarios de cada componente, hook, esquema y action; e2e del recorrido (empezar, seguir después, retomar, terminar, rehacer) contra el contenido de ejemplo de los mocks, con axe.
 

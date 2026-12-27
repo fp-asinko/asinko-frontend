@@ -111,9 +111,17 @@ test.describe('The investor quiz (specs/investor-quiz)', () => {
     await expect(title(page)).toHaveText(INVESTOR)
     await expect(title(page)).toBeFocused()
     await expect(main(page).getByRole('heading', { name: 'You and your investor' })).toBeVisible()
-    await expect(
-      main(page).getByRole('heading', { name: 'Your ranking of look-alikes' }),
-    ).toBeVisible()
+    // The ranking: under the result on a phone, in the right column on a desktop, without the
+    // banner (QZ-11).
+    const ranking = page.getByRole('region', { name: 'Your ranking of look-alikes' })
+    await expect(ranking).toBeVisible()
+    await expect(ranking.getByRole('listitem').first()).toContainText(INVESTOR)
+    if (!isMobile) {
+      await expect(
+        main(page).getByRole('region', { name: 'Your ranking of look-alikes' }),
+      ).toBeHidden()
+      await expect(page.getByRole('button', { name: /launch/i })).toHaveCount(0)
+    }
     await expect(main(page).getByText(/It’s a game/)).toBeVisible()
     await expectNoA11yViolations(page)
 

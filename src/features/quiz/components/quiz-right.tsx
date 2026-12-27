@@ -13,8 +13,9 @@ import { QuizTipsCard } from './quiz-tips-card'
 /**
  * The quiz's right column (specs/investor-quiz § 4, QZ-22). On the cover, `banner` (the Season
  * Tokens one, which the route brings: a feature does not import another), "Which one are you?" and
- * who has taken it; on the questions, the panel with the preview and "How to answer" (the banner made it scroll); with the result, the banner. The
- * content and the progress are the page's own requests (`cache`). Without the flag, a session or
+ * who has taken it; on the questions, the panel with the preview and "How to answer" (the banner
+ * made it scroll); with the result, its ranking. The content and the progress are the page's own
+ * requests (`cache`). Without the flag, a session or
  * the progress, only the footer: the page itself says what happens. A card whose data fails is left
  * out (a secondary section).
  */
@@ -32,7 +33,13 @@ export async function QuizRight({ banner }: { banner?: ReactNode }) {
   return (
     <RightColumn>
       <QuizAside
-        initial={{ preview, answered, total, screen: initialScreen(progress.data) }}
+        initial={{
+          preview,
+          answered,
+          total,
+          ranking: progress.data.result?.ranking ?? null,
+          screen: initialScreen(progress.data),
+        }}
         cover={
           <>
             {banner}
@@ -41,7 +48,6 @@ export async function QuizRight({ banner }: { banner?: ReactNode }) {
           </>
         }
         question={<QuizTipsCard total={total} />}
-        result={banner}
       />
     </RightColumn>
   )
