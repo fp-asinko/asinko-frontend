@@ -49,7 +49,9 @@ export async function QuizPage({ locale }: { locale: Locale }) {
       <LeftColumnScope
         initialOpen={submitOpen((await cookies()).get(LEFT_COLUMN_SUBMIT_COOKIE)?.value)}
       />
-      <div className="mx-auto flex w-full max-w-xl flex-col px-4 py-6 md:py-10">
+      {/* As tall as the screen under the top bar from md, as the onboarding's modal: the question in
+          the middle, Previous and Next at the bottom. */}
+      <div className="mx-auto flex w-full max-w-xl flex-col px-4 py-6 md:min-h-[calc(100dvh-3.75rem-1px)] md:py-10">
         <QuizView viewer={viewer} />
       </div>
     </PageColumns>

@@ -122,7 +122,7 @@ export function QuizRunner({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-1 flex-col gap-6">
       {screen === 'cover' && (
         <QuizCover
           total={questions.length}
@@ -132,25 +132,29 @@ export function QuizRunner({
       )}
 
       {screen === 'question' && question && (
-        <>
-          <div className="flex items-center gap-3">
-            <Link href={profilePath} className={`${QUIET_PILL} -ml-3`}>
-              <ChevronLeftIcon aria-hidden className="size-4" />
-              {t('question.profile')}
-            </Link>
-            <span className="ml-auto type-meta text-muted-foreground">
-              {progress.answered === 0
-                ? t('cover.length', { total, minutes: quizMinutes(total) })
-                : t('question.saved', { answered: progress.answered, total })}
-            </span>
+        // From md it fills the height: the top, then the question in the middle, then its buttons.
+        <div className="flex flex-col gap-6 md:flex-1">
+          {/* Arrives once, from the cover; it stays while the questions change. */}
+          <div className="flex stagger flex-col gap-6">
+            <div className="flex items-center gap-3">
+              <Link href={profilePath} className={`${QUIET_PILL} -ml-3`}>
+                <ChevronLeftIcon aria-hidden className="size-4" />
+                {t('question.profile')}
+              </Link>
+              <span className="ml-auto type-meta text-muted-foreground">
+                {progress.answered === 0
+                  ? t('cover.length', { total, minutes: quizMinutes(total) })
+                  : t('question.saved', { answered: progress.answered, total })}
+              </span>
+            </div>
+            <QuizSections
+              sections={quizSections(questions, content.dimensions, progress.answers, index)}
+              label={t('question.progressLabel')}
+              valueText={position}
+              current={index + 1}
+              total={total}
+            />
           </div>
-          <QuizSections
-            sections={quizSections(questions, content.dimensions, progress.answers, index)}
-            label={t('question.progressLabel')}
-            valueText={position}
-            current={index + 1}
-            total={total}
-          />
           {progress.preview && <QuizPreviewCard preview={progress.preview} />}
           <QuizQuestion
             key={question.id}
@@ -169,7 +173,7 @@ export function QuizRunner({
             }
             titleRef={title}
           />
-        </>
+        </div>
       )}
 
       {screen === 'result' && progress.result && (

@@ -177,11 +177,14 @@ Se copia al snapshot `docs/references/api/E01-identidad-y-cuenta.md` (§ El cues
 
 Con los tokens que ya existen (`design-system.md § Movimiento`, los del onboarding):
 
-- La pregunta nueva entra con `animate-fade-up` (con `key` por pregunta); las opciones, con `stagger`.
-- La barra crece con `animate-progress-grow` y su transición.
+- La pregunta nueva entra escalonada (`stagger`, con `key` por pregunta): el número y el texto, después las opciones, una tras otra (otro `stagger`), como `.st` de la simulación.
+- Al llegar desde la portada, "← Tu perfil" y la barra entran escalonados una vez; quedan quietos mientras cambian las preguntas.
+- Cada segmento de la barra crece desde vacío al llegar (`animate-progress-grow`) y después sigue cada respuesta con su transición.
 - La tarjeta del adelanto entra con `animate-pop-in` la primera vez; el número, `animate-count-up`.
 - El resultado: el retrato con `animate-emblem-in`, el resto con `stagger`.
 - Sin tokens nuevos.
+
+**El alto (Juan, 2026-12-27):** desde `md`, la página ocupa el alto de la pantalla bajo la barra superior, como el modal del onboarding: arriba "← Tu perfil", la barra y el adelanto; la pregunta en el medio del espacio que queda; "Anterior" y "Siguiente" abajo, con el aviso de juego. La portada, en el medio. En un teléfono el contenido ya es más alto que la pantalla: sigue el scroll.
 
 ## 8. Peso (QZ-20)
 

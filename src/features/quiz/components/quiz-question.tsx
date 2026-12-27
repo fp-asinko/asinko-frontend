@@ -45,43 +45,47 @@ export function QuizQuestion({
   const titleId = useId()
   const errorId = useId()
   return (
-    <section className="flex flex-col gap-5 motion-safe:animate-fade-up">
-      {error && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <p id={errorId} role="alert" className="type-ui text-destructive">
-            {error}
-          </p>
-          <button
-            type="button"
-            aria-disabled={saving || undefined}
-            onClick={() => !saving && onRetry()}
-            className={`${QUIET_PILL} -ml-3`}
-          >
-            {t('retry')}
-          </button>
+    <section className="flex flex-col gap-5 md:flex-1">
+      {/* The question arrives in steps, as the simulation's (stagger): the number and the text,
+          then the options one after another. In the middle of the height from md. */}
+      <div className="flex stagger flex-col gap-5 md:flex-1 md:justify-center">
+        {error && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p id={errorId} role="alert" className="type-ui text-destructive">
+              {error}
+            </p>
+            <button
+              type="button"
+              aria-disabled={saving || undefined}
+              onClick={() => !saving && onRetry()}
+              className={`${QUIET_PILL} -ml-3`}
+            >
+              {t('retry')}
+            </button>
+          </div>
+        )}
+        <div className="flex flex-col gap-2">
+          <p className={EYEBROW}>{position}</p>
+          <h1 id={titleId} ref={titleRef} tabIndex={-1} className={SCREEN_TITLE}>
+            {question.text}
+          </h1>
         </div>
-      )}
-      <div className="flex flex-col gap-2">
-        <p className={EYEBROW}>{position}</p>
-        <h1 id={titleId} ref={titleRef} tabIndex={-1} className={SCREEN_TITLE}>
-          {question.text}
-        </h1>
-      </div>
-      <div
-        aria-disabled={saving || undefined}
-        className="stagger aria-disabled:pointer-events-none"
-      >
-        <ChoiceGroup
-          labelledBy={titleId}
-          describedBy={error ? errorId : undefined}
-          options={question.options.map((option) => ({ value: option.id, label: option.text }))}
-          value={value}
-          onChange={(optionId) => {
-            if (!saving) onChoose(optionId)
-          }}
-          size="list"
-          required
-        />
+        <div
+          aria-disabled={saving || undefined}
+          className="stagger aria-disabled:pointer-events-none"
+        >
+          <ChoiceGroup
+            labelledBy={titleId}
+            describedBy={error ? errorId : undefined}
+            options={question.options.map((option) => ({ value: option.id, label: option.text }))}
+            value={value}
+            onChange={(optionId) => {
+              if (!saving) onChoose(optionId)
+            }}
+            size="list"
+            required
+          />
+        </div>
       </div>
       <div className="flex items-center">
         <button

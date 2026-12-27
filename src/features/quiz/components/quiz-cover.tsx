@@ -19,7 +19,7 @@ export function QuizCover({
 }) {
   const t = useTranslations('quiz.cover')
   return (
-    <section className="flex stagger flex-col items-start gap-4">
+    <section className="flex stagger flex-col items-start gap-4 md:flex-1 md:justify-center">
       <MysteryMark className="size-16 text-[1.625rem] motion-safe:animate-emblem-in" />
       <p className={EYEBROW}>{t('label')}</p>
       <h1 ref={titleRef} tabIndex={-1} className={SCREEN_TITLE}>

@@ -38,7 +38,8 @@ export function QuizSections({
           <div key={`${section.slug}-${at}`} className="flex min-w-0 flex-col gap-1.5">
             <div className="h-1 overflow-hidden rounded-full bg-border">
               <div
-                className="h-full origin-left rounded-full bg-primary transition-transform duration-300 ease-out"
+                // Grows from empty on arrival, as the onboarding's bar; then follows each answer.
+                className="h-full origin-left rounded-full bg-primary transition-transform duration-300 ease-out motion-safe:animate-progress-grow"
                 style={{ transform: `scaleX(${section.answered / section.size})` }}
               />
             </div>
