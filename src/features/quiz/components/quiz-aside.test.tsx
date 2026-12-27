@@ -66,6 +66,14 @@ describe('QuizAside (specs/investor-quiz § 5)', () => {
     expect(card).not.toHaveTextContent('Tokens')
   })
 
+  it('adds what the result brings under the ranking (QZ-11): who has taken it', () => {
+    renderWithIntl(
+      <QuizAside initial={{ ...waiting, ranking, screen: 'result' }} result={<p>Stats card</p>} />,
+    )
+    expect(screen.getByRole('region', { name: 'Your ranking of look-alikes' })).toBeInTheDocument()
+    expect(screen.getByText('Stats card')).toBeInTheDocument()
+  })
+
   it('shows what the cover and the result bring instead (QZ-22), and the panel after Start', () => {
     const slots = { cover: <p>Cover cards</p> }
     const view = renderWithIntl(

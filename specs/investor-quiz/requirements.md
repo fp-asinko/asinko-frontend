@@ -55,7 +55,7 @@ Cerradas por Juan el 2026-12-26: todas como se recomienda.
 
 ### El resultado
 
-- [x] **QZ-11** Al responder la última, el resultado (Q9): el inversor (nombre, descripción, foto nítida con su licencia, o el "?"), el porcentaje, tus dimensiones al lado de las suyas y "Tu ranking de parecidos" con los 5: desde `lg`, en la columna derecha y sin el banner; debajo, en la página (Juan, 2026-12-27).
+- [x] **QZ-11** Al responder la última, el resultado (Q9): el inversor (nombre, descripción, foto nítida con su licencia, o el "?"), el porcentaje, tus dimensiones al lado de las suyas y "Tu ranking de parecidos" con los 5: desde `lg`, en la columna derecha, con "Quién ya lo hizo" debajo y sin el banner; debajo, en la página (Juan, 2026-12-27).
 - [x] **QZ-12** "Rehacer el cuestionario" pide confirmación, borra las respuestas (`DELETE`) y vuelve a la primera pregunta.
 - [x] **QZ-13** "Ver mi perfil" lleva al propio perfil.
 

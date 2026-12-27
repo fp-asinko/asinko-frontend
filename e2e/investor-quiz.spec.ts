@@ -121,6 +121,7 @@ test.describe('The investor quiz (specs/investor-quiz)', () => {
         main(page).getByRole('region', { name: 'Your ranking of look-alikes' }),
       ).toBeHidden()
       await expect(page.getByRole('button', { name: /launch/i })).toHaveCount(0)
+      await expect(page.getByRole('region', { name: 'Who has taken it' })).toBeVisible()
     }
     await expect(main(page).getByText(/It’s a game/)).toBeVisible()
     await expectNoA11yViolations(page)

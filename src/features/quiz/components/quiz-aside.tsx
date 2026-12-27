@@ -13,16 +13,19 @@ import { SimilarityRanking } from './similarity-ranking'
  * above the question on smaller screens. The server's progress on arrival; then what the runner
  * publishes. Under it, `question` (QZ-23). Not on the cover, which has its own "?" (Juan, 2026-12-27): the panel arrives with the
  * first question, and the cover shows `cover` instead; with the result, its ranking (QZ-11, Juan
- * 2026-12-27: the result's page was long), without the banner.
+ * 2026-12-27: the result's page was long) and `result`, without the banner.
  */
 export function QuizAside({
   initial,
   cover,
+  result,
   question,
 }: {
   initial: QuizLive
   /** What the column shows on the cover instead (QZ-22): the banner and the two cards. */
   cover?: ReactNode
+  /** Under the ranking with the result (QZ-11): who has taken it. */
+  result?: ReactNode
   /** Under the panel on the questions (QZ-23): "How to answer". */
   question?: ReactNode
 }) {
@@ -32,9 +35,12 @@ export function QuizAside({
   const live = useSyncExternalStore(subscribeQuizLive, readQuizLive, () => null) ?? initial
   if (live.screen === 'cover') return cover ?? null
   if (live.screen === 'result') {
-    return live.ranking?.length ? (
-      <SimilarityRanking ranking={live.ranking} variant="aside" />
-    ) : null
+    return (
+      <>
+        {live.ranking?.length ? <SimilarityRanking ranking={live.ranking} variant="aside" /> : null}
+        {result}
+      </>
+    )
   }
   return (
     <>

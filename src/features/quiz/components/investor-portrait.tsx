@@ -7,6 +7,13 @@ import { cn } from '@/lib/utils'
  * (specs/investor-quiz Q3). The blur comes made by the backend (`blurLevel`): nothing is added here.
  * Decorative in the preview (`alt` empty); in the result, `alt` with the investor's name.
  */
+// Written whole: Tailwind only makes the classes it finds written.
+const SIZES = {
+  56: 'size-14 text-[1.625rem]',
+  120: 'size-30 text-5xl',
+  168: 'size-42 text-7xl',
+} as const
+
 export function InvestorPortrait({
   photoUrl,
   alt = '',
@@ -15,11 +22,11 @@ export function InvestorPortrait({
 }: {
   photoUrl: string | null
   alt?: string
-  /** In px: 56 in the preview, 168 in the result. */
-  size: 56 | 168
+  /** In px: 56 in the preview, 168 in the panel, 120 in the result (so it fits without scroll). */
+  size: keyof typeof SIZES
   className?: string
 }) {
-  const box = size === 56 ? 'size-14 text-[1.625rem]' : 'size-42 text-7xl'
+  const box = SIZES[size]
   if (!photoUrl) return <MysteryMark className={cn(box, className)} />
   return (
     <Image

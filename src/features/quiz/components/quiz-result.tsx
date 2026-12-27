@@ -52,12 +52,12 @@ export function QuizResult({
   }
 
   return (
-    <section className="flex stagger flex-col gap-6">
+    <section className="flex stagger flex-col gap-5">
       <div className="flex flex-col items-center gap-3 text-center">
         <InvestorPortrait
           photoUrl={investor.photoUrl}
           alt={investor.name}
-          size={168}
+          size={120}
           className="motion-safe:animate-emblem-in"
         />
         {investor.photoUrl && investor.photoLicense && (

@@ -31,9 +31,9 @@ export function DimensionCompare({
           </span>
         </p>
       </div>
-      <ul className="flex stagger flex-col gap-4">
+      <ul className="flex stagger flex-col gap-2.5">
         {dimensions.map((each) => (
-          <li key={each.slug} className="flex flex-col gap-1.5">
+          <li key={each.slug} className="flex flex-col gap-1">
             <p className="type-action">{each.name}</p>
             <p className="sr-only">
               {t('values', { you: each.you, name: investorName, investor: each.investor })}

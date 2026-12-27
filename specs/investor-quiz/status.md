@@ -52,7 +52,7 @@ Quedaba blanco debajo del panel. Primero probamos el avance por sección, pero r
 
 ## El ranking del resultado en la columna (2026-12-27)
 
-La página del resultado era larga y el ranking quedaba al final. Desde `lg` va en la columna derecha, sin el banner de Season Tokens (Juan); debajo de `lg` sigue en la página.
+La página del resultado era larga y el ranking quedaba al final. Desde `lg` va en la columna derecha, sin el banner de Season Tokens (Juan); debajo de `lg` sigue en la página. Debajo del ranking, "Quién ya lo hizo", la tarjeta de la portada. Para que no haya scroll en 900 px, la foto del inversor bajó de 168 a 120 px y las dimensiones van más juntas.
 
 ## Qué falta para salir al público
 
