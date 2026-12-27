@@ -2061,11 +2061,7 @@
       "label": "Sua prévia",
       "title": "Com quem você se parece?",
       "waiting": "A partir da 5ª resposta, você verá o quanto se parece com um grande investidor.",
-      "answered": "{answered} de {total} respondidas",
-      "sections": {
-        "label": "Seu progresso",
-        "count": "{answered} de {size}"
-      }
+      "answered": "{answered} de {total} respondidas"
     },
     "column": {
       "investors": {
@@ -2076,6 +2072,12 @@
         "label": "Quem já fez",
         "completed": "{count, plural, one {pessoa já fez} other {pessoas já fizeram}}",
         "top": "Com quem mais se parecem"
+      },
+      "tips": {
+        "label": "Como responder",
+        "honest": "Não há respostas certas: responda o que você faz, não o que deveria.",
+        "instinct": "Vá com o que pensar primeiro: leva uns {minutes, plural, one {# minuto} other {# minutos}}.",
+        "saved": "Cada resposta fica salva: você pode continuar depois pelo seu perfil."
       }
     },
     "result": {

@@ -2061,11 +2061,7 @@
       "label": "Your preview",
       "title": "Who are you like?",
       "waiting": "From your 5th answer you’ll see how alike you are to a great investor.",
-      "answered": "{answered} of {total} answered",
-      "sections": {
-        "label": "Your progress",
-        "count": "{answered} of {size}"
-      }
+      "answered": "{answered} of {total} answered"
     },
     "column": {
       "investors": {
@@ -2076,6 +2072,12 @@
         "label": "Who has taken it",
         "completed": "{count, plural, one {person has taken it} other {people have taken it}}",
         "top": "Who comes out most"
+      },
+      "tips": {
+        "label": "How to answer",
+        "honest": "There are no right answers: answer what you do, not what you should.",
+        "instinct": "Go with your first thought: it takes about {minutes, plural, one {# minute} other {# minutes}}.",
+        "saved": "Every answer is saved: you can carry on later from your profile."
       }
     },
     "result": {

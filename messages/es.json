@@ -2061,11 +2061,7 @@
       "label": "Tu adelanto",
       "title": "¿A quién te pareces?",
       "waiting": "Desde tu 5.ª respuesta verás cuánto te pareces a un gran inversor.",
-      "answered": "{answered} de {total} respondidas",
-      "sections": {
-        "label": "Tu avance",
-        "count": "{answered} de {size}"
-      }
+      "answered": "{answered} de {total} respondidas"
     },
     "column": {
       "investors": {
@@ -2076,6 +2072,12 @@
         "label": "Quién ya lo hizo",
         "completed": "{count, plural, one {persona ya lo hizo} other {personas ya lo hicieron}}",
         "top": "A quién se parecen más"
+      },
+      "tips": {
+        "label": "Cómo responder",
+        "honest": "No hay respuestas correctas: responde lo que haces, no lo que deberías.",
+        "instinct": "Ve con lo primero que pienses: son unos {minutes, plural, one {# minuto} other {# minutos}}.",
+        "saved": "Cada respuesta se guarda: puedes seguir después desde tu perfil."
       }
     },
     "result": {

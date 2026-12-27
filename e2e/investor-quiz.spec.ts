@@ -83,10 +83,11 @@ test.describe('The investor quiz (specs/investor-quiz)', () => {
     // the right column's panel on a desktop, which waited with the "?" until then.
     const panel = page.getByRole('region', { name: 'Your preview' })
     if (!isMobile) await expect(panel).toContainText('Who are you like?')
-    // Under it, each section's progress, the current one as the step (QZ-23).
+    // Under it, how to answer (QZ-23).
     if (!isMobile) {
-      const sections = page.getByRole('region', { name: 'Your progress' })
-      await expect(sections.locator('[aria-current="step"]')).toContainText('4 of 10')
+      await expect(page.getByRole('region', { name: 'How to answer' })).toContainText(
+        'There are no right answers',
+      )
     }
     await answer(page, 5, 5)
     const where = isMobile ? main(page) : panel

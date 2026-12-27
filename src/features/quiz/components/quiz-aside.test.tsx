@@ -4,11 +4,7 @@ import { renderWithIntl } from '@/test/render-with-intl'
 import { publishQuizLive } from '../lib/quiz-live'
 import { QuizAside } from './quiz-aside'
 
-const sections = [
-  { slug: 'horizon', name: 'Your horizon', size: 6, answered: 2, current: true },
-  { slug: 'risk', name: 'Your risk', size: 6, answered: 0, current: false },
-]
-const waiting = { preview: null, answered: 2, total: 12, sections, screen: 'question' as const }
+const waiting = { preview: null, answered: 2, total: 12, screen: 'question' as const }
 
 afterEach(() => {
   act(() => publishQuizLive(null))
@@ -29,7 +25,6 @@ describe('QuizAside (specs/investor-quiz § 5)', () => {
         preview: { pct: 64, blurLevel: 1, photoUrl: null },
         answered: 5,
         total: 12,
-        sections,
         screen: 'question',
       }),
     )
@@ -38,11 +33,10 @@ describe('QuizAside (specs/investor-quiz § 5)', () => {
     expect(screen.getByText('5 of 12 answered')).toBeInTheDocument()
   })
 
-  it("shows each section's progress under the panel (QZ-23)", () => {
-    renderWithIntl(<QuizAside initial={waiting} />)
-    const card = screen.getByRole('region', { name: 'Your progress' })
-    expect(card).toHaveTextContent('Your horizon')
-    expect(card).toHaveTextContent('2 of 6')
+  it('shows what the questions bring under the panel (QZ-23)', () => {
+    renderWithIntl(<QuizAside initial={waiting} question={<p>How to answer card</p>} />)
+    expect(screen.getByRole('region', { name: 'Your preview' })).toBeInTheDocument()
+    expect(screen.getByText('How to answer card')).toBeInTheDocument()
   })
 
   it.each(['cover', 'result'] as const)(

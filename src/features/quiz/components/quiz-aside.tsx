@@ -4,26 +4,28 @@ import { useFormatter, useTranslations } from 'next-intl'
 import { useSyncExternalStore, type ReactNode } from 'react'
 import { readQuizLive, subscribeQuizLive, type QuizLive } from '../lib/quiz-live'
 import { InvestorPortrait } from './investor-portrait'
-import { QuizSectionsCard } from './quiz-sections-card'
 
 /**
  * The dark panel in the right column, from lg (specs/investor-quiz § 5, Juan 2026-12-27), as the
  * onboarding's beside its steps: the preview has a place of its own and the question stays alone
  * in the middle. Before the preview, the sepia "?" and when it comes; then how alike, as the card
  * above the question on smaller screens. The server's progress on arrival; then what the runner
- * publishes. Under it, each section's progress (QZ-23). Not on the cover, which has its own "?" (Juan, 2026-12-27): the panel arrives with the
+ * publishes. Under it, `question` (QZ-23). Not on the cover, which has its own "?" (Juan, 2026-12-27): the panel arrives with the
  * first question, and the cover shows `cover` instead; with the result, `result`.
  */
 export function QuizAside({
   initial,
   cover,
   result,
+  question,
 }: {
   initial: QuizLive
   /** What the column shows on the cover instead (QZ-22): the banner and the two cards. */
   cover?: ReactNode
   /** And with the result: the banner. */
   result?: ReactNode
+  /** Under the panel on the questions (QZ-23): "How to answer". */
+  question?: ReactNode
 }) {
   const t = useTranslations('quiz.aside')
   const preview = useTranslations('quiz.preview')
@@ -59,7 +61,7 @@ export function QuizAside({
           {t('answered', { answered: live.answered, total: live.total })}
         </p>
       </section>
-      <QuizSectionsCard sections={live.sections} />
+      {question}
     </>
   )
 }

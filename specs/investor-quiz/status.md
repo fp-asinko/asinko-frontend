@@ -46,9 +46,9 @@ Juan probó tres opciones en la demo y eligió las tres juntas, con el banner pr
 
 El banner trae su botón de cliente y dejó a `/quiz` en 205,0 KB: Juan subió el tope de 205 a 206 KB (`seo.md`; la guía pide que lo apruebe el PO).
 
-## El avance por sección en la columna (2026-12-27)
+## Debajo del panel en las preguntas (2026-12-27)
 
-En las preguntas quedaba blanco debajo del panel. Juan eligió el avance de cada sección (QZ-23): las mismas secciones que la barra de arriba de la pregunta, con cuántas van y un ✓ al terminar. El banner no se repite ahí.
+Quedaba blanco debajo del panel. Primero probamos el avance por sección, pero repetía la barra de arriba de la pregunta: Juan lo descartó. Después probamos "Cómo responder" con el banner de Season Tokens debajo, pero la columna medía 1094 px y daba scroll: quedó solo "Cómo responder" (QZ-23).
 
 ## Qué falta para salir al público
 
