@@ -14,12 +14,13 @@ import {
   quizDimensionSchema,
   quizProgressSchema,
   quizQuestionSchema,
+  quizStatsSchema,
   type RawQuizProgress,
   type RawQuizQuestion,
 } from '@/lib/api/contract'
 import { allowedImageUrl } from '@/lib/images'
 import { reportError } from '@/lib/observability/report-error'
-import type { QuizContent, QuizProgress, QuizQuestion } from '../quiz.types'
+import type { QuizContent, QuizProgress, QuizQuestion, QuizStats } from '../quiz.types'
 
 // The investor quiz against the backend (specs/investor-quiz § 2, E01 § El cuestionario). The
 // content is the backend's in the page's language; the userId is always the session's.
@@ -35,8 +36,13 @@ export function toQuizQuestion(raw: RawQuizQuestion): QuizQuestion {
   }
 }
 
-/** The content, the questions in order of `position`; a malformed item is dropped and reported. */
-export async function getQuizContent(): Promise<ApiResult<QuizContent>> {
+/**
+ * The content, the questions in order of `position`; a malformed item is dropped and reported. Once
+ * per request (`cache`): the page and its right column ask for it.
+ */
+export const getQuizContent = cache(async function getQuizContent(): Promise<
+  ApiResult<QuizContent>
+> {
   const result = await apiRequest({
     method: 'GET',
     path: '/api/v1/quiz',
@@ -50,8 +56,30 @@ export async function getQuizContent(): Promise<ApiResult<QuizContent>> {
   const dimensions = keepValidItems(result.data.dimensions, quizDimensionSchema, CONTENT).map(
     ({ slug, name, leftLabel, rightLabel }) => ({ slug, name, leftLabel, rightLabel }),
   )
-  return { ok: true, data: { dimensions, questions } }
-}
+  // How many investors, never who: the page goes to the browser, and the preview names no one (QZ-09).
+  const investorCount = result.data.investors.length
+  return { ok: true, data: { dimensions, questions, investorCount } }
+})
+
+/**
+ * How many finished the quiz and who comes out most (P-075, proposal; QZ-22). A secondary section:
+ * the right column leaves its card out when it fails.
+ */
+export const getQuizStats = cache(async function getQuizStats(): Promise<ApiResult<QuizStats>> {
+  const result = await apiRequest({
+    method: 'GET',
+    path: '/api/v1/quiz/stats',
+    schema: quizStatsSchema,
+  })
+  if (!result.ok) return result
+  return {
+    ok: true,
+    data: {
+      completed: result.data.completed,
+      top: result.data.top.map(({ name, pct }) => ({ name, pct })),
+    },
+  }
+})
 
 /**
  * A photo of the quiz only from the backend's images (security.md § 6): another URL is dropped and

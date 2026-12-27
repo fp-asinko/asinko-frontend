@@ -1,24 +1,46 @@
+import type { ReactNode } from 'react'
 import { getViewer } from '@/lib/session'
 import { isQuizEnabled } from '@/lib/quiz-flag'
 // By its path: the column's index also brings "Recently viewed" (seo.md).
 import { RightColumn } from '@/components/organisms/right-column/right-column'
-import { getQuizProgressOf } from '../lib/quiz-api'
+import { getQuizContent, getQuizProgressOf, getQuizStats } from '../lib/quiz-api'
 import { initialScreen } from '../lib/quiz-progress'
 import { QuizAside } from './quiz-aside'
+import { QuizInvestorsCard } from './quiz-investors-card'
+import { QuizStatsCard } from './quiz-stats-card'
 
 /**
- * The quiz's right column (specs/investor-quiz § 5): the panel with the preview, then the footer.
- * The progress is the page's own request (`cache`). Without the flag, a session or the progress,
- * only the footer: the page itself says what happens.
+ * The quiz's right column (specs/investor-quiz § 4, QZ-22). On the cover, `banner` (the Season
+ * Tokens one, which the route brings: a feature does not import another), "Which one are you?" and
+ * who has taken it; on the questions, the panel with the preview; with the result, the banner. The
+ * content and the progress are the page's own requests (`cache`). Without the flag, a session or
+ * the progress, only the footer: the page itself says what happens. A card whose data fails is left
+ * out (a secondary section).
  */
-export async function QuizRight() {
+export async function QuizRight({ banner }: { banner?: ReactNode }) {
   const viewer = isQuizEnabled() ? await getViewer() : null
-  const progress = viewer ? await getQuizProgressOf(viewer.id) : null
-  if (!progress?.ok) return <RightColumn />
+  if (!viewer) return <RightColumn />
+  const [progress, content, stats] = await Promise.all([
+    getQuizProgressOf(viewer.id),
+    getQuizContent(),
+    getQuizStats(),
+  ])
+  if (!progress.ok) return <RightColumn />
   const { preview, answered, total } = progress.data
+  const investors = content.ok ? content.data.investorCount : 0
   return (
     <RightColumn>
-      <QuizAside initial={{ preview, answered, total, screen: initialScreen(progress.data) }} />
+      <QuizAside
+        initial={{ preview, answered, total, screen: initialScreen(progress.data) }}
+        cover={
+          <>
+            {banner}
+            {investors > 0 && <QuizInvestorsCard count={investors} />}
+            {stats.ok && <QuizStatsCard {...stats.data} />}
+          </>
+        }
+        result={banner}
+      />
     </RightColumn>
   )
 }

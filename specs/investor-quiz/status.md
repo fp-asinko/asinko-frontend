@@ -40,6 +40,12 @@ Juan, en la demo: la columna derecha aparecía vacía. Ahora muestra el panel de
 
 Juan: sacar los `[ejemplo]`. El mock pasó del contenido de ejemplo de `dev` (12 preguntas, 4 dimensiones, 4 inversores inventados) al de la simulación: 50 preguntas, 5 dimensiones (horizonte, riesgo, la corriente, la mirada y lo nuevo) y sus 10 inversores (Buffett, Druckenmiller, Burry…). `dev` sigue con sus 12 de ejemplo hasta que el backend cargue el contenido real; el front no cambia.
 
+## La columna de la portada (2026-12-27)
+
+Juan probó tres opciones en la demo y eligió las tres juntas, con el banner primero: el banner de Season Tokens, "¿Cuál de ellos eres?" (un "?" por inversor) y cuántos ya lo hicieron con los que más salen. Lo último no existe en el backend: es P-075, mockeada. Con el resultado queda solo el banner. Achicadas para que no haya scroll en 900 px de alto.
+
+El banner trae su botón de cliente y dejó a `/quiz` en 205,0 KB: Juan subió el tope de 205 a 206 KB (`seo.md`; la guía pide que lo apruebe el PO).
+
 ## Qué falta para salir al público
 
 1. **El contenido** (backend): las 50 preguntas, las dimensiones y los inversores reales, con sus textos en es, en y pt, sus fotos (dominio de imágenes del backend) y la licencia de cada una. El front no cambia: toma lo que mande.

@@ -14,3 +14,7 @@ export const SCREEN_TITLE = 'type-step-title outline-none'
 
 /** The small uppercase line over a title: the cover's, the question's number and the result's. */
 export const EYEBROW = 'type-meta font-semibold tracking-[0.06em] text-muted-foreground uppercase'
+
+/** A white card of the right column under the banner (QZ-22): compact, so the column fits. */
+export const ASIDE_CARD =
+  'mx-3.5 mb-3.5 flex flex-col gap-2.5 rounded-2xl border border-border bg-background p-4'

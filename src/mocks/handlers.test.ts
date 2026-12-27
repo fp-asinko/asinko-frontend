@@ -227,6 +227,8 @@ describe('mock handlers behave like the contract', () => {
         // P-070 (specs/season-tokens-banner): the Season Tokens waitlist, GET and PUT.
         '/api/v1/waitlists/:name',
         '/api/v1/waitlists/:name',
+        // P-075 (specs/investor-quiz QZ-22): how many took the quiz and who comes out most.
+        '/api/v1/quiz/stats',
       ].toSorted(),
     )
   })

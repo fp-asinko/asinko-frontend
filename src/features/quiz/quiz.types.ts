@@ -8,7 +8,15 @@ export type QuizOption = { id: string; text: string }
 export type QuizQuestion = { id: string; dimension: string; text: string; options: QuizOption[] }
 
 /** The content in the page's language, the questions in order of `position`. */
-export type QuizContent = { dimensions: QuizDimension[]; questions: QuizQuestion[] }
+export type QuizContent = {
+  dimensions: QuizDimension[]
+  questions: QuizQuestion[]
+  /** How many investors there are to look like: the right column's card (QZ-22). */
+  investorCount: number
+}
+
+/** How many finished the quiz and who comes out most, with their share (QZ-22, P-075). */
+export type QuizStats = { completed: number; top: { name: string; pct: number }[] }
 
 /** From the 5th answer until the last (Q8): how close, and the photo as blurred as it comes. */
 export type QuizPreview = { pct: number; blurLevel: number; photoUrl: string | null }

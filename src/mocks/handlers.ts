@@ -11,6 +11,7 @@ import {
   onboardingQuestionsSchema,
   quizContentSchema,
   quizProgressSchema,
+  quizStatsSchema,
   onboardingSuggestionsSchema,
   signupPrefillSchema,
   favoriteResponseSchema,
@@ -125,6 +126,7 @@ import { paginate } from './paginate'
 import {
   mockQuizContent,
   mockQuizProgress,
+  mockQuizStats,
   quizOptionId,
   quizQuestionId,
   resetMockQuiz,
@@ -1008,6 +1010,16 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     example: { ...noRequest, query: { locale: 'en' } },
     liveExample: { ...noRequest, query: { locale: 'en' } },
     handler: ({ query }) => ({ status: 200, body: mockQuizContent(query.locale) }),
+  },
+  // P-075 (proposal, specs/investor-quiz QZ-22): how many finished and who comes out most. Public.
+  {
+    method: 'GET',
+    path: '/api/v1/quiz/stats',
+    kind: 'proposal',
+    implemented: false,
+    schema: quizStatsSchema,
+    example: noRequest,
+    handler: () => mockQuizStats(),
   },
   // E01 (§ 5.6): what the person has answered, the preview and the result.
   {

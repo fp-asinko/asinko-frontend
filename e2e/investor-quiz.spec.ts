@@ -45,8 +45,21 @@ test.describe('The investor quiz (specs/investor-quiz)', () => {
     await expect(title(page)).toHaveText('Which great investor are you?')
     await expect(main(page).getByText('50 questions · about 10 minutes')).toBeVisible()
     await expect(main(page).getByText(/It’s a game/)).toBeVisible()
+    // On a desktop the column brings the banner, the investors and who has taken it (QZ-22).
+    if (!isMobile) {
+      await expect(page.getByRole('region', { name: 'Which one are you?' })).toContainText(
+        '10 great investors',
+      )
+      await expect(page.getByRole('region', { name: 'Who has taken it' })).toContainText(
+        'Warren Buffett',
+      )
+      await expect(page.getByRole('region', { name: 'Your preview' })).toHaveCount(0)
+    }
     await expectNoA11yViolations(page)
     await main(page).getByRole('button', { name: 'Start' }).click()
+    if (!isMobile) {
+      await expect(page.getByRole('region', { name: 'Which one are you?' })).toHaveCount(0)
+    }
 
     // One question per screen, the focus on it, Previous disabled on the first (QZ-05, QZ-17).
     await expect(title(page)).toHaveText('Cuando compro algo, pienso en tenerlo años, no semanas.')

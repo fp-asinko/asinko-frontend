@@ -2063,6 +2063,17 @@
       "waiting": "Desde tu 5.ª respuesta verás cuánto te pareces a un gran inversor.",
       "answered": "{answered} de {total} respondidas"
     },
+    "column": {
+      "investors": {
+        "title": "¿Cuál de ellos eres?",
+        "body": "{count} grandes inversores. Al final sabrás a cuál te pareces."
+      },
+      "stats": {
+        "label": "Quién ya lo hizo",
+        "completed": "{count, plural, one {persona ya lo hizo} other {personas ya lo hicieron}}",
+        "top": "A quién se parecen más"
+      }
+    },
     "result": {
       "label": "Tu gran inversor",
       "match": "{pct} de parecido",

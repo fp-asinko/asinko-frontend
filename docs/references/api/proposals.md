@@ -87,6 +87,7 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 | 10 | [P-066: el largo de una opción de encuesta](proposals/P-066-largo-de-opcion.md) | web | Solo documentación del contrato: el backend ya corta en 120. Va en `para-backend-2026-12-25.md`, todavía sin mandar. |
 | 11 | [P-073: push en el teléfono](proposals/P-073-push-mobile.md) | app | Nueva (2026-12-25): registrar el token del teléfono, qué lleva cada push y cómo se limpia. Sale de la cola de entregas (`notifications.md` § 3.4). Sin mandar. |
 | 12 | [P-074: saber si alguien ya respondió las preguntas](proposals/P-074-preguntas-respondidas.md) | web | Nueva (2026-12-25), mockeada: `onboardingAnsweredAt` en el `User` del dueño, para el paso "Responde 3 preguntas" (`specs/onboarding` OB3-19). Va en `para-backend-2026-12-25.md`, todavía sin mandar. |
+| 13 | [P-075: cuántos hicieron el cuestionario y a quién se parecen más](proposals/P-075-estadisticas-del-cuestionario.md) | web | Nueva (2026-12-27), mockeada: `GET /quiz/stats` para la columna derecha de la portada del cuestionario (`specs/investor-quiz` QZ-22). Sin mandar. |
 
 ## Pendientes del backend y bugs
 

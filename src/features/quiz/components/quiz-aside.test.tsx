@@ -34,10 +34,26 @@ describe('QuizAside (specs/investor-quiz § 5)', () => {
   })
 
   it.each(['cover', 'result'] as const)(
-    'shows nothing on the %s: the page has its own',
+    'leaves the panel out on the %s: the page has its own',
     (screenName) => {
       renderWithIntl(<QuizAside initial={{ ...waiting, screen: screenName }} />)
       expect(screen.queryByRole('region')).not.toBeInTheDocument()
     },
   )
+
+  it('shows what the cover and the result bring instead (QZ-22), and the panel after Start', () => {
+    const slots = { cover: <p>Cover cards</p>, result: <p>Result banner</p> }
+    const view = renderWithIntl(
+      <QuizAside initial={{ ...waiting, answered: 0, screen: 'cover' }} {...slots} />,
+    )
+    expect(screen.getByText('Cover cards')).toBeInTheDocument()
+    view.unmount()
+    renderWithIntl(<QuizAside initial={{ ...waiting, screen: 'result' }} {...slots} />)
+    expect(screen.getByText('Result banner')).toBeInTheDocument()
+    expect(screen.queryByText('Cover cards')).not.toBeInTheDocument()
+    act(() => publishQuizLive({ ...waiting, answered: 0, screen: 'question' }))
+    expect(screen.getByRole('region', { name: 'Your preview' })).toBeInTheDocument()
+    expect(screen.queryByText('Result banner')).not.toBeInTheDocument()
+    act(() => publishQuizLive(null))
+  })
 })

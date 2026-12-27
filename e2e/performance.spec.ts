@@ -1,14 +1,15 @@
 import { gzipSync } from 'node:zlib'
 import { expect, test } from '@playwright/test'
 
-// F-41 / seo.md § Performance: first-load JS per route ≤ 205 KB gzip, measured as the sum of every
+// F-41 / seo.md § Performance: first-load JS per route ≤ 206 KB gzip, measured as the sum of every
 // <script src> in the initial HTML, gzipped.
 // 230 until 2026-10-07 (raised by the PO with specs/community-pages), 235 until 2026-10-08 (raised
 // by the PO with specs/mention-autocomplete), 240 until 2026-11-07 (raised by the PO with
 // specs/community-create), 243 until 2026-12-22 (raised by the PO with specs/header-actions), 244 until the noModule polyfill
-// left the count the same day (205, as strict). History
+// left the count the same day (205, as strict), 205 until 2026-12-27 (raised by Juan with
+// specs/investor-quiz QZ-22). History
 // in seo.md § Performance.
-const BUDGET_KB = 205
+const BUDGET_KB = 206
 
 // A guest (the login page sends anyone else away) and an account without a username (the page to
 // choose it): with API_MOCKS=true there is the demo user unless a cookie says otherwise.

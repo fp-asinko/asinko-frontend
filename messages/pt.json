@@ -2063,6 +2063,17 @@
       "waiting": "A partir da 5ª resposta, você verá o quanto se parece com um grande investidor.",
       "answered": "{answered} de {total} respondidas"
     },
+    "column": {
+      "investors": {
+        "title": "Qual deles é você?",
+        "body": "{count} grandes investidores. No final, você vai saber com qual se parece."
+      },
+      "stats": {
+        "label": "Quem já fez",
+        "completed": "{count, plural, one {pessoa já fez} other {pessoas já fizeram}}",
+        "top": "Com quem mais se parecem"
+      }
+    },
     "result": {
       "label": "Seu grande investidor",
       "match": "{pct} de semelhança",

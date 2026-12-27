@@ -424,3 +424,28 @@ export function resetMockQuiz(userId: string, caller: string | null): MockRespon
   COMPLETED.delete(userId)
   return { status: 204 }
 }
+
+/** The three investors that come out most, with their share of the results: made up here. */
+const STATS_TOP: [slug: string, pct: number][] = [
+  ['buffett', 24],
+  ['jeppe', 18],
+  ['satoshi', 15],
+]
+
+/**
+ * GET /api/v1/quiz/stats (P-075, proposal): how many finished, starting from a made-up 1,240 plus
+ * those who finish here, and the investors that come out most.
+ */
+export function mockQuizStats(): MockResponse {
+  return {
+    status: 200,
+    body: {
+      completed: 1240 + COMPLETED.size,
+      top: STATS_TOP.map(([slug, pct]) => ({
+        slug,
+        name: INVESTORS.find((each) => each.slug === slug)?.name ?? slug,
+        pct,
+      })),
+    },
+  }
+}

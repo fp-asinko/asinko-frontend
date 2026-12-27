@@ -81,3 +81,12 @@ export const quizProgressSchema = z.object({
 
 export type RawQuizProgress = z.infer<typeof quizProgressSchema>
 export type RawQuizResult = z.infer<typeof quizResultSchema>
+
+/**
+ * P-075 (proposal, specs/investor-quiz QZ-22): GET /api/v1/quiz/stats, public. How many finished
+ * the quiz and the investors that come out most, each with its share of the results (0..100).
+ */
+export const quizStatsSchema = z.object({
+  completed: z.number().int().min(0),
+  top: z.array(z.object({ slug: z.string(), name: z.string(), pct: z.number() })),
+})

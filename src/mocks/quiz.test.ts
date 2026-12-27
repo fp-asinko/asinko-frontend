@@ -6,10 +6,12 @@ import {
   quizInvestorSchema,
   quizProgressSchema,
   quizQuestionSchema,
+  quizStatsSchema,
 } from '@/lib/api/contract'
 import {
   mockQuizContent,
   mockQuizProgress,
+  mockQuizStats,
   QUIZ_TOTAL,
   quizOptionId,
   quizQuestionId,
@@ -193,5 +195,18 @@ describe('quiz mock errors', () => {
     expect(resetMockQuiz(ME, null).status).toBe(401)
     expect(mockQuizProgress(ME, 'someone-else').status).toBe(403)
     expect(save([answer(1, 1)], ME, 'someone-else').status).toBe(403)
+  })
+})
+
+describe('quiz stats mock (P-075)', () => {
+  it('counts the made-up 1,240 plus who finished here, with the investors that come out most', () => {
+    const before = quizStatsSchema.parse(mockQuizStats().body)
+    expect(before.top.map((each) => each.name)).toEqual([
+      'Warren Buffett',
+      'Jeppe Kirk Bonde',
+      'Satoshi Nakamoto',
+    ])
+    save(range(1, 50, 2))
+    expect(quizStatsSchema.parse(mockQuizStats().body).completed).toBe(before.completed + 1)
   })
 })

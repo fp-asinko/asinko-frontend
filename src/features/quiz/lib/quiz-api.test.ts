@@ -6,6 +6,7 @@ import type { MockRoute } from '@/mocks/types'
 import {
   getQuizContent,
   getQuizProgressOf,
+  getQuizStats,
   restartQuizOf,
   saveQuizAnswerAs,
   toQuizProgress,
@@ -93,6 +94,9 @@ describe('getQuizContent', () => {
     expect(result.data.questions).toHaveLength(50)
     expect(result.data.questions[0]?.options[0]?.text).toBe('Not me at all')
     expect(result.data.dimensions[0]?.name).toBe('Your horizon')
+    // How many investors, never who (QZ-09, QZ-22).
+    expect(result.data.investorCount).toBe(10)
+    expect(JSON.stringify(result.data)).not.toContain('Buffett')
   })
 
   it('orders by position, takes any kind and drops a malformed question', async () => {
@@ -199,5 +203,24 @@ describe('toQuizProgress', () => {
     expect(progress.result?.ranking).toHaveLength(5)
     expect(toQuizProgress({ answered: 0, total: 1, answers: [] }).preview).toBeNull()
     expect(state.reported).toHaveLength(0)
+  })
+})
+
+describe('the stats (P-075, QZ-22)', () => {
+  it('says how many took it and who comes out most, with only what the card shows', async () => {
+    state.routes = MOCK_ROUTES
+    const result = await getQuizStats()
+    if (!result.ok) throw new Error('failed')
+    expect(result.data.completed).toBeGreaterThanOrEqual(1240)
+    expect(result.data.top).toEqual([
+      { name: 'Warren Buffett', pct: 24 },
+      { name: 'Jeppe Kirk Bonde', pct: 18 },
+      { name: 'Satoshi Nakamoto', pct: 15 },
+    ])
+  })
+
+  it('fails without throwing when the backend does not have them', async () => {
+    state.routes = []
+    expect(await getQuizStats()).toMatchObject({ ok: false, kind: 'unexpected' })
   })
 })

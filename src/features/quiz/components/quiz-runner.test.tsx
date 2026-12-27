@@ -17,6 +17,7 @@ vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
 
 const content: QuizContent = {
   dimensions: [{ slug: 'risk', name: 'Risk', leftLabel: 'L', rightLabel: 'R' }],
+  investorCount: 4,
   questions: ['First?', 'Second?', 'Third?'].map((text, i) => ({
     id: `q${i + 1}`,
     dimension: 'risk',

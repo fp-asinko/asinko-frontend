@@ -2063,6 +2063,17 @@
       "waiting": "From your 5th answer you’ll see how alike you are to a great investor.",
       "answered": "{answered} of {total} answered"
     },
+    "column": {
+      "investors": {
+        "title": "Which one are you?",
+        "body": "{count} great investors. At the end you’ll know which one you’re like."
+      },
+      "stats": {
+        "label": "Who has taken it",
+        "completed": "{count, plural, one {person has taken it} other {people have taken it}}",
+        "top": "Who comes out most"
+      }
+    },
     "result": {
       "label": "Your great investor",
       "match": "{pct} alike",

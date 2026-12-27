@@ -1,7 +1,7 @@
 'use client'
 
 import { useFormatter, useTranslations } from 'next-intl'
-import { useSyncExternalStore } from 'react'
+import { useSyncExternalStore, type ReactNode } from 'react'
 import { readQuizLive, subscribeQuizLive, type QuizLive } from '../lib/quiz-live'
 import { InvestorPortrait } from './investor-portrait'
 
@@ -10,15 +10,26 @@ import { InvestorPortrait } from './investor-portrait'
  * onboarding's beside its steps: the preview has a place of its own and the question stays alone
  * in the middle. Before the preview, the sepia "?" and when it comes; then how alike, as the card
  * above the question on smaller screens. The server's progress on arrival; then what the runner
- * publishes. Nothing on the cover, which has its own "?" (Juan, 2026-12-27): the panel arrives with
- * the first question. Nothing with the result either: the page shows it whole.
+ * publishes. Not on the cover, which has its own "?" (Juan, 2026-12-27): the panel arrives with the
+ * first question, and the cover shows `cover` instead; with the result, `result`.
  */
-export function QuizAside({ initial }: { initial: QuizLive }) {
+export function QuizAside({
+  initial,
+  cover,
+  result,
+}: {
+  initial: QuizLive
+  /** What the column shows on the cover instead (QZ-22): the banner and the two cards. */
+  cover?: ReactNode
+  /** And with the result: the banner. */
+  result?: ReactNode
+}) {
   const t = useTranslations('quiz.aside')
   const preview = useTranslations('quiz.preview')
   const format = useFormatter()
   const live = useSyncExternalStore(subscribeQuizLive, readQuizLive, () => null) ?? initial
-  if (live.screen !== 'question') return null
+  if (live.screen === 'cover') return cover ?? null
+  if (live.screen === 'result') return result ?? null
   return (
     <section
       aria-label={t('label')}
