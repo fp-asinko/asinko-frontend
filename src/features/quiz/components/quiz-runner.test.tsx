@@ -63,16 +63,17 @@ describe('QuizRunner (specs/investor-quiz § 5)', () => {
       'Question 1 of 3',
     )
     expect(screen.getByText(/It’s a game/)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Continue later' })).toHaveAttribute(
-      'href',
-      '/user/ana',
-    )
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
+    // The quiz's length until the first answer, then what is saved.
+    expect(screen.getByText('3 questions · about 1 minute')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Your profile' })).toHaveAttribute('href', '/user/ana')
   })
 
   it('resumes on the first open question (QZ-04)', () => {
     renderRunner({ ...empty, answered: 1, answers: { q1: 'q1-a' } })
     expect(screen.getByRole('heading', { level: 1, name: 'Second?' })).not.toHaveFocus()
+    expect(screen.getByText('Saved · 1 of 3')).toBeInTheDocument()
+    expect(screen.getByText('Question 2 of 3')).toBeInTheDocument()
   })
 
   it('saves the choice and moves on after a moment (QZ-06)', async () => {
@@ -103,7 +104,7 @@ describe('QuizRunner (specs/investor-quiz § 5)', () => {
   it('goes back with the answer marked, and saves a change (QZ-07)', async () => {
     mocks.save.mockResolvedValue(saved({ q1: 'q1-a', q2: 'q2-b' }))
     renderRunner({ ...empty, answered: 1, answers: { q1: 'q1-b' } })
-    await userEvent.click(screen.getByRole('button', { name: 'Back' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Previous' }))
     expect(screen.getByRole('heading', { level: 1, name: 'First?' })).toHaveFocus()
     expect(screen.getByRole('radio', { name: 'Yes' })).toBeChecked()
     await userEvent.click(screen.getByText('No'))
@@ -130,14 +131,17 @@ describe('QuizRunner (specs/investor-quiz § 5)', () => {
   it('goes on after Back without changing the answer, and waits while saving (QZ-07)', async () => {
     renderRunner({ ...empty, answered: 2, answers: { q1: 'q1-b', q2: 'q2-a' } })
     expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Back' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Previous' }))
     await userEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Third?' })).toHaveFocus()
     expect(mocks.save).not.toHaveBeenCalled()
 
     mocks.save.mockReturnValue(new Promise(() => {}))
     await userEvent.click(screen.getByText('Yes'))
-    expect(screen.getByRole('button', { name: 'Back' })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('button', { name: 'Previous' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
     expect(screen.getByRole('status')).toHaveTextContent('Saving your answer…')
   })
 

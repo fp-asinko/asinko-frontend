@@ -46,10 +46,10 @@ Cerradas por Juan el 2026-12-26: todas como se recomienda.
 
 ### Las preguntas
 
-- [x] **QZ-05** Una pregunta por pantalla (Q6), con "Pregunta N de M" (el total del backend, 12 en `dev` y 50 con el contenido final) y una barra de avance.
+- [x] **QZ-05** Una pregunta por pantalla (Q6), con "Pregunta N de M" (el total del backend, 12 en `dev` y 50 con el contenido final) y la barra partida en secciones como la simulación: un segmento por dimensión, con su nombre y la actual destacada (Juan, 2026-12-26: la spec había dejado una sola barra).
 - [x] **QZ-06** Elegir una opción la guarda (`PUT`, Q7) y pasa a la siguiente. Un `422 INVALID_ANSWER` o un error de red deja la pregunta en pantalla con el error y lo elegido.
-- [x] **QZ-07** "Atrás" vuelve a la pregunta anterior con su respuesta marcada; cambiarla guarda la nueva.
-- [x] **QZ-08** "Seguir después" sale del cuestionario sin perder nada y vuelve al perfil.
+- [x] **QZ-07** "Anterior" vuelve a la pregunta anterior con su respuesta marcada; cambiarla guarda la nueva.
+- [x] **QZ-08** "← Tu perfil", arriba, sale del cuestionario sin perder nada y vuelve al perfil; a su lado, "N preguntas · unos M minutos" hasta la primera respuesta y "Guardado · N de M" después (como la simulación).
 - [x] **QZ-09** Desde la 5.ª respuesta, la tarjeta del adelanto (Q8): el porcentaje y la foto con el nivel de borroso del backend, o el "?" sepia si no hay foto (Q3). Nunca el nombre.
 - [x] **QZ-10** El aviso de juego está en todas las pantallas del cuestionario.
 

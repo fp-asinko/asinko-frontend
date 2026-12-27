@@ -41,4 +41,13 @@ export type QuizProgress = {
 /** A dimension of the result: its ends, and where you and the investor are on it. */
 export type DimensionComparison = QuizDimension & { you: number; investor: number }
 
+/** A run of questions of one dimension, a segment of the bar (the simulation's sections). */
+export type QuizSection = {
+  slug: string
+  name: string
+  size: number
+  answered: number
+  current: boolean
+}
+
 export type QuizScreen = 'cover' | 'question' | 'result'

@@ -14,13 +14,11 @@ function Group({
   invalid = false,
   required = false,
   size,
-  columns,
 }: {
   onChange?: (value: string) => void
   invalid?: boolean
   required?: boolean
-  size?: 'md' | 'sm' | 'grid'
-  columns?: 1 | 2
+  size?: 'md' | 'sm' | 'grid' | 'list'
 }) {
   const [value, setValue] = useState<'LOW' | 'HIGH' | undefined>(undefined)
   return (
@@ -38,7 +36,6 @@ function Group({
         invalid={invalid}
         required={required}
         size={size}
-        columns={columns}
       />
       <p id="help">How sure you are</p>
     </>
@@ -80,8 +77,11 @@ describe('ChoiceGroup (specs/thesis-create TC-05, TC-07)', () => {
     expect(screen.getByRole('radio', { name: 'Low' })).toBeChecked()
   })
 
-  it('lays the pills one under the other with one column (specs/investor-quiz)', () => {
-    render(<Group size="grid" columns={1} />)
-    expect(screen.getByRole('radiogroup', { name: 'Conviction' })).toHaveClass('grid-cols-1')
+  it('is still a radio group as a list of boxes (specs/investor-quiz)', async () => {
+    render(<Group size="list" />)
+    await userEvent.click(screen.getByText('High'))
+    expect(screen.getByRole('radio', { name: 'High' })).toBeChecked()
+    await userEvent.keyboard('{ArrowUp}')
+    expect(screen.getByRole('radio', { name: 'Low' })).toBeChecked()
   })
 })

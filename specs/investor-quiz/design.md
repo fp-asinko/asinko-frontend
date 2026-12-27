@@ -17,6 +17,7 @@ src/features/quiz/
 │   ├── quiz-runner.tsx          # 'use client': portada → preguntas → resultado
 │   ├── quiz-cover.tsx           # La portada (QZ-03)
 │   ├── quiz-question.tsx        # Una pregunta (QZ-05 a QZ-07)
+│   ├── quiz-sections.tsx        # La barra por secciones (QZ-05)
 │   ├── quiz-preview-card.tsx    # El adelanto (QZ-09)
 │   ├── quiz-result.tsx          # El resultado (QZ-11 a QZ-13)
 │   ├── investor-portrait.tsx    # La foto (borrosa o nítida) o el "?" sepia (Q3)
@@ -129,9 +130,11 @@ Se copia al snapshot `docs/references/api/E01-identidad-y-cuenta.md` (§ El cues
 
 ### `QuizQuestion`
 
-- `ChoiceGroup` (molécula del sitio) con `size="grid"` y `columns={1}` (la prop nueva que pone las opciones una debajo de la otra), la pregunta como rótulo (`labelledBy`). Las opciones de una escala van en el orden del backend.
-- Arriba, "Pregunta N de M" y la barra de avance (`StepProgress` del onboarding no se puede importar: es de otro feature). La barra se sube a `src/components/molecules/step-progress.tsx` y las dos la usan. Ver D-02.
-- Abajo, "Seguir después" (QZ-08, a `/user/<username>`) y "Atrás".
+- Como la pantalla de 50 preguntas de la simulación (Juan, 2026-12-26). Arriba, "← Tu perfil" (QZ-08, a `/user/<username>`, también "seguir después") y, a la derecha, "N preguntas · unos M minutos" o "Guardado · N de M".
+- **La barra por secciones (QZ-05):** `QuizSections`, con `quizSections` (`lib/quiz-progress.ts`): un segmento por tramo seguido de preguntas de una dimensión, en el orden del backend (`dev` las manda agrupadas; una dimensión que vuelve más adelante es otro segmento), con el nombre que manda el backend. Cada segmento se llena con lo respondido de su tramo; el nombre de la actual va en negro. A 360 px no entran los nombres: solo el de la actual, debajo de la barra. Para el lector de pantalla es una sola barra de avance, "Pregunta N de M". Ya no usa `StepProgress`, que queda en `components/molecules` para el onboarding.
+- Debajo, la tarjeta del adelanto, y la pregunta: "PREGUNTA N DE M" en mayúsculas (`EYEBROW`) sobre el texto.
+- `ChoiceGroup` (molécula del sitio) con `size="list"`: cajas de 48 px una debajo de la otra, con radio de 12 px y borde suave, como la simulación (la variante nueva reemplaza a la prop `columns`), la pregunta como rótulo (`labelledBy`). Las opciones de una escala van en el orden del backend.
+- Abajo, "Anterior" (deshabilitado en la primera) y, en una pregunta ya respondida, "Siguiente".
 
 ### `QuizPreviewCard` (QZ-09)
 

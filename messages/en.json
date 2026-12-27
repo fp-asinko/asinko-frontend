@@ -2044,8 +2044,9 @@
     "question": {
       "progressLabel": "Your progress",
       "progress": "Question {current} of {total}",
-      "back": "Back",
-      "later": "Continue later",
+      "back": "Previous",
+      "profile": "Your profile",
+      "saved": "Saved · {answered} of {total}",
       "saving": "Saving your answer…",
       "next": "Next",
       "retry": "Try again"

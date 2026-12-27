@@ -6,7 +6,7 @@ import { compareDimensions } from '../lib/quiz-progress'
 import type { QuizDimension, QuizResult as Result } from '../quiz.types'
 import { DimensionCompare } from './dimension-compare'
 import { InvestorPortrait } from './investor-portrait'
-import { PRIMARY_PILL, QUIET_PILL, SCREEN_TITLE } from './pills'
+import { EYEBROW, PRIMARY_PILL, QUIET_PILL, SCREEN_TITLE } from './pills'
 import { SimilarityRanking } from './similarity-ranking'
 
 // The confirmation, with its first use: Base UI's dialog would weigh on the page (seo.md).
@@ -65,9 +65,7 @@ export function QuizResult({
             {t('photoLicense', { license: investor.photoLicense })}
           </p>
         )}
-        <p className="type-meta font-semibold tracking-[0.06em] text-muted-foreground uppercase">
-          {t('label')}
-        </p>
+        <p className={EYEBROW}>{t('label')}</p>
         <h1 ref={titleRef} tabIndex={-1} className={SCREEN_TITLE}>
           {investor.name}
         </h1>

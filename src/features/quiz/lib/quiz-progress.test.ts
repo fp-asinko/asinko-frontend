@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { QuizQuestion } from '../quiz.types'
-import { compareDimensions, initialScreen, nextIndex, resumeIndex } from './quiz-progress'
+import {
+  compareDimensions,
+  initialScreen,
+  nextIndex,
+  quizSections,
+  resumeIndex,
+} from './quiz-progress'
 
 const questions: QuizQuestion[] = ['a', 'b', 'c', 'd'].map((id) => ({
   id,
@@ -47,5 +53,26 @@ describe('quiz progress helpers', () => {
       { slug: 'risk', name: 'RISK', leftLabel: 'L', rightLabel: 'R', you: 70, investor: 80 },
       { slug: 'style', name: 'STYLE', leftLabel: 'L', rightLabel: 'R', you: 10, investor: 30 },
     ])
+  })
+
+  it('splits the bar in the runs of each dimension, with their names (QZ-05)', () => {
+    const asked: QuizQuestion[] = ['risk', 'risk', 'horizon', 'horizon', 'horizon', 'risk'].map(
+      (dimension, i) => ({ id: `q${i}`, dimension, text: '', options: [] }),
+    )
+    const dimensions = [
+      { slug: 'risk', name: 'Risk', leftLabel: '', rightLabel: '' },
+      { slug: 'horizon', name: 'Horizon', leftLabel: '', rightLabel: '' },
+    ]
+    expect(quizSections(asked, dimensions, { q0: 'a', q1: 'a', q2: 'a' }, 3)).toEqual([
+      { slug: 'risk', name: 'Risk', size: 2, answered: 2, current: false },
+      { slug: 'horizon', name: 'Horizon', size: 3, answered: 1, current: true },
+      // Back later: a section of its own.
+      { slug: 'risk', name: 'Risk', size: 1, answered: 0, current: false },
+    ])
+    // A dimension the content does not name: no name, still its segment.
+    expect(quizSections(asked.slice(0, 1), [], {}, 0)).toEqual([
+      { slug: 'risk', name: '', size: 1, answered: 0, current: true },
+    ])
+    expect(quizSections([], dimensions, {}, 0)).toEqual([])
   })
 })

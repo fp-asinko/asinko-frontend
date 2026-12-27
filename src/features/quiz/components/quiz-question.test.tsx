@@ -20,6 +20,7 @@ describe('QuizQuestion (specs/investor-quiz QZ-05 to QZ-07, QZ-17)', () => {
     renderWithIntl(
       <QuizQuestion
         question={question}
+        position="Question 2 of 12"
         value={undefined}
         saving={false}
         error={null}
@@ -28,6 +29,9 @@ describe('QuizQuestion (specs/investor-quiz QZ-05 to QZ-07, QZ-17)', () => {
       />,
     )
     screen.getByRole('radiogroup', { name: question.text })
+    expect(screen.getByText('Question 2 of 12')).toBeInTheDocument()
+    // The first question: Previous shows, disabled.
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
     expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument()
     expect(screen.getAllByRole('radio').map((each) => each.closest('label')?.textContent)).toEqual([
       'Disagree',
@@ -42,6 +46,7 @@ describe('QuizQuestion (specs/investor-quiz QZ-05 to QZ-07, QZ-17)', () => {
     renderWithIntl(
       <QuizQuestion
         question={question}
+        position="Question 2 of 12"
         value="o1"
         saving={false}
         error="Nope"
@@ -65,6 +70,7 @@ describe('QuizQuestion (specs/investor-quiz QZ-05 to QZ-07, QZ-17)', () => {
     renderWithIntl(
       <QuizQuestion
         question={question}
+        position="Question 2 of 12"
         value="o1"
         saving={false}
         error={null}
@@ -83,6 +89,7 @@ describe('QuizQuestion (specs/investor-quiz QZ-05 to QZ-07, QZ-17)', () => {
     renderWithIntl(
       <QuizQuestion
         question={question}
+        position="Question 2 of 12"
         value="o1"
         saving
         error={null}

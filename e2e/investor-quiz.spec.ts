@@ -43,23 +43,23 @@ test.describe('The investor quiz (specs/investor-quiz)', () => {
     await expectNoA11yViolations(page)
     await main(page).getByRole('button', { name: 'Start' }).click()
 
-    // One question per screen, the focus on it, no Back on the first (QZ-05, QZ-17).
+    // One question per screen, the focus on it, Previous disabled on the first (QZ-05, QZ-17).
     await expect(title(page)).toHaveText('[example] Una caída del 30% no me haría vender.')
     await expect(title(page)).toBeFocused()
-    await expect(main(page).getByRole('button', { name: 'Back' })).toHaveCount(0)
+    await expect(main(page).getByRole('button', { name: 'Previous' })).toBeDisabled()
     await answer(page, 1, 4)
     await expect(main(page).getByText(/like this investor/)).toHaveCount(0)
 
-    // Back with the answer marked; changing it saves and goes on (QZ-07).
-    await main(page).getByRole('button', { name: 'Back' }).click()
+    // Previous with the answer marked; changing it saves and goes on (QZ-07).
+    await main(page).getByRole('button', { name: 'Previous' }).click()
     await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 4 of 12')
     await expect(
       main(page).getByRole('radio', { name: '[example] Agree', exact: true }),
     ).toBeChecked()
     await main(page).getByRole('radio', { name: '[example] Strongly agree' }).click()
     await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 5 of 12')
-    // Back and Next, keeping the answer: nothing to save (QZ-07).
-    await main(page).getByRole('button', { name: 'Back' }).click()
+    // Previous and Next, keeping the answer: nothing to save (QZ-07).
+    await main(page).getByRole('button', { name: 'Previous' }).click()
     await main(page).getByRole('button', { name: 'Next' }).click()
     await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 5 of 12')
 
@@ -70,9 +70,9 @@ test.describe('The investor quiz (specs/investor-quiz)', () => {
     await expect(main(page).getByText('[ejemplo]', { exact: false })).toHaveCount(0)
     await expectNoA11yViolations(page)
 
-    // Continue later, to the profile; its step in "Complete your profile" brings you back, on the
+    // "Your profile" (continue later); its step in "Complete your profile" brings you back, on the
     // first open question (QZ-04, QZ-08, QZ-15).
-    await main(page).getByRole('link', { name: 'Continue later' }).click()
+    await main(page).getByRole('link', { name: 'Your profile' }).click()
     await expect(page).toHaveURL(new RegExp(`/en/user/${username}$`))
     await page
       .getByRole('region', { name: 'Complete your profile' })

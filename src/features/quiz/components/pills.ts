@@ -11,3 +11,6 @@ export const QUIET_PILL = `${BASE} text-muted-foreground hover:bg-muted hover:te
 
 /** The title of each screen, focused by code when it changes (tabIndex -1): no ring. */
 export const SCREEN_TITLE = 'type-step-title outline-none'
+
+/** The small uppercase line over a title: the cover's, the question's number and the result's. */
+export const EYEBROW = 'type-meta font-semibold tracking-[0.06em] text-muted-foreground uppercase'

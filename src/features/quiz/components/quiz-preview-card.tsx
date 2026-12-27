@@ -11,10 +11,10 @@ export function QuizPreviewCard({ preview }: { preview: QuizPreview }) {
   const t = useTranslations('quiz.preview')
   const format = useFormatter()
   return (
-    <div className="flex items-center gap-3.5 rounded-xl bg-foreground p-4 text-background motion-safe:animate-pop-in">
+    <div className="flex items-center gap-3.5 rounded-2xl bg-foreground px-4 py-3.5 text-background motion-safe:animate-pop-in">
       <InvestorPortrait photoUrl={preview.photoUrl} size={56} />
       <div className="flex flex-col gap-0.5">
-        <p aria-live="polite" className="type-action">
+        <p aria-live="polite" className="type-post-title">
           <span key={preview.pct} className="inline-block motion-safe:animate-count-up">
             {t('title', { pct: format.number(preview.pct / 100, { style: 'percent' }) })}
           </span>

@@ -14,7 +14,7 @@
 
 - **Dónde vive:** `src/features/quiz/` (página, componentes, actions `saveQuizAnswer` y `restartQuiz`, `lib/quiz-api.ts`), `getQuizEntryOf` en el onboarding y `getQuizStatus` en `features/communities`.
 - **Tests:** unitarios de cada componente, action y función de `lib/`; `e2e/investor-quiz.spec.ts` (sin sesión, el recorrido entero con el adelanto, "Seguir después" y volver desde el perfil, el resultado y Rehacer, la pista, es y pt con el 308, axe), mobile y desktop. El 404 con el flag apagado, en `quiz-page.test.tsx`.
-- **Peso (2026-12-26, macOS):** `/quiz` 202,3 KB; `/onboarding` 203,8; el Home 201,4; un grupo 204,5; el perfil 204,4. **Margen: 0,5 KB en un grupo** sobre el tope de 205 (`docs/ai-guidelines/seo.md`).
+- **Peso (2026-12-26, macOS):** `/quiz` 202,7 KB; `/onboarding` 203,8; el Home 201,4; un grupo 204,5; el perfil 204,4. **Margen: 0,5 KB en un grupo** sobre el tope de 205 (`docs/ai-guidelines/seo.md`).
 
 ## Arreglos que salieron del e2e
 
@@ -28,6 +28,10 @@
 - Los porcentajes con `useFormatter` ("64 %" en es); el adelanto se anuncia al cambiar (`aria-live`) y dejó de ser un `<aside>` sin nombre.
 - La confirmación de Rehacer con `AlertDialogAction` y un estado que dice "Empezando de nuevo…"; el estado vacío con su h1; la licencia de la foto corta las URL largas; el anillo del inversor más grande que tu punto cuando coinciden; `text-7xl` en lugar de `text-[4.5rem]`; la barra de pasos con `aria-valuemin={0}`.
 
+## La pantalla de las preguntas, como la simulación (2026-12-26)
+
+Juan, al probarlo en la demo: faltaba la barra por secciones. La pantalla quedó como la de 50 preguntas de la simulación: "← Tu perfil" y lo guardado arriba, la barra con un segmento por dimensión (en mobile, solo el nombre de la actual), el adelanto, "PREGUNTA N DE M" sobre la pregunta, las opciones como cajas de 48 px (`ChoiceGroup` `size="list"`, que reemplaza a `columns` y deja las opciones en 44 px o más, lo que pedía el reviewer) y "Anterior" y "Siguiente" abajo. La pausa de la simulación cada 10 preguntas ("Bloque N de 5 listo") no está: no estaba en la spec.
+
 ## Qué falta para salir al público
 
 1. **El contenido** (backend): las 50 preguntas, las dimensiones y los inversores reales, con sus textos en es, en y pt, sus fotos (dominio de imágenes del backend) y la licencia de cada una. El front no cambia: toma lo que mande.
@@ -38,7 +42,7 @@
 
 ## Deuda conocida
 
-- Del `ui-reviewer`, sin aplicar: las opciones miden 40 px de alto (el mínimo es 24; lo recomendado para la acción principal, 44): cambiarlo toca también las preguntas del onboarding, ajustadas con la simulación. El rótulo en mayúsculas (`type-meta font-semibold tracking-[0.06em] uppercase`) y el "?" de 26 px se repiten en el cuestionario y el onboarding: sería un token tipográfico nuevo (`type-`), a decidir con diseño. `columns` de `ChoiceGroup` con un ternario en vez de `cva`, y algunos tests que miran clases (`mystery-mark`, `dimension-compare`, `choice-group`).
+- Del `ui-reviewer`, sin aplicar: el rótulo en mayúsculas (`type-meta font-semibold tracking-[0.06em] uppercase`, `EYEBROW` en el cuestionario) y el "?" de 26 px se repiten en el cuestionario y el onboarding: sería un token tipográfico nuevo (`type-`), a decidir con diseño. Algunos tests miran clases (`mystery-mark`, `dimension-compare`).
 
 - Las píldoras del feature (`pills.ts`) están copiadas del onboarding, fuera de `Button`/`cva`, como allá.
 - Los perfiles de los inversores del mock son inventados (para que el resultado varíe); los reales los calcula el backend.

@@ -1,14 +1,14 @@
 'use client'
 
-import { ArrowLeftIcon } from 'lucide-react'
+import { ChevronLeftIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
-import { StepProgress } from '@/components/molecules/step-progress'
 import { useAuthGate } from '@/components/organisms/auth-gate'
 import { Link, useRouter } from '@/i18n/navigation'
+import { quizMinutes } from '@/lib/quiz-length'
 import { restartQuiz } from '../actions/restart-quiz.action'
 import { saveQuizAnswer } from '../actions/save-quiz-answer.action'
-import { initialScreen, nextIndex, resumeIndex } from '../lib/quiz-progress'
+import { initialScreen, nextIndex, quizSections, resumeIndex } from '../lib/quiz-progress'
 import { UNAUTHENTICATED_KEY } from '../quiz.constants'
 import type { QuizContent, QuizProgress, QuizScreen } from '../quiz.types'
 import { QUIET_PILL } from './pills'
@@ -16,6 +16,7 @@ import { QuizCover } from './quiz-cover'
 import { QuizPreviewCard } from './quiz-preview-card'
 import { QuizQuestion } from './quiz-question'
 import { QuizResult } from './quiz-result'
+import { QuizSections } from './quiz-sections'
 
 /** How long the chosen option shows before the next question (design § 5), from the tap. */
 export const ADVANCE_MS = 350
@@ -52,6 +53,8 @@ export function QuizRunner({
   const wrote = useRef(false)
   const router = useRouter()
   const question = questions[index]
+  const total = questions.length
+  const position = t('question.progress', { current: index + 1, total })
 
   // The router keeps a visited page 30 s (staleTimes, specs/feed-navigation FN-04): coming back
   // within them would show the quiz as it arrived, without the answers since. Leaving after a
@@ -130,46 +133,42 @@ export function QuizRunner({
 
       {screen === 'question' && question && (
         <>
-          <div className="flex items-center gap-2">
-            {index > 0 ? (
-              <button
-                type="button"
-                aria-disabled={saving || undefined}
-                onClick={() => !saving && go(() => setIndex(index - 1))}
-                className={`${QUIET_PILL} -ml-3`}
-              >
-                <ArrowLeftIcon aria-hidden className="size-4" />
-                {t('question.back')}
-              </button>
-            ) : (
-              <span aria-hidden className="h-11 md:h-10" />
-            )}
-            <Link href={profilePath} className={`${QUIET_PILL} -mr-3 ml-auto`}>
-              {t('question.later')}
+          <div className="flex items-center gap-3">
+            <Link href={profilePath} className={`${QUIET_PILL} -ml-3`}>
+              <ChevronLeftIcon aria-hidden className="size-4" />
+              {t('question.profile')}
             </Link>
+            <span className="ml-auto type-meta text-muted-foreground">
+              {progress.answered === 0
+                ? t('cover.length', { total, minutes: quizMinutes(total) })
+                : t('question.saved', { answered: progress.answered, total })}
+            </span>
           </div>
-          <StepProgress
-            current={index + 1}
-            total={questions.length}
+          <QuizSections
+            sections={quizSections(questions, content.dimensions, progress.answers, index)}
             label={t('question.progressLabel')}
-            valueText={t('question.progress', { current: index + 1, total: questions.length })}
+            valueText={position}
+            current={index + 1}
+            total={total}
           />
+          {progress.preview && <QuizPreviewCard preview={progress.preview} />}
           <QuizQuestion
             key={question.id}
             question={question}
+            position={position}
             value={chosen ?? progress.answers[question.id]}
             saving={saving}
             error={error}
             onChoose={choose}
             onRetry={() => chosen && choose(chosen)}
+            onBack={index > 0 ? () => go(() => setIndex(index - 1)) : undefined}
             onNext={
-              progress.answers[question.id] && index < questions.length - 1
+              progress.answers[question.id] && index < total - 1
                 ? () => go(() => setIndex(index + 1))
                 : undefined
             }
             titleRef={title}
           />
-          {progress.preview && <QuizPreviewCard preview={progress.preview} />}
         </>
       )}
 

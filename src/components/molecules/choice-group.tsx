@@ -4,25 +4,43 @@ import { cva } from 'class-variance-authority'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { cn } from '@/lib/utils'
 
-/** A pill: 40px tall, or 32px for many short options (a deadline's shortcuts). */
+// The radio covers the whole option, transparent: it takes the taps and the focus, without a dot.
+const COVERING_RADIO =
+  '[&_[data-slot=radio-group-item]]:absolute [&_[data-slot=radio-group-item]]:inset-0 [&_[data-slot=radio-group-item]]:aspect-auto [&_[data-slot=radio-group-item]]:size-auto [&_[data-slot=radio-group-item]]:opacity-0'
+
+/** A pill: 40px tall, or 32px for many short options (a deadline's shortcuts); or a quiz's box. */
 const pill = cva(
-  'inline-flex tap cursor-pointer items-center rounded-full bg-muted type-action text-foreground hover:bg-muted-hover has-data-checked:bg-primary has-data-checked:text-primary-foreground has-data-checked:hover:bg-primary/85 has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
+  'inline-flex tap cursor-pointer items-center rounded-full bg-muted text-foreground hover:bg-muted-hover has-data-checked:bg-primary has-data-checked:text-primary-foreground has-data-checked:hover:bg-primary/85 has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
   {
     variants: {
       size: {
         // A comfortable target (WCAG 2.5.8 asks 24px), with the radio's dot.
-        md: 'h-10 gap-2 px-4',
+        md: 'h-10 gap-2 px-4 type-action',
         // Only the name: the black pill says which one is chosen.
-        sm: 'h-8 px-3 [&_[data-slot=radio-group-item]]:sr-only',
+        sm: 'h-8 px-3 type-action [&_[data-slot=radio-group-item]]:sr-only',
         // Two columns of 40px white pills with a line, the text on the left and no dot (specs/onboarding R3-12): a
         // long option breaks in two lines and the pill grows with it.
-        // The radio covers the pill, transparent: it takes the taps and the focus.
-        grid: 'relative min-h-10 border border-faint bg-background px-3.5 hover:bg-surface has-data-checked:border-primary py-2 text-left leading-tight [&_[data-slot=radio-group-item]]:absolute [&_[data-slot=radio-group-item]]:inset-0 [&_[data-slot=radio-group-item]]:aspect-auto [&_[data-slot=radio-group-item]]:size-auto [&_[data-slot=radio-group-item]]:rounded-full [&_[data-slot=radio-group-item]]:opacity-0',
+        grid: `relative min-h-10 border border-faint bg-background px-3.5 py-2 text-left type-action leading-tight hover:bg-surface has-data-checked:border-primary ${COVERING_RADIO} [&_[data-slot=radio-group-item]]:rounded-full`,
+        // One under the other, 48px boxes with a soft line (specs/investor-quiz, the simulation's
+        // quiz): the scale of a statement, the main action of the screen.
+        list: `relative min-h-12 rounded-xl border border-border bg-background px-4 py-3 text-left type-post-body font-semibold hover:bg-surface has-data-checked:border-primary ${COVERING_RADIO} [&_[data-slot=radio-group-item]]:rounded-xl`,
       },
     },
     defaultVariants: { size: 'md' },
   },
 )
+
+/** How the options sit: wrapped pills, two columns or a list. */
+const group = cva('', {
+  variants: {
+    size: {
+      md: 'flex w-auto flex-wrap gap-2',
+      sm: 'flex w-auto flex-wrap gap-1.5',
+      grid: 'grid w-full grid-cols-2 gap-2',
+      list: 'flex w-full flex-col gap-2',
+    },
+  },
+})
 
 /** One option: its value and what it says. */
 export type Choice<Value extends string> = { value: Value; label: string }
@@ -42,7 +60,6 @@ export function ChoiceGroup<Value extends string>({
   invalid = false,
   required = false,
   size = 'md',
-  columns = 2,
 }: {
   id?: string
   /** The id of the visible label that names the group. */
@@ -54,9 +71,7 @@ export function ChoiceGroup<Value extends string>({
   invalid?: boolean
   /** One has to be chosen: said to assistive technology. */
   required?: boolean
-  size?: 'md' | 'sm' | 'grid'
-  /** For `grid`: two columns, or one under the other for longer options (a quiz's scale). */
-  columns?: 1 | 2
+  size?: 'md' | 'sm' | 'grid' | 'list'
 }) {
   return (
     <RadioGroup
@@ -69,12 +84,7 @@ export function ChoiceGroup<Value extends string>({
       value={value ?? null}
       onValueChange={(next) => onChange(next as Value)}
       // As wide as its pills (the radio group is w-full): what follows fits beside them.
-      className={cn(
-        size === 'grid'
-          ? cn('grid w-full gap-2', columns === 1 ? 'grid-cols-1' : 'grid-cols-2')
-          : 'flex w-auto flex-wrap',
-        size === 'sm' ? 'gap-1.5' : 'gap-2',
-      )}
+      className={group({ size })}
     >
       {options.map((option) => (
         <label

@@ -5,6 +5,7 @@ import type {
   QuizQuestion,
   QuizResult,
   QuizScreen,
+  QuizSection,
 } from '../quiz.types'
 
 // Pure helpers of the quiz (specs/investor-quiz T-03): where to resume and where
@@ -55,4 +56,31 @@ export function compareDimensions(
     const investor = result.investorProfile[each.slug]
     return you === undefined || investor === undefined ? [] : [{ ...each, you, investor }]
   })
+}
+
+/**
+ * The bar's sections (QZ-05): each run of questions of the same dimension, in the backend's
+ * order, with the dimension's name, how many it has, how many answered and whether the shown
+ * question is in it. The backend sends them grouped; a dimension that comes back later is a
+ * section of its own.
+ */
+export function quizSections(
+  questions: readonly QuizQuestion[],
+  dimensions: readonly QuizDimension[],
+  answers: Readonly<Record<string, string>>,
+  index: number,
+): QuizSection[] {
+  const sections: QuizSection[] = []
+  questions.forEach((question, at) => {
+    let section = sections.at(-1)
+    if (!section || section.slug !== question.dimension) {
+      const name = dimensions.find((each) => each.slug === question.dimension)?.name
+      section = { slug: question.dimension, name: name ?? '', size: 0, answered: 0, current: false }
+      sections.push(section)
+    }
+    section.size += 1
+    if (answers[question.id]) section.answered += 1
+    if (at === index) section.current = true
+  })
+  return sections
 }
