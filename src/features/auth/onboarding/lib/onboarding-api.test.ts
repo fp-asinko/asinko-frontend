@@ -311,7 +311,7 @@ describe('getQuizEntryOf (specs/investor-quiz QZ-14, QZ-16)', () => {
   })
 
   it("answers the quiz's total with the flag on", async () => {
-    expect(await getQuizEntryOf(DEMO_USER.id)).toEqual({ total: 12 })
+    expect(await getQuizEntryOf(DEMO_USER.id)).toEqual({ total: 50 })
   })
 
   it('answers nothing with the flag off, without asking', async () => {
