@@ -33,7 +33,7 @@ export function watchColumn(column: HTMLElement): () => void {
       (list) => list.offsetHeight > 0,
     )
     // Outside a size container (the phone's panel), each list up to its maximum (SP-07).
-    let counts = lists.map((list) => Number(list.dataset.fitMax))
+    const counts = lists.map((list) => Number(list.dataset.fitMax))
     if (getComputedStyle(column).containerType === 'size') {
       // What the lists take now (shown items and "more" rows), plus what is left below them.
       const over = column.scrollHeight - column.clientHeight
@@ -55,7 +55,16 @@ export function watchColumn(column: HTMLElement): () => void {
         const min = Number(list.dataset.fitMin)
         return { total: items.length, min, max: counts[i]!, row, gap }
       })
-      counts = fitCounts(sections, free, moreRow)
+      // In order of priority (`data-fit-priority`; without it, the page's order), then back to
+      // the page's (specs/sidebar-sections SS-10).
+      const priority = (i: number) => Number(lists[i]!.dataset.fitPriority ?? i)
+      const order = sections.map((_, i) => i).sort((a, b) => priority(a) - priority(b))
+      const fitted = fitCounts(
+        order.map((i) => sections[i]!),
+        free,
+        moreRow,
+      )
+      order.forEach((i, rank) => (counts[i] = fitted[rank]!))
     }
     // The marked items hide, and their "more" shows (specs/sidebar-priority design § 5).
     lists.forEach((list, i) => {
@@ -73,8 +82,15 @@ export function watchColumn(column: HTMLElement): () => void {
   resized.observe(column)
   const changed = new MutationObserver(fit)
   changed.observe(column, { childList: true, subtree: true })
+  // A section folded or unfolded, once its height stops moving: what it frees goes to the others
+  // (specs/sidebar-sections SS-09). Only height: hovers animate colors all the time.
+  const moved = (event: TransitionEvent) => {
+    if (event.propertyName === 'height') fit()
+  }
+  column.addEventListener('transitionend', moved)
   return () => {
     resized.disconnect()
     changed.disconnect()
+    column.removeEventListener('transitionend', moved)
   }
 }

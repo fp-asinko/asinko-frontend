@@ -1,7 +1,9 @@
 import { ChevronDownIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { MoreToggle } from '@/components/molecules/more-toggle'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { RememberedCollapsible } from '@/components/molecules/remembered-collapsible'
+import { SIDEBAR_CLOSED_COOKIE } from '@/lib/sidebar-closed'
+import { CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { useId, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { STAR_WIDTH } from './star-box'
@@ -12,11 +14,15 @@ import { EmptyState } from '@/components/organisms/empty-state'
 /**
  * Collapsible section of the column (prototype: 10px uppercase label + chevron, no dividers),
  * with shadcn's Collapsible so opening and closing animate their height in every browser (S-01).
- * Open by default, so before hydration it looks the same. Shows the section's own error (H-19).
+ * Open by default, or as this device left it (specs/sidebar-sections SS-08): the server knows, so
+ * before hydration it looks the same. Shows the section's own error (H-19).
  * The <h2> lives outside the trigger (a button, which may drop a heading inside it), so the
  * sections stay in the headings list.
  */
 export function SidebarSection<T>({
+  name,
+  defaultOpen = true,
+  keepMounted = false,
   title,
   result,
   empty,
@@ -27,6 +33,15 @@ export function SidebarSection<T>({
   className,
   children,
 }: {
+  /** Its key among the folded sections remembered on this device (specs/sidebar-sections SS-08). */
+  name: string
+  /** Folded or not when the page arrives: what this device remembers. */
+  defaultOpen?: boolean
+  /**
+   * Its list stays in the page while folded (hidden): for a section that shows by whether its list
+   * has items (Recent, specs/sidebar-sections SS-03), so folding it never hides its header too.
+   */
+  keepMounted?: boolean
   title: string
   result: SectionResult<T[]>
   empty?: string
@@ -66,7 +81,12 @@ export function SidebarSection<T>({
       <h2 id={headingId} className="sr-only">
         {title}
       </h2>
-      <Collapsible defaultOpen className={cn(fill && 'md:flex md:min-h-0 md:flex-col')}>
+      <RememberedCollapsible
+        cookie={SIDEBAR_CLOSED_COOKIE}
+        name={name}
+        defaultOpen={defaultOpen}
+        className={cn(fill && 'md:flex md:min-h-0 md:flex-col')}
+      >
         <div className="group/head relative flex min-h-6 items-center gap-1 rounded-sm py-1 pl-1 text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground">
           {/* One real button stretched over the whole header: it keeps click, keyboard and focus,
               and its name is the title. The visible title and chevron are decoration over it. */}
@@ -99,6 +119,7 @@ export function SidebarSection<T>({
         </div>
         {/* Height from Base UI's --collapsible-panel-height: animates in every browser (S-01). */}
         <CollapsibleContent
+          keepMounted={keepMounted}
           className={cn(
             'overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-ending-style:duration-150 data-starting-style:h-0',
             // Filling, at most the column's height left (no measured height to animate to).
@@ -135,7 +156,7 @@ export function SidebarSection<T>({
             )}
           </div>
         </CollapsibleContent>
-      </Collapsible>
+      </RememberedCollapsible>
     </section>
   )
 }

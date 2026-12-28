@@ -23,6 +23,9 @@ import { ComposeScope } from '@/features/composer'
 // By its path, not the feature's index: the index also brings the post page's client parts (seo.md).
 import { CommunityFeed } from '@/features/feed/components/community-feed'
 import { communityHasPosts } from '@/features/feed/lib/feed-api'
+// By its path: it travels only on the group and asset pages (specs/sidebar-sections SS-13).
+import { RecordPlace } from '@/features/interests/components/record-place'
+import { getViewer } from '@/lib/session'
 
 // A group's page: /hub/{slug} in every locale (specs/community-pages CP-01). Outside (main) and
 // without loading.tsx: the community resolves before anything streams, so a redirect is a real 308
@@ -38,6 +41,7 @@ export async function generateMetadata({
 export default async function HubPage({ params, searchParams }: PageProps<'/[locale]/hub/[slug]'>) {
   const { locale, slug } = await params
   const { page, path } = await resolveCommunityRoute('group', decodeURIComponent(slug), locale)
+  const viewer = await getViewer()
   // A moderator edits the widgets from the header's "⋯" (specs/community-widgets CW-08); the backend
   // checks it again on Save (CW-13). Cached: the column and the fold ask for the same.
   // Not offered when they could not be asked: Save would replace them with an empty list.
@@ -54,6 +58,17 @@ export default async function HubPage({ params, searchParams }: PageProps<'/[loc
     <>
       {/* The banner and the header over both columns from lg, as Reddit's (specs/community-widgets
           CW-01); the feed and the right column under them. */}
+      {/* "Recent" in the left column, with a session (specs/sidebar-sections SS-02, SS-05). */}
+      {viewer && (
+        <RecordPlace
+          kind="group"
+          handle={page.handle}
+          slug={page.slug}
+          name={page.name}
+          avatarUrl={page.avatarUrl}
+          owner={viewer.id}
+        />
+      )}
       <PageHero>
         <CommunityHeader page={page} />
       </PageHero>

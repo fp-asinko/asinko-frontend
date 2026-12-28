@@ -9,6 +9,9 @@ import {
 import { ComposeScope } from '@/features/composer'
 // By its path, not the feature's index: the index also brings the post page's client parts (seo.md).
 import { CommunityFeed } from '@/features/feed/components/community-feed'
+// By its path: it travels only on the group and asset pages (specs/sidebar-sections SS-13).
+import { RecordPlace } from '@/features/interests/components/record-place'
+import { getViewer } from '@/lib/session'
 
 // An asset's page: /asset/{SYMBOL} in every locale (specs/community-pages CP-01, CP-09). Outside
 // (main) and without loading.tsx, as /hub: real 308 redirects and 404s.
@@ -34,10 +37,22 @@ export default async function AssetPage({
     )
   }
   const { page, path } = route
+  const viewer = await getViewer()
   return (
     <>
       {/* The banner and the header over both columns from lg, as a group's (specs/community-widgets
           CW-01, PO 2026-10-26); the feed and the right column under them. */}
+      {/* "Recent" in the left column, with a session (specs/sidebar-sections SS-02, SS-05). */}
+      {viewer && (
+        <RecordPlace
+          kind="asset"
+          handle={page.handle}
+          slug={page.slug}
+          name={page.subtitle ?? page.name}
+          avatarUrl={page.avatarUrl}
+          owner={viewer.id}
+        />
+      )}
       <PageHero>
         <CommunityTop page={page} />
       </PageHero>

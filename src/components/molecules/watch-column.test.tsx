@@ -75,6 +75,69 @@ describe('watchColumn (specs/sidebar-priority)', () => {
     })
   })
 
+  it('gives the height left by data-fit-priority, not by page order (specs/sidebar-sections SS-10)', () => {
+    const { container } = render(
+      // Each list in its own section, as in the column: its sibling is its "more", not a list.
+      <section>
+        <div>
+          <ul data-fit-list data-fit-min={1} data-fit-max={2} data-fit-priority={2}>
+            <li>a</li>
+            <li>b</li>
+          </ul>
+        </div>
+        <div>
+          <ul data-fit-list data-fit-min={1} data-fit-max={3} data-fit-priority={1}>
+            <li>c</li>
+            <li>d</li>
+            <li>e</li>
+          </ul>
+        </div>
+      </section>,
+    )
+    const column = container.firstElementChild as HTMLElement
+    const lists = [...container.querySelectorAll('ul')]
+    // jsdom has no layout: a 180px size container, 40px items, no gap and no "more" row yet.
+    const real = window.getComputedStyle
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((element) =>
+      element === column
+        ? ({ ...real(element), containerType: 'size' } as CSSStyleDeclaration)
+        : real(element),
+    )
+    const height = (element: Element, value: number) =>
+      Object.defineProperty(element, 'offsetHeight', { configurable: true, get: () => value })
+    for (const list of lists) {
+      height(list, 80)
+      for (const item of list.children) height(item, 40)
+    }
+    Object.defineProperty(column, 'clientHeight', { configurable: true, get: () => 180 })
+    Object.defineProperty(column, 'scrollHeight', { configurable: true, get: () => 200 })
+    watchColumn(column)
+    // 180px: both minimums with their "more" (136), then 44 left: one more of the second list
+    // (its priority comes first), none of the first, though its last item costs only 12.
+    const cut = (list: Element) => [...list.children].map((item) => item.hasAttribute('data-cut'))
+    expect(cut(lists[0]!)).toEqual([false, true])
+    expect(cut(lists[1]!)).toEqual([false, false, true])
+    vi.restoreAllMocks()
+  })
+
+  it('measures again when a section finishes folding or unfolding, not on other transitions (SS-09)', () => {
+    stubResizeObserver()
+    render(<Wrapped items={['One', 'Two']} />)
+    place([0, 0])
+    const column = document.querySelector('section')!
+    watchColumn(column)
+    place([0, 260])
+    const end = (propertyName: string) => {
+      const event = new Event('transitionend', { bubbles: true }) as TransitionEvent
+      Object.defineProperty(event, 'propertyName', { value: propertyName })
+      column.querySelector('li')!.dispatchEvent(event)
+    }
+    end('background-color')
+    expect(screen.getAllByRole('listitem', { hidden: true })[1]).toBeVisible()
+    end('height')
+    expect(screen.getAllByRole('listitem', { hidden: true })[1]).not.toBeVisible()
+  })
+
   describe('the list that fills the rest (specs/sidebar-fill SF-02, SF-06)', () => {
     it('hides the items that wrapped out of sight, and shows them again when they fit', () => {
       const resized = stubResizeObserver()

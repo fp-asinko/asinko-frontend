@@ -32,7 +32,9 @@ test.describe('The left column fills its height', () => {
   test('groups, people, then assets, and suggested at the end (SF-01)', async ({ page }) => {
     await page.goto('/en')
     const region = page.getByRole('region', { name: 'Your interests' })
+    // The groups the demo moderates above Groups (specs/sidebar-sections SS-06).
     await expect(region.getByRole('heading')).toHaveText([
+      'Moderation',
       'Groups',
       'People',
       'Assets',
@@ -74,18 +76,19 @@ test.describe('The left column fills its height', () => {
     await page.setViewportSize({ width: 1280, height: 1100 })
     await page.goto('/en')
     await expect(page.getByRole('region', { name: 'Your interests' })).toBeVisible()
+    // Once the measuring, loaded after the page, has run (specs/sidebar-priority design § 5).
+    await expect(
+      column(page).locator('[data-fit-list]:not([data-fitted])').filter({ visible: true }),
+    ).toHaveCount(0)
     const tall = await layout(page)
     expect(tall).toMatchObject({ scrolls: false, cut: false })
 
-    // Lower, as with zoom, without reloading (SF-05): fewer items, still no scroll.
-    await page.setViewportSize({ width: 1280, height: 1000 })
+    // Lower, as with zoom, without reloading (SF-05). A 900px window (an 839px column) is above the
+    // measured minimum, with the demo's Moderation (specs/sidebar-sections SS-11: ~744px; at 800 it
+    // scrolls, accepted by Juan on 2026-12-28): fewer items, the minimums fit, no scroll (SF-03).
+    // At 1000 the demo's data may still fit whole, so the step goes straight to 900.
+    await page.setViewportSize({ width: 1280, height: 900 })
     await expect.poll(async () => (await layout(page)).shown).toBeLessThan(tall.shown)
-    expect(await layout(page)).toMatchObject({ scrolls: false, cut: false })
-
-    // A common laptop window (800px, a 739px column) is above the measured minimum (668px at most):
-    // the minimums fit and the column does not scroll (SF-03).
-    await page.setViewportSize({ width: 1280, height: 800 })
-    await expect.poll(async () => (await layout(page)).scrolls).toBe(false)
     expect(await layout(page)).toMatchObject({ scrolls: false, cut: false })
 
     // Below the minimum (560px: a 499px column): the column scrolls and no section goes away (SF-04).
@@ -93,14 +96,15 @@ test.describe('The left column fills its height', () => {
     await expect.poll(async () => (await layout(page)).scrolls).toBe(true)
     await expect(
       page.getByRole('region', { name: 'Your interests' }).getByRole('heading'),
-    ).toHaveCount(4)
+    ).toHaveCount(5)
   })
 
   test('at least 3 groups, 3 people and 3 assets at a common laptop window (SF-03, PO 2026-11-12)', async ({
     page,
   }) => {
-    // 800px: close to the minimum column, so only the minimums fit; no scroll.
-    await page.setViewportSize({ width: 1280, height: 800 })
+    // 900px: close to the minimum column with the demo's Moderation (specs/sidebar-sections SS-11),
+    // so only the minimums fit; no scroll.
+    await page.setViewportSize({ width: 1280, height: 900 })
     await page.goto('/en')
     await expect(page.getByRole('region', { name: 'Your interests' })).toBeVisible()
     for (const name of ['Groups', 'People', 'Assets']) {
@@ -113,18 +117,30 @@ test.describe('The left column fills its height', () => {
     expect(await layout(page)).toMatchObject({ scrolls: false, cut: false })
   })
 
-  test('assets are one row of 32px each, 3 / 5 / 8 by the column height (SA-01, SA-10)', async ({
+  test('assets are one row of 32px each, at least 3 and never fewer with a taller column (SA-01, SA-10)', async ({
     page,
   }) => {
     const rows = page.locator('#left-column').getByRole('region', { name: 'Assets' }).locator('li')
+    // The CSS steps (3 / 5 / 8) hold until the measuring arrives, which can only add rows
+    // (specs/sidebar-priority SP-08): wait for it before counting.
+    const fitted = () =>
+      expect(
+        column(page).locator('[data-fit-list]:not([data-fitted])').filter({ visible: true }),
+      ).toHaveCount(0)
 
-    await page.setViewportSize({ width: 1280, height: 1000 })
+    // 900px: only the minimums fit (specs/sidebar-sections SS-11).
+    await page.setViewportSize({ width: 1280, height: 900 })
     await page.goto('/en')
     await expect(rows.first()).toBeVisible()
-    await expect.poll(() => rows.filter({ visible: true }).count()).toBe(3)
+    await fitted()
+    const low = await rows.filter({ visible: true }).count()
+    expect(low).toBeGreaterThanOrEqual(3)
 
     await page.setViewportSize({ width: 1280, height: 1100 })
-    await expect.poll(() => rows.filter({ visible: true }).count()).toBe(5)
+    await fitted()
+    // The demo has 6 assets, which may all fit already: growing with the room is in
+    // e2e/sidebar-priority.spec.ts, which adds rows.
+    expect(await rows.filter({ visible: true }).count()).toBeGreaterThanOrEqual(low)
 
     // Whole rows, 32px at least (WCAG 2.5.8), and no scroll.
     const heights = await rows
@@ -140,6 +156,10 @@ test.describe('The left column fills its height', () => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/en')
     await expect(page.getByRole('region', { name: 'Your interests' })).toBeVisible()
+    // Once the measuring, loaded after the page, has run (specs/sidebar-priority design § 5).
+    await expect(
+      column(page).locator('[data-fit-list]:not([data-fitted])').filter({ visible: true }),
+    ).toHaveCount(0)
     // Every item a person can reach is whole inside its list: none clipped and focusable.
     const clipped = await column(page).evaluate((el) =>
       [...el.querySelectorAll('ul')].flatMap((list) => {

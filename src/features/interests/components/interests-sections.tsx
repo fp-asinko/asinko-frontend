@@ -4,10 +4,13 @@ import { HoverHint } from '@/components/molecules/hover-hint'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
+import type { RecentPlace } from '@/lib/recent-places'
 import type { Interests } from '../interests.types'
 import { AssetList } from './asset-list'
 import { GroupList } from './group-list'
 import { PeopleList } from './people-list'
+import { RecentList } from './recent-list'
+import { RecentLive } from './recent-live'
 import { SidebarSection } from './sidebar-section'
 import { SuggestedCommunities } from './suggested-communities'
 import { CoinsIcon, HashIcon, PlusIcon, UsersIcon } from 'lucide-react'
@@ -20,9 +23,29 @@ const COLUMN_TITLE =
  * session the viewer sections would always be empty, so the column is the invitation to join
  * (specs/guest-sidebar) and the biggest communities (decided 2026-10-03).
  */
-export function InterestsSections({ interests }: { interests: Interests }) {
+export function InterestsSections({
+  interests,
+  closed = [],
+  recent = [],
+  owner = null,
+}: {
+  interests: Interests
+  /** The sections this device left folded (specs/sidebar-sections SS-08). */
+  closed?: string[]
+  /** The groups and assets visited last, from this device's cookie (SS-01). */
+  recent?: RecentPlace[]
+  /** The viewer's id: "Recent" is theirs (SS-04). */
+  owner?: string | null
+}) {
   const t = useTranslations('interests')
+  // Its key, and whether it arrives open.
+  const section = (name: string) => ({ name, defaultOpen: !closed.includes(name) })
   // An empty list hides Suggested; an error still shows (specs/sidebar-priority SP-01, SP-02).
+  // The ones you moderate go to their own section (specs/sidebar-sections SS-06).
+  const moderated = interests.groups.ok ? interests.groups.data.filter((g) => g.isModerator) : []
+  const groups = interests.groups.ok
+    ? { ok: true as const, data: interests.groups.data.filter((g) => !g.isModerator) }
+    : interests.groups
   const hasSuggested = !interests.suggested.ok || interests.suggested.data.length > 0
 
   if (!interests.signedIn) {
@@ -61,11 +84,43 @@ export function InterestsSections({ interests }: { interests: Interests }) {
       <p aria-hidden className={COLUMN_TITLE}>
         {t('title')}
       </p>
+      {/* What was visited last, first (specs/sidebar-sections SS-01). Hidden while it has nothing:
+          the listener stays, so the first visit shows it without a reload (SS-03). */}
+      {owner && (
+        <SidebarSection
+          {...section('recent')}
+          keepMounted
+          title={t('recent')}
+          result={{ ok: true, data: recent }}
+          more
+          className="hidden has-[[data-fit-list]>li]:block"
+        >
+          {(items, listId) => (
+            <RecentLive owner={owner} id={listId}>
+              <RecentList id={listId} items={items} />
+            </RecentLive>
+          )}
+        </SidebarSection>
+      )}
+      {/* The groups you moderate, above the others and not repeated in them (specs/sidebar-sections
+          SS-06). Only if there is one. */}
+      {moderated.length > 0 && (
+        <SidebarSection
+          {...section('moderation')}
+          title={t('moderation')}
+          result={{ ok: true, data: moderated }}
+          more
+        >
+          {(groups, listId) => <GroupList id={listId} groups={groups} variant="moderation" />}
+        </SidebarSection>
+      )}
       {/* Groups, people, then assets (PO, 2026-10-21, specs/sidebar-fill SF-01). */}
       <SidebarSection
+        {...section('groups')}
         title={t('groups')}
-        result={interests.groups}
-        empty={t('empty.groups')}
+        result={groups}
+        // "Not in any group yet" would be false for who moderates them all: then, only its header.
+        empty={moderated.length > 0 ? undefined : t('empty.groups')}
         emptyIcon={<HashIcon />}
         more
         // In the header, right after the title (chevrons stay aligned), to save the column's
@@ -86,6 +141,7 @@ export function InterestsSections({ interests }: { interests: Interests }) {
         {(groups, listId) => <GroupList id={listId} groups={groups} />}
       </SidebarSection>
       <SidebarSection
+        {...section('people')}
         title={t('people')}
         result={interests.people}
         empty={t('empty.people')}
@@ -95,6 +151,7 @@ export function InterestsSections({ interests }: { interests: Interests }) {
         {(people, listId) => <PeopleList id={listId} people={people} />}
       </SidebarSection>
       <SidebarSection
+        {...section('assets')}
         title={t('assets')}
         result={interests.assets}
         empty={t('empty.assets')}
@@ -116,6 +173,7 @@ export function InterestsSections({ interests }: { interests: Interests }) {
             <hr className="mx-1 mb-6 shrink-0 border-border/60" />
             {/* At most the height left, whole items only (SF-02). */}
             <SidebarSection
+              {...section('suggested')}
               title={t('suggested')}
               result={interests.suggested}
               fill

@@ -97,17 +97,18 @@ const interests: Interests = {
 }
 
 describe('InterestsSections', () => {
-  it('renders the four collapsible sections, open by default', () => {
+  it('renders its collapsible sections, open by default', () => {
     renderWithIntl(<InterestsSections interests={interests} />)
     const region = screen.getByRole('region', { name: 'Your interests' })
 
-    // Groups, people, then assets (PO, 2026-10-21, specs/sidebar-fill SF-01).
+    // Groups, people, then assets (PO, 2026-10-21, specs/sidebar-fill SF-01); the one the viewer
+    // moderates above them (specs/sidebar-sections SS-06).
     expect(
       within(region)
         .getAllByRole('heading')
         .map((heading) => heading.textContent),
-    ).toEqual(['Groups', 'People', 'Assets', 'Suggested'])
-    for (const name of ['Groups', 'Assets', 'People', 'Suggested']) {
+    ).toEqual(['Moderation', 'Groups', 'People', 'Assets', 'Suggested'])
+    for (const name of ['Moderation', 'Groups', 'Assets', 'People', 'Suggested']) {
       const heading = within(region).getByRole('heading', { name })
       expect(within(heading.closest('section')!).getByRole('button', { name })).toHaveAttribute(
         'aria-expanded',
@@ -215,6 +216,109 @@ describe('InterestsSections', () => {
     expect(screen.getByText('Join an asset community to see it here.')).toBeInTheDocument()
     expect(screen.getByText('You do not follow anyone yet.')).toBeInTheDocument()
     expect(screen.getByText('You are not in any group yet.')).toBeInTheDocument()
+  })
+
+  it('arrives with the sections this device left folded (specs/sidebar-sections SS-08)', () => {
+    renderWithIntl(<InterestsSections interests={interests} closed={['groups', 'assets']} />)
+    const toggle = (name: string) =>
+      within(screen.getByRole('region', { name })).getByRole('button', { name })
+    expect(toggle('Groups')).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle('Assets')).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle('People')).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  describe('Recent (specs/sidebar-sections SS-01, SS-05)', () => {
+    const macro = {
+      kind: 'group' as const,
+      key: 'macro',
+      slug: 'macro',
+      handle: '#macro',
+      name: 'Macro',
+      avatarUrl: null,
+    }
+
+    it('comes first, with what was visited last', () => {
+      renderWithIntl(<InterestsSections interests={interests} recent={[macro]} owner="u1" />)
+      const region = screen.getByRole('region', { name: 'Your interests' })
+      expect(within(region).getAllByRole('heading')[0]).toHaveTextContent('Recent')
+      const recent = screen.getByRole('region', { name: 'Recent' })
+      expect(within(recent).getByRole('link', { name: /^macro Macro/ })).toHaveAttribute(
+        'href',
+        '/hub/macro',
+      )
+    })
+
+    it('waits hidden while nothing was visited, so the first visit can show it', () => {
+      renderWithIntl(<InterestsSections interests={interests} owner="u1" />)
+      const recent = screen.getByRole('heading', { name: 'Recent' }).closest('section')!
+      expect(recent).toHaveClass('hidden', 'has-[[data-fit-list]>li]:block')
+    })
+
+    it('folded, keeps its header so it can open again (ui-reviewer, 2026-12-28)', () => {
+      renderWithIntl(
+        <InterestsSections interests={interests} recent={[macro]} owner="u1" closed={['recent']} />,
+      )
+      const recent = screen.getByRole('heading', { name: 'Recent' }).closest('section')!
+      // Its list stays in the page, hidden: the section's "has a row" rule still holds.
+      expect(recent.querySelector('[data-fit-list] > li')).not.toBeNull()
+      expect(recent.querySelector('[data-fit-list] > li')).not.toBeVisible()
+      expect(within(recent as HTMLElement).getByRole('button', { name: 'Recent' })).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      )
+    })
+
+    it('is not there without a session', () => {
+      renderWithIntl(
+        <InterestsSections interests={{ ...interests, signedIn: false }} recent={[macro]} />,
+      )
+      expect(screen.queryByRole('heading', { name: 'Recent' })).toBeNull()
+    })
+  })
+
+  describe('Moderation (specs/sidebar-sections SS-06, SS-07)', () => {
+    const member = {
+      ...(interests.groups.ok ? interests.groups.data[0]! : ({} as never)),
+      handle: '#macro',
+      slug: 'macro',
+      path: '/hub/macro',
+      name: 'Macro',
+      isModerator: false,
+    }
+
+    it('puts the groups you moderate above Groups, and not again in Groups', () => {
+      const groups = interests.groups.ok ? interests.groups.data : []
+      renderWithIntl(
+        <InterestsSections
+          interests={{ ...interests, groups: { ok: true, data: [...groups, member] } }}
+        />,
+      )
+      const region = screen.getByRole('region', { name: 'Your interests' })
+      expect(
+        within(region)
+          .getAllByRole('heading')
+          .map((heading) => heading.textContent),
+      ).toEqual(['Moderation', 'Groups', 'People', 'Assets', 'Suggested'])
+      const moderation = screen.getByRole('region', { name: 'Moderation' })
+      expect(within(moderation).getByRole('link', { name: /^trading MOD/ })).toBeInTheDocument()
+      const inGroups = screen.getByRole('region', { name: 'Groups' })
+      expect(within(inGroups).queryByRole('link', { name: /^trading/ })).toBeNull()
+      expect(within(inGroups).getByRole('link', { name: /^macro/ })).toBeInTheDocument()
+    })
+
+    it('is not there without a group you moderate', () => {
+      renderWithIntl(
+        <InterestsSections interests={{ ...interests, groups: { ok: true, data: [member] } }} />,
+      )
+      expect(screen.queryByRole('region', { name: 'Moderation' })).toBeNull()
+    })
+
+    it('leaves Groups without the "not in any group" text when you moderate them all', () => {
+      renderWithIntl(<InterestsSections interests={interests} />)
+      expect(screen.getByRole('region', { name: 'Moderation' })).toBeInTheDocument()
+      expect(screen.queryByText('You are not in any group yet.')).toBeNull()
+      expect(screen.getByRole('link', { name: 'Create group' })).toBeInTheDocument()
+    })
   })
 
   describe('Suggested (specs/sidebar-priority SP-01, SP-02)', () => {

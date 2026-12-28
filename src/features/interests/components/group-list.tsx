@@ -5,6 +5,7 @@ import { CommunityLink } from './community-link'
 import { FavoriteOrder } from './favorite-order'
 import { FavoriteStar } from './favorite-star'
 import { plainHandle } from '@/lib/plain-handle'
+import { cn } from '@/lib/utils'
 
 /**
  * Groups I belong to, in the suggestions' row (specs/interests-refresh IR-01, IR-05): avatar and #handle,
@@ -12,7 +13,20 @@ import { plainHandle } from '@/lib/plain-handle'
  * description, else its members. The link's name is its content: handle, MOD and the line below.
  * The current page shows with a gray background, as the people (no outline).
  */
-export function GroupList({ groups, id }: { groups: Group[]; id?: string }) {
+export function GroupList({
+  groups,
+  id,
+  variant = 'member',
+}: {
+  groups: Group[]
+  id?: string
+  /**
+   * `moderation`, the Moderation section's (specs/sidebar-sections SS-06, SS-10): at least 1 and
+   * first in line for the height left; until the measuring runs, only that one.
+   */
+  variant?: 'member' | 'moderation'
+}) {
+  const moderated = variant === 'moderation'
   const t = useTranslations('interests')
 
   return (
@@ -22,9 +36,15 @@ export function GroupList({ groups, id }: { groups: Group[]; id?: string }) {
     <ul
       id={id}
       data-fit-list
-      data-fit-min={3}
+      data-fit-min={moderated ? 1 : 3}
       data-fit-max={10}
-      className="flex flex-col gap-0.5 group-has-data-[more=open]/section:[&>li]:flex! [&>li:nth-child(n+11)]:hidden not-data-fitted:column-short:[&>li:nth-child(n+4)]:hidden not-data-fitted:column-tall:[&>li:nth-child(n+5)]:hidden not-data-fitted:[&>li:nth-child(n+7)]:hidden [&>li[data-cut]]:hidden"
+      data-fit-priority={moderated ? 1 : 2}
+      className={cn(
+        'flex flex-col gap-0.5 group-has-data-[more=open]/section:[&>li]:flex! [&>li:nth-child(n+11)]:hidden [&>li[data-cut]]:hidden',
+        moderated
+          ? 'not-data-fitted:[&>li:nth-child(n+2)]:hidden'
+          : 'not-data-fitted:column-short:[&>li:nth-child(n+4)]:hidden not-data-fitted:column-tall:[&>li:nth-child(n+5)]:hidden not-data-fitted:[&>li:nth-child(n+7)]:hidden',
+      )}
     >
       <FavoriteOrder
         itemClassName="group/row flex items-center gap-0.5"

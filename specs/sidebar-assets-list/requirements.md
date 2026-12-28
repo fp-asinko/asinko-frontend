@@ -41,7 +41,7 @@ Que la persona vea de un vistazo qué activos sigue, con su logo, su precio y c�
 
 ### Cuántos y "more"
 
-- [ ] **SA-10** Según el alto de la columna (`specs/sidebar-fill` SF-03), la lista muestra **3** filas con poco alto, **5** con alto medio y **8** con mucho (Q5). Lo que no entra queda detrás de "more" (`specs/sidebar-more`); abierto, se ven todas. Lo escondido va con `display: none` (fuera de Tab y del lector, SF-06). Nunca una fila a medias.
+- [ ] **SA-10** Según el alto de la columna (`specs/sidebar-fill` SF-03), la lista muestra **3** filas con poco alto, **5** con alto medio y **8** con mucho (Q5). Lo que no entra queda detrás de "more" (`specs/sidebar-more`); abierto, se ven todas. Lo escondido va con `display: none` (fuera de Tab y del lector, SF-06). Nunca una fila a medias. _Desde `specs/sidebar-priority` (2026-12-28), 3 / 5 / 8 son los escalones de antes de la medición; después, la cantidad sale del lugar que dejan los grupos (como mínimo 3, hasta 8)._
 
 ### Estados
 

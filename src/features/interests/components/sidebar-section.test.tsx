@@ -8,7 +8,7 @@ import { STAR_WIDTH } from './star-box'
 
 function renderSection(result: SectionResult<string[]>, more = false, hidden: string[] = []) {
   return renderWithIntl(
-    <SidebarSection title="Assets" result={result} empty="Nothing yet" more={more}>
+    <SidebarSection name="assets" title="Assets" result={result} empty="Nothing yet" more={more}>
       {(items, listId) => (
         <>
           <p>{items.join(', ')}</p>
@@ -29,6 +29,7 @@ describe('SidebarSection', () => {
   it('renders an optional action in the header, outside the toggle and kept when collapsed', async () => {
     renderWithIntl(
       <SidebarSection
+        name="assets"
         title="Assets"
         result={{ ok: true, data: ['BTC'] }}
         action={<button type="button">Do it</button>}
@@ -46,6 +47,7 @@ describe('SidebarSection', () => {
   it('puts the action right after the title and before the chevron, in tab order', async () => {
     renderWithIntl(
       <SidebarSection
+        name="assets"
         title="Assets"
         result={{ ok: true, data: ['BTC'] }}
         action={<button type="button">Do it</button>}
@@ -72,6 +74,7 @@ describe('SidebarSection', () => {
   it('clicking the action does not toggle the section; the toggle still does with the keyboard', async () => {
     renderWithIntl(
       <SidebarSection
+        name="assets"
         title="Assets"
         result={{ ok: true, data: ['BTC'] }}
         action={<button type="button">Do it</button>}
@@ -121,7 +124,7 @@ describe('SidebarSection', () => {
 
   it('filling the column, it still opens and closes (specs/sidebar-fill SF-02)', async () => {
     renderWithIntl(
-      <SidebarSection title="Suggested" result={{ ok: true, data: ['A'] }} fill>
+      <SidebarSection name="assets" title="Suggested" result={{ ok: true, data: ['A'] }} fill>
         {(items) => <p>{items.join(', ')}</p>}
       </SidebarSection>,
     )
@@ -153,7 +156,7 @@ describe('SidebarSection', () => {
 
   it('centers its chevron in the star width, flush with the right edge (PO, 2026-11-12)', () => {
     renderWithIntl(
-      <SidebarSection title="Assets" result={{ ok: true, data: ['BTC'] }}>
+      <SidebarSection name="assets" title="Assets" result={{ ok: true, data: ['BTC'] }}>
         {(items) => <p>{items.join(', ')}</p>}
       </SidebarSection>,
     )

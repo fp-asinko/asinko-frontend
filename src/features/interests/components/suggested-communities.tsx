@@ -20,7 +20,7 @@ export function SuggestedCommunities({ suggestions }: { suggestions: Suggestion[
     // what wraps out of sight, ColumnFit hides (specs/sidebar-priority design § 5).
     <ul
       data-fit-wrap
-      className="flex h-full min-h-13 flex-col flex-wrap content-start overflow-hidden *:w-full"
+      className="flex h-full min-h-14 flex-col flex-wrap content-start overflow-hidden *:w-full"
     >
       {suggestions.map((suggestion) => (
         <HideWhenJoined key={suggestion.slug} slug={suggestion.slug}>

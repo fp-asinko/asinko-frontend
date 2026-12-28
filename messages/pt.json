@@ -95,6 +95,8 @@
   },
   "interests": {
     "title": "Seus interesses",
+    "recent": "Recentes",
+    "moderation": "Moderação",
     "guestTitle": "Comunidades",
     "assets": "Ativos",
     "people": "Pessoas",
