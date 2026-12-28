@@ -12,16 +12,19 @@ import { ComingSoon } from '@/components/molecules/coming-soon'
 import { APP_VERSION } from '@/lib/app-version'
 
 /**
- * A row of Resources, as Reddit's (specs/sidebar-resources RS-09): 40px, the icon centered where
- * the column's avatars go (32px), so every text of the column lines up.
+ * A row of Resources, as Reddit's (specs/sidebar-resources RS-09): 40px, the icon where the
+ * column's avatars go, so icons, avatars and texts line up.
  */
 export const RESOURCE_ROW =
   'flex min-h-10 w-full tap items-center gap-2 rounded-md px-1 type-small outline-none hover:bg-surface focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-muted'
 
-/** Its icon, 20px in the avatars' 32px. */
+/**
+ * Its icon, 20px at the avatars' left edge, in their 32px width: icons and avatars start on the same
+ * line, and the text where the groups' and people's names do.
+ */
 export function ResourceIcon({ icon: Icon }: { icon: LucideIcon }) {
   return (
-    <span aria-hidden className="flex size-8 shrink-0 items-center justify-center">
+    <span aria-hidden className="flex w-8 shrink-0 items-center">
       <Icon className="size-5" strokeWidth={1.75} />
     </span>
   )
