@@ -39,6 +39,8 @@ test.describe('The left column fills its height', () => {
       'People',
       'Assets',
       'Suggested',
+      // The site's links, folded, at the end (specs/sidebar-resources RS-01).
+      'Resources',
     ])
   })
 
@@ -52,18 +54,24 @@ test.describe('The left column fills its height', () => {
       .getByRole('region', { name: 'Your interests' })
       .getByRole('region', { name: 'Suggested' })
     await expect(suggested.getByRole('listitem').first()).toBeVisible()
-    const gap = await column(page).evaluate((el) => {
-      const lists = el.querySelectorAll('ul')
-      const items = [...(lists[lists.length - 1]?.children ?? [])].filter(
-        (li) => !(li as HTMLElement).hidden,
+    const gaps = await column(page).evaluate((el) => {
+      const items = [...el.querySelectorAll<HTMLElement>('[data-fit-wrap] > li')].filter(
+        (li) => !li.hidden,
       )
       const last = items[items.length - 1]!.getBoundingClientRect()
-      const box = el.getBoundingClientRect()
-      return box.bottom - last.bottom
+      const resources = [...el.querySelectorAll('section')]
+        .find((section) => section.querySelector('h2')?.textContent === 'Resources')!
+        .getBoundingClientRect()
+      return {
+        // Suggested right above Resources' header (specs/sidebar-resources RS-01)…
+        toResources: resources.top - last.bottom,
+        // …and Resources at the bottom: only the column's own padding under it.
+        toBottom: el.getBoundingClientRect().bottom - resources.bottom,
+      }
     })
     await page.screenshot({ path: testInfo.outputPath('bottom.png') })
-    // Only the column's own padding under it.
-    expect(gap).toBeLessThan(48)
+    expect(gaps.toResources).toBeLessThan(24)
+    expect(gaps.toBottom).toBeLessThan(48)
   })
 
   test('tall: no scroll, every item whole; low: fewer, still no scroll; lower: it scrolls (SF-02 to SF-05)', async ({
@@ -96,7 +104,7 @@ test.describe('The left column fills its height', () => {
     await expect.poll(async () => (await layout(page)).scrolls).toBe(true)
     await expect(
       page.getByRole('region', { name: 'Your interests' }).getByRole('heading'),
-    ).toHaveCount(5)
+    ).toHaveCount(6)
   })
 
   test('at least 3 groups, 3 people and 3 assets at a common laptop window (SF-03, PO 2026-11-12)', async ({

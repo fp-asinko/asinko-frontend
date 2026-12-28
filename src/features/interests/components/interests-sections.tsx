@@ -1,4 +1,5 @@
 import { JoinCard } from '@/components/organisms/auth-gate'
+import { SiteFooter } from '@/components/organisms/site-footer'
 import { ColumnFit } from '@/components/molecules/column-fit'
 import { HoverHint } from '@/components/molecules/hover-hint'
 import { useTranslations } from 'next-intl'
@@ -25,21 +26,37 @@ const COLUMN_TITLE =
  */
 export function InterestsSections({
   interests,
-  closed = [],
+  remembered = [],
   recent = [],
   owner = null,
 }: {
   interests: Interests
-  /** The sections this device left folded (specs/sidebar-sections SS-08). */
-  closed?: string[]
+  /** The sections this device left unlike they start (specs/sidebar-sections SS-08). */
+  remembered?: string[]
   /** The groups and assets visited last, from this device's cookie (SS-01). */
   recent?: RecentPlace[]
   /** The viewer's id: "Recent" is theirs (SS-04). */
   owner?: string | null
 }) {
   const t = useTranslations('interests')
-  // Its key, and whether it arrives open.
-  const section = (name: string) => ({ name, defaultOpen: !closed.includes(name) })
+  // Its key, how it starts, and whether it arrives open: unlike it starts if this device says so.
+  const section = (name: string, initialOpen = true) => ({
+    name,
+    initialOpen,
+    defaultOpen: initialOpen !== remembered.includes(name),
+  })
+  // The site's links, copyright and version, at the end of the column on every size, folded until
+  // opened (specs/sidebar-resources RS-01 to RS-03). Not a list: no "more", out of the sharing.
+  const resources = (className?: string) => (
+    <SidebarSection
+      {...section('resources', false)}
+      title={t('resources')}
+      result={{ ok: true, data: [] }}
+      className={className}
+    >
+      {() => <SiteFooter />}
+    </SidebarSection>
+  )
   // An empty list hides Suggested; an error still shows (specs/sidebar-priority SP-01, SP-02).
   // The ones you moderate go to their own section (specs/sidebar-sections SS-06).
   const moderated = interests.groups.ok ? interests.groups.data.filter((g) => g.isModerator) : []
@@ -70,6 +87,8 @@ export function InterestsSections({
             </section>
           </>
         )}
+        <hr className="mx-1 my-4 shrink-0 border-border/60" />
+        {resources('mb-0')}
       </>
     )
   }
@@ -184,6 +203,10 @@ export function InterestsSections({
           </>
         )}
       </div>
+      {/* After the space left (RS-04): opened, it takes from there, and the lists give rows. The
+          line above Suggested separates both; without Suggested, its own. */}
+      {!hasSuggested && <hr className="mx-1 mb-4 shrink-0 border-border/60" />}
+      {resources(cn('mb-0', hasSuggested && 'mt-3'))}
       {/* Shares the height left among the lists, groups first (specs/sidebar-priority SP-03). */}
       <ColumnFit />
     </section>

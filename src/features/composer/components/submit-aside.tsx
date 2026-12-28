@@ -2,7 +2,6 @@ import { LightbulbIcon, PlusIcon } from 'lucide-react'
 import { getFormatter, getTranslations } from 'next-intl/server'
 import { IdentityBanner } from '@/components/molecules/identity-banner'
 import { UserAvatar } from '@/components/molecules/user-avatar'
-import { SiteFooter } from '@/components/organisms/right-column'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { getViewer } from '@/lib/session'
 import { cn } from '@/lib/utils'
@@ -17,8 +16,8 @@ const CARD = 'm-3.5 overflow-hidden rounded-lg border bg-surface'
  * The right column of the page to create a post (specs/submit-page SU-07), as Reddit's: the chosen
  * community's card (its banner or its color, avatar, handle, name, description, members and since
  * when, or the asset's name and class) and its rules; without one, tips to post well. It follows
- * the URL: choosing another community re-renders it. The site's footer stays at the bottom, as in
- * every right column. A secondary section: if the community fails, it says so here alone. Under
+ * the URL: choosing another community re-renders it. The site's footer lives at the end of the left
+ * column (specs/sidebar-resources RS-06). A secondary section: if the community fails, it says so here alone. Under
  * them, the related ones of the post, folded (specs/related-aside).
  */
 export async function SubmitAside({
@@ -49,7 +48,6 @@ export async function SubmitAside({
       <Cards community={community} thesis={thesis} />
       {/* A thesis has no related ones: the post's stay in the URL for its tabs (RA-08). */}
       {!thesis && <Related community={community} related={related} />}
-      <SiteFooter className="mt-auto pb-6" />
     </div>
   )
 }

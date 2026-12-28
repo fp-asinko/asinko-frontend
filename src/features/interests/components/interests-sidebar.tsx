@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers'
 import { env } from '@/env'
 import { readRecent, RECENT_COOKIE } from '@/lib/recent-places'
-import { parseClosed, SIDEBAR_CLOSED_COOKIE } from '@/lib/sidebar-closed'
+import { parseRemembered, SIDEBAR_CLOSED_COOKIE } from '@/lib/sidebar-closed'
 import { mockDelay } from '@/lib/api'
 import { getViewer } from '@/lib/session'
 import { getInterests } from '../lib/interests-api'
@@ -18,11 +18,14 @@ export async function InterestsSidebar() {
     // asset still shows some tiles. src/env.ts refuses API_MOCKS=missing in production.
     sampleAssets: env.API_MOCKS === 'missing' ? DEV_SAMPLE_ASSETS : [],
   })
-  // The sections this device left folded: the page arrives that way (specs/sidebar-sections SS-08).
+  // The sections this device left unlike they start: the page arrives that way (specs/sidebar-sections
+  // SS-08, specs/sidebar-resources RS-03).
   const jar = await cookies()
-  const closed = parseClosed(jar.get(SIDEBAR_CLOSED_COOKIE)?.value)
+  const closed = parseRemembered(jar.get(SIDEBAR_CLOSED_COOKIE)?.value)
   // What this account visited last, on this device (specs/sidebar-sections SS-01, SS-04).
   const owner = interests.signedIn && viewer ? viewer.id : null
   const recent = owner ? readRecent(jar.get(RECENT_COOKIE)?.value, owner) : []
-  return <InterestsSections interests={interests} closed={closed} recent={recent} owner={owner} />
+  return (
+    <InterestsSections interests={interests} remembered={closed} recent={recent} owner={owner} />
+  )
 }

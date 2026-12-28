@@ -22,6 +22,7 @@ import { EmptyState } from '@/components/organisms/empty-state'
 export function SidebarSection<T>({
   name,
   defaultOpen = true,
+  initialOpen = true,
   keepMounted = false,
   title,
   result,
@@ -37,6 +38,8 @@ export function SidebarSection<T>({
   name: string
   /** Folded or not when the page arrives: what this device remembers. */
   defaultOpen?: boolean
+  /** How it starts on a device that remembers nothing: open, unless said (Resources). */
+  initialOpen?: boolean
   /**
    * Its list stays in the page while folded (hidden): for a section that shows by whether its list
    * has items (Recent, specs/sidebar-sections SS-03), so folding it never hides its header too.
@@ -85,6 +88,7 @@ export function SidebarSection<T>({
         cookie={SIDEBAR_CLOSED_COOKIE}
         name={name}
         defaultOpen={defaultOpen}
+        initialOpen={initialOpen}
         className={cn(fill && 'md:flex md:min-h-0 md:flex-col')}
       >
         <div className="group/head relative flex min-h-6 items-center gap-1 rounded-sm py-1 pl-1 text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground">

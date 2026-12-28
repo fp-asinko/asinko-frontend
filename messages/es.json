@@ -97,6 +97,7 @@
     "title": "Tus intereses",
     "recent": "Recientes",
     "moderation": "Moderación",
+    "resources": "Recursos",
     "guestTitle": "Comunidades",
     "assets": "Activos",
     "people": "Personas",
@@ -336,19 +337,6 @@
   },
   "rightColumn": {
     "label": "Relacionado",
-    "footer": {
-      "links": {
-        "rules": "Reglas",
-        "privacy": "Privacidad",
-        "terms": "Términos",
-        "accessibility": "Accesibilidad",
-        "about": "Acerca de",
-        "careers": "Empleos",
-        "press": "Prensa"
-      },
-      "copyright": "Asinko Oy © {year}. Todos los derechos reservados.",
-      "version": "Versión {version}"
-    },
     "recent": {
       "title": "Visto recientemente",
       "clear": "Borrar",
@@ -364,6 +352,19 @@
       "emptyBody": "Los posts y las tesis que abras aparecerán aquí.",
       "quoted": "“{text}”"
     }
+  },
+  "siteFooter": {
+    "links": {
+      "rules": "Reglas",
+      "privacy": "Privacidad",
+      "terms": "Términos",
+      "accessibility": "Accesibilidad",
+      "about": "Acerca de",
+      "careers": "Empleos",
+      "press": "Prensa"
+    },
+    "copyright": "Asinko Oy © {year}. Todos los derechos reservados.",
+    "version": "Versión {version}"
   },
   "seasonTokens": {
     "label": "Tokens",

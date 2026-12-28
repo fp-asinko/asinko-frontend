@@ -4,21 +4,19 @@ import { renderWithIntl } from '@/test/render-with-intl'
 import { RightColumn } from './right-column'
 
 describe('RightColumn (RC-01, specs/community-widgets CW-02)', () => {
-  it('shows what the page brings, and the footer after it', () => {
+  it('shows what the page brings, without a footer (specs/sidebar-resources RS-06)', () => {
     renderWithIntl(
       <RightColumn>
         <section aria-label="Lead" />
       </RightColumn>,
     )
-    const lead = screen.getByRole('region', { name: 'Lead' })
-    const rules = screen.getByRole('button', { name: 'Rules' })
-    expect(lead.compareDocumentPosition(rules) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Lead' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Rules' })).toBeNull()
   })
 
-  it('brings neither the season tokens nor an invitation by itself: only the footer', () => {
+  it('brings neither the season tokens nor an invitation by itself', () => {
     renderWithIntl(<RightColumn />)
     expect(screen.queryByRole('region', { name: 'Post well. Get paid.' })).toBeNull()
     expect(screen.queryByRole('region', { name: 'New to Asinko?' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Rules' })).toBeInTheDocument()
   })
 })

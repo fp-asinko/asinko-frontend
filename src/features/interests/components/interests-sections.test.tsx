@@ -107,7 +107,7 @@ describe('InterestsSections', () => {
       within(region)
         .getAllByRole('heading')
         .map((heading) => heading.textContent),
-    ).toEqual(['Moderation', 'Groups', 'People', 'Assets', 'Suggested'])
+    ).toEqual(['Moderation', 'Groups', 'People', 'Assets', 'Suggested', 'Resources'])
     for (const name of ['Moderation', 'Groups', 'Assets', 'People', 'Suggested']) {
       const heading = within(region).getByRole('heading', { name })
       expect(within(heading.closest('section')!).getByRole('button', { name })).toHaveAttribute(
@@ -219,7 +219,7 @@ describe('InterestsSections', () => {
   })
 
   it('arrives with the sections this device left folded (specs/sidebar-sections SS-08)', () => {
-    renderWithIntl(<InterestsSections interests={interests} closed={['groups', 'assets']} />)
+    renderWithIntl(<InterestsSections interests={interests} remembered={['groups', 'assets']} />)
     const toggle = (name: string) =>
       within(screen.getByRole('region', { name })).getByRole('button', { name })
     expect(toggle('Groups')).toHaveAttribute('aria-expanded', 'false')
@@ -256,7 +256,12 @@ describe('InterestsSections', () => {
 
     it('folded, keeps its header so it can open again (ui-reviewer, 2026-12-28)', () => {
       renderWithIntl(
-        <InterestsSections interests={interests} recent={[macro]} owner="u1" closed={['recent']} />,
+        <InterestsSections
+          interests={interests}
+          recent={[macro]}
+          owner="u1"
+          remembered={['recent']}
+        />,
       )
       const recent = screen.getByRole('heading', { name: 'Recent' }).closest('section')!
       // Its list stays in the page, hidden: the section's "has a row" rule still holds.
@@ -298,7 +303,7 @@ describe('InterestsSections', () => {
         within(region)
           .getAllByRole('heading')
           .map((heading) => heading.textContent),
-      ).toEqual(['Moderation', 'Groups', 'People', 'Assets', 'Suggested'])
+      ).toEqual(['Moderation', 'Groups', 'People', 'Assets', 'Suggested', 'Resources'])
       const moderation = screen.getByRole('region', { name: 'Moderation' })
       expect(within(moderation).getByRole('link', { name: /^trading MOD/ })).toBeInTheDocument()
       const inGroups = screen.getByRole('region', { name: 'Groups' })
@@ -329,7 +334,8 @@ describe('InterestsSections', () => {
         <InterestsSections interests={{ ...interests, suggested: empty }} />,
       )
       expect(screen.queryByRole('region', { name: 'Suggested' })).toBeNull()
-      expect(container.querySelector('hr')).toBeNull()
+      // Its line goes with it: the one left is Resources' (specs/sidebar-resources).
+      expect(container.querySelectorAll('hr')).toHaveLength(1)
       // The room it leaves stays, for the lists (design § 1).
       expect(container.querySelector('[data-fit-room]')).toBeEmptyDOMElement()
     })
@@ -340,13 +346,14 @@ describe('InterestsSections', () => {
       expect(within(suggested).getByText('Could not load this section.')).toBeInTheDocument()
     })
 
-    it('without a session, leaves only the invitation', () => {
+    it('without a session, leaves only the invitation and Resources', () => {
       const { container } = renderWithIntl(
         <InterestsSections interests={{ ...interests, signedIn: false, suggested: empty }} />,
       )
       expect(screen.getByRole('region', { name: 'New to Asinko?' })).toBeInTheDocument()
       expect(screen.queryByRole('region', { name: 'Communities' })).toBeNull()
-      expect(container.querySelector('hr')).toBeNull()
+      // Only Resources' line (specs/sidebar-resources RS-01).
+      expect(container.querySelectorAll('hr')).toHaveLength(1)
     })
   })
 
@@ -380,6 +387,42 @@ describe('InterestsSections', () => {
     it('says when the communities could not be loaded', () => {
       renderWithIntl(<InterestsSections interests={{ ...guest, suggested: { ok: false } }} />)
       expect(screen.getByText('Could not load this section.')).toBeInTheDocument()
+    })
+  })
+
+  describe('Resources (specs/sidebar-resources)', () => {
+    const toggle = () => screen.getByRole('button', { name: 'Resources' })
+
+    it('is the last section, folded until this device opened it (RS-01, RS-03)', () => {
+      renderWithIntl(<InterestsSections interests={interests} />)
+      const region = screen.getByRole('region', { name: 'Your interests' })
+      expect(within(region).getAllByRole('heading').at(-1)).toHaveTextContent('Resources')
+      expect(toggle()).toHaveAttribute('aria-expanded', 'false')
+    })
+
+    it('arrives open when this device left it open, with the links, copyright and version (RS-02)', () => {
+      renderWithIntl(<InterestsSections interests={interests} remembered={['resources']} />)
+      expect(toggle()).toHaveAttribute('aria-expanded', 'true')
+      expect(screen.getByRole('button', { name: 'Privacy' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      )
+      expect(screen.getByText(/^Version /)).toBeInTheDocument()
+    })
+
+    it('is there without a session too, after the communities (RS-01)', () => {
+      renderWithIntl(<InterestsSections interests={{ ...interests, signedIn: false }} />)
+      const communities = screen.getByRole('region', { name: 'Communities' })
+      expect(
+        communities.compareDocumentPosition(toggle()) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    })
+
+    it('has its own line when there is no Suggested', () => {
+      const { container } = renderWithIntl(
+        <InterestsSections interests={{ ...interests, suggested: { ok: true, data: [] } }} />,
+      )
+      expect(container.querySelectorAll('hr')).toHaveLength(1)
     })
   })
 })

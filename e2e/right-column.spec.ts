@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test'
-import { expectNoA11yViolations } from './fixtures/axe'
 
 // specs/right-column against the production build with API_MOCKS=true.
 
@@ -25,39 +24,8 @@ test.describe('Right column', () => {
     const box = await column.boundingBox()
     expect(box?.y).toBeLessThanOrEqual(61)
     await expect(column.getByRole('heading', { name: 'Post well. Get paid.' })).toBeInViewport()
-
-    // The footer sits at the bottom of the column (decided 2026-10-05).
-    const footer = (await column
-      .getByRole('contentinfo')
-      .or(column.locator('footer'))
-      .first()
-      .boundingBox())!
-    const aside = (await column.boundingBox())!
-    expect(Math.abs(footer.y + footer.height - (aside.y + aside.height))).toBeLessThanOrEqual(2)
-  })
-
-  test('footer links say "Coming soon" and the page stays accessible (RC-03, RC-04)', async ({
-    page,
-    isMobile,
-  }) => {
-    test.skip(isMobile, 'The column only exists from 1024px')
-    await page.setViewportSize({ width: 1280, height: 900 })
-    await page.goto('/en')
-    const column = page.getByRole('complementary', { name: 'Related' })
-    const terms = column.getByRole('button', { name: 'Terms' })
-    await expect(terms).toHaveAttribute('aria-disabled', 'true')
-    // Coming soon controls are aria-disabled: Playwright needs force (testing.md).
-    await terms.click({ force: true })
-    await expect(column.getByRole('status').filter({ hasText: 'Coming soon' })).toBeVisible()
-
-    // The first link of a row sits at the left edge: its bubble must stay inside the column.
-    await column.getByRole('button', { name: 'Rules' }).click({ force: true })
-    const bubble = column.getByRole('status').filter({ hasText: 'Coming soon' }).first()
-    await expect(bubble).toBeVisible()
-    const [inner, outer] = [await bubble.boundingBox(), await column.boundingBox()]
-    expect(inner!.x).toBeGreaterThanOrEqual(outer!.x)
-    expect(inner!.x + inner!.width).toBeLessThanOrEqual(outer!.x + outer!.width)
-    await expectNoA11yViolations(page)
+    // No footer: it moved to the end of the left column (specs/sidebar-resources RS-06).
+    await expect(column.getByRole('button', { name: 'Rules' })).toHaveCount(0)
   })
 
   for (const width of [360, 768, 1023]) {
