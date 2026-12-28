@@ -1,6 +1,6 @@
 # Versionado — Design
 
-> **Spec:** `versioning` · **Rama:** `feature/versioning-release-please` · **Jira:** MVP-246 · **Estado:** 📝 borrador (2026-12-27)
+> **Spec:** `versioning` · **Rama:** `feature/versioning-release-please` · **Jira:** MVP-246 · **Estado:** ✅ aprobado (Juan, 2026-12-27)
 > **Fase:** 2 de 3. Las referencias `VR-NN` apuntan a los criterios de `requirements.md`.
 
 ## 1. Resumen
