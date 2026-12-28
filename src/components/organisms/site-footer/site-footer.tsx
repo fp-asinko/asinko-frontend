@@ -10,6 +10,7 @@ import { useNow, useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { ComingSoon } from '@/components/molecules/coming-soon'
 import { APP_VERSION } from '@/lib/app-version'
+import { cn } from '@/lib/utils'
 
 /**
  * A row of Resources, as Reddit's (specs/sidebar-resources RS-09): 40px, the icon where the
@@ -19,13 +20,14 @@ export const RESOURCE_ROW =
   'flex min-h-10 w-full tap items-center gap-2 rounded-md px-1 type-small outline-none hover:bg-surface focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-muted'
 
 /**
- * Its icon, 20px at the avatars' left edge, in their 32px width: icons and avatars start on the same
- * line, and the text where the groups' and people's names do.
+ * Its icon, 16px and secondary gray, at the avatars' left edge, in their 32px width: icons and
+ * avatars start on the same line, and the text where the groups' and people's names do (Juan,
+ * 2026-12-28: smaller, not dimmed).
  */
 export function ResourceIcon({ icon: Icon }: { icon: LucideIcon }) {
   return (
-    <span aria-hidden className="flex w-8 shrink-0 items-center">
-      <Icon className="size-5" strokeWidth={1.75} />
+    <span aria-hidden className="flex w-8 shrink-0 items-center text-muted-foreground">
+      <Icon className="size-4" strokeWidth={1.75} />
     </span>
   )
 }
@@ -62,7 +64,13 @@ export function SiteFooter({ discover, className }: { discover?: ReactNode; clas
       {links.map(([key, icon]) => (
         // The control fills the row (ComingSoon wraps it in its own span).
         <li key={key} className="flex *:flex-1">
-          <ComingSoon label={t(`links.${key}`)} placement="above" className={RESOURCE_ROW}>
+          {/* Not dimmed as other "Coming soon" controls (Juan, 2026-12-28): the gray text tells
+              them from the real ones, and the icons stay crisp. */}
+          <ComingSoon
+            label={t(`links.${key}`)}
+            placement="above"
+            className={cn(RESOURCE_ROW, 'text-muted-foreground opacity-100')}
+          >
             <ResourceIcon icon={icon} />
             {t(`links.${key}`)}
           </ComingSoon>
@@ -72,7 +80,8 @@ export function SiteFooter({ discover, className }: { discover?: ReactNode; clas
   )
 
   return (
-    <div className={className}>
+    // Air under the version, at the very end of the column.
+    <div className={cn('pb-4', className)}>
       {soon(COMPANY)}
       {discover && (
         <>
