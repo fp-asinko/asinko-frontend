@@ -13,23 +13,15 @@ import { APP_VERSION } from '@/lib/app-version'
 import { cn } from '@/lib/utils'
 
 /**
- * A row of Resources, as Reddit's (specs/sidebar-resources RS-09): 40px, the icon where the
- * column's avatars go, so icons, avatars and texts line up.
+ * A row of Resources, as Reddit's (specs/sidebar-resources RS-09): 40px, the icon at the avatars'
+ * left edge and the text close to it, as Reddit's (Juan, 2026-12-28).
  */
 export const RESOURCE_ROW =
-  'flex min-h-10 w-full tap items-center gap-2 rounded-md px-1 type-small outline-none hover:bg-surface focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-muted'
+  'flex min-h-10 w-full tap items-center gap-2.5 rounded-md px-1 type-small outline-none hover:bg-surface focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-muted'
 
-/**
- * Its icon, 16px and secondary gray, at the avatars' left edge, in their 32px width: icons and
- * avatars start on the same line, and the text where the groups' and people's names do (Juan,
- * 2026-12-28: smaller, not dimmed).
- */
+/** Its icon, 16px, secondary gray and not dimmed, with Reddit's stroke (Juan, 2026-12-28). */
 export function ResourceIcon({ icon: Icon }: { icon: LucideIcon }) {
-  return (
-    <span aria-hidden className="flex w-8 shrink-0 items-center text-muted-foreground">
-      <Icon className="size-4" strokeWidth={1.75} />
-    </span>
-  )
+  return <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" strokeWidth={2} />
 }
 
 const COMPANY = [
