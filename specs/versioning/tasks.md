@@ -1,6 +1,6 @@
 # Versionado — Tasks
 
-> **Estado:** borrador (2026-12-27), sobre `design.md` (aprobado por Juan el 2026-12-27). Jira: MVP-246.
+> **Estado:** ✅ aprobado (Juan, 2026-12-27), sobre `design.md` (aprobado por Juan el 2026-12-27). Jira: MVP-246.
 
 ## Tareas
 
