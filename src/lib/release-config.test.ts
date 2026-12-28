@@ -54,9 +54,10 @@ describe('release-please (specs/versioning)', () => {
     expect(manifest['.']).toBe(pkg.version)
   })
 
-  // VR-04: only for the first release. Once 0.2.0 is out, a chore removes both and this test.
-  it('starts at 0.2.0 with a short changelog (VR-04)', () => {
-    expect(config.packages['.']?.['release-as']).toBe('0.2.0')
-    expect(config['last-release-sha']).toMatch(/^[0-9a-f]{40}$/)
+  // VR-04: the first release's options are gone after 0.2.0. Left in, every release would be
+  // 0.2.0 again and look back to the same commit. 1.0.0 sets release-as by hand that day.
+  it('has no first-release options left (VR-04)', () => {
+    expect(config.packages['.']?.['release-as']).toBeUndefined()
+    expect(config['last-release-sha']).toBeUndefined()
   })
 })
