@@ -408,6 +408,8 @@ describe('InterestsSections', () => {
         'true',
       )
       expect(screen.getByText(/^Version /)).toBeInTheDocument()
+      // The only real one: the investor quiz (RS-10).
+      expect(screen.getByRole('link', { name: 'Investor quiz' })).toHaveAttribute('href', '/quiz')
     })
 
     it('is there without a session too, after the communities (RS-01)', () => {

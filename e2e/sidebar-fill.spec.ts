@@ -81,6 +81,13 @@ test.describe('The left column fills its height', () => {
     // (specs/sidebar-fill design § 3): its content needs 612px with the demo's data (3 groups,
     // 3 people, 3 assets, 1 suggestion) and 668px with the "more" row under each list that has
     // more than 3. So the expectations below hold for any amount of mock data.
+    // Moderation folded: the groups other tests create are moderated by the demo and stay in the
+    // mock server, raising the minimum (specs/sidebar-sections SS-10, SS-09).
+    await page
+      .context()
+      .addCookies([
+        { name: 'asinko-sidebar-closed', value: 'moderation', url: 'http://localhost:3100' },
+      ])
     await page.setViewportSize({ width: 1280, height: 1100 })
     await page.goto('/en')
     await expect(page.getByRole('region', { name: 'Your interests' })).toBeVisible()
@@ -91,11 +98,11 @@ test.describe('The left column fills its height', () => {
     const tall = await layout(page)
     expect(tall).toMatchObject({ scrolls: false, cut: false })
 
-    // Lower, as with zoom, without reloading (SF-05). A 900px window (an 839px column) is above the
-    // measured minimum, with the demo's Moderation (specs/sidebar-sections SS-11: ~603px with the
-    // compact rows of SS-14): fewer items, the minimums fit, no scroll (SF-03).
-    // At 1000 the demo's data may still fit whole, so the step goes straight to 900.
-    await page.setViewportSize({ width: 1280, height: 900 })
+    // Lower, as with zoom, without reloading (SF-05). A 780px window (a 719px column) is above the
+    // measured minimum without Moderation and with Resources' header (specs/sidebar-sections SS-11:
+    // ~663 without Moderation and with Resources, measured): fewer items, the minimums fit,
+    // no scroll (SF-03). Up to ~840 the demo's data still fits whole.
+    await page.setViewportSize({ width: 1280, height: 780 })
     await expect.poll(async () => (await layout(page)).shown).toBeLessThan(tall.shown)
     expect(await layout(page)).toMatchObject({ scrolls: false, cut: false })
 

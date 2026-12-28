@@ -14,7 +14,7 @@ export function CommunityLink({
   className,
   children,
 }: {
-  /** /hub/{slug} or /asset/{SYMBOL}, from communityPath. */
+  /** /hub/{slug} or /asset/{SYMBOL}, from communityPath; or another page of the column (/quiz). */
   href: string
   className?: string
   children: ReactNode

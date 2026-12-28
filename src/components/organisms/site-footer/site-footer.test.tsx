@@ -5,7 +5,7 @@ import { renderWithIntl } from '@/test/render-with-intl'
 import pkg from '../../../../package.json'
 import { SiteFooter } from './site-footer'
 
-describe('SiteFooter (RC-03)', () => {
+describe('SiteFooter (RC-03, specs/sidebar-resources)', () => {
   const names = ['Rules', 'Privacy', 'Terms', 'Accessibility', 'About', 'Careers', 'Press']
 
   it('offers every link as coming soon until the pages exist', () => {
@@ -33,5 +33,27 @@ describe('SiteFooter (RC-03)', () => {
     expect(
       screen.getByText(`Asinko Oy © ${new Date().getUTCFullYear()}. All rights reserved.`),
     ).toBeInTheDocument()
+  })
+
+  it('groups its rows as Reddit: the company, what to discover, then the legal ones (RS-09)', () => {
+    const { container } = renderWithIntl(
+      <SiteFooter
+        discover={
+          <ul>
+            <li>Investor quiz</li>
+          </ul>
+        }
+      />,
+    )
+    const lists = [...container.querySelectorAll('ul')].map((list) => list.textContent)
+    expect(lists).toEqual(['AboutCareersPress', 'Investor quiz', 'RulesPrivacyTermsAccessibility'])
+    // A line between each block.
+    expect(container.querySelectorAll('hr')).toHaveLength(2)
+  })
+
+  it('without anything to discover, has two blocks and one line', () => {
+    const { container } = renderWithIntl(<SiteFooter />)
+    expect(container.querySelectorAll('ul')).toHaveLength(2)
+    expect(container.querySelectorAll('hr')).toHaveLength(1)
   })
 })

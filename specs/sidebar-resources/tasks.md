@@ -6,6 +6,7 @@ Rama: `feature/sidebar-resources-footer`, desde `feature/sidebar-sections-reddit
 - [x] **T-02 (S)** La cookie guarda lo distinto del estado inicial: `RememberedCollapsible` y `toggleRemembered`; tests. → RS-03
 - [x] **T-03 (M)** Recursos al final de la columna (con sesión, sin ella y en el panel del teléfono), dentro del bloque de abajo; sacar el pie de `RightColumn` y `SubmitAside`; tests. → RS-01, RS-04, RS-05, RS-06
 - [x] **T-04 (M)** E2E `sidebar-resources.spec.ts`, ajustar `right-column.spec.ts`; medir el presupuesto; anotar en `seo.md` y `conventions.md`. → RS-01 a RS-08
+- [x] **T-05 (S)** Filas con ícono en tres bloques y el link al cuestionario (en/es/pt); tests unitarios y e2e. → RS-09 a RS-11
 
 | Criterio | Test                                                                        |
 | -------- | --------------------------------------------------------------------------- |

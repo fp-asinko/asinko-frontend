@@ -79,6 +79,18 @@ test.describe('Resources, at the end of the left column', () => {
     expect(inner!.x + inner!.width).toBeLessThanOrEqual(outer!.x + outer!.width)
   })
 
+  test('takes you to the investor quiz, marked there as the current page (RS-10)', async ({
+    page,
+  }) => {
+    await page.goto('/en')
+    await toggle(column(page)).click()
+    const quiz = resources(column(page)).getByRole('link', { name: 'Investor quiz' })
+    await quiz.click()
+    await expect(page).toHaveURL(/\/en\/quiz$/)
+    // The column lives in the layout: it stays open, and the link knows it is the page.
+    await expect(quiz).toHaveAttribute('aria-current', 'page')
+  })
+
   test('opened, the lists give it rows, and none is cut (RS-04)', async ({ page }) => {
     // Moderation folded: the groups other tests create stay in the mock server (sidebar-sections).
     await page

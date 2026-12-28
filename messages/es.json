@@ -361,7 +361,8 @@
       "accessibility": "Accesibilidad",
       "about": "Acerca de",
       "careers": "Empleos",
-      "press": "Prensa"
+      "press": "Prensa",
+      "quiz": "Cuestionario del inversor"
     },
     "copyright": "Asinko Oy © {year}. Todos los derechos reservados.",
     "version": "Versión {version}"

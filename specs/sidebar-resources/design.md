@@ -15,15 +15,20 @@ La cookie de `specs/sidebar-sections` guarda las secciones **plegadas**, y todas
 - `InterestsSections`: `section(name, initiallyOpen = true)` devuelve `defaultOpen: initiallyOpen !== remembered.includes(name)`.
 - Para las secciones de hoy no cambia nada: su estado inicial es abierto, y la clave sigue significando "plegada". Para Recursos, la clave significa "abierta". Una cookie vieja sigue valiendo.
 
-## 3. Aspecto (RS-02)
+## 3. Aspecto (RS-02, RS-09 a RS-11)
 
-- Los links, como el pie de hoy: `flex flex-wrap gap-x-3 gap-y-1`, `type-meta text-muted-foreground`, alto mínimo de 24 px (WCAG 2.5.8). Debajo, el copyright y la versión, `type-meta`, con `tabular-nums` en la versión.
+- ~~Los links, como el pie de hoy: renglones de texto chico.~~ Filas como Reddit (revisión del 2026-12-28). `SiteFooter` arma tres bloques (`<ul>` cada uno) separados por la línea de la columna (`hr`, `border-border/60`, `my-2`):
+  - Empresa: About (`InfoIcon`), Careers (`BriefcaseIcon`), Press (`MicIcon`).
+  - Descubrir: el cuestionario (`SparklesIcon`), con `aria-current="page"` en esa página. El nombre, `siteFooter.links.quiz`. _Al implementar:_ lo arma la columna con `CommunityLink` (el link que ya marca la página actual en sus filas) y se lo pasa a `SiteFooter` (`discover`): el organismo no conoce rutas del negocio, y no hace falta una variante nueva de `NavLink`. `SiteFooter` exporta `RESOURCE_ROW` y `ResourceIcon` para que la fila sea igual a las suyas.
+  - Legales: Rules, Privacy y Terms (`BookOpenTextIcon`, como Reddit usa el libro para los tres) y Accessibility (`AccessibilityIcon`).
+- Cada fila: `flex min-h-10 w-full items-center gap-2 rounded-md px-1 type-small`, el ícono de 20 px centrado en una caja de 32 (`size-8`, el ancho de los avatares, así los textos de toda la columna quedan alineados), `hover:bg-surface`. Las "Próximamente" son `ComingSoon` con la fila adentro (se ven atenuadas, como todo control "Próximamente"); el aviso abre hacia arriba, centrado en la fila.
+- Debajo, el copyright y la versión (`type-meta text-muted-foreground`, `tabular-nums` en la versión), con `px-1`.
 - El aviso "Próximamente" abre hacia arriba (`placement="above"`): está al final de la columna. `ComingSoon` ya lo corre hacia adentro si lo cortaría la columna con scroll (`design-system.md`).
 - La sección empieza con el separador que hoy tiene Sugeridos arriba (`hr`), sin uno nuevo: Sugeridos y Recursos quedan juntos abajo.
 
 ## 4. Presupuesto (RS-08)
 
-- `SiteFooter` es de servidor y `ComingSoon` ya viaja en todas las rutas (los avisos del pie actual y de la barra). `SidebarSection` y `RememberedCollapsible` también. Lo único que cambia en el cliente es la comparación de `RememberedCollapsible`: unos bytes. Se mide con `performance.spec.ts`.
+- `SiteFooter` es de servidor (los íconos llegan dibujados, sin JavaScript) y `ComingSoon` y el `Link` ya viajan en todas las rutas (los avisos del pie actual y de la barra). `SidebarSection` y `RememberedCollapsible` también. Lo único que cambia en el cliente es la comparación de `RememberedCollapsible`: unos bytes. Se mide con `performance.spec.ts`.
 
 ## 5. Tests
 

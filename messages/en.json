@@ -361,7 +361,8 @@
       "accessibility": "Accessibility",
       "about": "About",
       "careers": "Careers",
-      "press": "Press"
+      "press": "Press",
+      "quiz": "Investor quiz"
     },
     "copyright": "Asinko Oy © {year}. All rights reserved.",
     "version": "Version {version}"

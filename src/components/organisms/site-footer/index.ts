@@ -1,1 +1,1 @@
-export { SiteFooter } from './site-footer'
+export { RESOURCE_ROW, ResourceIcon, SiteFooter } from './site-footer'

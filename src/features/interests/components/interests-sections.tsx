@@ -1,5 +1,5 @@
 import { JoinCard } from '@/components/organisms/auth-gate'
-import { SiteFooter } from '@/components/organisms/site-footer'
+import { RESOURCE_ROW, ResourceIcon, SiteFooter } from '@/components/organisms/site-footer'
 import { ColumnFit } from '@/components/molecules/column-fit'
 import { HoverHint } from '@/components/molecules/hover-hint'
 import { useTranslations } from 'next-intl'
@@ -8,13 +8,14 @@ import { cn } from '@/lib/utils'
 import type { RecentPlace } from '@/lib/recent-places'
 import type { Interests } from '../interests.types'
 import { AssetList } from './asset-list'
+import { CommunityLink } from './community-link'
 import { GroupList } from './group-list'
 import { PeopleList } from './people-list'
 import { RecentList } from './recent-list'
 import { RecentLive } from './recent-live'
 import { SidebarSection } from './sidebar-section'
 import { SuggestedCommunities } from './suggested-communities'
-import { CoinsIcon, HashIcon, PlusIcon, UsersIcon } from 'lucide-react'
+import { CoinsIcon, HashIcon, PlusIcon, SparklesIcon, UsersIcon } from 'lucide-react'
 
 const COLUMN_TITLE =
   'px-1 pt-1 pb-2 text-[0.6875rem] leading-[1.4] font-extrabold tracking-[0.08em] text-muted-foreground uppercase'
@@ -39,6 +40,7 @@ export function InterestsSections({
   owner?: string | null
 }) {
   const t = useTranslations('interests')
+  const links = useTranslations('siteFooter.links')
   // Its key, how it starts, and whether it arrives open: unlike it starts if this device says so.
   const section = (name: string, initialOpen = true) => ({
     name,
@@ -54,7 +56,22 @@ export function InterestsSections({
       result={{ ok: true, data: [] }}
       className={className}
     >
-      {() => <SiteFooter />}
+      {() => (
+        <SiteFooter
+          // What to discover, as Reddit's "Best of": the only page that already exists, and that
+          // only the Home's right column and the profile reached (RS-10).
+          discover={
+            <ul className="flex flex-col">
+              <li className="flex">
+                <CommunityLink href="/quiz" className={RESOURCE_ROW}>
+                  <ResourceIcon icon={SparklesIcon} />
+                  {links('quiz')}
+                </CommunityLink>
+              </li>
+            </ul>
+          }
+        />
+      )}
     </SidebarSection>
   )
   // An empty list hides Suggested; an error still shows (specs/sidebar-priority SP-01, SP-02).
