@@ -118,6 +118,14 @@ El CI compila con `APP_ENV=preview` y `API_MOCKS=true`: no necesita secretos ni 
 
 > **pnpm 11 bloquea los scripts de instalación** de las dependencias. Los permitidos o negados se declaran en `pnpm-workspace.yaml` (`allowBuilds`). Por defecto se niegan; Lefthook registra sus hooks con el script `prepare`.
 
+### Release
+
+`.github/workflows/release.yml` corre **release-please** (`googleapis/release-please-action@v4`) en cada push a `develop`: calcula la versión desde los commits y abre el PR de release (`conventions.md § Versiones`, `specs/versioning`). Es una action de GitHub, no una dependencia del proyecto. La config está en `release-please-config.json` y la versión publicada, en `.release-please-manifest.json`; `src/lib/release-config.test.ts` verifica las reglas.
+
+- Usa el `GITHUB_TOKEN` del workflow, sin secretos nuevos.
+- **El PR de release no corre el CI:** GitHub no dispara workflows desde lo que hace ese token. El PR solo cambia la versión y el CHANGELOG; al mergearlo, el push a `develop` corre el CI completo. Si algún día hace falta el CI en ese PR, se necesita un token propio (una GitHub App o un PAT).
+- `CHANGELOG.md` está en `.prettierignore`: lo escribe release-please.
+
 ## VS Code
 
 - `.vscode/extensions.json` recomienda: ESLint, Prettier, Tailwind CSS IntelliSense, Vitest, Playwright, i18n Ally.

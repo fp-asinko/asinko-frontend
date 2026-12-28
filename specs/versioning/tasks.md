@@ -22,7 +22,7 @@ Cada tarea trae sus tests. Un commit por tarea en `feature/versioning-release-pl
   - `CHANGELOG.md` en `.prettierignore`.
   - Test (`src/lib/release-config.test.ts`, entorno node): la config tiene la regla de 0.x, las secciones visibles y ocultas, el título `chore(release): ${version}`, el tag con `v` y el arranque en `0.2.0`; el manifest y `package.json` dicen la misma versión.
   - → VR-01 a VR-06
-- [ ] **T-04 (S)** Las guías:
+- [x] **T-04 (S)** Las guías:
   - `conventions.md` § Versiones: qué sube cada tipo de commit, la regla de 0.x y el `1.0.0` del lanzamiento, cuándo se mergea el PR de release, traer `develop` y rebasear las ramas abiertas después, no editar `CHANGELOG.md` a mano, y cómo subir la versión mínima de la app o poner los links de las tiendas.
   - `tooling.md`: `release.yml` en el CI y por qué el PR de release no corre el CI.
   - `structure.md`: `src/lib/app-config/` y `CHANGELOG.md` en el árbol.

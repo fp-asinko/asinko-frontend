@@ -10,6 +10,8 @@
 
 ```
 .github/workflows/ci.yml  # Quality gates (ver tooling.md)
+.github/workflows/release.yml  # release-please: la versión desde los commits (conventions.md § Versiones)
+CHANGELOG.md              # Lo escribe release-please, nunca a mano
 e2e/                      # Tests end to end (Playwright), ver testing.md
 messages/                 # Traducciones: en.json (default), es.json, pt.json (ver i18n.md)
 specs/                    # Specs SDD: specs/<feature>/{requirements,design,tasks}.md
@@ -25,6 +27,7 @@ src/
 │   │   └── not-found.tsx
 │   ├── globals.css       # Tokens del tema (ver design-system.md)
 │   ├── global-error.tsx
+│   ├── app-config.json/  # route.ts: la versión mínima de la app (fuera del idioma)
 │   ├── robots.ts
 │   └── sitemap.ts
 ├── components/           # UI compartida, organizada con Atomic Design
@@ -37,6 +40,7 @@ src/
 ├── i18n/                 # routing, navigation, request (next-intl), alternates (SEO) y client-messages
 ├── lib/                  # Utilidades transversales
 │   ├── api/              # Cliente HTTP del backend, server-only (ver api-integration.md)
+│   ├── app-config/       # Versión mínima de la app (/app-config.json, conventions.md § Versiones)
 │   ├── observability/    # Sentry: opciones y reportError
 │   ├── security/         # CSP
 │   ├── seo/              # robots
