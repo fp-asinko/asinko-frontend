@@ -54,7 +54,7 @@ Nada de esto suma una dependencia al proyecto: release-please es una action de G
       "release-as": "0.2.0", // VR-04: solo el primer release; se borra en el mismo PR de release
     },
   },
-  "last-release-sha": "<develop al mergear este spec>", // VR-04: el CHANGELOG arranca acá
+  "last-release-sha": "4a25bcf1…", // VR-04: develop antes de este spec; el CHANGELOG arranca acá
 }
 ```
 
@@ -63,7 +63,7 @@ Nada de esto suma una dependencia al proyecto: release-please es una action de G
 { ".": "0.1.0" }
 ```
 
-- **El CHANGELOG arranca ahora** (VR-04): sin `last-release-sha`, release-please encuentra el tag `v0.1.0` de octubre y listaría los cientos de commits que hubo desde entonces. Con `last-release-sha` en el commit que mergea este spec, la entrada de `0.2.0` lista solo lo que llegue después. Las dos opciones de arranque (`release-as` y `last-release-sha`) se borran en un commit `chore` apenas sale `0.2.0`: si quedaran, cada release siguiente volvería a ser `0.2.0` y a mirar desde el mismo commit.
+- **El CHANGELOG arranca ahora** (VR-04): sin `last-release-sha`, release-please encuentra el tag `v0.1.0` de octubre y listaría los cientos de commits que hubo desde entonces. Con `last-release-sha` en `develop` justo antes de este spec (`4a25bcf1`), la entrada de `0.2.0` lista solo las dos features de este spec (`app-config.json`). Tiene que haber al menos un `feat` o un `fix` después de ese commit: si no, release-please no abre el PR de release (cambio de la T-03: al principio iba a ser el commit de la T-02, que dejaba solo `ci`, `docs` y `chore` después, y el release no se hubiera podido verificar). Las dos opciones de arranque (`release-as` y `last-release-sha`) se borran en un commit `chore` apenas sale `0.2.0`: si quedaran, cada release siguiente volvería a ser `0.2.0` y a mirar desde el mismo commit.
 - **Notas en inglés**, porque salen de los commits, que están en inglés (`conventions.md`).
 - `release-type: node` actualiza `version` en `package.json`. `pnpm-lock.yaml` no guarda la versión del proyecto raíz, así que no cambia.
 

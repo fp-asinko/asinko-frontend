@@ -1,0 +1,28 @@
+# The web's version (specs/versioning VR-01, VR-02): on each push to develop, release-please reads
+# the Conventional Commits and opens or updates one release PR (package.json and CHANGELOG.md).
+# Merging it publishes the version: the next run tags vX.Y.Z and creates the GitHub release.
+# What it does with GITHUB_TOKEN triggers no other workflow, so the release PR runs no CI; merging
+# it, a person pushes to develop and the CI runs (tooling.md).
+name: Release
+
+on:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with:
+          target-branch: develop
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

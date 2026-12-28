@@ -6,18 +6,18 @@
 
 Cada tarea trae sus tests. Un commit por tarea en `feature/versioning-release-please`. No hay textos de interfaz nuevos: nada va a `messages/`.
 
-- [ ] **T-01 (S)** Los valores de `app-config.json`, en `src/lib/app-config/`:
+- [x] **T-01 (S)** Los valores de `app-config.json`, en `src/lib/app-config/`:
   - `app-config.schema.ts`: la copia del esquema de la app, con el comentario que dice de dónde sale.
   - `app-config.ts`: `MIN_VERSION` en `1.0.0`, `STORE_URL` en `null` y `buildAppConfig(siteUrl)`, con los links a `/en` del sitio mientras no haya tienda.
   - Tests: el archivo cumple el esquema; la versión mínima es `1.0.0`; los links van a `/en` del sitio; un link de tienda reemplaza al de la web; el esquema rechaza una versión mal escrita y un link `http`.
   - → VR-10, VR-11, VR-12
-- [ ] **T-02 (S)** La ruta `src/app/app-config.json/route.ts`:
+- [x] **T-02 (S)** La ruta `src/app/app-config.json/route.ts`:
   - `GET` con `buildAppConfig(env.NEXT_PUBLIC_SITE_URL)` y `Cache-Control: public, max-age=300, s-maxage=300`.
   - Test unitario de `GET()` con `@/env` mockeado: el JSON y el header.
   - e2e (`e2e/app-config.spec.ts`, solo desktop, con `request`): `/app-config.json` responde 200 con JSON, sin pasar por el idioma, y con el caché corto.
   - → VR-09, VR-13
-- [ ] **T-03 (S)** release-please:
-  - `release-please-config.json` y `.release-please-manifest.json` (`0.1.0`), como en el design. `last-release-sha` es el commit de la T-02: ya va a estar en `develop` con el fast-forward, y lo que viene después (`ci`, `docs`, `chore`) no aparece en el CHANGELOG.
+- [x] **T-03 (S)** release-please:
+  - `release-please-config.json` y `.release-please-manifest.json` (`0.1.0`), como en el design. `last-release-sha` es `develop` antes de este spec (`4a25bcf1`): la entrada de `0.2.0` lista las dos features de la T-01 y la T-02. Hecho: al principio iba a ser el commit de la T-02, pero después solo quedaban `ci`, `docs` y `chore`, que no suben la versión, y release-please no hubiera abierto el PR.
   - `.github/workflows/release.yml` con `googleapis/release-please-action@v4`, `target-branch: develop` y los permisos del design.
   - `CHANGELOG.md` en `.prettierignore`.
   - Test (`src/lib/release-config.test.ts`, entorno node): la config tiene la regla de 0.x, las secciones visibles y ocultas, el título `chore(release): ${version}`, el tag con `v` y el arranque en `0.2.0`; el manifest y `package.json` dicen la misma versión.
@@ -38,7 +38,7 @@ Cada tarea trae sus tests. Un commit por tarea en `feature/versioning-release-pl
 
 ## Orden
 
-T-01 → T-02 → T-03 → T-04 → T-05, de a una. La T-03 va después de la T-02 porque su `last-release-sha` es el commit de la T-02.
+T-01 → T-02 → T-03 → T-04 → T-05, de a una. La T-03 va después de la T-02 para que el primer release tenga sus dos features.
 
 ## Criterios y sus tests
 

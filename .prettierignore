@@ -13,3 +13,6 @@ docs/references/
 
 # Next.js writes this block itself (see AGENTS.md)
 AGENTS.md
+
+# Written by release-please on each release (specs/versioning): nobody edits it by hand
+CHANGELOG.md
