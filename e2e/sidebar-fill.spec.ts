@@ -84,8 +84,8 @@ test.describe('The left column fills its height', () => {
     expect(tall).toMatchObject({ scrolls: false, cut: false })
 
     // Lower, as with zoom, without reloading (SF-05). A 900px window (an 839px column) is above the
-    // measured minimum, with the demo's Moderation (specs/sidebar-sections SS-11: ~744px; at 800 it
-    // scrolls, accepted by Juan on 2026-12-28): fewer items, the minimums fit, no scroll (SF-03).
+    // measured minimum, with the demo's Moderation (specs/sidebar-sections SS-11: ~603px with the
+    // compact rows of SS-14): fewer items, the minimums fit, no scroll (SF-03).
     // At 1000 the demo's data may still fit whole, so the step goes straight to 900.
     await page.setViewportSize({ width: 1280, height: 900 })
     await expect.poll(async () => (await layout(page)).shown).toBeLessThan(tall.shown)

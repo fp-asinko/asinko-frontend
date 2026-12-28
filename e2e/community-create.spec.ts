@@ -66,11 +66,12 @@ test.describe('Create a group', () => {
     await expect(page).toHaveURL(new RegExp(`/en/hub/${slug}$`))
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(`#${slug}`)
     if (!isMobile) {
-      // In "Groups" of the left column without reloading (CG-10): the list shows what fits, the
-      // rest under "more".
-      const groups = interests(page).getByRole('region', { name: 'Groups' })
-      await groups.getByRole('button', { name: 'more: Groups' }).click()
-      await expect(groups.getByRole('link', { name: new RegExp(slug) })).toBeVisible()
+      // In the left column without reloading (CG-10), under Moderation: you moderate it
+      // (specs/sidebar-sections SS-06). The list shows what fits; the rest, under "more".
+      const moderation = interests(page).getByRole('region', { name: 'Moderation' })
+      const more = moderation.getByRole('button', { name: 'more: Moderation' })
+      if (await more.isVisible()) await more.click()
+      await expect(moderation.getByRole('link', { name: new RegExp(slug) })).toBeVisible()
     }
 
     // Its address in any case leads to the one it was created with (specs/backend-answer-1223 BA-05).

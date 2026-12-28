@@ -57,7 +57,7 @@ export function InterestsSections({
         {hasSuggested && (
           <>
             {/* A short, soft line: it separates without weighing (same as before Suggested). */}
-            <hr className="mx-1 my-6 shrink-0 border-border/60" />
+            <hr className="mx-1 my-4 shrink-0 border-border/60" />
             <section aria-label={t('guestTitle')} className="flex flex-col">
               <p aria-hidden className={COLUMN_TITLE}>
                 {t('guestTitle')}
@@ -170,7 +170,7 @@ export function InterestsSections({
       >
         {hasSuggested && (
           <>
-            <hr className="mx-1 mb-6 shrink-0 border-border/60" />
+            <hr className="mx-1 mb-4 shrink-0 border-border/60" />
             {/* At most the height left, whole items only (SF-02). */}
             <SidebarSection
               {...section('suggested')}

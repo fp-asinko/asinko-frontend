@@ -25,7 +25,7 @@ export function SuggestedCommunities({ suggestions }: { suggestions: Suggestion[
       {suggestions.map((suggestion) => (
         <HideWhenJoined key={suggestion.slug} slug={suggestion.slug}>
           {/* The whole row is the hover and the current page, Join included (the PO, 2026-10-10). */}
-          <li className="group/row flex items-center gap-2 rounded-md px-1 py-1.5 transition-colors duration-150 ease-out hover:bg-surface has-aria-[current=page]:bg-muted">
+          <li className="group/row flex items-center gap-2 rounded-md px-1 py-1 transition-colors duration-150 ease-out hover:bg-surface has-aria-[current=page]:bg-muted">
             <CommunityLink
               href={suggestion.path}
               className="group flex min-w-0 flex-1 tap items-center gap-2 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"

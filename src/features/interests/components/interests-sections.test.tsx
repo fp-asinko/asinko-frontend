@@ -121,7 +121,7 @@ describe('InterestsSections', () => {
     renderWithIntl(<InterestsSections interests={interests} />)
 
     expect(screen.getByRole('link', { name: /^Bitcoin BTC/ })).toHaveAttribute('href', '/asset/BTC')
-    expect(screen.getByRole('link', { name: /^trading MOD On-chain/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'trading MOD' })).toHaveAttribute(
       'href',
       '/hub/trading',
     )

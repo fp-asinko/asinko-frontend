@@ -54,8 +54,9 @@ describe('RecentList (specs/sidebar-sections SS-01)', () => {
     expect(list).toHaveAttribute('data-fit-priority', '3')
   })
 
-  it('keeps a long name on one line, truncated', () => {
+  it('is one line: the handle, truncated, and the name only for the screen reader (SS-14)', () => {
     renderWithIntl(<RecentList items={[{ ...macro, name: 'M'.repeat(100) }]} />)
-    expect(screen.getByText('M'.repeat(100))).toHaveClass('truncate')
+    expect(screen.getByText('M'.repeat(100))).toHaveClass('sr-only')
+    expect(screen.getByText('macro')).toHaveClass('truncate')
   })
 })

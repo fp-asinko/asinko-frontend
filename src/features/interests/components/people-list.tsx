@@ -27,7 +27,7 @@ export function PeopleList({ people, id }: { people: Person[]; id?: string }) {
       data-fit-min={3}
       data-fit-max={6}
       data-fit-priority={4}
-      className="flex flex-col gap-0.5 group-has-data-[more=open]/section:[&>li]:flex! not-data-fitted:column-short:[&>li:nth-child(n+4)]:hidden not-data-fitted:column-tall:[&>li:nth-child(n+5)]:hidden not-data-fitted:[&>li:nth-child(n+6)]:hidden [&>li:nth-child(n+7)]:hidden [&>li[data-cut]]:hidden"
+      className="flex flex-col group-has-data-[more=open]/section:[&>li]:flex! not-data-fitted:column-short:[&>li:nth-child(n+4)]:hidden not-data-fitted:column-tall:[&>li:nth-child(n+5)]:hidden not-data-fitted:[&>li:nth-child(n+6)]:hidden [&>li:nth-child(n+7)]:hidden [&>li[data-cut]]:hidden"
     >
       <FavoriteOrder
         itemClassName="group/row flex items-center gap-0.5"

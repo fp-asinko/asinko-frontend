@@ -73,7 +73,7 @@ export function SidebarSection<T>({
       aria-labelledby={headingId}
       className={cn(
         // `group/section`: its list shows everything while "more" is open (specs/sidebar-more).
-        'group/section mb-4', // At least its title and one whole item: below it, the column scrolls (SF-04).
+        'group/section mb-3', // At least its title and one whole item: below it, the column scrolls (SF-04).
         fill && 'md:flex md:min-h-24 md:flex-col',
         className,
       )}

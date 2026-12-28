@@ -7,6 +7,12 @@ import { expectNoA11yViolations } from './fixtures/axe'
 
 const column = (page: Page) => page.locator('#left-column')
 
+const foldModeration = {
+  name: 'asinko-sidebar-closed',
+  value: 'moderation',
+  url: 'http://localhost:3100',
+}
+
 /**
  * Items each list has and shows, in order of priority (specs/sidebar-sections SS-10: Moderation,
  * Groups, Recent, People, Assets), whether the column scrolls, and whether any is cut.
@@ -57,6 +63,10 @@ async function fitted(page: Page) {
 test.describe('The left column shares its height, groups first', () => {
   test.beforeEach(async ({ page, isMobile }) => {
     test.skip(isMobile, 'The left column exists from md')
+    // Moderation folded: the groups other tests create are moderated by the demo and kept by the
+    // mock server, and Moderation goes first in line (specs/sidebar-sections SS-10). Folded, it
+    // takes no room (SS-09), so the sharing below sees the demo's data only.
+    await page.context().addCookies([foldModeration])
     await page.setViewportSize({ width: 1280, height: 1000 })
     await page.goto('/en')
     await expect(page.getByRole('region', { name: 'Your interests' })).toBeVisible()

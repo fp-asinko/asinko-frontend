@@ -23,27 +23,18 @@ const group = {
 }
 
 describe('GroupList (H-07)', () => {
-  it('links each group to the Home filtered by it; the name includes the description', () => {
-    renderWithIntl(<GroupList groups={[group]} />)
-    const link = screen.getByRole('link', { name: 'trading On-chain flows' })
+  it('links each group to the Home filtered by it, in one line: no description (specs/sidebar-sections SS-14)', () => {
+    renderWithIntl(<GroupList groups={[{ ...group, topPostTitle: '0DTE SPY calls into FOMC' }]} />)
+    const link = screen.getByRole('link', { name: 'trading' })
     expect(link).toHaveAttribute('href', '/hub/trading')
     expect(screen.queryByText('MOD')).toBeNull()
-  })
-
-  it('says what is being talked about there before its description (specs/interests-refresh IR-01)', () => {
-    renderWithIntl(<GroupList groups={[{ ...group, topPostTitle: '0DTE SPY calls into FOMC' }]} />)
-    expect(screen.getByRole('link')).toHaveAccessibleName('trading 0DTE SPY calls into FOMC')
     expect(screen.queryByText('On-chain flows')).toBeNull()
-  })
-
-  it('says its members when there is no post nor description, as the suggestions', () => {
-    renderWithIntl(<GroupList groups={[{ ...group, description: null }]} />)
-    expect(screen.getByRole('link')).toHaveAccessibleName('trading 12 members')
+    expect(screen.queryByText('0DTE SPY calls into FOMC')).toBeNull()
   })
 
   it('labels the groups the viewer moderates, also in the link name', () => {
     renderWithIntl(<GroupList groups={[{ ...group, isModerator: true }]} />)
-    expect(screen.getByRole('link')).toHaveAccessibleName('trading MOD On-chain flows')
+    expect(screen.getByRole('link')).toHaveAccessibleName('trading MOD')
   })
 
   it('colors the avatar by the slug, like the feed does (FC-01)', () => {

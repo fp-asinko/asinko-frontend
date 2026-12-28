@@ -69,7 +69,7 @@ Que cualquier persona con cuenta pueda abrir su propio grupo, con nombre, handle
 
   Después, cada imagen elegida se sube **ya con el grupo creado** y se guarda en él (Q5).
 
-- [x] **CG-10** Al crear, lleva a la página del grupo, **`/hub/{slug}`**, ya como miembro y moderador. El grupo aparece en "Grupos" de la columna izquierda sin recargar.
+- [x] **CG-10** Al crear, lleva a la página del grupo, **`/hub/{slug}`**, ya como miembro y moderador. El grupo aparece en "Grupos" de la columna izquierda sin recargar. _Desde `specs/sidebar-sections` (SS-06, 2026-12-28), en "Moderación": lo moderás._
 - [x] **CG-11** Errores al crear:
   - `409 SLUG_TAKEN`: marca el handle como tomado y pone el foco ahí.
   - `422 INVALID_SLUG`: marca el handle como inválido.

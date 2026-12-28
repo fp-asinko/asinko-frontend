@@ -20,6 +20,13 @@ test.describe('The left column, as Reddit’s', () => {
   test('Recent shows the groups and assets visited, last first, without a reload (SS-01 to SS-03)', async ({
     page,
   }) => {
+    // Moderation folded: the groups other tests create are moderated by the demo, and Moderation
+    // goes first in line for the height (SS-10). Folded, it leaves Recent its room (SS-09).
+    await page
+      .context()
+      .addCookies([
+        { name: 'asinko-sidebar-closed', value: 'moderation', url: 'http://localhost:3100' },
+      ])
     await page.goto('/en')
     // Nothing visited yet: no Recent.
     await expect(region(page, 'Groups')).toBeVisible()
