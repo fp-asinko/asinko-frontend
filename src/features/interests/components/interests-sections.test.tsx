@@ -150,8 +150,10 @@ describe('InterestsSections', () => {
       const list = screen.getByRole('region', { name }).querySelector('ul')
       expect(list?.id).toMatch(/.+/)
     }
-    // Nothing is hidden without the column's height (jsdom): no "more" yet.
-    expect(screen.queryByRole('button', { name: /^more:/ })).toBeNull()
+    // Each "more" waits, hidden, until ColumnFit leaves an item out (specs/sidebar-priority).
+    for (const more of screen.getAllByRole('button', { name: /^more:/ })) {
+      expect(more.parentElement).toHaveClass('hidden')
+    }
   })
 
   it('joins for real, and Create group goes to its page (specs/community-create CG-01)', () => {
@@ -213,6 +215,35 @@ describe('InterestsSections', () => {
     expect(screen.getByText('Join an asset community to see it here.')).toBeInTheDocument()
     expect(screen.getByText('You do not follow anyone yet.')).toBeInTheDocument()
     expect(screen.getByText('You are not in any group yet.')).toBeInTheDocument()
+  })
+
+  describe('Suggested (specs/sidebar-priority SP-01, SP-02)', () => {
+    const empty = { ok: true as const, data: [] }
+
+    it('is not drawn when it comes back empty, line included', () => {
+      const { container } = renderWithIntl(
+        <InterestsSections interests={{ ...interests, suggested: empty }} />,
+      )
+      expect(screen.queryByRole('region', { name: 'Suggested' })).toBeNull()
+      expect(container.querySelector('hr')).toBeNull()
+      // The room it leaves stays, for the lists (design § 1).
+      expect(container.querySelector('[data-fit-room]')).toBeEmptyDOMElement()
+    })
+
+    it('still shows its error when it fails', () => {
+      renderWithIntl(<InterestsSections interests={{ ...interests, suggested: { ok: false } }} />)
+      const suggested = screen.getByRole('region', { name: 'Suggested' })
+      expect(within(suggested).getByText('Could not load this section.')).toBeInTheDocument()
+    })
+
+    it('without a session, leaves only the invitation', () => {
+      const { container } = renderWithIntl(
+        <InterestsSections interests={{ ...interests, signedIn: false, suggested: empty }} />,
+      )
+      expect(screen.getByRole('region', { name: 'New to Asinko?' })).toBeInTheDocument()
+      expect(screen.queryByRole('region', { name: 'Communities' })).toBeNull()
+      expect(container.querySelector('hr')).toBeNull()
+    })
   })
 
   describe('without a session (decided 2026-10-03)', () => {

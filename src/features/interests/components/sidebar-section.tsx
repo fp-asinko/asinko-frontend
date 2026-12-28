@@ -120,7 +120,9 @@ export function SidebarSection<T>({
               <>
                 {children(result.data, listId)}
                 {more && (
-                  <div className="mt-1 flex justify-end empty:hidden">
+                  // Only while its list leaves some item out (SM-01): ColumnFit marks them
+                  // (specs/sidebar-priority design § 5).
+                  <div className="mt-1 hidden justify-end [ul:has(>li[data-cut])+&]:flex">
                     <MoreToggle
                       controls={listId}
                       section={title}

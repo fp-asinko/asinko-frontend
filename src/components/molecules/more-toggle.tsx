@@ -1,12 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 /**
- * "more" under a list that shows what fits (specs/sidebar-more): only while some item is out of
- * sight, it shows them all; then "less" shows again what fits. The list stays as it is: the section
- * reads `data-more="open"` by CSS (`group-has-data-[more=open]/section:`). A disclosure, named by
- * what it says and the section it belongs to.
+ * "more" under a list that shows what fits (specs/sidebar-more): it shows them all, then "less"
+ * shows again what fits. The list stays as it is: the section reads `data-more="open"` by CSS
+ * (`group-has-data-[more=open]/section:`). Whether it shows at all (only while some item is left
+ * out, SM-01) is its container's CSS, from the items `ColumnFit` marks (specs/sidebar-priority
+ * design § 5). A disclosure, named by what it says and the section it belongs to.
  */
 export function MoreToggle({
   controls,
@@ -22,28 +23,7 @@ export function MoreToggle({
   less: string
 }) {
   const [open, setOpen] = useState(false)
-  const [hiding, setHiding] = useState(false)
 
-  // Whether the list hides some item now: by its height or its maximum. Measured again when the
-  // column's height changes (zoom, a resized window) or an item goes.
-  useEffect(() => {
-    const list = document.getElementById(controls)
-    if (!list || typeof ResizeObserver === 'undefined') return
-    const measure = () =>
-      setHiding([...list.children].some((item) => getComputedStyle(item).display === 'none'))
-    measure()
-    const resized = new ResizeObserver(measure)
-    resized.observe(list)
-    if (list.parentElement) resized.observe(list.parentElement)
-    const changed = new MutationObserver(measure)
-    changed.observe(list, { childList: true })
-    return () => {
-      resized.disconnect()
-      changed.disconnect()
-    }
-  }, [controls])
-
-  if (!open && !hiding) return null
   return (
     <button
       type="button"

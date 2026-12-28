@@ -16,11 +16,15 @@ export function GroupList({ groups, id }: { groups: Group[]; id?: string }) {
   const t = useTranslations('interests')
 
   return (
-    // As many as the column's height takes (specs/sidebar-fill SF-03): 6, 4, at least 3 (PO, 2026-11-12).
+    // At least 3, and first in line for the height left, up to 10 (specs/sidebar-priority SP-03):
+    // ColumnFit marks the rest. Until it runs, the steps by height (specs/sidebar-fill SF-03).
     // All of them while the section's "more" is open (specs/sidebar-more).
     <ul
       id={id}
-      className="flex flex-col gap-0.5 group-has-data-[more=open]/section:[&>li]:flex! column-short:[&>li:nth-child(n+4)]:hidden column-tall:[&>li:nth-child(n+5)]:hidden [&>li:nth-child(n+7)]:hidden"
+      data-fit-list
+      data-fit-min={3}
+      data-fit-max={10}
+      className="flex flex-col gap-0.5 group-has-data-[more=open]/section:[&>li]:flex! [&>li:nth-child(n+11)]:hidden not-data-fitted:column-short:[&>li:nth-child(n+4)]:hidden not-data-fitted:column-tall:[&>li:nth-child(n+5)]:hidden not-data-fitted:[&>li:nth-child(n+7)]:hidden [&>li[data-cut]]:hidden"
     >
       <FavoriteOrder
         itemClassName="group/row flex items-center gap-0.5"

@@ -31,11 +31,15 @@ export function AssetList({ assets, id }: { assets: AssetRow[]; id?: string }) {
       : t('stale')
 
   return (
-    // As many rows as the column's height takes (specs/sidebar-fill SF-03): 8, 5, at least 3.
+    // At least 3 rows, then what groups and people leave, up to 8 (specs/sidebar-priority SP-03):
+    // ColumnFit marks the rest. Until it runs, the steps by height (specs/sidebar-fill SF-03).
     // All of them while the section's "more" is open (specs/sidebar-more).
     <ul
       id={id}
-      className="flex flex-col gap-0.5 group-has-data-[more=open]/section:[&>li]:flex! column-mid:[&>li:nth-child(n+4)]:hidden column-tall:[&>li:nth-child(n+6)]:hidden [&>li:nth-child(n+9)]:hidden"
+      data-fit-list
+      data-fit-min={3}
+      data-fit-max={8}
+      className="flex flex-col gap-0.5 group-has-data-[more=open]/section:[&>li]:flex! not-data-fitted:column-mid:[&>li:nth-child(n+4)]:hidden not-data-fitted:column-tall:[&>li:nth-child(n+6)]:hidden [&>li:nth-child(n+9)]:hidden [&>li[data-cut]]:hidden"
     >
       {/* Its star beside the row, as People's (specs/favorites FV-02). Reordered at once, sliding
           (FV-06). */}

@@ -138,19 +138,17 @@ describe('SidebarSection', () => {
     expect(screen.getByText('Could not load this section.')).toBeInTheDocument()
   })
 
-  it('shows the empty message, and "more" only while its list hides something (specs/sidebar-more)', async () => {
+  it('shows the empty message, and "more" only while its list leaves something out (specs/sidebar-more)', () => {
     const { unmount } = renderSection({ ok: true, data: [] }, true)
     expect(screen.getByText('Nothing yet')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /more/ })).toBeNull()
     unmount()
 
-    const all = renderSection({ ok: true, data: ['BTC', 'ETH'] }, true)
-    expect(screen.queryByRole('button', { name: /more/ })).toBeNull()
-    all.unmount()
-
-    renderSection({ ok: true, data: ['BTC', 'ETH'] }, true, ['ETH'])
-    const more = await screen.findByRole('button', { name: 'more: Assets' })
+    renderSection({ ok: true, data: ['BTC', 'ETH'] }, true)
+    const more = screen.getByRole('button', { name: 'more: Assets' })
     expect(more).toHaveAttribute('aria-controls', screen.getByRole('list').id)
+    // Hidden until ColumnFit marks an item of its list (specs/sidebar-priority design § 5).
+    expect(more.parentElement).toHaveClass('hidden', '[ul:has(>li[data-cut])+&]:flex')
   })
 
   it('centers its chevron in the star width, flush with the right edge (PO, 2026-11-12)', () => {

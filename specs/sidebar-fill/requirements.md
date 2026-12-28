@@ -9,6 +9,8 @@
 >
 > **Dato:** grupos, personas y activos ya muestran todo lo que la cuenta tiene. Con alto de sobra, lo que llena es **Sugeridos**.
 
+> **Revisado por `specs/sidebar-priority` (2026-12-28):** el alto que sobra se reparte con prioridad para los grupos (topes 10 / 6 / 8, antes 6 / 5 / 8), Sugeridos vacío no se muestra y `FitList` se reemplazó por `ColumnFit`. Los escalones de § 3 del design quedan solo para antes de que cargue el JavaScript.
+
 ## Objetivo
 
 Que la columna se vea completa en cualquier pantalla y zoom: sin un hueco blanco abajo, y sin scroll mientras entre lo mínimo.

@@ -212,14 +212,16 @@ describe('AssetList (specs/sidebar-assets-list)', () => {
     expect(hrefs).toEqual(['/asset/BTC', '/asset/WTI'])
   })
 
-  it('shows 3, 5 or 8 rows by the column height, all of them with "more" open (SA-10)', () => {
+  it('takes up to 8 rows by ColumnFit, by height steps until it runs, all with "more" open (SA-10, specs/sidebar-priority)', () => {
     renderWithIntl(<AssetList assets={[btc]} id="assets-list" />)
     const list = screen.getByRole('list')
     expect(list).toHaveAttribute('id', 'assets-list')
+    expect(list).toHaveAttribute('data-fit-max', '8')
     expect(list).toHaveClass(
       '[&>li:nth-child(n+9)]:hidden',
-      'column-tall:[&>li:nth-child(n+6)]:hidden',
-      'column-mid:[&>li:nth-child(n+4)]:hidden',
+      '[&>li[data-cut]]:hidden',
+      'not-data-fitted:column-tall:[&>li:nth-child(n+6)]:hidden',
+      'not-data-fitted:column-mid:[&>li:nth-child(n+4)]:hidden',
       'group-has-data-[more=open]/section:[&>li]:flex!',
     )
   })

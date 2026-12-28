@@ -1,7 +1,9 @@
 import { JoinCard } from '@/components/organisms/auth-gate'
+import { ColumnFit } from '@/components/molecules/column-fit'
 import { HoverHint } from '@/components/molecules/hover-hint'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
+import { cn } from '@/lib/utils'
 import type { Interests } from '../interests.types'
 import { AssetList } from './asset-list'
 import { GroupList } from './group-list'
@@ -20,24 +22,31 @@ const COLUMN_TITLE =
  */
 export function InterestsSections({ interests }: { interests: Interests }) {
   const t = useTranslations('interests')
+  // An empty list hides Suggested; an error still shows (specs/sidebar-priority SP-01, SP-02).
+  const hasSuggested = !interests.suggested.ok || interests.suggested.data.length > 0
 
   if (!interests.signedIn) {
     return (
       <>
         {/* The invitation to have an account, as Reddit (specs/guest-sidebar GS-01). */}
         <JoinCard />
-        {/* A short, soft line: it separates without weighing (same as before Suggested). */}
-        <hr className="mx-1 my-6 shrink-0 border-border/60" />
-        <section aria-label={t('guestTitle')} className="flex flex-col">
-          <p aria-hidden className={COLUMN_TITLE}>
-            {t('guestTitle')}
-          </p>
-          {interests.suggested.ok ? (
-            <SuggestedCommunities suggestions={interests.suggested.data} />
-          ) : (
-            <p className="px-1 type-meta text-muted-foreground">{t('error')}</p>
-          )}
-        </section>
+        {/* Without suggestions, only the invitation (specs/sidebar-priority SP-02). */}
+        {hasSuggested && (
+          <>
+            {/* A short, soft line: it separates without weighing (same as before Suggested). */}
+            <hr className="mx-1 my-6 shrink-0 border-border/60" />
+            <section aria-label={t('guestTitle')} className="flex flex-col">
+              <p aria-hidden className={COLUMN_TITLE}>
+                {t('guestTitle')}
+              </p>
+              {interests.suggested.ok ? (
+                <SuggestedCommunities suggestions={interests.suggested.data} />
+              ) : (
+                <p className="px-1 type-meta text-muted-foreground">{t('error')}</p>
+              )}
+            </section>
+          </>
+        )}
       </>
     )
   }
@@ -97,13 +106,28 @@ export function InterestsSections({ interests }: { interests: Interests }) {
       {/* At the bottom of the column (PO, 2026-11-10), after a short, soft line (as without a
           session): the space left goes above it. At least the line, its title and one whole
           item: below that, the column scrolls (SF-04). */}
-      <div className="flex flex-col md:min-h-30.25 md:flex-1 md:justify-end">
-        <hr className="mx-1 mb-6 shrink-0 border-border/60" />
-        {/* At most the height left, whole items only (SF-02). */}
-        <SidebarSection title={t('suggested')} result={interests.suggested} fill className="mb-0">
-          {(suggestions) => <SuggestedCommunities suggestions={suggestions} />}
-        </SidebarSection>
+      {/* Without suggestions it stays, empty: the space left, which the lists can take (SP-01). */}
+      <div
+        data-fit-room
+        className={cn('flex flex-col md:flex-1 md:justify-end', hasSuggested && 'md:min-h-30.25')}
+      >
+        {hasSuggested && (
+          <>
+            <hr className="mx-1 mb-6 shrink-0 border-border/60" />
+            {/* At most the height left, whole items only (SF-02). */}
+            <SidebarSection
+              title={t('suggested')}
+              result={interests.suggested}
+              fill
+              className="mb-0"
+            >
+              {(suggestions) => <SuggestedCommunities suggestions={suggestions} />}
+            </SidebarSection>
+          </>
+        )}
       </div>
+      {/* Shares the height left among the lists, groups first (specs/sidebar-priority SP-03). */}
+      <ColumnFit />
     </section>
   )
 }

@@ -3,6 +3,8 @@
 > **Estado:** implementado y cerrado el 2026-10-23. Aprobado por el PO el mismo día: "hay que habilitar los botones de more". Q1: **despliega en el lugar**, como Reddit. Q2: **solo aparece si hay algo que no entró**.
 > Reemplaza el "Próximamente" (H-26) de los "more" de Grupos, Personas y Activos (`specs/sidebar-fill`).
 
+> **Nota (`specs/sidebar-priority`, 2026-12-28):** "more" aparece por CSS, con los ítems que marca `ColumnFit` (`data-cut`); `MoreToggle` ya no mide. El comportamiento no cambia.
+
 ## Criterios de aceptación
 
 - [x] **SM-01** En Grupos, Personas y Activos, "more" aparece **solo si la sección tiene ítems que no entraron** (por el alto de la columna o por el máximo de cada lista). Si se ve todo, no hay "more" (Q2).

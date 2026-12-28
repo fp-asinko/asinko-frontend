@@ -1,5 +1,4 @@
 import { useTranslations } from 'next-intl'
-import { FitList } from '@/components/molecules/fit-list'
 import { UserAvatar } from '@/components/molecules/user-avatar'
 import { HideWhenJoined, JoinButton } from '@/components/organisms/join'
 import { joinCommunity } from '@/lib/communities/join-community.action'
@@ -17,8 +16,12 @@ export function SuggestedCommunities({ suggestions }: { suggestions: Suggestion[
   const t = useTranslations('interests')
 
   return (
-    // As many as fit whole in the height left, at least one (specs/sidebar-fill SF-02, SF-04).
-    <FitList className="min-h-13">
+    // As many as fit whole in the height left, at least one (specs/sidebar-fill SF-02, SF-04):
+    // what wraps out of sight, ColumnFit hides (specs/sidebar-priority design § 5).
+    <ul
+      data-fit-wrap
+      className="flex h-full min-h-13 flex-col flex-wrap content-start overflow-hidden *:w-full"
+    >
       {suggestions.map((suggestion) => (
         <HideWhenJoined key={suggestion.slug} slug={suggestion.slug}>
           {/* The whole row is the hover and the current page, Join included (the PO, 2026-10-10). */}
@@ -56,6 +59,6 @@ export function SuggestedCommunities({ suggestions }: { suggestions: Suggestion[
           </li>
         </HideWhenJoined>
       ))}
-    </FitList>
+    </ul>
   )
 }

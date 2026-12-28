@@ -67,12 +67,17 @@ describe('PeopleList, the accuracy in its tier (specs/interests-refresh IR-04)',
     expect(tierOf('30%')).toBe('low')
   })
 
-  it('shows 3, 4 or 5 people by the column height, all of them with "more" open (SF-03, PO 2026-11-12)', () => {
+  it('takes up to 6 people by ColumnFit, by height steps until it runs, all with "more" open (specs/sidebar-priority)', () => {
     renderWithIntl(<PeopleList people={[]} id="people-list" />)
-    expect(screen.getByRole('list')).toHaveClass(
-      '[&>li:nth-child(n+6)]:hidden',
-      'column-tall:[&>li:nth-child(n+5)]:hidden',
-      'column-short:[&>li:nth-child(n+4)]:hidden',
+    const list = screen.getByRole('list')
+    expect(list).toHaveAttribute('data-fit-min', '3')
+    expect(list).toHaveAttribute('data-fit-max', '6')
+    expect(list).toHaveClass(
+      '[&>li:nth-child(n+7)]:hidden',
+      '[&>li[data-cut]]:hidden',
+      'not-data-fitted:[&>li:nth-child(n+6)]:hidden',
+      'not-data-fitted:column-tall:[&>li:nth-child(n+5)]:hidden',
+      'not-data-fitted:column-short:[&>li:nth-child(n+4)]:hidden',
       'group-has-data-[more=open]/section:[&>li]:flex!',
     )
   })
