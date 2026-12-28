@@ -17,7 +17,10 @@ type Seed = {
   direction?: 'ABOVE' | 'BELOW' | 'EQUALS'
   target?: number
   conviction?: RawThesis['conviction']
-  /** Days from now to the deadline: negative, already past. */
+  /**
+   * Days to the deadline: negative, already past. An open thesis counts them from today's date,
+   * the rest from the fixtures' clock (see deadlineOf).
+   */
   deadlineIn: number
   publishedDaysAgo: number
   resolutionPrice?: number
@@ -32,6 +35,17 @@ export const IDENTITY_BASE = {
   priceUpdatedAt: null,
   priceStale: false,
 } as const
+
+/**
+ * An open thesis's deadline counts from today's date, not from MOCK_NOW: the ticket and the chart
+ * compare it with the real clock, and from MOCK_NOW it passed as real time went by and an open
+ * thesis looked overdue (e2e, 2026-12-24: the ticket lost its "· in N days"). A closed one keeps
+ * the fixtures' clock, so its dates never change between runs.
+ */
+function deadlineOf(seed: Seed): string {
+  if (seed.state !== 'OPEN') return daysAgo(-seed.deadlineIn)
+  return new Date(Date.now() + seed.deadlineIn * 24 * 60 * 60 * 1000).toISOString()
+}
 
 function thesis(n: number, seed: Seed): RawThesis {
   const author = userByUsername(seed.author)
@@ -51,7 +65,7 @@ function thesis(n: number, seed: Seed): RawThesis {
     claim: seed.claim,
     reasoning: 'Flows, positioning and the macro calendar all point the same way.',
     conviction: seed.conviction ?? 'MEDIUM',
-    deadline: daysAgo(-seed.deadlineIn),
+    deadline: deadlineOf(seed),
     referencePrice: asset?.price ?? null,
     referencePriceAt: asset ? daysAgo(seed.publishedDaysAgo) : null,
     targetPrice: asset ? (seed.target ?? null) : null,
