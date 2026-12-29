@@ -30,7 +30,8 @@
       "notificationsShort": "Notif",
       "profile": "Profile",
       "unread": "{count} unread",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "messages": "Messages"
     },
     "logo": "Asinko, go to home",
     "loading": "Loading…",
@@ -61,7 +62,8 @@
       "more": "Settings: language and theme",
       "create": "Create a post",
       "hideColumn": "Hide the side column",
-      "showColumn": "Show the side column"
+      "showColumn": "Show the side column",
+      "messages": "Messages"
     },
     "steps": {
       "step": "Step {n} of {total}:",
@@ -2124,6 +2126,89 @@
     "errors": {
       "save": "We couldn’t save your answer.",
       "restart": "We couldn’t start the quiz again. Try again."
+    }
+  },
+  "directMessages": {
+    "window": {
+      "title": "Messages",
+      "close": "Close messages",
+      "back": "Back to messages",
+      "loading": "Loading messages"
+    },
+    "inbox": {
+      "requests": "Message requests",
+      "requestsCount": "{count, plural, one {# waiting} other {# waiting}}",
+      "emptyTitle": "No messages yet",
+      "emptyBody": "Write to someone you follow from their profile.",
+      "noRequestsTitle": "No message requests",
+      "noRequestsBody": "When someone you don't follow writes to you, it shows up here.",
+      "errorTitle": "Couldn't load your messages",
+      "retry": "Try again",
+      "loadMore": "Load more",
+      "loadMoreError": "Couldn't load more. Try again.",
+      "you": "You: {text}",
+      "pending": "Pending",
+      "unread": "unread",
+      "deleted": "Deleted account"
+    },
+    "conversation": {
+      "more": "More options",
+      "block": "Block",
+      "profile": "Go to @{username}'s profile",
+      "notMutual": "This person isn't a mutual contact. Be careful with links and investment offers.",
+      "pendingSent": "Pending: @{username} hasn't accepted yet.",
+      "newMessages": "New messages",
+      "older": "Load earlier messages",
+      "olderError": "Couldn't load earlier messages. Try again.",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "you": "You",
+      "sender": "{name}, {time}:",
+      "sending": "Sending…",
+      "failed": "Not sent",
+      "retry": "Retry",
+      "notFound": "This conversation is no longer available.",
+      "errorTitle": "Couldn't open this conversation",
+      "log": "Messages with {name}",
+      "empty": "Say hi to @{username}."
+    },
+    "composer": {
+      "label": "Write a message to {name}",
+      "placeholder": "Message",
+      "send": "Send",
+      "left": "{count, plural, one {# character left} other {# characters left}}",
+      "over": "{count, plural, one {# character over the limit} other {# characters over the limit}}",
+      "empty": "Write something first.",
+      "tooLong": "Messages can have up to 2000 characters."
+    },
+    "errors": {
+      "REQUEST_PENDING": "Your request is waiting for an answer. You'll be able to write once they accept it.",
+      "BLOCKED": "You can't message each other.",
+      "RECIPIENT_UNAVAILABLE": "This account no longer exists.",
+      "NOT_FOLLOWING": "Follow @{username} to message them.",
+      "RATE_LIMITED": "You're sending a lot of messages. Wait a moment.",
+      "generic": "Something went wrong. Try again."
+    },
+    "request": {
+      "accept": "Accept and follow",
+      "decline": "Decline",
+      "declineTitle": "Decline @{username}'s request?",
+      "declineBody": "@{username} won't find out.",
+      "declineConfirm": "Decline",
+      "cancel": "Cancel",
+      "declined": "Request declined",
+      "gone": "This request is no longer here."
+    },
+    "block": {
+      "title": "Block @{username}?",
+      "body": "@{username} won't be able to message you, and you won't be able to message them.",
+      "confirm": "Block",
+      "cancel": "Cancel",
+      "done": "You blocked @{username}"
+    },
+    "profile": {
+      "message": "Message",
+      "messageTo": "Message @{username}"
     }
   }
 }

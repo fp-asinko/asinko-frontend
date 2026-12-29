@@ -15,7 +15,7 @@ const fetched = vi.fn()
 const answer =
   (count: number, messages = count) =>
   async () =>
-    Response.json({ count, messages })
+    Response.json({ count, messages, requests: 0 })
 /** Lets the pending fetch and its json() resolve. */
 const settle = async () => {
   for (let i = 0; i < 5; i++) await Promise.resolve()
@@ -41,7 +41,7 @@ describe('the messages store (DM-02, DM-03, DM-27)', () => {
   it('asks at once, then every 60 s closed and every 5 s open', async () => {
     await settle()
     expect(fetched).toHaveBeenCalledOnce()
-    expect(getMessagesState().unread).toEqual({ count: 2, messages: 2 })
+    expect(getMessagesState().unread).toEqual({ count: 2, messages: 2, requests: 0 })
 
     await vi.advanceTimersByTimeAsync(CLOSED_EVERY_MS - 1)
     expect(fetched).toHaveBeenCalledOnce()
@@ -76,7 +76,7 @@ describe('the messages store (DM-02, DM-03, DM-27)', () => {
     await vi.advanceTimersByTimeAsync(CLOSED_EVERY_MS)
     fetched.mockRejectedValue(new TypeError('offline'))
     await vi.advanceTimersByTimeAsync(CLOSED_EVERY_MS)
-    expect(getMessagesState().unread).toEqual({ count: 2, messages: 2 })
+    expect(getMessagesState().unread).toEqual({ count: 2, messages: 2, requests: 0 })
   })
 
   it('polls once for both launchers, and forgets everything when the last goes', async () => {
@@ -101,8 +101,8 @@ describe('the messages store (DM-02, DM-03, DM-27)', () => {
     expect(getMessagesState()).toMatchObject({ open: true, requested: true })
     expect(takeTarget()).toEqual(target)
     expect(takeTarget()).toBeNull()
-    setMessagesUnread({ count: -1, messages: 3 })
-    expect(getMessagesState().unread).toEqual({ count: 0, messages: 3 })
+    setMessagesUnread({ count: -1, messages: 3, requests: 1 })
+    expect(getMessagesState().unread).toEqual({ count: 0, messages: 3, requests: 1 })
     expect(listener).toHaveBeenCalled()
     leave()
   })

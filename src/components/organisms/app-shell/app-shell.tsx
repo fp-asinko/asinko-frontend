@@ -21,6 +21,7 @@ export function AppShell({
   profileName = null,
   profileAvatarUrl = null,
   bells,
+  messages,
   search,
   leftFolded = false,
   children,
@@ -36,6 +37,8 @@ export function AppShell({
   profileAvatarUrl?: string | null
   /** The notifications' bells, of the top bar and the bottom one (specs/notifications-center). */
   bells?: { top: ReactNode; bar: ReactNode }
+  /** The direct messages' icons, of the top bar from md and below it (specs/direct-messages). */
+  messages?: { top: ReactNode; mobile: ReactNode }
   /** The search of each bar: the top one's pill and magnifier, and the bottom one's (specs/search). */
   search?: { bar: ReactNode; icon: ReactNode; nav: ReactNode }
   children: ReactNode
@@ -55,6 +58,7 @@ export function AppShell({
         profileName={profileName}
         profileAvatarUrl={profileAvatarUrl}
         bell={bells?.top}
+        messages={messages}
         search={search?.bar}
         searchIcon={search?.icon}
         menu={<MobileSidebar>{sidebar}</MobileSidebar>}

@@ -47,9 +47,10 @@ function DialogContent({
 }: DialogPrimitive.Popup.Props & {
   /**
    * asinko: `solid` for a window too large for the backdrop's blur, redrawn on every frame of
-   * its animation (specs/profile-edit-flow EF-12): a darker veil, without blur.
+   * its animation (specs/profile-edit-flow EF-12): a darker veil, without blur. `none` for a
+   * window that floats over a page still in use (`modal={false}`, specs/direct-messages DM-04).
    */
-  overlay?: 'default' | 'solid'
+  overlay?: 'default' | 'solid' | 'none'
 } &
   // asinko: the close button needs a translated accessible name (i18n.md, WCAG 4.1.2).
   (
@@ -57,13 +58,15 @@ function DialogContent({
   )) {
   return (
     <DialogPortal>
-      <DialogOverlay
-        className={
-          overlay === 'solid'
-            ? 'bg-black/25 supports-backdrop-filter:backdrop-blur-none'
-            : undefined
-        }
-      />
+      {overlay !== 'none' && (
+        <DialogOverlay
+          className={
+            overlay === 'solid'
+              ? 'bg-black/25 supports-backdrop-filter:backdrop-blur-none'
+              : undefined
+          }
+        />
+      )}
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(

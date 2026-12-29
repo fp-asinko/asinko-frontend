@@ -21,6 +21,8 @@ export const CLIENT_NAMESPACES = [
   'communities.profile',
   'communities.theses.more',
   'communities.widgets',
+  // The messages window (specs/direct-messages).
+  'directMessages',
   'emoji',
   'errors.unexpected',
   'featured',

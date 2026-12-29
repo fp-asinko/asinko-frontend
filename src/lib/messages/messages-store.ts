@@ -8,7 +8,7 @@
 export const OPEN_EVERY_MS = 5_000
 export const CLOSED_EVERY_MS = 60_000
 
-export type MessagesUnread = { count: number; messages: number }
+export type MessagesUnread = { count: number; messages: number; requests: number }
 
 /** Who to write to, from a profile: their conversation, or a new one. */
 export type MessagesTarget = {
@@ -32,6 +32,8 @@ const listeners = new Set<() => void>()
 let timer: ReturnType<typeof setTimeout> | null = null
 let askedAt = 0
 let pollers = 0
+/** What had the focus when the window opened: it goes back there on closing (DM-06). */
+let opener: HTMLElement | null = null
 
 function set(patch: Partial<State>) {
   state = { ...state, ...patch }
@@ -51,6 +53,8 @@ export const getMessagesState = () => state
 export const SERVER_STATE: State = { unread: null, open: false, target: null, requested: false }
 
 export function openMessages(target: MessagesTarget | null = null) {
+  if (!state.open)
+    opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
   set({ open: true, requested: true, target })
   void refreshMessagesUnread()
   schedule()
@@ -59,6 +63,9 @@ export function openMessages(target: MessagesTarget | null = null) {
 export function closeMessages() {
   set({ open: false, target: null })
   schedule()
+  const back = opener
+  opener = null
+  if (back?.isConnected) back.focus()
 }
 
 /** The window took its target. */
@@ -70,12 +77,18 @@ export function takeTarget(): MessagesTarget | null {
 
 /** What a read or a send changed, without waiting for the next request. */
 export function setMessagesUnread(unread: MessagesUnread) {
-  set({ unread: { count: Math.max(0, unread.count), messages: Math.max(0, unread.messages) } })
+  set({
+    unread: {
+      count: Math.max(0, unread.count),
+      messages: Math.max(0, unread.messages),
+      requests: Math.max(0, unread.requests),
+    },
+  })
 }
 
-/** Asks now, unless it just did. A failure keeps what there was. */
+/** Asks now, unless it asked in the last 5 s. A failure keeps what there was. */
 export async function refreshMessagesUnread(force = false) {
-  if (!force && Date.now() - askedAt < 1_000) return
+  if (!force && Date.now() - askedAt < OPEN_EVERY_MS) return
   askedAt = Date.now()
   try {
     const response = await fetch('/api/messages/unread')

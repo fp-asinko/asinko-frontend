@@ -44,6 +44,8 @@ describe('client messages (i18n.md § Server y Client Components)', () => {
       'composer',
       // The form to create a group (specs/community-create).
       'createGroup',
+      // The messages window (specs/direct-messages).
+      'directMessages',
       'emoji',
       'errors',
       'featured',

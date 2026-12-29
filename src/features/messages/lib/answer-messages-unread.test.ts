@@ -16,13 +16,17 @@ describe('answerMessagesUnread (DM-02, DM-03)', () => {
       data: { conversations: 2, messages: 5, requests: 1 },
     })
     const response = await answerMessagesUnread()
-    expect(await response.json()).toEqual({ count: 3, messages: 5 })
+    expect(await response.json()).toEqual({ count: 3, messages: 5, requests: 1 })
     expect(response.headers.get('cache-control')).toBe('private, no-store')
   })
 
   it('answers zeros without a session, without asking', async () => {
     deps.getViewer.mockResolvedValue(null)
-    expect(await (await answerMessagesUnread()).json()).toEqual({ count: 0, messages: 0 })
+    expect(await (await answerMessagesUnread()).json()).toEqual({
+      count: 0,
+      messages: 0,
+      requests: 0,
+    })
     expect(deps.getMessagesUnread).not.toHaveBeenCalled()
   })
 

@@ -20,6 +20,8 @@ import { NotificationsBell } from '@/features/notifications/components/notificat
 // By its path, not the feature's index (seo.md: the layout loads every client component it reaches).
 import { SearchLauncher } from '@/features/search/components/search-launcher'
 import { UnreadCount } from '@/features/notifications/components/unread-count'
+// By its path: the feature's index would bring the window along (seo.md).
+import { MessagesLauncher } from '@/features/messages/components/messages-launcher'
 import { InterestsSidebar, InterestsSkeleton } from '@/features/interests'
 import { OG_LOCALES } from '@/i18n/alternates'
 import { pickClientMessages } from '@/i18n/client-messages'
@@ -164,6 +166,13 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
                     // The shell and the page never wait for it (specs/notifications-center NC-03).
                     bells={
                       viewer ? bellsOf(t('notifications'), t('notificationsShort')) : undefined
+                    }
+                    // Direct messages, with a session (specs/direct-messages DM-01): the window is
+                    // the top one's, in a portal.
+                    messages={
+                      viewer
+                        ? { top: <MessagesLauncher hostsWindow />, mobile: <MessagesLauncher /> }
+                        : undefined
                     }
                     // The search of each bar, its panel deferred to first use (specs/search SR-28).
                     search={{

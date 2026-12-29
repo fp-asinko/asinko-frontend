@@ -28,6 +28,7 @@ export function SiteHeader({
   bell,
   search,
   searchIcon,
+  messages,
 }: {
   menu: ReactNode
   /** The viewer's username: their photo opens the account menu (specs/profile-menu). */
@@ -40,6 +41,11 @@ export function SiteHeader({
   search?: ReactNode
   /** The search's magnifier, below md: opens the full screen (SR-05). */
   searchIcon?: ReactNode
+  /**
+   * The direct messages' icon, with a session (specs/direct-messages DM-01): by the bell from md,
+   * by the magnifier below it (the bottom bar is full).
+   */
+  messages?: { top: ReactNode; mobile: ReactNode }
 }) {
   const t = useTranslations('common')
 
@@ -79,6 +85,7 @@ export function SiteHeader({
               </HoverHint>
             </span>
           )}
+          {messages && <span className="md:hidden">{messages.mobile}</span>}
           {/* Only with a session (PO, 2026-10-21): without one, Sign up and Log in say the way in. */}
           <SignedInOnly>
             <ComposeTrigger className="hidden h-10 tap items-center gap-1.5 rounded-full bg-muted pr-4 pl-3 type-action text-foreground outline-none hover:bg-muted-hover focus-visible:ring-3 focus-visible:ring-ring/50 md:inline-flex">
@@ -89,6 +96,11 @@ export function SiteHeader({
           <AccountButtons>
             {/* With a session: notifications and profile from md (HR-02, Q2). */}
             <span className="hidden items-center gap-1 md:flex">
+              {messages && (
+                <HoverHint label={t('hints.messages')} side="bottom">
+                  {messages.top}
+                </HoverHint>
+              )}
               <HoverHint label={t('hints.notifications')} side="bottom">
                 {bell}
               </HoverHint>

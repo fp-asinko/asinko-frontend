@@ -8,9 +8,9 @@
 - [x] **T-04 (M)** Las Server Actions (§ 1). Tests: input inválido, sin sesión, `userId` tomado de la sesión y el error de cada código. → DM-19, DM-20, DM-30
 - [x] **T-05 (M)** El store compartido (`lib/unread-poll.ts` y `lib/messages/messages-store.ts`) junto con `unread-store`, la Route Handler `/api/messages/unread` y `UnreadBadge` generalizado. Tests: el ritmo de 5 y 60 s, la pestaña oculta, el `304` y que la campana siga igual. → DM-02, DM-03
 - [ ] **T-06 (S)** `MessagesLauncher` en `SiteHeader` (desktop y mobile), solo con sesión. Tests: render, número, "9+" y sin sesión. Medir el presupuesto de JS con `performance.spec.ts`; si pasa de 206, parar y consultar al PO. → DM-01, DM-02, DM-31
-- [ ] **T-07 (L)** La ventana: el marco flotante y el de mobile, las vistas, Escape, el foco y la persistencia al navegar. La bandeja y los pedidos, con su estado vacío y de error. Tests de componente. → DM-04 a DM-11, DM-29
-- [ ] **T-08 (L)** La conversación: `use-conversation`, las burbujas, los separadores, cargar anteriores sin salto, los nuevos con el aviso "Mensajes nuevos", el marcado como leído, el aviso anti-scam, el campo con su contador y el envío optimista con Reintentar. Tests de componente y del hook. → DM-12 a DM-21
-- [ ] **T-09 (M)** Pedidos (aceptar y seguir, rechazar con confirmación, tu pedido pendiente) y Bloquear con confirmación. Tests. → DM-22 a DM-25, DM-28
+- [x] **T-07 (L)** La ventana: el marco flotante y el de mobile, las vistas, Escape, el foco y la persistencia al navegar. La bandeja y los pedidos, con su estado vacío y de error. Tests de componente. → DM-04 a DM-11, DM-29
+- [x] **T-08 (L)** La conversación: `use-conversation`, las burbujas, los separadores, cargar anteriores sin salto, los nuevos con el aviso "Mensajes nuevos", el marcado como leído, el aviso anti-scam, el campo con su contador y el envío optimista con Reintentar. Tests de componente y del hook. → DM-12 a DM-21
+- [x] **T-09 (M)** Pedidos (aceptar y seguir, rechazar con confirmación, tu pedido pendiente) y Bloquear con confirmación. Tests. → DM-22 a DM-25, DM-28
 - [ ] **T-10 (M)** El botón Mensaje del perfil y el abridor (`open-conversation-with`, la conversación nueva). Tests: aparece y desaparece al seguir y dejar de seguir, y no está en tu propio perfil. → DM-26, DM-27
 - [ ] **T-11 (S)** Textos en en, es y pt; `directMessages` en `CLIENT_NAMESPACES`; la cuarta superficie con sombra en `design-system.md`. → DM-32
 - [ ] **T-12 (L)** E2E `e2e/direct-messages.spec.ts`, en mobile y desktop:

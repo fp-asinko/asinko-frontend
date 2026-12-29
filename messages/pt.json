@@ -30,7 +30,8 @@
       "notificationsShort": "Notif",
       "profile": "Perfil",
       "unread": "{count, plural, one {# não lida} other {# não lidas}}",
-      "notifications": "Notificações"
+      "notifications": "Notificações",
+      "messages": "Mensagens"
     },
     "logo": "Asinko, ir para o início",
     "loading": "Carregando…",
@@ -61,7 +62,8 @@
       "more": "Configurações: idioma e tema",
       "create": "Criar um post",
       "hideColumn": "Ocultar a coluna lateral",
-      "showColumn": "Mostrar a coluna lateral"
+      "showColumn": "Mostrar a coluna lateral",
+      "messages": "Mensagens"
     },
     "steps": {
       "step": "Passo {n} de {total}:",
@@ -2124,6 +2126,89 @@
     "errors": {
       "save": "Não conseguimos salvar sua resposta.",
       "restart": "Não conseguimos recomeçar o questionário. Tente de novo."
+    }
+  },
+  "directMessages": {
+    "window": {
+      "title": "Mensagens",
+      "close": "Fechar mensagens",
+      "back": "Voltar às mensagens",
+      "loading": "Carregando mensagens"
+    },
+    "inbox": {
+      "requests": "Solicitações de mensagem",
+      "requestsCount": "{count, plural, one {# aguardando} other {# aguardando}}",
+      "emptyTitle": "Ainda não há mensagens",
+      "emptyBody": "Escreva para alguém que você segue pelo perfil da pessoa.",
+      "noRequestsTitle": "Nenhuma solicitação de mensagem",
+      "noRequestsBody": "Quando alguém que você não segue escrever para você, aparece aqui.",
+      "errorTitle": "Não conseguimos carregar suas mensagens",
+      "retry": "Tentar de novo",
+      "loadMore": "Carregar mais",
+      "loadMoreError": "Não conseguimos carregar mais. Tente de novo.",
+      "you": "Você: {text}",
+      "pending": "Pendente",
+      "unread": "não lida",
+      "deleted": "Conta excluída"
+    },
+    "conversation": {
+      "more": "Mais opções",
+      "block": "Bloquear",
+      "profile": "Ir para o perfil de @{username}",
+      "notMutual": "Essa pessoa não é um contato mútuo. Cuidado com links e ofertas de investimento.",
+      "pendingSent": "Pendente: @{username} ainda não aceitou.",
+      "newMessages": "Mensagens novas",
+      "older": "Carregar mensagens anteriores",
+      "olderError": "Não conseguimos carregar as mensagens anteriores. Tente de novo.",
+      "today": "Hoje",
+      "yesterday": "Ontem",
+      "you": "Você",
+      "sender": "{name}, {time}:",
+      "sending": "Enviando…",
+      "failed": "Não enviada",
+      "retry": "Tentar de novo",
+      "notFound": "Esta conversa não está mais disponível.",
+      "errorTitle": "Não conseguimos abrir esta conversa",
+      "log": "Mensagens com {name}",
+      "empty": "Diga oi para @{username}."
+    },
+    "composer": {
+      "label": "Escreva uma mensagem para {name}",
+      "placeholder": "Mensagem",
+      "send": "Enviar",
+      "left": "{count, plural, one {Resta # caractere} other {Restam # caracteres}}",
+      "over": "{count, plural, one {# caractere a mais} other {# caracteres a mais}}",
+      "empty": "Escreva algo primeiro.",
+      "tooLong": "Uma mensagem pode ter até 2000 caracteres."
+    },
+    "errors": {
+      "REQUEST_PENDING": "Sua solicitação está aguardando resposta. Você vai poder escrever quando ela for aceita.",
+      "BLOCKED": "Vocês não podem trocar mensagens.",
+      "RECIPIENT_UNAVAILABLE": "Esta conta não existe mais.",
+      "NOT_FOLLOWING": "Siga @{username} para enviar mensagens.",
+      "RATE_LIMITED": "Você está enviando muitas mensagens. Espere um momento.",
+      "generic": "Algo deu errado. Tente de novo."
+    },
+    "request": {
+      "accept": "Aceitar e seguir",
+      "decline": "Recusar",
+      "declineTitle": "Recusar a solicitação de @{username}?",
+      "declineBody": "@{username} não vai ficar sabendo.",
+      "declineConfirm": "Recusar",
+      "cancel": "Cancelar",
+      "declined": "Solicitação recusada",
+      "gone": "Esta solicitação não está mais aqui."
+    },
+    "block": {
+      "title": "Bloquear @{username}?",
+      "body": "@{username} não vai poder enviar mensagens para você, nem você para @{username}.",
+      "confirm": "Bloquear",
+      "cancel": "Cancelar",
+      "done": "Você bloqueou @{username}"
+    },
+    "profile": {
+      "message": "Mensagem",
+      "messageTo": "Enviar mensagem para @{username}"
     }
   }
 }
