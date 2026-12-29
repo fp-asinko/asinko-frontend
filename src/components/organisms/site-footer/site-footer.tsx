@@ -19,9 +19,12 @@ import { cn } from '@/lib/utils'
 export const RESOURCE_ROW =
   'flex min-h-10 w-full tap items-center gap-2.5 rounded-md px-1 type-small outline-none hover:bg-surface focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-muted'
 
-/** Its icon, 16px, secondary gray and not dimmed, with Reddit's stroke (Juan, 2026-12-28). */
+/**
+ * Its icon as Reddit's (Juan, 2026-12-28): 20px with a heavy stroke (~1.9px drawn: lucide scales it
+ * with the icon), in its text's color.
+ */
 export function ResourceIcon({ icon: Icon }: { icon: LucideIcon }) {
-  return <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" strokeWidth={2} />
+  return <Icon aria-hidden className="size-5 shrink-0" strokeWidth={2.25} />
 }
 
 const COMPANY = [
