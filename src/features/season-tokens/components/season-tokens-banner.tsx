@@ -29,9 +29,10 @@ function Hexagon() {
  * The Season Tokens banner of the Home's right column (specs/season-tokens-banner, variant C · Creators):
  * a dark card that announces the tokens, "Coming soon", and "Notify me at launch". Never a balance
  * (specs/right-column RC-02 Q1). Blue only here (design-system.md). `notify` is the button: the page
- * draws it in a Suspense, so the text does not wait for the list (`WaitlistNotify`).
+ * draws it in a Suspense, so the text does not wait for the list (`WaitlistNotify`). Without it, the
+ * title alone: what explains the tokens goes with its button, and both are out for now (ST-17).
  */
-export function SeasonTokensBanner({ notify }: { notify: ReactNode }) {
+export function SeasonTokensBanner({ notify }: { notify?: ReactNode }) {
   const t = useTranslations('seasonTokens')
   const titleId = useId()
 
@@ -53,10 +54,14 @@ export function SeasonTokensBanner({ notify }: { notify: ReactNode }) {
       <h2 id={titleId} className="relative mt-3 pr-14 text-xl leading-tight font-bold text-balance">
         {t('title')}
       </h2>
-      <p className="relative mt-2 mb-4 type-small text-primary-foreground/75 dark:text-muted-foreground">
-        {t('body')}
-      </p>
-      {notify}
+      {notify && (
+        <>
+          <p className="relative mt-2 mb-4 type-small text-primary-foreground/75 dark:text-muted-foreground">
+            {t('body')}
+          </p>
+          {notify}
+        </>
+      )}
     </section>
   )
 }

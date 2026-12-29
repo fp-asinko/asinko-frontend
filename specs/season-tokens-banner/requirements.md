@@ -9,6 +9,10 @@
 > - **Azul solo en este banner**, como excepción del design system.
 >
 > **Aprobada** por el PO el 2026-12-23, con las recomendaciones de Q1, Q2 y Q4 (Q3 ya decidida).
+>
+> **2026-12-29 (Juan):** "temporalmente tenemos que sacar el botón y el texto que explica qué son
+> los Season Tokens". El banner queda con "TOKENS", "Coming soon" y el título (ST-17). El texto,
+> el botón y la lista de espera siguen en el código para volver.
 
 ## User stories
 
@@ -57,6 +61,10 @@
 - [x] **ST-12** Si no se pudo saber si ya está anotada (el `GET` falla), la tarjeta se muestra igual
       con el botón: es una sección secundaria y el `PUT` es idempotente.
 - [ ] **ST-13** Salir de la lista queda fuera de alcance.
+- [x] **ST-17** _(Juan, 2026-12-29, temporal)_ El banner se muestra **sin el texto que explica los
+      tokens y sin el botón**: solo "TOKENS", "Coming soon", el título y el hexágono. Sin botón, la
+      columna no consulta la lista de espera. ST-08 a ST-12 quedan en pausa (sus tests e2e, en
+      `skip`) hasta que vuelvan; para volver, la columna le pasa el botón al banner otra vez.
 
 ### Calidad
 

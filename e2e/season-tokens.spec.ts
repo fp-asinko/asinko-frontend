@@ -18,11 +18,15 @@ test.describe('Season Tokens banner', () => {
     await page.goto('/en')
     await expect(banner(page)).toBeVisible()
     await expect(banner(page)).toContainText('Coming soon')
+    // For now without what explains the tokens nor its button (ST-17).
+    await expect(banner(page)).not.toContainText('Creator Program')
+    await expect(banner(page).getByRole('button')).toHaveCount(0)
     await page.goto('/en/hub/macro')
     await expect(page.getByRole('region', { name: 'Post well. Get paid.' })).toHaveCount(0)
   })
 
-  test('joins the list and stays on it after a reload (ST-09, ST-10)', async ({ page }) => {
+  // The button is out for now (ST-17): its tests wait for it to come back.
+  test.skip('joins the list and stays on it after a reload (ST-09, ST-10)', async ({ page }) => {
     await page.goto('/en')
     await banner(page).getByRole('button', { name: 'Notify me at launch' }).click()
     await expect(banner(page).getByText("You're on the list")).toBeFocused()
@@ -31,7 +35,11 @@ test.describe('Season Tokens banner', () => {
     await expect(banner(page).getByRole('button')).toHaveCount(0)
   })
 
-  test('opens the account modal without a session (ST-08)', async ({ page, context, baseURL }) => {
+  test.skip('opens the account modal without a session (ST-08)', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
     await context.addCookies([{ name: 'asinko-mock-guest', value: '1', url: baseURL! }])
     await page.goto('/en')
     await banner(page).getByRole('button', { name: 'Notify me at launch' }).click()

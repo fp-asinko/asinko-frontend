@@ -20,6 +20,14 @@ describe('SeasonTokensBanner (specs/season-tokens-banner)', () => {
     expect(screen.getByRole('button', { name: 'Notify me at launch' })).toBeInTheDocument()
   })
 
+  it('shows the title alone without its button: the text goes with it (ST-17)', () => {
+    renderWithIntl(<SeasonTokensBanner />)
+    const region = screen.getByRole('region', { name: 'Post well. Get paid.' })
+    expect(region).toHaveTextContent('Coming soon')
+    expect(region).not.toHaveTextContent('Creator Program')
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
   it('hides the hexagon from screen readers and has no close button (ST-05, ST-07)', () => {
     const { container } = renderWithIntl(
       <SeasonTokensBanner notify={<NotifyLaunchButton status="open" />} />,
