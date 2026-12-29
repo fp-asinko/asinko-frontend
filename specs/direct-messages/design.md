@@ -154,3 +154,5 @@ type MessagePage = { items: Message[]; nextCursor: string | null } // de más vi
 
 - **Sin ETag (T-02, 2026-12-29).** El número se pide sin `If-None-Match`. El ahorro es del backend y es chico; si hace falta, se suma después sin cambiar nada de la UI.
 - **Las conversaciones no tienen `liveExample`:** piden sesión, y `pnpm api:smoke` corre sin una (como `GET /users/me`). Se verifican contra dev a mano en T-13.
+- **Sin `lib/unread-poll.ts` (T-05).** La campana no tiene un timer: pregunta al cambiar de ruta y al volver a la pestaña, como mucho una vez por minuto. No había un ciclo para compartir. Los mensajes tienen su propio store con su timer (`lib/messages/messages-store.ts`), y lo que se comparte es el dibujo del número: `UnreadBadgeView`, que también usa la campana.
+- **El primer número lo pide el navegador** al montar el ícono, sin un número del servidor como la campana. Así el layout no espera otro pedido al backend, y el número aparece apenas responde la Route Handler.

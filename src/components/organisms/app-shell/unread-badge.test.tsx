@@ -4,7 +4,7 @@ import { NavLink } from '@/components/molecules/nav-link'
 import { setUnread } from '@/lib/notifications/unread-store'
 import { setPathname } from '@/test/navigation-mock'
 import { renderWithIntl } from '@/test/render-with-intl'
-import { UnreadBadge } from './unread-badge'
+import { UnreadBadge, UnreadBadgeView } from './unread-badge'
 
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
 
@@ -61,5 +61,15 @@ describe('UnreadBadge (NC-02, NC-03)', () => {
     now.mockRestore()
     expect(await screen.findAllByText('7')).toHaveLength(2)
     expect(fetched).toHaveBeenCalledExactlyOnceWith('/api/notifications/unread')
+  })
+})
+
+describe('UnreadBadgeView (specs/direct-messages DM-02)', () => {
+  it('draws nothing at 0 and 9+ from 10, read after the name', () => {
+    const { container, rerender } = renderWithIntl(<UnreadBadgeView count={0} />)
+    expect(container).toBeEmptyDOMElement()
+    rerender(<UnreadBadgeView count={12} />)
+    expect(screen.getByText('9+')).toBeInTheDocument()
+    expect(screen.getByText(', 12 unread')).toBeInTheDocument()
   })
 })

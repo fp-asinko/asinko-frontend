@@ -16,7 +16,6 @@ import {
  * read after the link's name: "Notifications, 3 unread".
  */
 export function UnreadBadge({ initial }: { initial: number }) {
-  const t = useTranslations('common.nav')
   const pathname = usePathname()
   const count = useSyncExternalStore(
     subscribeUnread,
@@ -33,7 +32,16 @@ export function UnreadBadge({ initial }: { initial: number }) {
     return () => document.removeEventListener('visibilitychange', back)
   }, [])
 
-  if (count === 0) return null
+  return <UnreadBadgeView count={count} />
+}
+
+/**
+ * The number alone, for any icon (the bell's and the messages', specs/direct-messages DM-02):
+ * nothing at 0, "9+" from 10, read after the control's name ("Messages, 3 unread").
+ */
+export function UnreadBadgeView({ count }: { count: number }) {
+  const t = useTranslations('common.nav')
+  if (count <= 0) return null
   return (
     <>
       <span
