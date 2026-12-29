@@ -10,7 +10,22 @@ export const SHARE_COLORS = {
   border: '#e5e8eb',
   brandDot: '#155de9',
   avatarForeground: '#ffffff',
+  /** Chips and an empty bar (specs/share-cards SC-10, SC-12). */
+  muted: '#eef1f3',
+  /** Up and down, always with an arrow and words (design-system.md § Tokens): --success, --destructive. */
+  bullish: '#17853b',
+  bearish: '#ce2c31',
+  /** Green text on --surface (the ticket's target cell). */
+  bullishText: '#168239',
+  /** A closed thesis's stamp: the accuracy tiers (thesis-correct, -incorrect, -disputed). */
+  accuracyHigh: '#e4f4e8',
+  accuracyHighForeground: '#146b32',
+  accuracyLow: '#fce6e6',
+  accuracyLowForeground: '#a8262c',
 } as const
+
+/** --level-1 … --level-4: the conviction's bars (the fourth is --brand-dot). */
+export const SHARE_LEVELS = ['#6893e8', '#5384e9', '#3d78ea', '#155de9'] as const
 
 /** --avatar-0 … --avatar-7 and their -to: the identity hues (design-system.md § Color). */
 export const SHARE_IDENTITY = [

@@ -10,6 +10,9 @@ describe('shareTargetUrl (specs/share-menu SM-03)', () => {
     expect(shareTargetUrl('x', URL_, TITLE)).toBe(
       'https://x.com/intent/post?url=https%3A%2F%2Fasinko.com%2Fen%2Fpost%2F1%2Ffed-cuts&text=Fed%20cuts%20%26%20BTC%3A%20what%20now%3F',
     )
+    expect(shareTargetUrl('reddit', URL_, TITLE)).toBe(
+      'https://www.reddit.com/submit?url=https%3A%2F%2Fasinko.com%2Fen%2Fpost%2F1%2Ffed-cuts&title=Fed%20cuts%20%26%20BTC%3A%20what%20now%3F',
+    )
     expect(shareTargetUrl('telegram', URL_, TITLE)).toBe(
       'https://t.me/share/url?url=https%3A%2F%2Fasinko.com%2Fen%2Fpost%2F1%2Ffed-cuts&text=Fed%20cuts%20%26%20BTC%3A%20what%20now%3F',
     )

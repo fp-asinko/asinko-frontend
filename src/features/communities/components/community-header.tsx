@@ -13,6 +13,7 @@ import { CommunityActions, HeaderMoreMenu } from './community-actions'
 import { MemberCount } from './community-stats'
 import { ProfileMarks } from './profile-marks'
 import { ProfileAbout } from './profile-about'
+import { pageImageRoute } from '@/lib/share-image/share-metadata'
 
 /**
  * A profile's client parts, built by CommunityTop (community-top.tsx): imported here they would
@@ -68,6 +69,7 @@ export function CommunityHeader({
   const subtitle = profile ? (profile.displayName ? page.handle : null) : page.subtitle
   const founder = profile ? profileParts?.founder : undefined
   const description = profile ? profile.bio : page.description
+  const sharePath = profile ? `/user/${encodeURIComponent(profile.username)}` : page.path
   // Anyone posts in a group or an asset; in a profile, only its owner (PC-03).
   const canPost = !profile || profile.isSelf
 
@@ -140,10 +142,12 @@ export function CommunityHeader({
               in phones and desktop; in the right column it would travel twice. Groups and assets
               too: the three headers alike (PO, 2026-10-28). */}
           <ShareButton
-            href={profile ? `/user/${encodeURIComponent(profile.username)}` : page.path}
+            href={sharePath}
             share={{
               kind: profile ? 'profile' : page.kind === 'asset' ? 'asset' : 'group',
               text: profile ? `@${profile.username}` : page.handle,
+              // The card other apps will show (specs/share-cards SC-14, SC-17, SC-18).
+              preview: pageImageRoute(sharePath),
             }}
             aria-label={
               profile ? t('profile.share') : t(page.kind === 'asset' ? 'shareAsset' : 'shareGroup')

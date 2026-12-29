@@ -4,15 +4,16 @@ import { ShareCard } from '@/features/feed/components/share-card'
 import { countFormat } from '@/features/feed/lib/count-format'
 import { getPost } from '@/features/feed/lib/post-api'
 import { safeLocale } from '@/i18n/safe-locale'
-import { clampTitle, shareFonts } from '@/lib/share-image/share-image'
-import { SHARE_CONTENT_TYPE, SHARE_SIZE } from '@/lib/share-image/share-size'
+import { loadShareImage } from '@/lib/share-image/remote-image'
+import { clampTitle, fitBody, shareFonts } from '@/lib/share-image/share-image'
+import { SHARE_CONTENT_TYPE, SHARE_HEADERS, SHARE_SIZE } from '@/lib/share-image/share-size'
 import { LOGO_SRC } from '../../_share/brand'
 import { GenericShareCard } from '../../_share/generic-card'
-import { postExcerpt } from '@/features/feed/lib/post-excerpt'
+import { markdownText, postExcerpt } from '@/features/feed/lib/post-excerpt'
 
-// A post's image for other apps (specs/share-preview SP-01, SP-06). In post/[id], not in
-// [[...slug]]: the same image with or without the slug. The post is the page's public read (bots
-// have no session); a post that cannot be shown gets the brand's image.
+// A post's image for other apps (specs/share-preview SP-01, SP-06; specs/share-cards SC-08, SC-09,
+// SC-11). In post/[id], not in [[...slug]]: the same image with or without the slug. The post is the
+// page's public read (bots have no session); a post that cannot be shown gets the brand's image.
 
 // Per post, at request time: the post's read goes through the session's cookies (getViewer).
 export const dynamic = 'force-dynamic'
@@ -42,23 +43,32 @@ export default async function Image({ params }: { params: Promise<Params> }) {
   const { locale: rawLocale, id } = await params
   const locale = safeLocale(rawLocale)
   const [post, fonts] = await Promise.all([shownPost(id), shareFonts()])
-  const options = { ...SHARE_SIZE, fonts }
+  const options = { ...SHARE_SIZE, fonts, headers: SHARE_HEADERS }
 
   if (!post) {
     const t = await getTranslations({ locale, namespace: 'metadata' })
     return new ImageResponse(<GenericShareCard tagline={t('description')} />, options)
   }
 
-  const [t, format] = await Promise.all([
+  const [t, format, imageSrc] = await Promise.all([
     getTranslations({ locale, namespace: 'shareImage' }),
     getFormatter({ locale }),
+    // Its own image, to the right of the title (SC-09); without one it can draw, a text post's card.
+    loadShareImage(post.media?.type === 'image' ? post.media.url : null),
   ])
+  const title = clampTitle(
+    post.thought ? postExcerpt(post.body) : post.title,
+    post.thought ? 180 : imageSrc ? 90 : 110,
+  )
   const community = post.community
   return new ImageResponse(
     <ShareCard
       logoSrc={LOGO_SRC}
       // A thought shows its text: it has no title (specs/thoughts TH-08).
-      title={clampTitle(post.thought ? postExcerpt(post.body) : post.title)}
+      title={title}
+      thought={post.thought}
+      body={post.thought || imageSrc ? null : fitBody(title, markdownText(post.body))}
+      imageSrc={imageSrc}
       community={
         community
           ? {

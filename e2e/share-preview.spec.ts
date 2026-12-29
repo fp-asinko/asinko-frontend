@@ -35,20 +35,14 @@ test.describe('Share preview', () => {
     await expectImage(request, image!)
   })
 
-  test("other pages carry the brand's image, in their language (SP-04)", async ({
-    page,
-    request,
-  }) => {
-    for (const path of ['/en', '/es/hub/defi', '/pt/asset/BTC', '/en/user/maria']) {
+  test("the Home carries the brand's image, in its language (SP-04)", async ({ page, request }) => {
+    // Profiles, groups and assets have their own since specs/share-cards (e2e/share-cards.spec.ts).
+    for (const path of ['/en', '/es']) {
       await page.goto(path)
       const image = await meta(page, 'og:image')
-      expect(image, path).toContain(`/${path.split('/')[1]}/opengraph-image/brand`)
+      expect(image, path).toContain(`${path}/opengraph-image/brand`)
       await expectImage(request, image!)
     }
-    await page.goto('/es/hub/defi')
-    expect(await meta(page, 'og:image:alt')).toBe(
-      'La red social de finanzas donde la reputación se gana acertando.',
-    )
   })
 
   test("a post that does not exist still answers with the brand's image (SP-06)", async ({

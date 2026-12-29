@@ -5,13 +5,14 @@ import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { XMark } from '@/components/ui/social-marks'
-import { TelegramMark, WhatsAppMark } from '@/components/ui/share-marks'
+import { RedditMark, TelegramMark, WhatsAppMark } from '@/components/ui/share-marks'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 import { SHARE_TARGETS, shareTargetUrl, type ShareKind, type ShareTarget } from './share-targets'
 
 const ICONS: Record<ShareTarget, ReactNode> = {
   x: <XMark />,
+  reddit: <RedditMark />,
   whatsapp: <WhatsAppMark />,
   telegram: <TelegramMark />,
   email: <MailIcon aria-hidden />,
@@ -31,7 +32,7 @@ type State = 'idle' | 'copied' | 'failed'
 /**
  * The share window (specs/share-menu SM-01 to SM-05, SM-09, SM-10): its title says what is shared,
  * with the image other apps will show for a post or a thesis (or, without one, the text that goes
- * with the link). Then the networks, X, WhatsApp, Telegram and email, each on its own share page
+ * with the link). Then the networks, X, Reddit, WhatsApp, Telegram and email, each on its own share page
  * in a new tab, and the link itself in a field with "Copy link" (said on the button, and
  * announced). The focus starts on "Copy link" and goes back to Share on closing.
  */

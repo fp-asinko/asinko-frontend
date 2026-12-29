@@ -1,5 +1,8 @@
-/** Where a post can go from the share window (specs/share-menu SM-03), in its order. */
-export const SHARE_TARGETS = ['x', 'whatsapp', 'telegram', 'email'] as const
+/**
+ * Where a post can go from the share window (specs/share-menu SM-03), in its order: Reddit after X
+ * (specs/share-cards SC-19). Discord has no share page: its link is pasted (SC-20).
+ */
+export const SHARE_TARGETS = ['x', 'reddit', 'whatsapp', 'telegram', 'email'] as const
 
 export type ShareTarget = (typeof SHARE_TARGETS)[number]
 
@@ -16,6 +19,8 @@ export function shareTargetUrl(target: ShareTarget, url: string, title: string):
   switch (target) {
     case 'x':
       return `https://x.com/intent/post?url=${u}&text=${t}`
+    case 'reddit':
+      return `https://www.reddit.com/submit?url=${u}&title=${t}`
     case 'whatsapp':
       return `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`
     case 'telegram':

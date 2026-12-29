@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { clampTitle, shareFonts } from './share-image'
+import { clampTitle, fitBody, shareFonts } from './share-image'
 
 describe('clampTitle (specs/share-preview SP-01)', () => {
   it('keeps a title that fits, with its spaces tidied', () => {
@@ -28,5 +28,26 @@ describe('shareFonts (SP-03)', () => {
     ])
     expect(fonts[0]!.data.byteLength).toBeGreaterThan(10_000)
     expect(shareFonts()).toBe(shareFonts())
+  })
+})
+
+describe('fitBody (specs/share-cards SC-08)', () => {
+  const body =
+    'On-chain data shows wallets holding over 1,000 BTC added 48,000 since 9/15. '.repeat(4)
+
+  it('gives a short title three lines of body, cut at a word', () => {
+    const fitted = fitBody('The Fed cuts', body)!
+    expect(fitted.length).toBeLessThanOrEqual(200)
+    expect(fitted.endsWith('…')).toBe(true)
+  })
+
+  it('gives less to a longer title, and nothing past four lines', () => {
+    expect(fitBody('a'.repeat(80), body)!.length).toBeLessThanOrEqual(130)
+    expect(fitBody('a'.repeat(100), body)!.length).toBeLessThanOrEqual(60)
+    expect(fitBody('a'.repeat(130), body)).toBeNull()
+  })
+
+  it('is null without a body', () => {
+    expect(fitBody('The Fed cuts', '   ')).toBeNull()
   })
 })

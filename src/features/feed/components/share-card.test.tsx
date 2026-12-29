@@ -31,7 +31,7 @@ describe('ShareCard (specs/share-preview SP-01, SP-07)', () => {
         })}
       />,
     )
-    expect(screen.getByText('MA')).toHaveStyle({ borderRadius: '32px' })
+    expect(screen.getByText('MA')).toHaveStyle({ borderRadius: '28px' })
     expect(screen.queryByText('·')).toBeNull()
   })
 
@@ -44,5 +44,26 @@ describe('ShareCard (specs/share-preview SP-01, SP-07)', () => {
     const { container } = render(<ShareCard {...data({ title: '<b>bold</b> & co' })} />)
     expect(screen.getByText('<b>bold</b> & co')).toBeInTheDocument()
     expect(container.querySelector('b')).toBeNull()
+  })
+})
+
+describe('ShareCard (specs/share-cards SC-08, SC-09)', () => {
+  it('puts the body’s first lines under the title', () => {
+    render(<ShareCard {...data({ body: 'A 25 basis point cut, in line with expectations.' })} />)
+    expect(screen.getByText('A 25 basis point cut, in line with expectations.')).toBeInTheDocument()
+  })
+
+  it('shows a post’s image to the right, without the body', () => {
+    const { container } = render(
+      <ShareCard {...data({ body: 'Body', imageSrc: 'data:image/png;base64,BB' })} />,
+    )
+    expect(container.querySelector('img[src="data:image/png;base64,BB"]')).toBeInTheDocument()
+    expect(screen.queryByText('Body')).toBeNull()
+  })
+
+  it('draws a thought’s text larger and regular, without a body', () => {
+    render(<ShareCard {...data({ title: 'Patience pays', body: 'Body', thought: true })} />)
+    expect(screen.getByText('Patience pays')).toHaveStyle({ fontWeight: '400' })
+    expect(screen.queryByText('Body')).toBeNull()
   })
 })

@@ -1429,13 +1429,24 @@
     "newTab": "(opens in a new tab)",
     "targets": {
       "x": "X",
+      "reddit": "Reddit",
       "whatsapp": "WhatsApp",
       "telegram": "Telegram",
       "email": "Email"
     }
   },
   "shareImage": {
-    "stats": "{votes, plural, one {{votesLabel} vote} other {{votesLabel} votes}} · {comments, plural, one {{commentsLabel} comment} other {{commentsLabel} comments}}"
+    "stats": "{votes, plural, one {{votesLabel} vote} other {{votesLabel} votes}} · {comments, plural, one {{commentsLabel} comment} other {{commentsLabel} comments}}",
+    "accuracy": "{rate} accuracy",
+    "noResolved": "No resolved theses yet",
+    "votes": "{count, plural, one {{label} vote} other {{label} votes}}",
+    "moreOptions": "{count, plural, one {# more option} other {# more options}}",
+    "stat": {
+      "accuracy": "accuracy",
+      "resolved": "{count, plural, one {thesis resolved} other {theses resolved}}",
+      "followers": "{count, plural, one {follower} other {followers}}",
+      "members": "{count, plural, one {member} other {members}}"
+    }
   },
   "submitPage": {
     "title": "Create post",

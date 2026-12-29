@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { SHARE_COLORS } from './colors'
 import { SHARE_CONTENT_TYPE, SHARE_SIZE } from './share-size'
 
 /**
@@ -37,3 +38,20 @@ export const pollImageRoute = (id: string) => `/poll/${id}/opengraph-image/card`
 
 /** A poll's own image in a language (specs/poll-create PL-20). */
 export const pollImagePath = (locale: string, id: string) => `/${locale}${pollImageRoute(id)}`
+
+/**
+ * The image of a profile, group or asset page, without the locale (specs/share-cards SC-14, SC-17,
+ * SC-18): its path as the page has it (/user/maria, /hub/macro, /asset/BRK.B).
+ */
+export const pageImageRoute = (path: string) => `${path}/opengraph-image/card`
+
+/** A profile's, group's or asset's image in a language. */
+export const pageImagePath = (locale: string, path: string) => `/${locale}${pageImageRoute(path)}`
+
+/** The color Discord paints its card's edge with (specs/share-cards SC-07): the logo's dot. */
+export const SHARE_THEME = SHARE_COLORS.brandDot
+
+/** Discord's link-preview bot, by its user agent. */
+export function isDiscordBot(userAgent: string | null): boolean {
+  return !!userAgent && /\bDiscordbot\//i.test(userAgent)
+}

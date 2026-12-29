@@ -27,6 +27,7 @@ import { pickClientMessages } from '@/i18n/client-messages'
 import { TimeZoneSync } from '@/components/organisms/time-zone-sync'
 import { routing } from '@/i18n/routing'
 import { isIndexable } from '@/lib/seo/robots'
+import { isDiscordBot, SHARE_THEME } from '@/lib/share-image/share-metadata'
 import { LEFT_COLUMN_COOKIE, siteFolded } from '@/lib/left-column'
 import { readRecovery } from '@/lib/auth/recovery-cookie'
 import { readSession } from '@/lib/auth/session'
@@ -69,8 +70,13 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
   }
 }
 
-// viewport-fit=cover exposes the iPhone safe areas (notch, home indicator) to env().
-export const viewport: Viewport = { viewportFit: 'cover' }
+// viewport-fit=cover exposes the iPhone safe areas (notch, home indicator) to env(). Discord's bot
+// also gets the brand's color for its card's edge (specs/share-cards SC-07): only it, since a
+// browser would tint its own bars with it.
+export async function generateViewport(): Promise<Viewport> {
+  const userAgent = (await headers()).get('user-agent')
+  return { viewportFit: 'cover', ...(isDiscordBot(userAgent) ? { themeColor: SHARE_THEME } : {}) }
+}
 
 /** Both bells, each with the unread number streamed in (specs/notifications-center NC-02). */
 function bellsOf(name: string, short: string) {
