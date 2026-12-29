@@ -12,6 +12,11 @@ export const KNOWN_ERROR_CODES = [
   'CONFLICT',
   'INVALID',
   'RATE_LIMITED',
+  // Direct messages (E07, specs/direct-messages DM-20).
+  'BLOCKED',
+  'NOT_FOLLOWING',
+  'REQUEST_PENDING',
+  'RECIPIENT_UNAVAILABLE',
 ] as const
 
 export type KnownErrorCode = (typeof KNOWN_ERROR_CODES)[number]

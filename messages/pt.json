@@ -89,6 +89,10 @@
       "CONFLICT": "Isso já existe. Tente algo diferente.",
       "INVALID": "Alguns dados não são válidos. Revise e tente novamente.",
       "RATE_LIMITED": "Muitas tentativas. Aguarde um momento e tente novamente.",
+      "BLOCKED": "Vocês não podem trocar mensagens.",
+      "NOT_FOLLOWING": "Siga essa pessoa para enviar mensagens.",
+      "REQUEST_PENDING": "Sua solicitação está aguardando resposta.",
+      "RECIPIENT_UNAVAILABLE": "Esta conta não existe mais.",
       "UNAVAILABLE": "O serviço não está disponível no momento. Tente novamente em instantes.",
       "UNKNOWN": "Algo deu errado. Tente novamente."
     }
