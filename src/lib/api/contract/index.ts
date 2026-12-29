@@ -3,6 +3,7 @@
 export * from './achievements'
 export * from './ads'
 export * from './glossary'
+export * from './messages'
 export * from './assets'
 export * from './communities'
 export * from './content'

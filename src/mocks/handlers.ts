@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { withFounder } from './founders'
 import {
   assetCatalogSchema,
@@ -45,6 +46,11 @@ import {
   topThesisAssetsSchema,
   userSchema,
   unreadCountSchema,
+  conversationPageSchema,
+  conversationSchema,
+  directMessagePageSchema,
+  directMessageSchema,
+  messagesUnreadSchema,
   usernameAvailabilitySchema,
   userSummarySchema,
   voteResultSchema,
@@ -123,6 +129,20 @@ import {
   patchNotificationPreferences,
 } from './notification-preferences'
 import { paginate } from './paginate'
+import {
+  acceptRequest,
+  blockUser,
+  countMessagesUnread,
+  declineRequest,
+  getConversation,
+  listConversations,
+  listMessages,
+  listRequests,
+  openConversation,
+  readConversation,
+  SEEDED,
+  sendMessage,
+} from './messages'
 import {
   mockQuizContent,
   mockQuizProgress,
@@ -884,6 +904,130 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
       accessToken: EXAMPLE_READER_TOKEN,
     },
     handler: readNotification,
+  },
+  // E07 § /conversations (MVP-383, in dev since 2026-12-02; specs/direct-messages). They need a
+  // session, so no liveExample. The demo's inbox is seeded per account (src/mocks/messages.ts).
+  {
+    method: 'GET',
+    path: '/api/v1/conversations',
+    kind: 'contract',
+    implemented: true,
+    schema: conversationPageSchema,
+    example: noRequest,
+    handler: listConversations,
+  },
+  {
+    method: 'POST',
+    path: '/api/v1/conversations',
+    kind: 'contract',
+    implemented: true,
+    schema: conversationSchema,
+    example: {
+      ...noRequest,
+      body: {
+        userId: DEMO_USER.id,
+        targetUserId: PROFILES.find((p) => p.username === 'esmev')!.id,
+      },
+    },
+    handler: openConversation,
+  },
+  {
+    method: 'GET',
+    path: '/api/v1/conversations/unread-count',
+    kind: 'contract',
+    implemented: true,
+    schema: messagesUnreadSchema,
+    example: noRequest,
+    handler: countMessagesUnread,
+  },
+  {
+    method: 'GET',
+    path: '/api/v1/conversations/requests',
+    kind: 'contract',
+    implemented: true,
+    schema: conversationPageSchema,
+    example: noRequest,
+    handler: listRequests,
+  },
+  {
+    method: 'POST',
+    path: '/api/v1/conversations/:id/accept',
+    kind: 'contract',
+    implemented: true,
+    schema: conversationSchema,
+    example: { ...noRequest, params: { id: SEEDED.quantsimula }, body: { userId: DEMO_USER.id } },
+    handler: acceptRequest,
+  },
+  {
+    method: 'POST',
+    path: '/api/v1/conversations/:id/decline',
+    kind: 'contract',
+    implemented: true,
+    schema: noContentSchema,
+    // Another account: the accept example already took the demo's request.
+    example: {
+      ...noRequest,
+      params: { id: SEEDED.quantsimula },
+      body: { userId: EXAMPLE_READER },
+      accessToken: EXAMPLE_READER_TOKEN,
+    },
+    handler: declineRequest,
+  },
+  {
+    method: 'GET',
+    path: '/api/v1/conversations/:id',
+    kind: 'contract',
+    implemented: true,
+    schema: conversationSchema,
+    example: { ...noRequest, params: { id: SEEDED.federico } },
+    handler: getConversation,
+  },
+  {
+    method: 'GET',
+    path: '/api/v1/conversations/:id/messages',
+    kind: 'contract',
+    implemented: true,
+    schema: directMessagePageSchema,
+    example: { ...noRequest, params: { id: SEEDED.federico } },
+    handler: listMessages,
+  },
+  {
+    method: 'POST',
+    path: '/api/v1/conversations/:id/messages',
+    kind: 'contract',
+    implemented: true,
+    schema: directMessageSchema,
+    example: {
+      ...noRequest,
+      params: { id: SEEDED.maria },
+      body: { userId: DEMO_USER.id, body: 'Hello' },
+    },
+    handler: sendMessage,
+  },
+  {
+    method: 'POST',
+    path: '/api/v1/conversations/:id/read',
+    kind: 'contract',
+    implemented: true,
+    schema: noContentSchema,
+    example: { ...noRequest, params: { id: SEEDED.federico } },
+    handler: readConversation,
+  },
+  // E01: blocking, mocked for what it does to the messages (specs/direct-messages DM-28).
+  {
+    method: 'PUT',
+    path: '/api/v1/users/:userId/block/:targetUserId',
+    kind: 'contract',
+    implemented: true,
+    schema: z.object({ blocked: z.literal(true) }),
+    example: {
+      ...noRequest,
+      params: {
+        userId: DEMO_USER.id,
+        targetUserId: PROFILES.find((p) => p.username === 'macropilar')!.id,
+      },
+    },
+    handler: blockUser,
   },
   // P-058 (implemented 2026-12-10, specs/backend-answer-1210): what each account wants to be told.
   {
