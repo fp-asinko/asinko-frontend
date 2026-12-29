@@ -44,7 +44,7 @@ type Inbox = {
   conversations: Stored[]
   /** Accounts the caller blocked: they disappear from the inbox and nobody writes. */
   blocked: Set<string>
-  /** Accounts that follow the caller because a request was accepted, or MUTUAL. */
+  /** Accounts that follow the caller because a request was accepted, or federico and maria. */
   followers: Set<string>
   /** When each of the caller's last sends happened, for the rate limit. */
   sends: number[]

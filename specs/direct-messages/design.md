@@ -83,14 +83,14 @@ type MessagePage = { items: Message[]; nextCursor: string | null } // de más vi
   - `count = conversations + requests` es lo que dibuja el ícono;
   - `messages` le sirve a la conversación abierta para saber si llegó algo;
   - sin sesión devuelve `{ count: 0, messages: 0 }`, y si el backend falla, un `503`.
-  - Reenvía `If-None-Match` al backend y contesta `304` cuando el backend lo hace (A3: `ETag` en `unread-count`). Para eso, el cliente de la API suma `ifNoneMatch` en `apiRequest` y devuelve `{ ok: true, notModified: true }` ante un `304`. Es un cambio chico y con tests.
+  - Con `Cache-Control: private, no-store`, como la de la campana. **Sin ETag** (ajuste del 2026-12-29, § 10): reenviar `If-None-Match` al backend pedía un resultado nuevo en `ApiResult`, que usa toda la app, para ahorrar una respuesta de tres números.
 - **Ritmo (DM-03).** El store programa un `setTimeout`:
   - 5 s con la ventana abierta;
   - 60 s con la ventana cerrada;
   - nada con `document.hidden`, y una consulta al volver a la pestaña y al cambiar de ruta, como la campana.
 - **La conversación abierta.** Cuando la Route Handler dice que `messages` subió, `use-conversation` llama a `load-newer`, que pide la primera página y suma los mensajes que todavía no tiene (los compara por `id`). Después marca la conversación como leída (DM-14), y eso hace bajar el número.
 - **La bandeja abierta.** Se vuelve a pedir cuando cambia `count`.
-- **Por qué no un timer por conversación:** con el número alcanza para saber que llegó algo, y con el ETag la consulta casi no cuesta. Sin mensajes nuevos no hay ningún pedido de mensajes.
+- **Por qué no un timer por conversación:** con el número alcanza para saber que llegó algo, y es una respuesta de tres números. Sin mensajes nuevos no hay ningún pedido de mensajes.
 
 ## 5. Mensajes y links
 
@@ -141,7 +141,6 @@ type MessagePage = { items: Message[]; nextCursor: string | null } // de más vi
   - un pedido recibido;
   - un pedido mandado y pendiente.
 - **El mock simula** las reglas de DC-08 (`NOT_FOLLOWING`, `REQUEST_PENDING`, aceptar que sigue al remitente), `RATE_LIMITED` a partir del mensaje 31 en un minuto, y la paginación de 20 conversaciones y de 50 mensajes.
-- **`unread-count`** responde con `ETag` y `304`.
 - **`fixtures.test.ts`** valida cada respuesta contra su esquema, y `pnpm api:smoke` suma el `liveExample` de `GET /conversations` y de `unread-count`.
 
 ## 9. Accesibilidad
@@ -150,3 +149,8 @@ type MessagePage = { items: Message[]; nextCursor: string | null } // de más vi
 - **Las filas de la bandeja** son botones con su nombre accesible armado del contenido: "maria, Vos: dale, 10:02, sin leer".
 - **El campo** es un `<textarea>` con rótulo visible para el lector ("Escribí un mensaje a @x"), en `text-base` para que iOS no haga zoom. Sus avisos quedan unidos con `aria-describedby`.
 - **Con reducir movimiento**, las entradas se cortan, como el resto (regla global).
+
+## 10. Ajustes de la implementación
+
+- **Sin ETag (T-02, 2026-12-29).** El número se pide sin `If-None-Match`. El ahorro es del backend y es chico; si hace falta, se suma después sin cambiar nada de la UI.
+- **Las conversaciones no tienen `liveExample`:** piden sesión, y `pnpm api:smoke` corre sin una (como `GET /users/me`). Se verifican contra dev a mano en T-13.

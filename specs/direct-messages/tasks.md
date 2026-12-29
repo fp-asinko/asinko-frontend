@@ -2,9 +2,9 @@
 
 > Cada tarea lleva sus tests (`testing.md`). Orden: de abajo hacia arriba, de la API a la UI.
 
-- [x] **T-01 (M)** Contrato y mocks. Agregar los esquemas crudos de `/conversations` en `src/lib/api/contract/messages.ts`, los fixtures y handlers con las reglas de DC-08 (`design.md` § 8), y el `liveExample` para `pnpm api:smoke`. Tests: `fixtures.test.ts` y los del mock (pedido, aceptar, rate limit). → DM-20, DM-23, DM-25
-- [ ] **T-02 (S)** `ifNoneMatch` y `304` en `apiRequest`, con sus tests. → DM-03
-- [ ] **T-03 (M)** `messages-api.ts` y sus mappers (`to-conversation.ts`), `splitLinks` y `messageBodySchema`. Tests unitarios: `mine`, el orden de los mensajes, cuenta borrada, ítems mal formados, links válidos e inválidos (`javascript:`, puntuación final) y los bordes de largo. → DM-08, DM-13, DM-16, DM-18, DM-21
+- [x] **T-01 (M)** Contrato y mocks. Agregar los esquemas crudos de `/conversations` en `src/lib/api/contract/messages.ts`, los fixtures y handlers con las reglas de DC-08 (`design.md` § 8), sin `liveExample`: piden sesión (`design.md` § 10). Tests: `fixtures.test.ts` y los del mock (pedido, aceptar, rate limit). → DM-20, DM-23, DM-25
+- [x] ~~**T-02 (S)** `ifNoneMatch` y `304` en `apiRequest`, con sus tests.~~ Descartada (`design.md` § 10). → DM-03
+- [x] **T-03 (M)** `messages-api.ts` y sus mappers (`to-conversation.ts`), `splitLinks` y `messageBodySchema`. Tests unitarios: `mine`, el orden de los mensajes, cuenta borrada, ítems mal formados, links válidos e inválidos (`javascript:`, puntuación final) y los bordes de largo. → DM-08, DM-13, DM-16, DM-18, DM-21
 - [ ] **T-04 (M)** Las Server Actions (§ 1). Tests: input inválido, sin sesión, `userId` tomado de la sesión y el error de cada código. → DM-19, DM-20, DM-30
 - [ ] **T-05 (M)** El store compartido (`lib/unread-poll.ts` y `lib/messages/messages-store.ts`) junto con `unread-store`, la Route Handler `/api/messages/unread` y `UnreadBadge` generalizado. Tests: el ritmo de 5 y 60 s, la pestaña oculta, el `304` y que la campana siga igual. → DM-02, DM-03
 - [ ] **T-06 (S)** `MessagesLauncher` en `SiteHeader` (desktop y mobile), solo con sesión. Tests: render, número, "9+" y sin sesión. Medir el presupuesto de JS con `performance.spec.ts`; si pasa de 206, parar y consultar al PO. → DM-01, DM-02, DM-31
