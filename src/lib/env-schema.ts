@@ -38,6 +38,12 @@ export const serverEnvSchema = {
    * Read by src/lib/quiz-flag.ts.
    */
   QUIZ_ENABLED: z.enum(['true', 'false']).optional(),
+  /**
+   * The day the legal pages were published (specs/launch-0104 LA-05, LA-06), as YYYY-MM-DD.
+   * Without it, a 404 in production and a preview elsewhere; with it, published, and the texts say
+   * that date. Read by src/features/legal/lib/legal-published.ts.
+   */
+  LEGAL_PUBLISHED_ON: z.iso.date().optional(),
 }
 
 // Set by Next.js; shared by server and client.

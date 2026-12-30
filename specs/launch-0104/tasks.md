@@ -45,7 +45,7 @@ Cada tarea incluye sus tests y deja la suite en verde. Las que esperan algo de a
 
 ## Páginas legales
 
-- [ ] **T-05 El contenido y cuándo se publica** (M) — LA-01, LA-04, LA-05, LA-06
+- [x] **T-05 El contenido y cuándo se publica** (M) — LA-01, LA-04, LA-05, LA-06
   - Los cinco `.md` en `src/features/legal/content/`. **Hasta tenerlos,** un texto de prueba con la misma forma (un título, secciones y una mención a otra página), marcado como tal.
   - `scripts/legal-import.mjs` y `pnpm legal:import`, que escribe `legal-content.ts`.
   - `legal-pages.ts`, `linkLegalMentions` (`legal-links.ts`) y `legal-published.ts`.

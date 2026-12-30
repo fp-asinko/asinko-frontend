@@ -16,3 +16,7 @@ AGENTS.md
 
 # Written by release-please on each release (specs/versioning): nobody edits it by hand
 CHANGELOG.md
+
+# The legal texts as the backend sends them, and the module made from them (specs/launch-0104)
+src/features/legal/content/*.md
+src/features/legal/content/legal-content.ts

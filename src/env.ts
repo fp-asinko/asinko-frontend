@@ -20,6 +20,7 @@ export const env = createEnv({
     SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY,
     API_FRONT_KEY: process.env.API_FRONT_KEY,
     QUIZ_ENABLED: process.env.QUIZ_ENABLED,
+    LEGAL_PUBLISHED_ON: process.env.LEGAL_PUBLISHED_ON,
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
     NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
   },

@@ -36,6 +36,14 @@ describe('envSchema', () => {
     expect(result.data?.API_MOCKS).toBe('all')
   })
 
+  it('takes the legal pages’ publication date only as YYYY-MM-DD (specs/launch-0104 LA-06)', () => {
+    expect(envSchema.safeParse({ ...validPreview, LEGAL_PUBLISHED_ON: '2027-01-04' }).success).toBe(
+      true,
+    )
+    expect(issuesOf({ ...validPreview, LEGAL_PUBLISHED_ON: '04/01/2027' })).toHaveLength(1)
+    expect(issuesOf({ ...validPreview, LEGAL_PUBLISHED_ON: '2027-13-40' })).toHaveLength(1)
+  })
+
   it('defaults API_MOCKS to false', () => {
     const { API_MOCKS: _omitted, ...withoutMocks } = validPreview
     expect(envSchema.parse(withoutMocks).API_MOCKS).toBe('off')
