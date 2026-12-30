@@ -44,6 +44,8 @@ Que la columna izquierda funcione como la de Reddit: volver en un toque a lo úl
 
 ### Calidad
 
+- [x] **SS-15** **Cambio de Juan (2026-12-30):** Recientes pasa al **final** de la columna, justo antes de Recursos (después de Sugeridos): orden en la página Moderación, Grupos, Personas, Activos, Sugeridos, Recientes, Recursos. Cambia el orden de SS-01 y SS-10; la prioridad para el alto, los mínimos y los topes no cambian. Sigue con su "more" / "less" cuando no entra todo (`specs/sidebar-more`).
+
 - [x] **SS-12** Textos nuevos en en, es y pt ("Recent", "Moderation"). Cada sección es una región con título, como las demás. Axe sin violaciones en claro y oscuro; la cookie se valida con zod antes de usarla (`security.md`: es input del usuario).
 - [x] **SS-13** Presupuesto de JS (`seo.md`, hoy 0,4 KB de margen en `/quiz`): lo que viaja en todas las rutas es mínimo (recordar plegado y el aviso que actualiza Recientes). Lo que dibuja Recientes en el cliente se carga diferido, y lo que registra la visita viaja solo en las páginas de grupo y activo. Si pasa el tope, se para y se decide con el PO. _Medido (2026-12-28, macOS): `/quiz` 206,0 KB, justo en el tope (antes 205,6); un grupo 205,5 (antes 204,4, con lo que registra la visita); el Home 201,6. **Margen: 0 KB en `/quiz`.** Para entrar, la cookie de plegado va sin `secure` ni `samesite` y con las claves separadas por puntos, sin codificar (design § 5)._
 

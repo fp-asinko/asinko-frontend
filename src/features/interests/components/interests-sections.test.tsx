@@ -237,10 +237,15 @@ describe('InterestsSections', () => {
       avatarUrl: null,
     }
 
-    it('comes first, with what was visited last', () => {
+    it('comes last before Resources, with what was visited last (SS-15)', () => {
       renderWithIntl(<InterestsSections interests={interests} recent={[macro]} owner="u1" />)
       const region = screen.getByRole('region', { name: 'Your interests' })
-      expect(within(region).getAllByRole('heading')[0]).toHaveTextContent('Recent')
+      expect(
+        within(region)
+          .getAllByRole('heading')
+          .slice(-3)
+          .map((h) => h.textContent),
+      ).toEqual(['Suggested', 'Recent', 'Resources'])
       const recent = screen.getByRole('region', { name: 'Recent' })
       expect(within(recent).getByRole('link', { name: /^macro Macro/ })).toHaveAttribute(
         'href',

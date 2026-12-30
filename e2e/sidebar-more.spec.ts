@@ -12,6 +12,30 @@ const visibleItems = (page: Page, name: string) =>
 test.describe('"more" in the left column', () => {
   test.skip(({ isMobile }) => isMobile, 'The column from md; the phone panel has its own test')
 
+  test('opening and closing animate the list (SM-06)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/en')
+    const assets = section(page, 'Assets')
+    const list = assets.getByRole('list').first()
+    // The list's heights over 300ms from the tap: more than the two ends means it moved.
+    const heights = () =>
+      list.evaluate(async (el) => {
+        const seen = new Set<number>()
+        const start = performance.now()
+        while (performance.now() - start < 300) {
+          seen.add(Math.round(el.getBoundingClientRect().height))
+          await new Promise(requestAnimationFrame)
+        }
+        return seen.size
+      })
+    const opening = heights()
+    await assets.getByRole('button', { name: 'more: Assets' }).click()
+    expect(await opening).toBeGreaterThan(2)
+    const closing = heights()
+    await assets.getByRole('button', { name: 'less: Assets' }).click()
+    expect(await closing).toBeGreaterThan(2)
+  })
+
   test('shows the rest of a section and goes back with "less" (SM-01 to SM-04)', async ({
     page,
   }) => {

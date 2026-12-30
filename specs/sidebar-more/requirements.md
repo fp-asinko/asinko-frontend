@@ -11,7 +11,8 @@
 - [x] **SM-02** Tocarlo muestra **todos** los ítems de esa sección en la columna, que hace scroll si no entran (Q1). El texto pasa a "less", y tocarlo vuelve a mostrar los que entran. Cada sección se abre por separado.
 - [x] **SM-03** Es un disclosure: `aria-expanded` y `aria-controls` apuntan a la lista. Su nombre empieza con lo que se ve ("more" o "less") y dice de qué sección es. Funciona con teclado, y el foco queda en el botón.
 - [x] **SM-04** Lo desplegado se lee y se alcanza con Tab; lo plegado, no (como hoy, `specs/sidebar-fill` SF-06).
-- [x] **SM-05** Textos en en, es y pt; sin animación nueva (la columna ya anima su contenido); a 360 px, en el panel lateral, funciona igual. Axe sin violaciones en claro y oscuro; presupuesto de JS dentro de 240 KB.
+- [x] **SM-05** Textos en en, es y pt; ~~sin animación nueva~~ (ver SM-06) (la columna ya anima su contenido); a 360 px, en el panel lateral, funciona igual. Axe sin violaciones en claro y oscuro; presupuesto de JS dentro de 240 KB.
+- [x] **SM-06** **Cambio de Juan (2026-12-30):** "more" y "less" se animan. Al abrir, la lista crece hasta su alto nuevo y los ítems que aparecen entran con un fundido (200 ms); al cerrar, la lista se achica y los que se van se desvanecen mientras tanto (150 ms): abrir más lento que cerrar (`design-system.md § Movimiento`), con `--ease-out`. Sin movimiento con `prefers-reduced-motion`. En todas las listas que tienen "more" (Recientes, Moderación, Grupos, Personas, Activos), también en el panel del teléfono.
 
 ## Fuera de alcance
 

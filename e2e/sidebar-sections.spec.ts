@@ -42,8 +42,8 @@ test.describe('The left column, as Reddit’s', () => {
 
     await expect(region(page, 'Recent')).toBeVisible()
     await expect.poll(() => links(page, 'Recent')).toEqual([asset, group])
-    // The first section of the column.
-    await expect(column(page).getByRole('heading').first()).toHaveText('Recent')
+    // At the end of the column, right before Resources (SS-15).
+    await expect(column(page).getByRole('heading').nth(-2)).toHaveText('Recent')
 
     // Reloaded, the server draws the same (SS-03).
     await page.reload()

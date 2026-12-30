@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MoreToggle } from './more-toggle'
 
 // Whether it shows (only while some item is left out, SM-01) is its container's CSS: the e2e
@@ -25,6 +25,63 @@ describe('MoreToggle (specs/sidebar-more)', () => {
     expect(screen.getByRole('button', { name: 'more: Groups' })).toHaveAttribute(
       'aria-expanded',
       'false',
+    )
+  })
+})
+
+describe('MoreToggle animation (specs/sidebar-more SM-06)', () => {
+  function setup(reduced: boolean) {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: reduced, addEventListener() {}, removeEventListener() {} })),
+    )
+    const animate = vi.fn(() => {
+      const animation = new EventTarget() as unknown as Animation
+      animation.cancel = () => {}
+      return animation
+    })
+    HTMLElement.prototype.animate = animate as unknown as HTMLElement['animate']
+    render(
+      <>
+        <ul id="assets">
+          <li>BTC</li>
+        </ul>
+        <MoreToggle controls="assets" section="Assets" more="more" less="less" />
+      </>,
+    )
+    return animate
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    // @ts-expect-error -- jsdom has no animate: put it back as it was
+    delete HTMLElement.prototype.animate
+  })
+
+  it('animates its list as it opens and closes', async () => {
+    const animate = setup(false)
+    await userEvent.click(screen.getByRole('button', { name: 'more: Assets' }))
+    expect(animate).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({ overflow: 'hidden' }),
+        expect.objectContaining({ overflow: 'hidden' }),
+      ],
+      expect.objectContaining({ duration: 200 }),
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'less: Assets' }))
+    expect(animate).toHaveBeenLastCalledWith(
+      expect.any(Array),
+      expect.objectContaining({ duration: 150 }),
+    )
+  })
+
+  it('does not move with reduced motion, and still opens', async () => {
+    const animate = setup(true)
+    await userEvent.click(screen.getByRole('button', { name: 'more: Assets' }))
+    expect(animate).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'less: Assets' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
     )
   })
 })

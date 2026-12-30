@@ -124,24 +124,6 @@ export function InterestsSections({
       <p aria-hidden className={COLUMN_TITLE}>
         {t('title')}
       </p>
-      {/* What was visited last, first (specs/sidebar-sections SS-01). Hidden while it has nothing:
-          the listener stays, so the first visit shows it without a reload (SS-03). */}
-      {owner && (
-        <SidebarSection
-          {...section('recent')}
-          keepMounted
-          title={t('recent')}
-          result={{ ok: true, data: recent }}
-          more
-          className="hidden has-[[data-fit-list]>li]:block"
-        >
-          {(items, listId) => (
-            <RecentLive owner={owner} id={listId}>
-              <RecentList id={listId} items={items} />
-            </RecentLive>
-          )}
-        </SidebarSection>
-      )}
       {/* The groups you moderate, above the others and not repeated in them (specs/sidebar-sections
           SS-06). Only if there is one. */}
       {moderated.length > 0 && (
@@ -227,7 +209,27 @@ export function InterestsSections({
       {/* After the space left (RS-04): opened, it takes from there, and the lists give rows. The
           line above Suggested separates both; without Suggested, its own. */}
       {!hasSuggested && <hr className="mx-1 mb-4 shrink-0 border-border/60" />}
-      {resources(cn('mb-0', hasSuggested && 'mt-3'))}
+      {/* What was visited last, at the end before Resources (specs/sidebar-sections SS-01, SS-15).
+          Hidden while it has nothing: the listener stays, so the first visit shows it without a
+          reload (SS-03). */}
+      {owner && (
+        <SidebarSection
+          {...section('recent')}
+          keepMounted
+          title={t('recent')}
+          result={{ ok: true, data: recent }}
+          more
+          className={cn('hidden has-[[data-fit-list]>li]:block', hasSuggested && 'mt-3')}
+        >
+          {(items, listId) => (
+            <RecentLive owner={owner} id={listId}>
+              <RecentList id={listId} items={items} />
+            </RecentLive>
+          )}
+        </SidebarSection>
+      )}
+      {/* Right after a shown Recent, its own margin is the air (SS-15). */}
+      {resources(cn('mb-0', hasSuggested && 'mt-3', '[section:has([data-fit-list]>li)+&]:mt-0'))}
       {/* Shares the height left among the lists, groups first (specs/sidebar-priority SP-03). */}
       <ColumnFit />
     </section>

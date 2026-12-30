@@ -22,3 +22,5 @@ Rama: `feature/sidebar-sections-reddit`, desde `feature/sidebar-priority-fill` (
 | SS-12        | e2e (axe), `recent-places.test.ts` (cookie inválida), test de claves de i18n |
 | SS-13        | `performance.spec.ts`                                                        |
 | SS-14        | `group-list.test.tsx`, `recent-list.test.tsx`, `interests-sections.test.tsx` |
+
+- [x] **T-SS15 (S)** Recientes al final, antes de Recursos (con sesión y en el panel del teléfono); tests unitarios y e2e. → SS-15

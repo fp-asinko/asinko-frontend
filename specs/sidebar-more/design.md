@@ -28,3 +28,13 @@ Lo que hace:
 ## Peso
 
 Una molécula cliente de unas 40 líneas en la columna, que está en el layout: llega a todas las rutas. Esperado: unos +0,3 KB. Sale `ComingSoon` de la columna, pero sigue en otros lugares.
+
+## SM-06: la animación (2026-12-30)
+
+- En `MoreToggle`, con la Web Animations API sobre la lista (`aria-controls`): el alto se anima de lo que medía al que mide con el estado nuevo, con `overflow: hidden` mientras dura. Es una excepción ya aceptada de "solo `transform` y `opacity`": el alto se anima en los desplegables.
+- **Abrir:** se mide el alto, se abre (`flushSync`), se mide de nuevo y se anima; los ítems que estaban ocultos (`offsetHeight` 0) entran con `opacity` 0 → 1. 200 ms.
+- **Cerrar:** se mide, se cierra (`flushSync`) y se miden el alto nuevo y los ítems que quedaron ocultos; esos se dejan visibles (`display` en línea) mientras la lista se achica y se desvanecen, y al terminar se les saca el estilo. 150 ms.
+- Un toque mientras anima cancela la animación en curso y arranca desde donde está.
+- `prefers-reduced-motion: reduce`: sin animación (la regla global de `globals.css` no alcanza a la Web Animations API).
+- Easing `cubic-bezier(0.23, 1, 0.32, 1)` (`--ease-out`), escrito en el código porque la API no lee variables de CSS.
+- Tests: `more-toggle.test.tsx` (anima la lista; no anima con movimiento reducido), e2e `sidebar-more.spec.ts` (la lista pasa por alturas intermedias al abrir).

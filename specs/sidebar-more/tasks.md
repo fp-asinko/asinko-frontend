@@ -11,3 +11,5 @@ Rama: `feature/sidebar-more-expand`, desde `develop`.
 | SM-02, SM-04 | e2e                                                                            |
 | SM-03        | `more-toggle.test.tsx`, e2e (teclado)                                          |
 | SM-05        | e2e (axe, 360 px), `performance.spec.ts`                                       |
+
+- [x] **T-SM06 (S)** Animar "more" y "less" (alto de la lista y fundido de los ítems), sin movimiento con `prefers-reduced-motion`; tests. → SM-06
