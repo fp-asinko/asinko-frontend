@@ -2170,7 +2170,8 @@
       "notFound": "Esta conversa não está mais disponível.",
       "errorTitle": "Não conseguimos abrir esta conversa",
       "log": "Mensagens com {name}",
-      "empty": "Diga oi para @{username}."
+      "empty": "Diga oi para @{username}.",
+      "newRequest": "Se @{username} não segue você, sua mensagem chega como um pedido."
     },
     "composer": {
       "label": "Escreva uma mensagem para {name}",

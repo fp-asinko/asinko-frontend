@@ -253,6 +253,13 @@ export function ConversationView({
       </div>
 
       {/* DM-17: not a mutual contact. */}
+      {/* DM-27: someone new, who may not follow you. */}
+      {!conversation && mode.kind === 'new' && (
+        <p className="flex items-start gap-2 border-b bg-surface px-3 py-2 type-meta text-muted-foreground">
+          <ShieldAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>{t('conversation.newRequest', { username: username ?? '' })}</span>
+        </p>
+      )}
       {conversation && !mutual && !deleted && (
         <p className="flex items-start gap-2 border-b bg-surface px-3 py-2 type-meta text-muted-foreground">
           <ShieldAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />

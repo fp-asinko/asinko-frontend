@@ -30,6 +30,8 @@ export type ProfileParts = {
   openTo: ReactNode
   /** The founder's dot, only on a founder's profile (specs/founder-badge). */
   founder?: ReactNode
+  /** "Message", by Follow on someone else's (specs/direct-messages DM-26). */
+  message?: ReactNode
 }
 
 /**
@@ -138,6 +140,7 @@ export function CommunityHeader({
               variant={profile ? 'user' : 'community'}
             />
           )}
+          {profile && !profile.isSelf && profileParts?.message}
           {/* Share the page, as Reddit's (specs/profile-aside PA-04): here, by the actions, the same
               in phones and desktop; in the right column it would travel twice. Groups and assets
               too: the three headers alike (PO, 2026-10-28). */}

@@ -51,6 +51,16 @@ function renderHeader(details: ProfileDetails, membership: 'MEMBER' | null = nul
 vi.mock('../lib/asset-api', () => ({ getAssetSummary: vi.fn() }))
 
 describe('Profile header (specs/community-pages CP-11, CP-12)', () => {
+  it('offers Message on the profile of someone you follow, never on your own (specs/direct-messages DM-26)', () => {
+    renderHeader(profile(), 'MEMBER')
+    expect(screen.getByRole('button', { name: 'Message @federico' })).toBeInTheDocument()
+  })
+
+  it('has no Message on your own profile', () => {
+    renderHeader(profile({ isSelf: true }), 'MEMBER')
+    expect(screen.queryByRole('button', { name: 'Message @federico' })).not.toBeInTheDocument()
+  })
+
   it('titles with the display name and @username below, without tier nor rating (after the MVP)', () => {
     renderHeader(profile())
     expect(screen.getByRole('heading', { level: 1, name: 'Federico Piva' })).toBeInTheDocument()

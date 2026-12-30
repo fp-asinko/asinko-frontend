@@ -5,6 +5,7 @@ import { CommunityDetails } from './community-details'
 import { CommunityHeader } from './community-header'
 import { EditProfileButton, EditProfileProvider } from './edit-profile-button'
 import { FounderMark } from './founder-mark'
+import { MessageButton } from './message-button'
 import { OpenToCard } from './open-to-card'
 import { ProfileIntro } from './profile-intro'
 import { ProfileStats } from './profile-stats'
@@ -39,6 +40,18 @@ export function ProfileHeader({ page, profile }: { page: CommunityPage; profile:
         stats: <ProfileStats profile={profile} className="mt-3" />,
         openTo: <OpenToCard values={profile.openTo} isSelf={profile.isSelf} />,
         founder: profile.founder ? <FounderMark label={t('founder')} /> : undefined,
+        message: profile.isSelf ? undefined : (
+          <MessageButton
+            slug={page.slug}
+            following={page.viewerMembership !== null}
+            target={{
+              userId: profile.id,
+              username: profile.username,
+              displayName: profile.displayName,
+              avatarUrl: profile.avatarUrl,
+            }}
+          />
+        ),
       }}
     />
   )

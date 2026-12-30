@@ -155,6 +155,7 @@ describe('ConversationView (DM-12 to DM-28)', () => {
       target: { userId: FEDERICO_ID, username: 'federico', displayName: null, avatarUrl: null },
     })
     expect(screen.getByText('Say hi to @federico.')).toBeInTheDocument()
+    expect(screen.getByText(/If @federico doesn't follow you/)).toBeInTheDocument()
     await userEvent.type(screen.getByRole('textbox'), 'Hello{Enter}')
     expect(actions.sendDirectMessage).toHaveBeenCalledWith({
       targetUserId: FEDERICO_ID,

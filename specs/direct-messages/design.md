@@ -28,7 +28,7 @@ Fuera del feature:
 - **`src/lib/messages/messages-store.ts`.** Un store chico, como `lib/notifications/unread-store.ts`, con el número de no leídos, si la ventana está abierta (de eso depende el ritmo de DM-03) y el **abridor**: `openMessages()` y `openConversationWith({ userId, username })`. Vive en `lib/` porque lo usan dos features: `messages` y el botón del perfil en `communities`, que no se importan entre sí (`structure.md`).
 - **`src/app/api/messages/unread/route.ts`.** La Route Handler del número.
 - **`SiteHeader`** recibe un `messages?: ReactNode` y lo dibuja en dos lugares: al lado de la campana desde `md`, y al lado de la lupa en mobile (DM-01). El layout lo arma solo con sesión, igual que `bellsOf`.
-- **El botón Mensaje del perfil** es `features/communities/components/message-button.tsx`. Se muestra cuando `useJoined()` incluye el canal de esa persona: es el mismo estado que usa Seguir, así que aparece y desaparece en la misma visita (DM-26).
+- **El botón Mensaje del perfil** es `features/communities/components/message-button.tsx`. Se muestra cuando seguís a esa persona: la membresía del servidor (`viewerMembership`) combinada con `useJoined()`, el mismo cálculo que hace Seguir, así que aparece y desaparece en la misma visita (DM-26).
 
 ## 2. Dominio
 
@@ -157,6 +157,6 @@ type MessagePage = { items: Message[]; nextCursor: string | null } // de más vi
 - **Sin `lib/unread-poll.ts` (T-05).** La campana no tiene un timer: pregunta al cambiar de ruta y al volver a la pestaña, como mucho una vez por minuto. No había un ciclo para compartir. Los mensajes tienen su propio store con su timer (`lib/messages/messages-store.ts`), y lo que se comparte es el dibujo del número: `UnreadBadgeView`, que también usa la campana.
 - **El primer número lo pide el navegador** al montar el ícono, sin un número del servidor como la campana. Así el layout no espera otro pedido al backend, y el número aparece apenas responde la Route Handler.
 - **Los errores de las acciones se traducen en `directMessages.errors` (T-08).** El namespace `api` no llega al navegador; la ventana tiene sus textos para los códigos que explica (`REQUEST_PENDING`, `BLOCKED`, `RECIPIENT_UNAVAILABLE`, `NOT_FOLLOWING`, `RATE_LIMITED`) y uno genérico para el resto (`features/messages/lib/error-text.ts`).
-- **El aviso anti-scam espera a la conversación (DM-17).** Al escribirle a alguien desde su perfil, el front no sabe si es un contacto mutuo hasta que existe la conversación: el aviso aparece desde el primer mensaje. Si es un pedido, el aviso de pedido pendiente ya lo dice.
+- **El aviso anti-scam espera a la conversación (DM-17, DM-27).** Al escribirle a alguien desde su perfil, el front no sabe si te sigue ni si es un contacto mutuo hasta que existe la conversación. Mientras tanto, el aviso es condicional: "Si @x no te sigue, tu mensaje le llega como pedido". Desde el primer mensaje, el aviso anti-scam o el de pedido pendiente.
 - **La ventana es el `Dialog` de shadcn** con `modal={false}` en desktop y `overlay="none"`, un valor nuevo del `DialogContent` (cambio `asinko:` en `components/ui/dialog.tsx`, con su test).
 - **El tope del presupuesto pasó a 207 KB (T-06, 2026-12-29).** Con el ícono, un grupo medía 205,98 KB (205,39 en `develop`): sin margen para el botón "Mensaje". Lo decidió Juan; falta que lo confirme el PO (`seo.md § Performance`).

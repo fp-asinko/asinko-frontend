@@ -2170,7 +2170,8 @@
       "notFound": "This conversation is no longer available.",
       "errorTitle": "Couldn't open this conversation",
       "log": "Messages with {name}",
-      "empty": "Say hi to @{username}."
+      "empty": "Say hi to @{username}.",
+      "newRequest": "If @{username} doesn't follow you, your message reaches them as a request."
     },
     "composer": {
       "label": "Write a message to {name}",
