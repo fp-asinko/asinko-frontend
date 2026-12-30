@@ -386,6 +386,17 @@
     "joined": "Você está na lista",
     "error": "Não conseguimos colocar você na lista. Tente de novo."
   },
+  "promos": {
+    "label": "Novidades",
+    "duels": {
+      "label": "Duelos",
+      "title": "Faça sua previsão. Vença."
+    },
+    "live": {
+      "label": "Ao vivo",
+      "title": "O mercado se mexe. Comente ao vivo."
+    }
+  },
   "authGate": {
     "title": {
       "vote-post": "Vote para que sua opinião conte",

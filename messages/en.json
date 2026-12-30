@@ -386,6 +386,17 @@
     "joined": "You're on the list",
     "error": "We couldn't add you to the list. Try again."
   },
+  "promos": {
+    "label": "Announcements",
+    "duels": {
+      "label": "Duels",
+      "title": "Call it. Beat them."
+    },
+    "live": {
+      "label": "Live",
+      "title": "Markets move. Talk it through, live."
+    }
+  },
   "authGate": {
     "title": {
       "vote-post": "Vote to make your take count",

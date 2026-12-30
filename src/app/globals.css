@@ -367,6 +367,10 @@
   --animate-pie-in: pie-in 500ms var(--ease-out) backwards;
   --animate-fade-up: fade-up 200ms var(--ease-out) backwards;
   --animate-fade-in: fade-in 200ms var(--ease-out);
+  /* The right column's banner that arrives (specs/promo-carousel PC-05): it slides in from the
+     right and pulses as it lands. 400ms, past the 300 on purpose: the pulse comes after the slide
+     (Juan, 2026-12-30), and it answers no tap. */
+  --animate-promo-in: promo-in 400ms var(--ease-out);
   /* A shared comment opened from its link (specs/comment-threads CT-12): a tint that fades out.
      Longer than 300ms on purpose: it is a "here it is", not a response to a tap. */
   --animate-comment-flash: comment-flash 1.5s var(--ease-out);
@@ -432,6 +436,22 @@
   @keyframes fade-in {
     from {
       opacity: 0;
+    }
+  }
+  @keyframes promo-in {
+    0% {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+    60% {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+    80% {
+      transform: scale(1.02);
+    }
+    100% {
+      transform: scale(1);
     }
   }
   @keyframes pop-in {

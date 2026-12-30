@@ -386,6 +386,17 @@
     "joined": "Ya estás en la lista",
     "error": "No pudimos sumarte a la lista. Inténtalo de nuevo."
   },
+  "promos": {
+    "label": "Novedades",
+    "duels": {
+      "label": "Duelos",
+      "title": "Haz tu predicción. Gánales."
+    },
+    "live": {
+      "label": "En vivo",
+      "title": "El mercado se mueve. Coméntalo en vivo."
+    }
+  },
   "authGate": {
     "title": {
       "vote-post": "Vota para que tu opinión cuente",

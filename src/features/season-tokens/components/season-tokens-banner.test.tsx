@@ -38,10 +38,10 @@ describe('SeasonTokensBanner (specs/season-tokens-banner)', () => {
     expect(screen.queryByRole('button', { name: /close/i })).not.toBeInTheDocument()
   })
 
-  it('is a light card in both themes, with the title at the post size (specs/launch-0104 LA-60)', () => {
+  it('is a light card in both themes, with the title at the post size (specs/launch-0104 LA-60, specs/promo-carousel PC-01)', () => {
     renderWithIntl(<SeasonTokensBanner />)
     const region = screen.getByRole('region', { name: 'Post well. Get paid.' })
-    expect(region).toHaveClass('bg-surface', 'text-foreground', 'p-3')
+    expect(region).toHaveClass('bg-surface', 'text-foreground', 'p-4')
     expect(region.className).not.toMatch(/bg-primary|dark:/)
     expect(screen.getByRole('heading')).toHaveClass('type-post-title')
   })
