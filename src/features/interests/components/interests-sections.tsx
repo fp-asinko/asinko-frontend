@@ -15,7 +15,7 @@ import { RecentList } from './recent-list'
 import { RecentLive } from './recent-live'
 import { SidebarSection } from './sidebar-section'
 import { SuggestedCommunities } from './suggested-communities'
-import { CoinsIcon, HashIcon, PlusIcon, SparklesIcon, UsersIcon } from 'lucide-react'
+import { PlusIcon, SparklesIcon } from 'lucide-react'
 
 const COLUMN_TITLE =
   'px-1 pt-1 pb-2 text-[0.6875rem] leading-[1.4] font-extrabold tracking-[0.08em] text-muted-foreground uppercase'
@@ -57,7 +57,8 @@ export function InterestsSections({
     <SidebarSection
       {...section('resources', false)}
       title={t('resources')}
-      result={{ ok: true, data: [] }}
+      // Not a list: one item, its links, so it always shows (SS-16 hides empty ones).
+      result={{ ok: true, data: [null] }}
       className={className}
     >
       {() => (
@@ -141,9 +142,6 @@ export function InterestsSections({
         {...section('groups')}
         title={t('groups')}
         result={groups}
-        // "Not in any group yet" would be false for who moderates them all: then, only its header.
-        empty={moderated.length > 0 ? undefined : t('empty.groups')}
-        emptyIcon={<HashIcon />}
         more
         // In the header, right after the title (chevrons stay aligned), to save the column's
         // height (PO, 2026-11-12; specs/community-create CG-01). Shown even without groups.
@@ -162,24 +160,10 @@ export function InterestsSections({
       >
         {(groups, listId) => <GroupList id={listId} groups={groups} />}
       </SidebarSection>
-      <SidebarSection
-        {...section('people')}
-        title={t('people')}
-        result={interests.people}
-        empty={t('empty.people')}
-        emptyIcon={<UsersIcon />}
-        more
-      >
+      <SidebarSection {...section('people')} title={t('people')} result={interests.people} more>
         {(people, listId) => <PeopleList id={listId} people={people} />}
       </SidebarSection>
-      <SidebarSection
-        {...section('assets')}
-        title={t('assets')}
-        result={interests.assets}
-        empty={t('empty.assets')}
-        emptyIcon={<CoinsIcon />}
-        more
-      >
+      <SidebarSection {...section('assets')} title={t('assets')} result={interests.assets} more>
         {(assets, listId) => <AssetList id={listId} assets={assets} />}
       </SidebarSection>
       {/* At the bottom of the column (PO, 2026-11-10), after a short, soft line (as without a
@@ -188,7 +172,12 @@ export function InterestsSections({
       {/* Without suggestions it stays, empty: the space left, which the lists can take (SP-01). */}
       <div
         data-fit-room
-        className={cn('flex flex-col md:flex-1 md:justify-end', hasSuggested && 'md:min-h-30.25')}
+        className={cn(
+          'flex flex-col md:flex-1 md:justify-end',
+          hasSuggested && 'md:min-h-30.25',
+          // The last suggestion joined: its line goes with it (SS-16).
+          'has-[[data-fit-wrap]:empty]:[&>hr]:hidden',
+        )}
       >
         {hasSuggested && (
           <>

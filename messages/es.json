@@ -119,12 +119,7 @@
     "priceAsOf": "Price as of {date}",
     "accuracy": "{value} de aciertos",
     "members": "{count, plural, one {# miembro} other {# miembros}}",
-    "error": "No se pudo cargar esta sección.",
-    "empty": {
-      "assets": "Únete a la comunidad de un activo para verlo aquí.",
-      "people": "Todavía no sigues a nadie.",
-      "groups": "Todavía no estás en ningún grupo."
-    }
+    "error": "No se pudo cargar esta sección."
   },
   "feed": {
     "composer": {

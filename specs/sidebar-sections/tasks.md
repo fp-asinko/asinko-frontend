@@ -24,3 +24,4 @@ Rama: `feature/sidebar-sections-reddit`, desde `feature/sidebar-priority-fill` (
 | SS-14        | `group-list.test.tsx`, `recent-list.test.tsx`, `interests-sections.test.tsx` |
 
 - [x] **T-SS15 (S)** Recientes al final, antes de Recursos (con sesión y en el panel del teléfono); tests unitarios y e2e. → SS-15
+- [x] **T-SS16 (S)** Sin ítems, la sección no se dibuja (servidor) ni se ve (navegador, `:empty`); sacar los estados vacíos de la columna y sus textos; tests. → SS-16

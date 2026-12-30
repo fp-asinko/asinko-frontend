@@ -77,6 +77,18 @@ const interests: Interests = {
         isModerator: true,
         favorite: false,
       },
+      {
+        handle: '#defi',
+        slug: 'defi',
+        path: '/hub/defi',
+        name: 'DeFi',
+        description: null,
+        topPostTitle: null,
+        memberCount: 9,
+        avatarUrl: null,
+        isModerator: false,
+        favorite: false,
+      },
     ],
   },
   suggested: {
@@ -200,7 +212,7 @@ describe('InterestsSections', () => {
     expect(screen.getByRole('link', { name: /^Bitcoin BTC/ })).toBeInTheDocument()
   })
 
-  it('shows the empty message of each section', () => {
+  it('draws no section without items, title included (specs/sidebar-sections SS-16)', () => {
     renderWithIntl(
       <InterestsSections
         interests={{
@@ -213,9 +225,11 @@ describe('InterestsSections', () => {
       />,
     )
 
-    expect(screen.getByText('Join an asset community to see it here.')).toBeInTheDocument()
-    expect(screen.getByText('You do not follow anyone yet.')).toBeInTheDocument()
-    expect(screen.getByText('You are not in any group yet.')).toBeInTheDocument()
+    for (const name of ['Groups', 'People', 'Assets', 'Suggested']) {
+      expect(screen.queryByRole('region', { name })).toBeNull()
+    }
+    // Resources stays: it is not a list.
+    expect(screen.getByRole('region', { name: 'Resources' })).toBeInTheDocument()
   })
 
   it('arrives with the sections this device left folded (specs/sidebar-sections SS-08)', () => {
@@ -323,11 +337,16 @@ describe('InterestsSections', () => {
       expect(screen.queryByRole('region', { name: 'Moderation' })).toBeNull()
     })
 
-    it('leaves Groups without the "not in any group" text when you moderate them all', () => {
-      renderWithIntl(<InterestsSections interests={interests} />)
+    it('leaves out Groups, with its "+", when you moderate them all (SS-16)', () => {
+      const groups = interests.groups.ok ? interests.groups.data : []
+      renderWithIntl(
+        <InterestsSections
+          interests={{ ...interests, groups: { ok: true, data: groups.slice(0, 1) } }}
+        />,
+      )
       expect(screen.getByRole('region', { name: 'Moderation' })).toBeInTheDocument()
-      expect(screen.queryByText('You are not in any group yet.')).toBeNull()
-      expect(screen.getByRole('link', { name: 'Create group' })).toBeInTheDocument()
+      expect(screen.queryByRole('region', { name: 'Groups' })).toBeNull()
+      expect(screen.queryByRole('link', { name: 'Create group' })).toBeNull()
     })
   })
 

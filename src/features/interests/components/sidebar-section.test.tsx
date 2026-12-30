@@ -8,7 +8,7 @@ import { STAR_WIDTH } from './star-box'
 
 function renderSection(result: SectionResult<string[]>, more = false, hidden: string[] = []) {
   return renderWithIntl(
-    <SidebarSection name="assets" title="Assets" result={result} empty="Nothing yet" more={more}>
+    <SidebarSection name="assets" title="Assets" result={result} more={more}>
       {(items, listId) => (
         <>
           <p>{items.join(', ')}</p>
@@ -141,12 +141,18 @@ describe('SidebarSection', () => {
     expect(screen.getByText('Could not load this section.')).toBeInTheDocument()
   })
 
-  it('shows the empty message, and "more" only while its list leaves something out (specs/sidebar-more)', () => {
-    const { unmount } = renderSection({ ok: true, data: [] }, true)
-    expect(screen.getByText('Nothing yet')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /more/ })).toBeNull()
+  it('is not drawn without items (SS-16), and hides when its list empties in the browser', () => {
+    const { container, unmount } = renderSection({ ok: true, data: [] }, true)
+    expect(container).toBeEmptyDOMElement()
     unmount()
+    renderSection({ ok: true, data: ['BTC'] })
+    expect(screen.getByRole('region', { name: 'Assets' })).toHaveClass(
+      'has-[[data-fit-list]:empty]:hidden',
+      'has-[[data-fit-wrap]:empty]:hidden',
+    )
+  })
 
+  it('shows "more" only while its list leaves something out (specs/sidebar-more)', () => {
     renderSection({ ok: true, data: ['BTC', 'ETH'] }, true)
     const more = screen.getByRole('button', { name: 'more: Assets' })
     expect(more).toHaveAttribute('aria-controls', screen.getByRole('list').id)

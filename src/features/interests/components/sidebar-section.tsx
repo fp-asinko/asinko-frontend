@@ -18,6 +18,8 @@ import { EmptyState } from '@/components/organisms/empty-state'
  * before hydration it looks the same. Shows the section's own error (H-19).
  * The <h2> lives outside the trigger (a button, which may drop a heading inside it), so the
  * sections stay in the headings list.
+ * A section without items is not drawn, title included (specs/sidebar-sections SS-16): not when
+ * the server finds none, nor when its last one goes in the browser (a joined suggestion).
  */
 export function SidebarSection<T>({
   name,
@@ -26,8 +28,6 @@ export function SidebarSection<T>({
   keepMounted = false,
   title,
   result,
-  empty,
-  emptyIcon,
   more = false,
   fill = false,
   action,
@@ -47,9 +47,6 @@ export function SidebarSection<T>({
   keepMounted?: boolean
   title: string
   result: SectionResult<T[]>
-  empty?: string
-  /** The empty state's icon (specs/empty-states). */
-  emptyIcon?: ReactNode
   /** "more" under its list, while some item is out of sight (specs/sidebar-more). */
   more?: boolean
   /**
@@ -71,12 +68,18 @@ export function SidebarSection<T>({
   const headingId = useId()
   const listId = useId()
 
+  // Nothing to show: no section (SS-16). Recent stays, hidden by its CSS, to show the first visit
+  // without a reload (`keepMounted`, SS-03).
+  if (result.ok && result.data.length === 0 && !keepMounted) return null
+
   return (
     <section
       aria-labelledby={headingId}
       className={cn(
         // `group/section`: its list shows everything while "more" is open (specs/sidebar-more).
         'group/section mb-3', // At least its title and one whole item: below it, the column scrolls (SF-04).
+        // Its list emptied in the browser (the last suggestion joined): gone too (SS-16).
+        'has-[[data-fit-list]:empty]:hidden has-[[data-fit-wrap]:empty]:hidden',
         fill && 'md:flex md:min-h-24 md:flex-col',
         className,
       )}
@@ -139,8 +142,6 @@ export function SidebarSection<T>({
                 size="inline"
                 className="px-1"
               />
-            ) : result.data.length === 0 && empty ? (
-              <EmptyState icon={emptyIcon} title={empty} size="inline" className="px-1" />
             ) : (
               <>
                 {children(result.data, listId)}
