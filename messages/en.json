@@ -2148,13 +2148,12 @@
       "loadMoreError": "Couldn't load more. Try again.",
       "you": "You: {text}",
       "pending": "Pending",
-      "unread": "unread",
+      "unread": ", unread",
       "deleted": "Deleted account"
     },
     "conversation": {
       "more": "More options",
       "block": "Block",
-      "profile": "Go to @{username}'s profile",
       "notMutual": "This person isn't a mutual contact. Be careful with links and investment offers.",
       "pendingSent": "Pending: @{username} hasn't accepted yet.",
       "newMessages": "New messages",

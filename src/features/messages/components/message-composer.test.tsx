@@ -27,6 +27,7 @@ describe('MessageComposer (DM-18)', () => {
   })
 
   it('counts down near the limit and refuses past it', () => {
+    // fireEvent, not userEvent: typing 2000 characters one by one takes seconds.
     renderWithIntl(<MessageComposer name="@maria" onSend={vi.fn()} />)
     const field = screen.getByRole('textbox')
 

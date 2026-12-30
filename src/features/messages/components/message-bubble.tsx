@@ -28,7 +28,7 @@ export function MessageBubble({
     <div className={cn('flex flex-col gap-0.5', item.mine ? 'items-end' : 'items-start')}>
       <div
         className={cn(
-          'max-w-[80%] rounded-2xl px-3 py-2 type-post-body wrap-anywhere whitespace-pre-wrap',
+          'max-w-4/5 rounded-2xl px-3 py-2 type-post-body wrap-anywhere whitespace-pre-wrap',
           item.mine ? 'bg-primary text-primary-foreground' : 'bg-surface text-foreground',
           item.status === 'sending' && 'opacity-60',
         )}
@@ -45,7 +45,7 @@ export function MessageBubble({
               href={segment.href}
               target="_blank"
               rel="noopener noreferrer nofollow ugc"
-              className="underline underline-offset-2"
+              className="rounded-sm underline underline-offset-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               {segment.text.length > 60 ? segment.host : segment.text}
             </a>
@@ -65,7 +65,7 @@ export function MessageBubble({
             <button
               type="button"
               onClick={() => onRetry(item.id)}
-              className="font-semibold underline underline-offset-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="inline-flex min-h-6 items-center px-1 font-semibold underline underline-offset-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               {t('retry')}
             </button>

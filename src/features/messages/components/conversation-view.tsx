@@ -11,8 +11,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Link } from '@/i18n/navigation'
 import { closeMessages } from '@/lib/messages/messages-store'
+import { cn } from '@/lib/utils'
 import {
   acceptMessageRequest,
   blockFromMessages,
@@ -71,6 +73,7 @@ export function ConversationView({
   const state = useConversation(mode)
   const { conversation, items, status } = state
   const list = useRef<HTMLDivElement>(null)
+  const log = useRef<HTMLDivElement>(null)
   const [confirming, setConfirming] = useState<'block' | 'decline' | null>(null)
   const [working, setWorking] = useState(false)
   const [newBelow, setNewBelow] = useState(false)
@@ -104,6 +107,8 @@ export function ConversationView({
     if (keepFromBottom.current !== null) {
       box.scrollTop = box.scrollHeight - keepFromBottom.current
       keepFromBottom.current = null
+      // The button went away with the last page: the focus stays in the conversation (WCAG 2.4.3).
+      if (!state.hasOlder && document.activeElement === document.body) log.current?.focus()
     } else if (firstScroll.current && items.length > 0) {
       box.scrollTop = box.scrollHeight
       firstScroll.current = false
@@ -114,7 +119,7 @@ export function ConversationView({
       else setNewBelow(true)
     }
     lastId.current = last
-  }, [items])
+  }, [items, state.hasOlder])
 
   useEffect(() => {
     if (status === 'gone') onGone()
@@ -172,9 +177,10 @@ export function ConversationView({
         <div aria-busy className="flex flex-1 flex-col gap-2 p-4">
           <span className="sr-only">{t('window.loading')}</span>
           {[0, 1, 2].map((each) => (
-            <div
+            <Skeleton
               key={each}
-              className={`h-10 w-2/3 animate-pulse rounded-2xl bg-surface ${each % 2 ? 'self-end' : ''}`}
+              aria-hidden
+              className={cn('h-10 w-2/3 rounded-2xl bg-surface', each % 2 && 'self-end')}
             />
           ))}
         </div>
@@ -220,7 +226,6 @@ export function ConversationView({
           <Link
             href={`/user/${username}`}
             onClick={() => closeMessages()}
-            aria-label={t('conversation.profile', { username })}
             className="flex min-w-0 flex-1 items-center gap-2 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <UserAvatar name={username} imageUrl={person?.avatarUrl} size="sm" />
@@ -294,8 +299,9 @@ export function ConversationView({
             </div>
           )}
           <div
+            ref={log}
             role="log"
-            aria-live="polite"
+            tabIndex={-1}
             aria-label={t('conversation.log', { name })}
             className="mt-auto flex flex-col gap-2 p-3"
           >
@@ -330,7 +336,7 @@ export function ConversationView({
               if (box) box.scrollTop = box.scrollHeight
               setNewBelow(false)
             }}
-            className={`${PILL} absolute bottom-2 left-1/2 h-8 -translate-x-1/2 gap-1.5 bg-primary text-primary-foreground shadow-float`}
+            className={`${PILL} absolute bottom-2 left-1/2 h-8 -translate-x-1/2 gap-1.5 border border-background bg-primary text-primary-foreground`}
           >
             <ArrowDownIcon aria-hidden className="size-4" />
             {t('conversation.newMessages')}
@@ -400,7 +406,7 @@ export function ConversationView({
             : t('block.body', { username: username ?? '' })
         }
         confirm={confirming === 'decline' ? t('request.declineConfirm') : t('block.confirm')}
-        cancel={t('block.cancel')}
+        cancel={confirming === 'decline' ? t('request.cancel') : t('block.cancel')}
         pending={working}
         onConfirm={() => void act(confirming ?? 'block')}
         onClose={() => setConfirming(null)}

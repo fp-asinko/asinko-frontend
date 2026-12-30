@@ -2148,13 +2148,12 @@
       "loadMoreError": "No pudimos cargar más. Intenta de nuevo.",
       "you": "Tú: {text}",
       "pending": "Pendiente",
-      "unread": "sin leer",
+      "unread": ", sin leer",
       "deleted": "Cuenta eliminada"
     },
     "conversation": {
       "more": "Más opciones",
       "block": "Bloquear",
-      "profile": "Ir al perfil de @{username}",
       "notMutual": "Esta persona no es un contacto mutuo. Cuidado con los links y las ofertas de inversión.",
       "pendingSent": "Pendiente: @{username} todavía no aceptó.",
       "newMessages": "Mensajes nuevos",
@@ -2170,7 +2169,7 @@
       "notFound": "Esta conversación ya no está disponible.",
       "errorTitle": "No pudimos abrir esta conversación",
       "log": "Mensajes con {name}",
-      "empty": "Salúdalo a @{username}.",
+      "empty": "Escríbele a @{username}.",
       "newRequest": "Si @{username} no te sigue, tu mensaje le llega como pedido."
     },
     "composer": {
@@ -2209,7 +2208,7 @@
     },
     "profile": {
       "message": "Mensaje",
-      "messageTo": "Mandarle un mensaje a @{username}"
+      "messageTo": "Mensaje a @{username}"
     }
   }
 }

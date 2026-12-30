@@ -89,6 +89,7 @@ describe('InboxView (DM-08 to DM-11)', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Load more' }))
 
     expect(actions.loadInbox).toHaveBeenLastCalledWith('next')
-    expect(await screen.findByRole('button', { name: /@jeppe/ })).toBeInTheDocument()
+    // The button went away: the focus goes to the first new row (WCAG 2.4.3).
+    expect(await screen.findByRole('button', { name: /@jeppe/ })).toHaveFocus()
   })
 })

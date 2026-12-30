@@ -2,9 +2,10 @@
 
 import { ChevronRightIcon, MessageCircleIcon } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
-import { useCallback, useEffect, useState, useTransition } from 'react'
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import { UserAvatar } from '@/components/molecules/user-avatar'
 import { EmptyState } from '@/components/organisms/empty-state'
+import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { loadInbox, loadRequests } from '../actions/inbox.action'
 import type { Conversation } from '../messages.types'
@@ -43,6 +44,7 @@ export function InboxView({
   onRequests: () => void
 }) {
   const t = useTranslations('directMessages.inbox')
+  const tWindow = useTranslations('directMessages.window')
   const when = useWhen()
   const [items, setItems] = useState<Conversation[] | null>(null)
   const [next, setNext] = useState<string | null>(null)
@@ -50,6 +52,9 @@ export function InboxView({
   const [moreFailed, setMoreFailed] = useState(false)
   const [pending, startTransition] = useTransition()
   const [attempt, setAttempt] = useState(0)
+  const rowsRef = useRef<HTMLUListElement>(null)
+  // After "Load more", the focus goes to the first new row: the button may be gone (WCAG 2.4.3).
+  const focusFrom = useRef<number | null>(null)
 
   const load = useCallback(
     (cursor?: string) => (list === 'inbox' ? loadInbox(cursor) : loadRequests(cursor)),
@@ -82,10 +87,18 @@ export function InboxView({
         setMoreFailed(true)
         return
       }
+      focusFrom.current = items?.length ?? 0
       setItems((current) => [...(current ?? []), ...result.data.items])
       setNext(result.data.nextCursor)
     })
   }
+
+  useEffect(() => {
+    if (focusFrom.current === null) return
+    const rows = rowsRef.current?.querySelectorAll<HTMLButtonElement>(':scope > li > button')
+    rows?.[focusFrom.current]?.focus()
+    focusFrom.current = null
+  }, [items])
 
   if (failed && !items) {
     return (
@@ -106,11 +119,14 @@ export function InboxView({
   }
   if (!items) {
     return (
-      <ul aria-hidden className="flex flex-col gap-1 p-2">
+      <div aria-busy className="flex flex-col gap-1 p-2">
+        <span role="status" className="sr-only">
+          {tWindow('loading')}
+        </span>
         {[0, 1, 2].map((each) => (
-          <li key={each} className="h-14 animate-pulse rounded-lg bg-surface" />
+          <Skeleton key={each} aria-hidden className="h-14 rounded-lg bg-surface" />
         ))}
-      </ul>
+      </div>
     )
   }
 
@@ -137,7 +153,7 @@ export function InboxView({
           description={t(list === 'inbox' ? 'emptyBody' : 'noRequestsBody')}
         />
       ) : (
-        <ul className="flex flex-col">
+        <ul ref={rowsRef} className="flex flex-col">
           {items.map((each) => {
             const name = each.other.username ? `@${each.other.username}` : t('deleted')
             const preview = each.lastMessage
@@ -193,7 +209,7 @@ export function InboxView({
                             aria-hidden
                             className="ml-auto size-2 shrink-0 rounded-full bg-primary"
                           />
-                          <span className="sr-only">, {t('unread')}</span>
+                          <span className="sr-only">{t('unread')}</span>
                         </>
                       )}
                     </span>

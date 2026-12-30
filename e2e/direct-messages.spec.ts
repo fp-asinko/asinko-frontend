@@ -92,7 +92,7 @@ test.describe('direct messages (specs/direct-messages)', () => {
     await row(page, 'quantsimula').click()
     await messagesWindow(page).getByRole('button', { name: 'Decline', exact: true }).click()
 
-    const confirm = page.getByRole('dialog', { name: "Decline @quantsimula's request?" })
+    const confirm = page.getByRole('alertdialog', { name: "Decline @quantsimula's request?" })
     await confirm.getByRole('button', { name: 'Decline' }).click()
     await expect(page.getByText('Request declined')).toBeVisible()
     await expect(messagesWindow(page).getByText('No message requests')).toBeVisible()
@@ -104,7 +104,7 @@ test.describe('direct messages (specs/direct-messages)', () => {
     await messagesWindow(page).getByRole('button', { name: 'More options' }).click()
     await page.getByRole('menuitem', { name: 'Block' }).click()
     await page
-      .getByRole('dialog', { name: 'Block @maria?' })
+      .getByRole('alertdialog', { name: 'Block @maria?' })
       .getByRole('button', { name: 'Block' })
       .click()
     await expect(page.getByText('You blocked @maria')).toBeVisible()

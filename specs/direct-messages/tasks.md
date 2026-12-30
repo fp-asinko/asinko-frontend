@@ -27,4 +27,4 @@
 
   Sumar el chequeo de `performance.spec.ts`. → DM-03, DM-05, DM-06, DM-29, flujos de DM-08 a DM-28
 
-- [ ] **T-13 (S)** `pnpm api:smoke` contra dev; ui-reviewer; actualizar `docs/references/api/README.md` (E07 con DMs adoptado) y, si siguen haciendo falta, anotar en `proposals.md` las dos propuestas de `design.md` § 7. → DM-30
+- [x] **T-13 (S)** `pnpm api:smoke` contra dev; ui-reviewer; actualizar `docs/references/api/README.md` (E07 con DMs adoptado) y, si siguen haciendo falta, anotar en `proposals.md` las dos propuestas de `design.md` § 7. → DM-30

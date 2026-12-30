@@ -2148,13 +2148,12 @@
       "loadMoreError": "Não conseguimos carregar mais. Tente de novo.",
       "you": "Você: {text}",
       "pending": "Pendente",
-      "unread": "não lida",
+      "unread": ", não lida",
       "deleted": "Conta excluída"
     },
     "conversation": {
       "more": "Mais opções",
       "block": "Bloquear",
-      "profile": "Ir para o perfil de @{username}",
       "notMutual": "Essa pessoa não é um contato mútuo. Cuidado com links e ofertas de investimento.",
       "pendingSent": "Pendente: @{username} ainda não aceitou.",
       "newMessages": "Mensagens novas",
@@ -2209,7 +2208,7 @@
     },
     "profile": {
       "message": "Mensagem",
-      "messageTo": "Enviar mensagem para @{username}"
+      "messageTo": "Mensagem para @{username}"
     }
   }
 }

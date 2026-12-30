@@ -86,7 +86,7 @@ describe('ConversationView (DM-12 to DM-28)', () => {
 
     const log = await screen.findByRole('log', { name: 'Messages with @federico' })
     expect(log).toHaveTextContent('Message 1')
-    expect(screen.getByRole('link', { name: "Go to @federico's profile" })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '@federico' })).toHaveAttribute(
       'href',
       '/user/federico',
     )
@@ -194,7 +194,7 @@ describe('ConversationView (DM-12 to DM-28)', () => {
     actions.declineMessageRequest.mockResolvedValue({ ok: true, data: null })
     renderView()
     await userEvent.click(await screen.findByRole('button', { name: 'Decline' }))
-    const dialog = await screen.findByRole('dialog', { name: "Decline @federico's request?" })
+    const dialog = await screen.findByRole('alertdialog', { name: "Decline @federico's request?" })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Decline' }))
 
     expect(actions.declineMessageRequest).toHaveBeenCalledWith(CONVERSATION_ID)
@@ -260,6 +260,8 @@ describe('ConversationView (DM-12 to DM-28)', () => {
       ).not.toBeInTheDocument(),
     )
     expect(screen.getByRole('log').textContent).toMatch(/Message 3.*Message 4.*Message 5/)
+    // The button went away with the last page: the focus stays in the conversation.
+    expect(screen.getByRole('log')).toHaveFocus()
   })
 
   it('brings what arrives while it is open (DM-15)', async () => {
