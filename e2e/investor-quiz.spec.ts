@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { expectNoA11yViolations } from './fixtures/axe'
 import { asGuest } from './fixtures/settings'
-import { main, signUp } from './fixtures/theses'
+import { main, SERVER_NAVIGATION_MS, signUp } from './fixtures/theses'
 
 // specs/investor-quiz against the production build with API_MOCKS=true: the simulation's content
 // (50 questions, src/mocks/quiz.ts). The paths that answer sign up an account of their own, so each test has its
@@ -103,7 +103,9 @@ test.describe('The investor quiz (specs/investor-quiz)', () => {
       .getByRole('region', { name: 'Complete your profile' })
       .getByRole('link', { name: 'Continue the quiz' })
       .click()
-    await expect(page).toHaveURL(/\/en\/quiz$/)
+    // The quiz's page is dynamic and waits on its progress and its column: with the whole suite
+    // running, more than 5 s (flaky on 2026-12-28).
+    await expect(page).toHaveURL(/\/en\/quiz$/, { timeout: SERVER_NAVIGATION_MS })
     await expect(progress(page)).toHaveAttribute('aria-valuetext', 'Question 6 of 50')
 
     // The last answer brings the result (QZ-11).

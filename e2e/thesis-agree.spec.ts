@@ -46,6 +46,9 @@ test.describe('"Do you agree?" on a thesis', () => {
     await expect(question.getByRole('button', { name: 'Yes', pressed: true })).toBeVisible()
     await question.getByRole('button', { name: 'Yes' }).click()
     await expect(question.getByRole('button', { name: 'Yes', pressed: false })).toBeVisible()
+    // That "not pressed" is optimistic: wait until the server saved it (the buttons stop being
+    // aria-disabled), or the reload can beat it (flaky on 2026-12-28).
+    await expect(question.getByRole('button', { name: 'Yes' })).not.toHaveAttribute('aria-disabled')
     // Back after a reload too: the server took it back.
     await page.reload()
     await expect(
