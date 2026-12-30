@@ -12,5 +12,5 @@ export async function WaitlistNotify() {
 
 /** The button's place while the list answers, the same height (no layout shift). */
 export function NotifyLaunchSkeleton() {
-  return <Skeleton className="h-11 w-44 rounded-full bg-primary-foreground/10 dark:bg-muted" />
+  return <Skeleton className="h-11 w-44 rounded-full bg-muted" />
 }

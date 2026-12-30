@@ -60,15 +60,14 @@ export function NotifyLaunchButton({ status }: { status: WaitlistStatus }) {
         aria-disabled={pending || undefined}
         className={cn(
           'inline-flex h-11 tap items-center justify-center rounded-full bg-brand-dot px-5 type-action text-brand-dot-foreground outline-none hover:bg-brand-dot/90',
-          'focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary',
-          'dark:focus-visible:ring-foreground dark:focus-visible:ring-offset-surface',
+          'focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
           'aria-disabled:cursor-wait aria-disabled:active:scale-100',
         )}
       >
         {t('notify')}
       </button>
       {error && (
-        <p role="alert" className="type-meta text-primary-foreground/75 dark:text-muted-foreground">
+        <p role="alert" className="type-meta text-muted-foreground">
           {t('error')}
         </p>
       )}

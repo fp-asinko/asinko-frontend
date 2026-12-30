@@ -84,7 +84,7 @@ Cada tarea incluye sus tests y deja la suite en verde. Las que esperan algo de a
   - La action `saveLocale(locale)`, llamada sin esperarla desde el menú del perfil y el "⋯".
   - Tests: el callback con y sin `locale`, la action con y sin sesión y con un idioma inválido, y que un fallo se reporta sin cortar nada.
 
-- [ ] **T-11 El banner de Season Tokens** (S) — LA-60, LA-61
+- [x] **T-11 El banner de Season Tokens** (S) — LA-60, LA-61
   - Fondo claro en los dos temas y la mitad de alto (design § 6).
   - El test del banner, y el de contraste en los dos temas.
 
