@@ -1,6 +1,6 @@
 # Abrir la beta el 04/01 — Tasks
 
-> **Spec:** `launch-0104` · **Rama:** `feature/launch-0104-spec` · **Estado:** 📝 borrador (2026-12-30)
+> **Spec:** `launch-0104` · **Rama:** `feature/launch-0104-spec` · **Jira:** MVP-674 (T-01 a T-15: MVP-675 a MVP-689) · **Estado:** ✅ aprobado (Juan, 2026-12-30)
 > **Fase:** 3 de 3 · Design aprobado por Juan el 2026-12-30, con Q6 y Q7 como se propusieron.
 
 ## Orden
