@@ -35,7 +35,7 @@ Que dos personas se escriban en privado, sin salir de la página en la que está
 
 ### La ventana
 
-- [ ] **DM-04** Tocar el ícono abre la **ventana de mensajes**. En desktop (desde `md`) flota abajo a la derecha, sobre la página, y se puede seguir usando la página detrás. En mobile ocupa toda la pantalla.
+- [ ] **DM-04** Tocar el ícono abre la **ventana de mensajes**. En desktop (desde `md`) flota abajo a la derecha, sobre la página, con un tamaño fijo, y se puede seguir usando la página detrás. Desde `lg` tiene dos paneles, como Reddit: la lista a la izquierda y la conversación abierta a la derecha, o "Elige una conversación" si no hay ninguna. En mobile ocupa toda la pantalla y muestra una vista a la vez.
 - [ ] **DM-05** La ventana sigue abierta, en la misma conversación, al navegar a otra página.
 - [ ] **DM-06** Se cierra con su botón ✕ o con Escape, y el foco vuelve a lo que la abrió. En mobile, mientras está abierta, la página de atrás no se puede usar.
 - [ ] **DM-07** La ventana tiene dos vistas: la **bandeja** y una **conversación**. Desde una conversación, "Atrás" vuelve a la bandeja.

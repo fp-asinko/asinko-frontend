@@ -2133,7 +2133,9 @@
       "title": "Mensajes",
       "close": "Cerrar mensajes",
       "back": "Volver a los mensajes",
-      "loading": "Cargando mensajes"
+      "loading": "Cargando mensajes",
+      "pick": "Elige una conversación",
+      "pickBody": "Tus conversaciones y pedidos de mensaje están a la izquierda."
     },
     "inbox": {
       "requests": "Pedidos de mensaje",

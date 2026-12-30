@@ -33,13 +33,16 @@ export function InboxView({
   list,
   requests,
   version,
+  selected,
   onOpen,
   onRequests,
 }: {
   list: List
   /** Requests waiting, for the entry above the inbox (DM-10). */
   requests: number
-  version: number
+  version: string
+  /** The conversation open beside the list, with two panes (DM-04). */
+  selected?: string
   onOpen: (conversation: Conversation) => void
   onRequests: () => void
 }) {
@@ -177,7 +180,8 @@ export function InboxView({
                 <button
                   type="button"
                   onClick={() => onOpen(each)}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left outline-none hover:bg-surface focus-visible:bg-surface focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+                  aria-current={each.id === selected || undefined}
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left outline-none hover:bg-surface focus-visible:bg-surface focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset aria-[current=true]:bg-muted"
                 >
                   <UserAvatar
                     name={each.other.username ?? '?'}

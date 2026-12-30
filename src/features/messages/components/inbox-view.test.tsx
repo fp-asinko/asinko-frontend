@@ -16,7 +16,7 @@ const page = (items = [conversation()], nextCursor: string | null = null) => ({
 
 function renderInbox(props: Partial<Parameters<typeof InboxView>[0]> = {}) {
   const handlers = { onOpen: vi.fn(), onRequests: vi.fn() }
-  renderWithIntl(<InboxView list="inbox" requests={0} version={0} {...handlers} {...props} />, {
+  renderWithIntl(<InboxView list="inbox" requests={0} version="0" {...handlers} {...props} />, {
     now,
   })
   return handlers

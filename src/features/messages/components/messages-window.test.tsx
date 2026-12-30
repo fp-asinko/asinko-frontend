@@ -141,3 +141,38 @@ describe('MessagesWindow (DM-04 to DM-07, DM-27)', () => {
     })
   })
 })
+
+describe('MessagesWindow with two panes, from lg (DM-04)', () => {
+  beforeEach(() => {
+    const original = window.matchMedia
+    vi.stubGlobal('matchMedia', (query: string) => ({ ...original(query), matches: true }))
+  })
+
+  it('keeps the list beside the conversation, with no way back', async () => {
+    act(() => openMessages())
+    renderWithIntl(<MessagesWindow />)
+
+    expect(await screen.findByText('Choose a conversation')).toBeInTheDocument()
+    const row = await screen.findByRole('button', { name: /@federico/ })
+    await userEvent.click(row)
+
+    expect(screen.getByText(`conversation existing ${CONVERSATION_ID}`)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /@federico/ })).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+    expect(screen.queryByRole('button', { name: 'Back to messages' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Choose a conversation')).not.toBeInTheDocument()
+  })
+
+  it('asks the list again after leaving a conversation', async () => {
+    act(() => openMessages())
+    renderWithIntl(<MessagesWindow />)
+    await userEvent.click(await screen.findByRole('button', { name: /@federico/ }))
+    const calls = actions.loadInbox.mock.calls.length
+    await userEvent.click(screen.getByRole('button', { name: 'left' }))
+
+    expect(await screen.findByText('Choose a conversation')).toBeInTheDocument()
+    await waitFor(() => expect(actions.loadInbox.mock.calls.length).toBeGreaterThan(calls))
+  })
+})
