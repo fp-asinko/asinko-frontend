@@ -24,9 +24,26 @@ You can block or delete cookies in your browser settings. If you block essential
 
 ## 4. List of cookies
 
-| Name | Set by | Purpose | Category | Lifetime |
-| --- | --- | --- | --- | --- |
-| [cookie name] | [ASINKO or provider] | [purpose] | [category] | [lifetime] |
+All of them are essential, and all are set by ASINKO on its own domain. None is from a third party. Local storage stays in your browser and is never sent to us.
+
+| Name | Set by | Purpose | Lifetime |
+| --- | --- | --- | --- |
+| `NEXT_LOCALE` | ASINKO | Remembers the language you chose | Until you close your browser |
+| `asinko-session` | ASINKO | Keeps you signed in | 30 days |
+| `asinko-oauth` | ASINKO | Completes signing in with Google securely | 10 minutes |
+| `asinko-recovery` | ASINKO | Completes a password change from the link in our email | 1 hour |
+| `asinko-confirm` | ASINKO | Completes the confirmation of your email from the link in our email | 1 hour |
+| `asinko-tz` | ASINKO | Shows dates and times in your time zone | 1 year |
+| `asinko-recent` | ASINKO | Shows the communities and assets you opened recently in the left column | 180 days |
+| `asinko-sidebar-closed` | ASINKO | Remembers which sections of the left column you closed | 1 year |
+| `asinko-left-column` | ASINKO | Remembers whether the left column is open or closed | 1 year |
+| `asinko-left-column-submit` | ASINKO | Remembers the same on the page for publishing | 1 year |
+| `asinko-profile-checklist` | ASINKO | Remembers that you hid “Complete your profile” | 1 year |
+| `theme` (local storage) | ASINKO | Remembers the light or dark theme | Until you clear it |
+| `asinko:post-draft:…` and `asinko:thesis-draft:…` (local storage) | ASINKO | Keeps the draft of a post or a thesis | Until you publish or discard it |
+| `asinko:recent-searches` and `asinko:recent-searches-owner` (local storage) | ASINKO | Shows your recent searches | Until you clear it |
+| `asinko:recently-viewed` and `asinko:recently-viewed-owner` (local storage) | ASINKO | Shows “Recently viewed” on the home page | Until you clear it |
+| `asinko:recent-emojis` (local storage) | ASINKO | Shows the emojis you used last | Until you clear it |
 
 ## 5. Advertising cookies from Google
 

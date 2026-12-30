@@ -82,9 +82,7 @@ const components: Components = {
   // keyboard. A word too long still scrolls the table, never the page.
   table: ({ children }) => (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse type-small [overflow-wrap:anywhere]">
-        {children}
-      </table>
+      <table className="w-full border-collapse type-small break-words">{children}</table>
     </div>
   ),
   th: ({ children }) => (
