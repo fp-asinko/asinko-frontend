@@ -2190,14 +2190,16 @@
       "generic": "Algo deu errado. Tente de novo."
     },
     "request": {
-      "accept": "Aceitar e seguir",
+      "accept": "Aceitar",
       "decline": "Recusar",
       "declineTitle": "Recusar a solicitação de @{username}?",
       "declineBody": "@{username} não vai ficar sabendo.",
       "declineConfirm": "Recusar",
       "cancel": "Cancelar",
       "declined": "Solicitação recusada",
-      "gone": "Esta solicitação não está mais aqui."
+      "gone": "Esta solicitação não está mais aqui.",
+      "question": "Aceitar a solicitação de mensagem de @{username}?",
+      "explain": "Se você aceitar, vai seguir @{username} e poder responder. Se recusar, a pessoa não vai ficar sabendo."
     },
     "block": {
       "title": "Bloquear @{username}?",

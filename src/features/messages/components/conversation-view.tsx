@@ -347,34 +347,43 @@ export function ConversationView({
       {/* Below: a request's answer (DM-22), why one cannot write (DM-20, DM-21, DM-25), or the
           composer (DM-18). */}
       {request === 'received' ? (
-        <div className="flex flex-col gap-2 border-t p-3">
+        // As Instagram: what accepting means, then three equal buttons, the answer last (DM-22).
+        <div className="flex flex-col gap-3 border-t px-3 pt-3 pb-3 text-center">
+          <div className="flex flex-col gap-0.5">
+            <p className="type-ui font-semibold">
+              {t('request.question', { username: username ?? '' })}
+            </p>
+            <p className="type-meta text-muted-foreground">
+              {t('request.explain', { username: username ?? '' })}
+            </p>
+          </div>
           {actionError && (
             <p role="alert" className="type-meta text-destructive">
               {errorText(actionError)}
             </p>
           )}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
-              onClick={() => void act('accept')}
-              aria-disabled={working || undefined}
-              className={`${PILL} flex-1 bg-primary text-primary-foreground hover:bg-primary/85`}
+              onClick={() => setConfirming('block')}
+              className={`${PILL} bg-muted px-2 whitespace-nowrap text-destructive hover:bg-muted-hover`}
             >
-              {t('request.accept')}
+              {t('conversation.block')}
             </button>
             <button
               type="button"
               onClick={() => setConfirming('decline')}
-              className={`${PILL} flex-1 bg-muted hover:bg-muted-hover`}
+              className={`${PILL} bg-muted px-2 whitespace-nowrap hover:bg-muted-hover`}
             >
               {t('request.decline')}
             </button>
             <button
               type="button"
-              onClick={() => setConfirming('block')}
-              className={`${PILL} bg-muted hover:bg-muted-hover`}
+              onClick={() => void act('accept')}
+              aria-disabled={working || undefined}
+              className={`${PILL} bg-primary px-2 whitespace-nowrap text-primary-foreground hover:bg-primary/85`}
             >
-              {t('conversation.block')}
+              {t('request.accept')}
             </button>
           </div>
         </div>

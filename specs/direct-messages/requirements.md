@@ -70,8 +70,8 @@ Que dos personas se escriban en privado, sin salir de la página en la que está
 
 ### Pedidos de mensaje
 
-- [ ] **DM-22** Un pedido recibido se abre como conversación, con la vista previa del mensaje, el aviso de DM-17 y, en vez del campo, **Aceptar**, **Rechazar** y **Bloquear**.
-- [ ] **DM-23** Aceptar pasa a seguir a la persona (lo dice el botón: "Aceptar y seguir") y la conversación queda normal, con el campo para escribir.
+- [ ] **DM-22** Un pedido recibido se abre como conversación, con la vista previa del mensaje, el aviso de DM-17 y, en vez del campo, la pregunta "¿Aceptar el pedido de mensaje de @x?" y tres botones del mismo ancho, como Instagram: **Bloquear**, **Rechazar** y **Aceptar**.
+- [ ] **DM-23** Aceptar pasa a seguir a la persona (lo dice el texto sobre los botones, como Instagram: "Si lo aceptas, sigues a @x y puedes responderle") y la conversación queda normal, con el campo para escribir.
 - [ ] **DM-24** Rechazar pide confirmación ("@x no se va a enterar"), saca el pedido de la lista y vuelve a los pedidos.
 - [ ] **DM-25** Mientras tu propio pedido espera, la conversación dice "Pendiente: @x todavía no aceptó" y el campo está deshabilitado (DM-20).
 

@@ -77,8 +77,12 @@ test.describe('direct messages (specs/direct-messages)', () => {
       .click()
     await row(page, 'quantsimula').click()
     await expect(messagesWindow(page).getByText(/isn't a mutual contact/)).toBeVisible()
+    await expect(
+      messagesWindow(page).getByText("Accept @quantsimula's message request?"),
+    ).toBeVisible()
+    await expectNoA11yViolations(page)
 
-    await messagesWindow(page).getByRole('button', { name: 'Accept and follow' }).click()
+    await messagesWindow(page).getByRole('button', { name: 'Accept' }).click()
     await expect(
       messagesWindow(page).getByRole('textbox', { name: 'Write a message to @quantsimula' }),
     ).toBeVisible()

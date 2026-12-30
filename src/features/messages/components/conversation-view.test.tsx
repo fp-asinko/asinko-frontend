@@ -185,7 +185,7 @@ describe('ConversationView (DM-12 to DM-28)', () => {
       data: conversation({ request: null, mutual: true }),
     })
     renderView()
-    await userEvent.click(await screen.findByRole('button', { name: 'Accept and follow' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Accept' }))
     expect(await screen.findByRole('textbox')).toBeInTheDocument()
   })
 

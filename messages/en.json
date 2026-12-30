@@ -2190,14 +2190,16 @@
       "generic": "Something went wrong. Try again."
     },
     "request": {
-      "accept": "Accept and follow",
+      "accept": "Accept",
       "decline": "Decline",
       "declineTitle": "Decline @{username}'s request?",
       "declineBody": "@{username} won't find out.",
       "declineConfirm": "Decline",
       "cancel": "Cancel",
       "declined": "Request declined",
-      "gone": "This request is no longer here."
+      "gone": "This request is no longer here.",
+      "question": "Accept @{username}'s message request?",
+      "explain": "If you accept, you'll follow @{username} and can reply. If you decline, they won't find out."
     },
     "block": {
       "title": "Block @{username}?",
