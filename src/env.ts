@@ -23,6 +23,7 @@ export const env = createEnv({
     LEGAL_PUBLISHED_ON: process.env.LEGAL_PUBLISHED_ON,
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
     NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
+    NEXT_PUBLIC_GOOGLE_LOGIN: process.env.NEXT_PUBLIC_GOOGLE_LOGIN,
   },
   emptyStringAsUndefined: true,
   createFinalSchema: (shape) => z.object(shape).superRefine(refineEnv),

@@ -5,8 +5,17 @@ import { setPathname } from '@/test/navigation-mock'
 import { SocialLogins } from './social-logins'
 
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
+const google = vi.hoisted(() => ({ on: true }))
+vi.mock('@/lib/google-login', () => ({ googleLoginEnabled: () => google.on }))
 
 describe('SocialLogins (specs/auth AU-10, AU-12)', () => {
+  it('shows nothing while Google is turned off (specs/launch-0104 LA-50)', () => {
+    google.on = false
+    const { container } = renderWithIntl(<SocialLogins landing="page" />)
+    expect(container).toBeEmptyDOMElement()
+    google.on = true
+  })
+
   it('offers Google back to this page, with where a new account lands', () => {
     setPathname('/hub/macro')
     renderWithIntl(<SocialLogins landing="page" />)

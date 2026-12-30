@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { AsinkoLogo } from '@/components/ui/asinko-logo'
 import { Button } from '@/components/ui/button'
+import { googleLoginEnabled } from '@/lib/google-login'
 import { cn } from '@/lib/utils'
 import {
   Dialog,
@@ -160,7 +161,8 @@ export function AuthGateDialog({
           </button>
         )}
 
-        {!second && !recover && !reset && !onboarding && !confirming && (
+        {/* Without Google, no "or" with nothing after it (specs/launch-0104 LA-50). */}
+        {!second && !recover && !reset && !onboarding && !confirming && googleLoginEnabled() && (
           <>
             <div className="flex items-center gap-3 type-meta text-muted-foreground">
               <span aria-hidden className="h-px flex-1 bg-border" />

@@ -44,6 +44,15 @@ describe('envSchema', () => {
     expect(issuesOf({ ...validPreview, LEGAL_PUBLISHED_ON: '2027-13-40' })).toHaveLength(1)
   })
 
+  it('shows Google unless it is turned off (specs/launch-0104 LA-50)', () => {
+    expect(envSchema.parse(validPreview).NEXT_PUBLIC_GOOGLE_LOGIN).toBe('on')
+    expect(
+      envSchema.parse({ ...validPreview, NEXT_PUBLIC_GOOGLE_LOGIN: 'off' })
+        .NEXT_PUBLIC_GOOGLE_LOGIN,
+    ).toBe('off')
+    expect(issuesOf({ ...validPreview, NEXT_PUBLIC_GOOGLE_LOGIN: 'no' })).toHaveLength(1)
+  })
+
   it('defaults API_MOCKS to false', () => {
     const { API_MOCKS: _omitted, ...withoutMocks } = validPreview
     expect(envSchema.parse(withoutMocks).API_MOCKS).toBe('off')

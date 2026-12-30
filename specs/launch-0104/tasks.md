@@ -74,7 +74,7 @@ Cada tarea incluye sus tests y deja la suite en verde. Las que esperan algo de a
 
 ## Para antes del 04/01
 
-- [ ] **T-09 Ocultar Google** (S) — LA-50 a LA-52
+- [x] **T-09 Ocultar Google** (S) — LA-50 a LA-52
   - `NEXT_PUBLIC_GOOGLE_LOGIN` (`on`/`off`) en `env.ts`, `env.client.ts` y `.env.example`.
   - `SocialLogins` sin el botón y `/auth/google` con 404.
   - Tests unitarios de los dos, y un e2e con un build con `off`, si entra en el CI sin otro build: si no, solo unitarios.

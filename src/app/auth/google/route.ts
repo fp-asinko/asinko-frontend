@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { env } from '@/env'
 import { OAUTH_COOKIE, OAUTH_MAX_AGE, startGoogle } from '@/lib/auth/google'
 import { googleErrorPath } from '../paths'
 import { safeNext } from '@/lib/auth/next'
@@ -8,9 +9,10 @@ import { supabaseAuth } from '@/lib/auth/supabase'
 /**
  * "Continue with Google" (specs/auth AU-10): a plain link, so it works without JavaScript. Keeps
  * the PKCE verifier, where the person was and where a new account lands (specs/signup-landing),
- * and sends them to Supabase.
+ * and sends them to Supabase. Not there while Google is turned off (specs/launch-0104 LA-51).
  */
 export async function GET(request: NextRequest) {
+  if (env.NEXT_PUBLIC_GOOGLE_LOGIN === 'off') return new NextResponse(null, { status: 404 })
   const next = request.nextUrl.searchParams.get('next')
   const landing = request.nextUrl.searchParams.get('landing')
   if (!supabaseAuth) {

@@ -4,6 +4,7 @@ import { SocialLogins } from '@/components/organisms/auth-gate'
 import { Link } from '@/i18n/navigation'
 import { LoginPageForm, ResetPasswordPageForm, WelcomePageForm } from './page-forms'
 import { LogOutButton } from './log-out-button'
+import { googleLoginEnabled } from '@/lib/google-login'
 
 function AuthCard({
   title,
@@ -81,12 +82,17 @@ export async function LoginView({
           ),
         })}
       </p>
-      <div className="flex items-center gap-3 type-meta text-muted-foreground">
-        <span aria-hidden className="h-px flex-1 bg-border" />
-        {t('or')}
-        <span aria-hidden className="h-px flex-1 bg-border" />
-      </div>
-      <SocialLogins next={next} landing={hasNext ? 'page' : 'profile'} />
+      {/* Without Google, no "or" with nothing after it (specs/launch-0104 LA-50). */}
+      {googleLoginEnabled() && (
+        <>
+          <div className="flex items-center gap-3 type-meta text-muted-foreground">
+            <span aria-hidden className="h-px flex-1 bg-border" />
+            {t('or')}
+            <span aria-hidden className="h-px flex-1 bg-border" />
+          </div>
+          <SocialLogins next={next} landing={hasNext ? 'page' : 'profile'} />
+        </>
+      )}
     </AuthCard>
   )
 }

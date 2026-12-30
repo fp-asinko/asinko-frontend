@@ -56,6 +56,12 @@ export const sharedEnvSchema = {
 export const clientEnvSchema = {
   NEXT_PUBLIC_SITE_URL: z.url(),
   NEXT_PUBLIC_SENTRY_DSN: z.url().optional(),
+  /**
+   * "Continue with Google" (specs/launch-0104 LA-50 to LA-52): `on` by default, `off` hides it and
+   * /auth/google is a 404. Public: the button lives in Client Components (src/env.client.ts). A
+   * change needs a new deploy, as every NEXT_PUBLIC_* one.
+   */
+  NEXT_PUBLIC_GOOGLE_LOGIN: z.enum(['on', 'off']).default('on'),
 }
 
 export const MOCKS_IN_PRODUCTION_ERROR = 'API_MOCKS must be false when APP_ENV is production'
