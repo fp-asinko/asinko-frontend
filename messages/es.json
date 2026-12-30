@@ -1341,7 +1341,7 @@
       "confirm": {
         "title": "Publicar tesis",
         "final": "Una tesis publicada no se puede editar ni borrar. Se resuelve sola en la fecha límite, contra el precio de mercado.",
-        "disclaimer": "I understand that this is my personal opinion, not financial advice, and that it becomes part of my public track record.",
+        "disclaimer": "I understand that this is my personal opinion, not financial advice, that it becomes part of my public track record, and that I cannot edit or delete it later.",
         "back": "Volver",
         "submit": "Publicar tesis",
         "submitting": "Publicando…"

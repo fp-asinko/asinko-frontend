@@ -1,12 +1,14 @@
 import 'server-only'
 import type { ComponentProps } from 'react'
 import Markdown, { type Components } from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import { Link } from '@/i18n/navigation'
 
 /**
  * The legal texts' Markdown (specs/launch-0104 LA-08, design.md § 1.3). Rendered on the server
  * only, as the posts' (security.md § 1): no raw HTML (skipHtml), a whitelist of elements, and
  * links only to this site's pages, mailto: and http(s). The texts are ours, but come as files.
+ * GFM for the tables of the privacy and cookie policies, and to link a bare email address.
  */
 const ALLOWED = [
   'h1',
@@ -22,6 +24,12 @@ const ALLOWED = [
   'blockquote',
   'hr',
   'br',
+  'table',
+  'thead',
+  'tbody',
+  'tr',
+  'th',
+  'td',
 ]
 
 /** A path of this site, as the mentions are (`/privacy`): never `//`, which leaves it. */
@@ -70,12 +78,31 @@ const components: Components = {
     </blockquote>
   ),
   hr: () => <hr className="border-border" />,
+  // Three columns fit 360px with their words wrapped: no scroll, so nothing to reach with the
+  // keyboard. A word too long still scrolls the table, never the page.
+  table: ({ children }) => (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse type-small [overflow-wrap:anywhere]">
+        {children}
+      </table>
+    </div>
+  ),
+  th: ({ children }) => (
+    <th
+      scope="col"
+      className="border-b border-border-strong py-2 pr-3 text-left align-bottom font-semibold"
+    >
+      {children}
+    </th>
+  ),
+  td: ({ children }) => <td className="border-b border-border py-2 pr-3 align-top">{children}</td>,
 }
 
 export function LegalMarkdown({ children }: { children: string }) {
   return (
     <div className="flex max-w-prose flex-col gap-3 type-post-body leading-relaxed">
       <Markdown
+        remarkPlugins={[remarkGfm]}
         allowedElements={ALLOWED}
         unwrapDisallowed
         skipHtml

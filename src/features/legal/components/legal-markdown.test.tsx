@@ -22,6 +22,30 @@ describe('LegalMarkdown (specs/launch-0104 LA-08, design.md § 1.3)', () => {
     expect(container.querySelector('hr')).not.toBeNull()
   })
 
+  it('renders a table with its header row, scrolling on its own (the privacy and cookie policies)', () => {
+    const { container } = renderWithIntl(
+      <LegalMarkdown>
+        {'| Provider | What it does |\n| --- | --- |\n| Vercel | Hosting |\n| Sentry | Errors |'}
+      </LegalMarkdown>,
+    )
+    const table = screen.getByRole('table')
+    expect(screen.getAllByRole('columnheader').map((th) => th.textContent)).toEqual([
+      'Provider',
+      'What it does',
+    ])
+    expect(screen.getByRole('cell', { name: 'Vercel' })).toBeInTheDocument()
+    expect(table.parentElement).toHaveClass('overflow-x-auto')
+    expect(container.textContent).not.toContain('|')
+  })
+
+  it('links a bare email address to write to it', () => {
+    renderWithIntl(<LegalMarkdown>{'Write to info@asinko.com.'}</LegalMarkdown>)
+    expect(screen.getByRole('link', { name: 'info@asinko.com' })).toHaveAttribute(
+      'href',
+      'mailto:info@asinko.com',
+    )
+  })
+
   it('never renders raw HTML nor images', () => {
     const { container } = renderWithIntl(
       <LegalMarkdown>

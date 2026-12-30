@@ -1341,7 +1341,7 @@
       "confirm": {
         "title": "Publish thesis",
         "final": "A published thesis can't be edited or deleted. It resolves by itself at the deadline, against the market price.",
-        "disclaimer": "I understand that this is my personal opinion, not financial advice, and that it becomes part of my public track record.",
+        "disclaimer": "I understand that this is my personal opinion, not financial advice, that it becomes part of my public track record, and that I cannot edit or delete it later.",
         "back": "Back",
         "submit": "Publish thesis",
         "submitting": "Publishing…"

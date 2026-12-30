@@ -39,11 +39,12 @@ Quedan abiertos tres puntos del reviewer, para decidir:
 
 ## Qué espera de afuera
 
-| Tarea | Qué falta                                                                                                                         | De quién     |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| T-05  | Los `.md` finales de las cinco páginas (hoy son textos de ejemplo marcados "Do not publish"), y la fecha en `LEGAL_PUBLISHED_ON`  | Backend y PO |
-| T-12  | El archivo del favicon                                                                                                            | Federico     |
-| T-13  | La dirección `-git-dev-` del backend de desarrollo                                                                                | Backend      |
-| T-15  | Las plantillas "Confirm signup" y `/auth/confirm` en las Redirect URLs de Supabase; después, la prueba con los registros abiertos | Eugenio      |
+| Tarea | Qué falta                                                                                                                                                                                     | De quién             |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| T-05  | La lista de cookies de la política (§ 4, hoy con los blancos del borrador), la revisión de un abogado finlandés (el "Start here" del doc lista los puntos) y la fecha en `LEGAL_PUBLISHED_ON` | Equipo, abogado y PO |
+| T-12  | El archivo del favicon                                                                                                                                                                        | Federico             |
+| T-13  | La dirección `-git-dev-` del backend de desarrollo                                                                                                                                            | Backend              |
+| T-15  | Las plantillas "Confirm signup" y `/auth/confirm` en las Redirect URLs de Supabase; después, la prueba con los registros abiertos                                                             | Eugenio              |
 
+- **Los textos (2026-12-30):** la versión de trabajo del 04/01 que armó Federico ("ASINKO legal texts", revisada con IA contra la ley finlandesa y de la UE el 28/12). Solo en inglés, mayores de 18, contacto info@asinko.com. Sin la sección final de Risk Disclosure, que son las frases de la interfaz: el pie y la de cada tesis ya coincidían, y el checkbox de publicar sumó "and that I cannot edit or delete it later". **No es asesoramiento legal: falta la revisión de un abogado antes del lanzamiento público.**
 - `sitemap.xml` y `robots.txt` se generan en el build: cambiar `LEGAL_PUBLISHED_ON` en Vercel necesita un redeploy para que el sitemap sume las páginas.

@@ -9,7 +9,7 @@
 - **El login sin confirmar** llega como `400` con `error_code: email_not_confirmed`, y hoy se lee como "email o contraseña incorrectos" (`failure`, `refused: 'credentials'`).
 - **La recuperación de contraseña ya resuelve un link de Supabase** con `token_hash` (`specs/password-recovery` § 1). El link no llama a Supabase: guarda el token en una cookie y abre un paso del modal. La confirmación usa el mismo camino.
 - **Los links legales** viven en el pie de "Recursos" (`site-footer.tsx`, columna izquierda y panel de mobile), como "Próximamente". El modal de cuenta y el onboarding ya tienen el texto de aceptación con `<terms>` y `<privacy>`.
-- **No hay `remark-gfm`:** `react-markdown` sin él no dibuja tablas. Se suma solo si los textos legales tienen tablas (§ 1.3).
+- **No había `remark-gfm`:** `react-markdown` sin él no dibuja tablas. Se sumó con los textos finales, que las tienen (§ 1.3).
 
 ## 1. Páginas legales
 
@@ -51,7 +51,7 @@ scripts/legal-import.mjs    # pnpm legal:import: md → legal-content.ts
 - Sin HTML crudo (`skipHtml`). Lista blanca: `h1`–`h3`, `p`, `ul`, `ol`, `li`, `strong`, `em`, `a`, `blockquote`, `hr` y, si hace falta, `table`.
 - **Links:** los internos (`/privacy`, `/rules`…) con el `Link` localizado; los externos (`mailto:info@asinko.com`, `https:`) con `rel="noopener noreferrer"`. Cualquier otro esquema queda como texto.
 - **Títulos:** el `#` del archivo es el H1 de la página. Los demás bajan sin saltos, como los escribió Federico. Si un archivo salta de nivel, se corrige en el `.md`.
-- **Tablas:** si algún archivo tiene una (la política de cookies probablemente), se suma `remark-gfm` (MIT, solo servidor, sin peso en el cliente) y se anota en `libraries.md`. Si no, no.
+- **Tablas:** privacidad y cookies las tienen, así que se sumó `remark-gfm` (MIT, solo servidor, sin peso en el cliente; anotado en `libraries.md`). Tres columnas entran en 360 px con el texto partido; una tabla que igual no entre se desplaza sola, nunca la página (2026-12-30).
 - **Estilos:** `type-post-body` con interlineado amplio, ancho máximo de lectura (`max-w-prose`), `type-page-title` para el H1. Mobile first, sin scroll horizontal a 360 px (las tablas, con `overflow-x-auto`).
 
 ### 1.4 Las menciones a otras páginas (LA-04)
