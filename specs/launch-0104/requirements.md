@@ -1,6 +1,6 @@
 # Abrir la beta el 04/01 — Requirements
 
-> **Spec:** `launch-0104` · **Rama:** `feature/launch-0104-spec` · **Jira:** a crear · **Estado:** 📝 borrador (2026-12-30)
+> **Spec:** `launch-0104` · **Rama:** `feature/launch-0104-spec` · **Jira:** a crear · **Estado:** ✅ aprobado (Juan, 2026-12-30)
 > **Fase:** 1 de 3 (requirements → design → tasks)
 
 ## Objetivo
