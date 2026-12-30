@@ -38,8 +38,8 @@ Así la primera pintura sale bien también en crear post. El HTML del servidor y
 
 En `AppShell`, desde `md`:
 
-- **Grilla:** `grid-cols-[16.25rem_minmax(0,1fr)]`, y `left-folded:grid-cols-[2rem_minmax(0,1fr)]` (la franja de 32 px, SL-04). Se anima el ancho de la columna como hoy en crear post (200 ms al abrir, 150 al cerrar). Es la excepción de "la altura/el ancho solo en desplegables" que ya aprobó `specs/submit-tools` ST-08b.
-- **Columna:** su contenido mantiene su ancho completo (`w-65`) mientras la columna se achica: se recorta, nunca se aplasta. Plegada, ese contenido pasa a `invisible` y `opacity-0`, así no se lee ni se alcanza con Tab (SL-06).
+- **Grilla:** ~~`grid-cols-[16.25rem_minmax(0,1fr)]`~~ `grid-cols-[17rem_minmax(0,1fr)]` (272 px desde SL-15, también en la grilla de la barra superior), y `left-folded:grid-cols-[2rem_minmax(0,1fr)]` (la franja de 32 px, SL-04). Se anima el ancho de la columna como hoy en crear post (200 ms al abrir, 150 al cerrar). Es la excepción de "la altura/el ancho solo en desplegables" que ya aprobó `specs/submit-tools` ST-08b.
+- **Columna:** su contenido mantiene su ancho completo (~~`w-65`~~ `w-68`, con `pl-7 pr-5`, SL-15) mientras la columna se achica: se recorta, nunca se aplasta. Plegada, ese contenido pasa a `invisible` y `opacity-0`, así no se lee ni se alcanza con Tab (SL-06).
 - **Sombra** (SL-05): abierta, `shadow-rail`, un token nuevo:
   - `--rail-shadow` en `:root` y en `.dark`, expuesto en `@theme inline`. Es una sombra corta hacia la derecha: `4px 0 16px -8px` con el color de `--float-shadow`, más suave.
   - Plegada, `left-folded:shadow-none`.
@@ -52,7 +52,7 @@ En `AppShell`, desde `md`:
 - Redondo de 32 px (`size-8`), con borde (`border`), fondo `bg-background` y `MenuIcon` de lucide (☰) de 16 px. Hover con `bg-muted`.
 - `fixed`, `top-18` (a la altura del primer ítem, debajo de la barra de 60 px), centrado sobre la línea de la columna:
   - plegada, `left-4`: el centro cae en los 32 px de la franja;
-  - abierta, `translate-x-57` (228 px): el centro cae en los 260 px de la columna.
+  - abierta, ~~`translate-x-57` (228 px)~~ `translate-x-60` (240 px): el centro cae en los ~~260~~ 272 px de la columna (SL-15).
 
   Se mueve con `transform` (200 / 150 ms, como la columna) y la variante `left-folded:` decide la posición. Así sigue a la columna también antes de hidratar.
 

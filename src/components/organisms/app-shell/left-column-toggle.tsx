@@ -65,10 +65,10 @@ export function LeftColumnToggle({ initialFolded }: { initialFolded: boolean }) 
       aria-label={t('label')}
       onClick={toggle}
       className={
-        // Centered on the column's line: at 260px open, at 32px folded. It slides with the edge
+        // Centered on the column's line: at 272px open, at 32px folded. It slides with the edge
         // (`tap` animates translate in 200ms); to fold, in 150 as the column (colors, borders,
         // translate, the press: the list of `tap` in globals.css).
-        'group/hint fixed top-18 left-4 z-20 hidden size-8 translate-x-57 tap items-center justify-center rounded-full border bg-background text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 md:inline-flex left-folded:translate-x-0 left-folded:[transition-duration:150ms,150ms,150ms,150ms,120ms] [&_svg]:size-4'
+        'group/hint fixed top-18 left-4 z-20 hidden size-8 translate-x-60 tap items-center justify-center rounded-full border bg-background text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 md:inline-flex left-folded:translate-x-0 left-folded:[transition-duration:150ms,150ms,150ms,150ms,120ms] [&_svg]:size-4'
       }
     >
       <MenuIcon aria-hidden />

@@ -11,7 +11,7 @@ import { ProfileMenu } from './profile-menu'
 
 /*
  * Top bar, minimal like Reddit's (specs/header-refresh): logo · search over the feed · actions.
- * From lg the bar uses the shell's grid (left 260 | center + right 300, centered together), so the
+ * From lg the bar uses the shell's grid (left 272 | center + right 300, centered together), so the
  * search sits right over the feed column at any width (HR-01); the actions stay at the window's
  * right edge, over the right column. Between md and lg (no right column) the row is a plain flex,
  * so the search shrinks instead of running into the actions.
@@ -55,7 +55,7 @@ export function SiteHeader({
       data-site-header
       className="sticky top-0 z-40 border-b bg-header/92 pt-[env(safe-area-inset-top)] backdrop-blur-xl reduced-transparency:bg-header reduced-transparency:backdrop-blur-none"
     >
-      <div className="flex h-15 items-center gap-1 px-2 md:gap-2 md:px-4 lg:relative lg:grid lg:grid-cols-[16.25rem_minmax(0,1fr)] lg:gap-0 lg:px-0">
+      <div className="flex h-15 items-center gap-1 px-2 md:gap-2 md:px-4 lg:relative lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-0 lg:px-0">
         <div className="flex shrink-0 items-center md:w-60 lg:w-auto lg:px-4">
           {menu}
           {/* What each control does, under it on hover (PO, 2026-10-27). */}

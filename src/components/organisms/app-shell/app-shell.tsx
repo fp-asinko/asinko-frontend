@@ -11,7 +11,7 @@ import { StickyColumn } from './sticky-column'
 /*
  * Layout of the prototype (specs/home/design.md §3), mobile first:
  * < md: 1 column, left column in the menu panel, bottom bar
- * md: left 260px + center · lg: left 260px + [center (max 780px) + right 300px], centered
+ * md: left 272px + center · lg: left 272px + [center (max 780px) + right 300px], centered
  * The content of the left and right columns comes from the layout (organisms do not know the
  * business). The right one only exists from lg, as in the prototype (specs/right-column).
  */
@@ -76,7 +76,7 @@ export function AppShell({
           as a drawer: 200ms to open and 150 to close (design-system.md § Motion; no motion with
           prefers-reduced-motion). */}
       <LeftColumnToggle initialFolded={leftFolded} />
-      <div className="md:grid md:grid-cols-[16.25rem_minmax(0,1fr)] md:transition-[grid-template-columns] md:duration-200 md:ease-out md:left-folded:grid-cols-[2rem_minmax(0,1fr)] md:left-folded:duration-150">
+      <div className="md:grid md:grid-cols-[17rem_minmax(0,1fr)] md:transition-[grid-template-columns] md:duration-200 md:ease-out md:left-folded:grid-cols-[2rem_minmax(0,1fr)] md:left-folded:duration-150">
         <div
           id="left-column"
           // Open, a short shadow towards the content (SL-05), over the center's cards (z-10). As
@@ -85,10 +85,10 @@ export function AppShell({
         >
           {/* Its full width while the column slides (clipped, never squeezed), fading out as it
               folds and in as it opens; folded, invisible: out of reach and of what is read (SL-06).
-              Room on the right, as Reddit's (PO, 2026-10-23, SL-13): the content ends 28px from
-              the line, clear of the toggle that sits on it, with a little air before it. Its
-              scrollbar shows on hover, as Reddit's (SL-14). */}
-          <div className="h-full w-65 scrollbar-on-hover overflow-y-auto py-2.5 pr-7 pl-2 transition-[opacity,visibility] duration-200 ease-out left-folded:invisible left-folded:opacity-0 left-folded:duration-150">
+              The same room on both sides, as Reddit's (Juan, 2026-12-30, SL-15): 272px wide, the
+              content starts 28px from the edge and ends 20 from the line (the star's icon, 27),
+              clear of the toggle that sits on it (SL-13), and keeps its 224. Its scrollbar shows on hover, as Reddit's (SL-14). */}
+          <div className="h-full w-68 scrollbar-on-hover overflow-y-auto py-2.5 pr-5 pl-7 transition-[opacity,visibility] duration-200 ease-out left-folded:invisible left-folded:opacity-0 left-folded:duration-150">
             {sidebar}
           </div>
         </div>

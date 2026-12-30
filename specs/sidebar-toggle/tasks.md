@@ -11,14 +11,14 @@ Orden: T-01 → T-04. Commit al cerrar T-04 y merge a `develop` (pedido del PO: 
 
 ## Mapa de criterios a tests
 
-| Criterio     | Test                                                                                                   |
-| ------------ | ------------------------------------------------------------------------------------------------------ |
-| SL-01, SL-04 | e2e `sidebar-toggle.spec.ts` (posición del botón, ancho de la franja)                                  |
-| SL-02, SL-03 | `left-column-toggle.test.tsx`, e2e (teclado)                                                           |
-| SL-05        | `tokens-contrast.test.ts` (el token existe en los dos temas), e2e (sombra abierta, sin sombra plegada) |
-| SL-06        | e2e (Tab no entra en la columna plegada)                                                               |
-| SL-07        | e2e de movimiento reducido (como `home-motion.spec.ts`)                                                |
-| SL-08, SL-09 | `left-column-toggle.test.tsx` (cookies), e2e (recargar, navegar, crear post)                           |
-| SL-10        | e2e (el estado ya está en el HTML del servidor)                                                        |
-| SL-11        | e2e (axe, tres anchos)                                                                                 |
-| SL-12        | `performance.spec.ts`                                                                                  |
+| Criterio            | Test                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------ |
+| SL-01, SL-04, SL-15 | e2e `sidebar-toggle.spec.ts` (posición del botón, ancho de la franja y de la columna)                  |
+| SL-02, SL-03        | `left-column-toggle.test.tsx`, e2e (teclado)                                                           |
+| SL-05               | `tokens-contrast.test.ts` (el token existe en los dos temas), e2e (sombra abierta, sin sombra plegada) |
+| SL-06               | e2e (Tab no entra en la columna plegada)                                                               |
+| SL-07               | e2e de movimiento reducido (como `home-motion.spec.ts`)                                                |
+| SL-08, SL-09        | `left-column-toggle.test.tsx` (cookies), e2e (recargar, navegar, crear post)                           |
+| SL-10               | e2e (el estado ya está en el HTML del servidor)                                                        |
+| SL-11               | e2e (axe, tres anchos)                                                                                 |
+| SL-12               | `performance.spec.ts`                                                                                  |

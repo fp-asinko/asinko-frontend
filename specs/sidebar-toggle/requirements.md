@@ -30,6 +30,8 @@ Que la columna izquierda ("Tus intereses") se pueda cerrar y abrir desde cualqui
 
 - [x] **SL-13** **Cambio con el PO (2026-10-23):** el contenido de la columna termina unos 28 px antes de su línea, como en Reddit: el botón queda en un espacio libre, con un poco de aire, y no tapa nada de la columna.
 
+- [x] **SL-15** **Cambio de Juan (2026-12-30):** a la izquierda, el mismo espacio que a la derecha. La columna pasa de 260 a **272 px**, como Reddit (con 288 quedaba demasiado grande), y los rellenos se achican: el contenido empieza a 28 px de la orilla y el ícono de la estrella termina a 27 de la línea (antes, 8 y 35). Adentro queda el mismo ancho que antes (224 px): no se corta ningún nombre ni activo. El centro cede 12 px. El botón sigue centrado en la línea, y entre él y lo último de cada fila quedan unos 4 px (cambia SL-13).
+
 - [x] **SL-14** **Cambio con el PO (2026-10-23):** si la columna tiene más de lo que entra, su barra de scroll aparece solo al pasar el mouse por encima (o con el foco adentro), fina y en el gris de los bordes, como en Reddit. En pantallas táctiles queda la del sistema.
 
 ### Recordarlo

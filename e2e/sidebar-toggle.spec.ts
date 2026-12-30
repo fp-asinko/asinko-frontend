@@ -37,14 +37,14 @@ test.describe('Left column toggle', () => {
     await page.goto('/en')
     await expect(region(page)).toBeVisible()
     await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true')
-    // Open: 260px, its shadow towards the content, the toggle on its line.
-    expect((await column(page).boundingBox())!.width).toBeCloseTo(260, 0)
+    // Open: 272px (SL-15), its shadow towards the content, the toggle on its line.
+    expect((await column(page).boundingBox())!.width).toBeCloseTo(272, 0)
     expect(await shadowed(page)).toBe(true)
     await expect.poll(() => centerOffEdge(page)).toBeLessThanOrEqual(1)
-    // The content ends before the toggle, with some air, as Reddit's (SL-13).
+    // The content ends before the toggle, with a little air (SL-13, ~4px since SL-15).
     const content = (await region(page).boundingBox())!
     const button = (await toggle(page).boundingBox())!
-    expect(content.x + content.width).toBeLessThanOrEqual(button.x - 8)
+    expect(content.x + content.width).toBeLessThanOrEqual(button.x - 4)
     const main = (await page.getByRole('main').boundingBox())!
 
     await toggle(page).click()
@@ -60,7 +60,7 @@ test.describe('Left column toggle', () => {
 
     await toggle(page).click()
     await expect(region(page)).toBeVisible()
-    await expect.poll(async () => (await column(page).boundingBox())!.width).toBeCloseTo(260, 0)
+    await expect.poll(async () => (await column(page).boundingBox())!.width).toBeCloseTo(272, 0)
   })
 
   test('shows its scrollbar only while the pointer is over it (SL-14)', async ({ page }) => {
