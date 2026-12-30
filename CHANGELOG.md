@@ -1,5 +1,50 @@
 # Changelog
 
+## [0.3.0](https://github.com/fp-asinko/asinko-frontend/compare/v0.2.0...v0.3.0) (2026-12-30)
+
+
+### Features
+
+* **auth:** "Check your email" and "Confirm your email" in the account modal ([50a7dc8](https://github.com/fp-asinko/asinko-frontend/commit/50a7dc84e4cf165df6b0f3df6d2b4d5aa8638328))
+* **auth:** confirm a new account's email through its link ([c45545b](https://github.com/fp-asinko/asinko-frontend/commit/c45545bd99b5e48451e9ca72e74452fdb5a40b0b))
+* **auth:** keep the account's language for its emails ([e56c5a4](https://github.com/fp-asinko/asinko-frontend/commit/e56c5a4af2473a50f3a059ef0ab5ae3d45a3e6fa))
+* **auth:** sign up with or without email confirmation, with the account's language ([8aade78](https://github.com/fp-asinko/asinko-frontend/commit/8aade781a25680d07bf1082a9279e1b48c2dbe05))
+* **auth:** turn "Continue with Google" off with NEXT_PUBLIC_GOOGLE_LOGIN ([82c45a6](https://github.com/fp-asinko/asinko-frontend/commit/82c45a6e3fa172c4e8a0b0f678a6f37f0d87b7e4))
+* **interests:** add Recent and Moderation sections and remember folded ones ([f3730f4](https://github.com/fp-asinko/asinko-frontend/commit/f3730f46516eaa671a7d65eac1b6b4f8c9d8b9e0))
+* **interests:** make the left column's rows one line and tighter ([ed6d4f2](https://github.com/fp-asinko/asinko-frontend/commit/ed6d4f21f19ced41f98e6ca5b53a04c44533a545))
+* **interests:** move the site's links to a Resources section in the left column ([7bc26d1](https://github.com/fp-asinko/asinko-frontend/commit/7bc26d1d2352eb4419d619852fe89b2933a19ee7))
+* **interests:** share the left column's height with groups first ([72a2e67](https://github.com/fp-asinko/asinko-frontend/commit/72a2e6714df9fa7875ed1040f05e8cab59f5d108))
+* **interests:** show Resources as Reddit's rows, with the investor quiz ([378cb5c](https://github.com/fp-asinko/asinko-frontend/commit/378cb5c6de1ab2e3675281566a0a3015db17b38b))
+* **legal:** link the legal pages and end every page with the disclaimer ([f7d68f7](https://github.com/fp-asinko/asinko-frontend/commit/f7d68f77106672cb546c41791c27417c23e404a9))
+* **legal:** list the site's cookies and local storage in the cookie policy ([460aee3](https://github.com/fp-asinko/asinko-frontend/commit/460aee38fb40e6f7cc5e5d5517b9264f040710b3))
+* **legal:** the five legal pages, in English in every language ([476a148](https://github.com/fp-asinko/asinko-frontend/commit/476a148abf4e4fc0a7e623f98e8032f3dd6747fa))
+* **legal:** the five legal texts and the date that publishes them ([ade476d](https://github.com/fp-asinko/asinko-frontend/commit/ade476dd3c6d6d132d5d91b201ff1509cbe6bd42))
+* **legal:** the working legal texts for the 4 January opening ([4c235eb](https://github.com/fp-asinko/asinko-frontend/commit/4c235ebb05e0e4bc00362452401f7740a2513704))
+* **messages:** add Message to the profile of someone you follow ([5ade31b](https://github.com/fp-asinko/asinko-frontend/commit/5ade31b2ae587d52713c8b1ec868120595e80e9b))
+* **messages:** add the messages window, conversations, requests and block ([dff2ab1](https://github.com/fp-asinko/asinko-frontend/commit/dff2ab1239466b7f8aacb5e0f1ee95bbbed6b246))
+* **messages:** contract and mocks of the direct messages ([5f494cd](https://github.com/fp-asinko/asinko-frontend/commit/5f494cd0365bc8e50ac3d97c415e4bff52bd4431))
+* **messages:** data access, mappers and links of the direct messages ([338e71f](https://github.com/fp-asinko/asinko-frontend/commit/338e71fefe4730d8c0a4f6907089cbcf4c31e5c0))
+* **messages:** server actions of the direct messages ([aed7dff](https://github.com/fp-asinko/asinko-frontend/commit/aed7dffa16fc4da5e37efad0a1caaef368ba2f21))
+* **messages:** the unread number of the direct messages ([e371b7b](https://github.com/fp-asinko/asinko-frontend/commit/e371b7b78c3b182acc784074d216bfe95ab58de2))
+* **messages:** two panes on desktop, like Reddit ([feec2a0](https://github.com/fp-asinko/asinko-frontend/commit/feec2a0de69d727a794db97a5b2d9f9fd222e505))
+* **season-tokens:** a light banner at half its height ([49e270b](https://github.com/fp-asinko/asinko-frontend/commit/49e270ba87b30a0253299560dcabb34c7f79d318))
+* **season-tokens:** hide the banner's explanation and button for now ([b03a302](https://github.com/fp-asinko/asinko-frontend/commit/b03a302e14d493c68fc5033490d0624188a1bcea))
+* **share:** richer share cards for posts, theses, profiles and groups ([33b20ac](https://github.com/fp-asinko/asinko-frontend/commit/33b20ac6dd24bc121c8ee240d9ce3c00e7c9aebd))
+* **theses:** say a thesis is its author's opinion, not financial advice ([ea3a441](https://github.com/fp-asinko/asinko-frontend/commit/ea3a44129ba4e291a74e9b967f248f2bc0316c05))
+
+
+### Bug fixes
+
+* **a11y:** mark the English phrases and size the legal links ([54aebab](https://github.com/fp-asinko/asinko-frontend/commit/54aebab949d415755cdc43ed82579fb153a7b047))
+* **interests:** bolder 20px icons in Resources, as Reddit ([cf702cb](https://github.com/fp-asinko/asinko-frontend/commit/cf702cbcd1b71822cfa22d00ca07dc17fb29b7a6))
+* **interests:** bring Resources' text closer to its icons, as Reddit ([3898ad9](https://github.com/fp-asinko/asinko-frontend/commit/3898ad91f0e478890bc4efae734deb56925cb280))
+* **interests:** line Resources' icons up with the column's avatars ([4a3c5a8](https://github.com/fp-asinko/asinko-frontend/commit/4a3c5a87808c3c4b01acabf269569fc138eb0558))
+* **interests:** smaller, undimmed icons and air under Resources ([dc54f56](https://github.com/fp-asinko/asinko-frontend/commit/dc54f562a8d6faa001f890a9b2fab0a0b156fc19))
+* **messages:** apply the UI review ([a453242](https://github.com/fp-asinko/asinko-frontend/commit/a45324264cd4f101fedba585aa0743baff2c91c3))
+* **messages:** fit the window to the list and shape the skeletons ([f685883](https://github.com/fp-asinko/asinko-frontend/commit/f685883c323216519b26f2d15bca64341c7359a7))
+* **messages:** lay out a request's answer as Instagram ([3db06c2](https://github.com/fp-asinko/asinko-frontend/commit/3db06c29bcf64de57e1b3699fd82f9af60355014))
+* **shell:** keep a short page the window's height with the legal strip ([f42683c](https://github.com/fp-asinko/asinko-frontend/commit/f42683c791219c2125ca1d634f828f48e8acf087))
+
 ## [0.2.0](https://github.com/fp-asinko/asinko-frontend/compare/v0.1.0...v0.2.0) (2026-12-28)
 
 
