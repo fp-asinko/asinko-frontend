@@ -395,7 +395,9 @@
       "recover": "Reset your password",
       "reset": "Choose a new password",
       "onboarding": "Get started",
-      "notify": "Join Asinko to get notified at launch"
+      "notify": "Join Asinko to get notified at launch",
+      "checkEmail": "Check your email",
+      "confirm": "Confirm your email"
     },
     "value": "Asinko is where calls get a public, verifiable track record.",
     "signup": "Create account",
@@ -1641,7 +1643,19 @@
       }
     },
     "confirm": {
-      "expired": "This link has expired or was already used"
+      "expired": "This link has expired or was already used",
+      "checkEmail": "We sent a link to {email}. Open it to finish creating your account. Check your spam folder too.",
+      "resent": "We sent a new link to {email}.",
+      "resend": "Send it again",
+      "resendIn": "Send it again in {seconds} s",
+      "pending": "Sending…",
+      "useAnother": "Use another email",
+      "prompt": "Confirm your email to finish creating your account.",
+      "continue": "Continue",
+      "continuing": "Confirming…",
+      "login": "Log in",
+      "requestNew": "Send a new link",
+      "expiredHint": "Enter the email you signed up with and we’ll send you a new link."
     }
   },
   "thesisTicket": {

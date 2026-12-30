@@ -28,7 +28,7 @@ Cada tarea incluye sus tests y deja la suite en verde. Las que esperan algo de a
     - `logIn` con `emailNotConfirmed`.
   - Tests: el Route Handler (cookie, redirección, token inválido) y cada action (input inválido, ok, vencido, `rateLimited`, Supabase caído).
 
-- [ ] **T-03 Las vistas del modal** (L) — LA-40, LA-42, LA-43, LA-44 · Depende de T-02
+- [x] **T-03 Las vistas del modal** (L) — LA-40, LA-42, LA-43, LA-44 · Depende de T-02
   - "Check your email" después del registro: el email, "Send it again" con la espera de 60 s anunciada una vez y "Use another email".
   - "Confirm your email" con `?confirm=1`: [Continue] y, vencido, el mensaje con "Log in" y el formulario para reenviar.
   - En el login: "Confirm your email first…" con "Send it again".

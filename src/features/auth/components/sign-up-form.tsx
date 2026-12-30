@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useId } from 'react'
 import { useForm } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
+import type { Landing } from '@/lib/auth/landing'
 import { signUp } from '../actions/sign-up.action'
 import { useAuthForm } from '../hooks/use-auth-form'
 import { useFocusFirst } from '../hooks/use-focus-first'
@@ -19,11 +20,16 @@ import { AuthField, FormAlert } from './auth-field'
 export function SignUpForm({
   onDone,
   onCheckEmail,
+  next,
+  landing,
   focusFirst = false,
 }: {
   onDone: (result: { needsProfile: boolean; suggestion?: string | null }) => void
   /** Supabase waits for the email's link (specs/launch-0104 LA-40): "Check your email". */
   onCheckEmail?: (email: string) => void
+  /** Where the confirmation link comes back to, and where the welcome step ends then. */
+  next?: string
+  landing?: Landing
   /** It takes another form's place: the focus goes to its first field. */
   focusFirst?: boolean
 }) {
@@ -33,8 +39,10 @@ export function SignUpForm({
     resolver: zodResolver(signUpSchema),
     defaultValues: { email: '', password: '' },
   })
-  const { submit, pending, alert, error } = useAuthForm(form, signUp, (done) =>
-    'confirm' in done ? onCheckEmail?.(done.email) : onDone(done),
+  const { submit, pending, alert, error } = useAuthForm(
+    form,
+    (values) => signUp({ ...values, next, landing }),
+    (done) => ('confirm' in done ? onCheckEmail?.(done.email) : onDone(done)),
   )
   useFocusFirst(form, 'email', focusFirst)
 

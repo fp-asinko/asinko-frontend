@@ -21,6 +21,15 @@ const RecoveryStep = dynamic(
   () => import('./recovery-step').then((mod) => arriving(mod.RecoveryStep)),
   { ssr: false, loading: () => <FormSkeleton fields={1} /> },
 )
+// The email confirmation's views, in the recovery's chunk (specs/launch-0104 design.md § 3.3).
+const CheckEmail = dynamic(
+  () => import('./recovery-step').then((mod) => arriving(mod.CheckEmail)),
+  { ssr: false, loading: () => <FormSkeleton fields={1} /> },
+)
+const ConfirmEmailStep = dynamic(
+  () => import('./recovery-step').then((mod) => arriving(mod.ConfirmEmailStep)),
+  { ssr: false, loading: () => <FormSkeleton fields={1} /> },
+)
 // In the wide modal, as the onboarding's first step (specs/onboarding R3-12): its frame meanwhile.
 const ProfileForm = dynamic(
   () => import('./profile-form').then((mod) => arriving(mod.ProfileForm)),
@@ -64,6 +73,9 @@ export function AuthGateForms({
   const [created, setCreated] = useState<string | null>(null)
   // What the log in form had in its email, for the recovery form (password-recovery PR-02).
   const [email, setEmail] = useState('')
+  // Where the confirmation link went (specs/launch-0104 LA-40), and whether to send it from here:
+  // a login before confirming (LA-44).
+  const [unconfirmed, setUnconfirmed] = useState<{ email: string; sendNow: boolean } | null>(null)
   // Once the modal moved off the view it opened with, each form replaces another one: its first
   // field takes the focus (back to log in, too).
   const [opened] = useState(dialog?.view)
@@ -134,7 +146,43 @@ export function AuthGateForms({
       <RecoveryStep step="recover" defaultEmail={email} next={dialog.next} focusFirst={switched} />
     )
   }
-  if (dialog.view === 'signup') return <SignUpForm onDone={done} focusFirst={switched} />
+  // As Google's way back (auth-gate-dialog): the new profile when nothing was pending.
+  const landing = dialog.action === 'login' || dialog.action === 'signup' ? 'profile' : 'page'
+  if (dialog.view === 'checkEmail' && unconfirmed) {
+    return (
+      <CheckEmail
+        key={unconfirmed.email}
+        email={unconfirmed.email}
+        sendNow={unconfirmed.sendNow}
+        next={dialog.next}
+        landing={landing}
+        onUseAnother={() => dialog.setView('signup')}
+      />
+    )
+  }
+  if (dialog.view === 'confirm') {
+    return (
+      <ConfirmEmailStep
+        next={dialog.next}
+        landing={landing}
+        onLogIn={() => dialog.setView('login')}
+      />
+    )
+  }
+  if (dialog.view === 'signup') {
+    return (
+      <SignUpForm
+        onDone={done}
+        next={dialog.next}
+        landing={landing}
+        onCheckEmail={(sentTo) => {
+          setUnconfirmed({ email: sentTo, sendNow: false })
+          dialog.setView('checkEmail')
+        }}
+        focusFirst={switched}
+      />
+    )
+  }
   return (
     <LogInForm
       onDone={done}
@@ -142,6 +190,10 @@ export function AuthGateForms({
       onForgot={(written) => {
         setEmail(written)
         dialog.setView('recover')
+      }}
+      onUnconfirmed={(written) => {
+        setUnconfirmed({ email: written, sendNow: true })
+        dialog.setView('checkEmail')
       }}
     />
   )

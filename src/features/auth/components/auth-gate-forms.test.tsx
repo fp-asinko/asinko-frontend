@@ -32,6 +32,8 @@ vi.mock('@/lib/communities/leave-community.action', () => ({ leaveCommunity: vi.
 vi.mock('../actions/signup-prefill.action', () => ({ getSignupPrefill: async () => null }))
 vi.mock('../actions/check-username.action', () => ({ checkUsername: async () => 'unknown' }))
 const recovery = vi.hoisted(() => ({ requestRecovery: vi.fn() }))
+vi.mock('../actions/confirm-email.action', () => ({ confirmEmail: vi.fn() }))
+vi.mock('../actions/resend-confirmation.action', () => ({ resendConfirmation: vi.fn() }))
 vi.mock('../actions/request-recovery.action', () => ({
   requestRecovery: recovery.requestRecovery,
 }))

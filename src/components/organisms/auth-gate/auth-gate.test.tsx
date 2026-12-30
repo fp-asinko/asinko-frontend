@@ -191,6 +191,17 @@ describe('AuthGate', () => {
     expect(window.location.search).toBe('?sort=new')
   })
 
+  it('opens "Confirm your email" back from its link, alone, and clears the mark (specs/launch-0104 LA-42)', async () => {
+    window.history.pushState({}, '', '/en/hub/macro?sort=new&confirm=1')
+    renderGate(false)
+    const dialog = await screen.findByRole('dialog', { name: 'Confirm your email' })
+    expect(dialog).toHaveAttribute('data-view', 'confirm')
+    expect(dialog).toHaveAttribute('data-next', '/en/hub/macro?sort=new')
+    expect(screen.getByText('form:confirm')).toBeInTheDocument()
+    expect(within(dialog).queryByRole('link', { name: /Google/ })).toBeNull()
+    expect(window.location.search).toBe('?sort=new')
+  })
+
   it('shares the viewer avatar and username only with a session (FC-24)', () => {
     function Name() {
       const { viewerAvatar, viewerName } = useAuthGate()

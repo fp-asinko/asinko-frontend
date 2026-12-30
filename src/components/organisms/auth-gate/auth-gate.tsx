@@ -35,7 +35,16 @@ export type GateRequest = { action: GatedAction; next: string }
  * (PR-06, design.md § 12), or the onboarding after the second step (specs/onboarding R2-1).
  */
 export type GateView =
-  'invite' | 'login' | 'signup' | 'profile' | 'recover' | 'reset' | 'onboarding'
+  | 'invite'
+  | 'login'
+  | 'signup'
+  | 'profile'
+  | 'recover'
+  | 'reset'
+  | 'onboarding'
+  // Waiting for the email's link, and back from it (specs/launch-0104 LA-40, LA-42).
+  | 'checkEmail'
+  | 'confirm'
 
 /**
  * Where the onboarding starts (specs/onboarding OB-13, OB3-19): the questions for a new account,
@@ -51,6 +60,9 @@ export const WELCOME_PARAM = 'welcome'
 
 /** Back from the email's link, the page opens "Choose a new password" (password-recovery § 12). */
 export const RESET_PARAM = 'reset'
+
+/** Back from the confirmation email's link, "Confirm your email" (specs/launch-0104 LA-42). */
+export const CONFIRM_PARAM = 'confirm'
 
 type AuthGate = {
   signedIn: boolean
@@ -198,19 +210,23 @@ export function AuthGateProvider({
   useEffect(() => {
     const url = new URL(window.location.href)
     const reset = url.searchParams.has(RESET_PARAM)
+    const confirm = url.searchParams.has(CONFIRM_PARAM)
     const welcome = url.searchParams.get(WELCOME_PARAM)
-    if (!reset && !(needsProfile && welcome !== null)) return
+    if (!reset && !confirm && !(needsProfile && welcome !== null)) return
     // Where the welcome step ends (specs/signup-landing SL-05): `profile` opens it as Sign up does,
     // anything else as an action, back here. The email's link too: it names the page it was asked on.
-    const action: GatedAction = !reset && welcome === 'profile' ? 'signup' : 'post'
+    const link = reset || confirm
+    const action: GatedAction = !link && welcome === 'profile' ? 'signup' : 'post'
     const frame = requestAnimationFrame(() => {
       url.searchParams.delete(RESET_PARAM)
+      url.searchParams.delete(CONFIRM_PARAM)
       url.searchParams.delete(WELCOME_PARAM)
       // null, as Next's guide: its router takes the new address, and a refresh does not bring the
       // mark back (it did with its own state, specs/signup-landing SL-05).
       window.history.replaceState(null, '', url)
       openGate(action)
       if (reset) setView('reset')
+      else if (confirm) setView('confirm')
     })
     return () => cancelAnimationFrame(frame)
   }, [needsProfile, openGate])

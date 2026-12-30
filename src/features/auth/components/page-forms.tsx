@@ -24,6 +24,11 @@ const RecoveryStep = dynamic(
   () => import('./recovery-step').then((mod) => arriving(mod.RecoveryStep)),
   { ssr: false, loading: () => <FormSkeleton fields={1} /> },
 )
+// "Check your email", in the same chunk (specs/launch-0104 design.md § 3.3).
+const CheckEmail = dynamic(
+  () => import('./recovery-step').then((mod) => arriving(mod.CheckEmail)),
+  { ssr: false, loading: () => <FormSkeleton fields={1} /> },
+)
 const ProfileForm = dynamic(
   () => import('./profile-form').then((mod) => arriving(mod.ProfileForm)),
   {
@@ -60,6 +65,9 @@ export function LoginPageForm({
   const [loaded] = useState(mode)
   const [switched, setSwitched] = useState(false)
   if (!switched && mode !== loaded) setSwitched(true)
+  // Where the confirmation link went (specs/launch-0104 LA-40), sent from here after a login (LA-44).
+  const [unconfirmed, setUnconfirmed] = useState<{ email: string; sendNow: boolean } | null>(null)
+  const landing = hasNext ? 'page' : 'profile'
   function done({ needsProfile }: { needsProfile: boolean }) {
     if (needsProfile) router.replace({ pathname: '/welcome', query: hasNext ? { next } : {} })
     else goTo(next)
@@ -74,11 +82,37 @@ export function LoginPageForm({
       />
     )
   }
-  if (mode === 'signup') return <SignUpForm onDone={done} focusFirst={switched} />
+  if (unconfirmed) {
+    return (
+      <CheckEmail
+        key={unconfirmed.email}
+        email={unconfirmed.email}
+        sendNow={unconfirmed.sendNow}
+        next={next}
+        landing={landing}
+        onUseAnother={() => {
+          setUnconfirmed(null)
+          router.replace({ pathname: '/login', query: { mode: 'signup', next } })
+        }}
+      />
+    )
+  }
+  if (mode === 'signup') {
+    return (
+      <SignUpForm
+        onDone={done}
+        next={next}
+        landing={landing}
+        onCheckEmail={(email) => setUnconfirmed({ email, sendNow: false })}
+        focusFirst={switched}
+      />
+    )
+  }
   return (
     <LogInForm
       onDone={done}
       focusFirst={switched}
+      onUnconfirmed={(email) => setUnconfirmed({ email, sendNow: true })}
       onForgot={(email) => {
         rememberEmail(email)
         router.replace({ pathname: '/login', query: { mode: 'recover', next } })

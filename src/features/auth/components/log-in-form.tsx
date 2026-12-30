@@ -20,11 +20,14 @@ export function LogInForm({
   onDone,
   focusFirst = false,
   onForgot,
+  onUnconfirmed,
 }: {
   onDone: (result: { needsProfile: boolean; suggestion?: string | null }) => void
   /** It takes another form's place: the focus goes to its first field. */
   focusFirst?: boolean
   onForgot?: (email: string) => void
+  /** The account never confirmed its email: "Send it again" to the one written (launch-0104 LA-44). */
+  onUnconfirmed?: (email: string) => void
 }) {
   const t = useTranslations('auth')
   const ids = useId()
@@ -32,12 +35,21 @@ export function LogInForm({
     resolver: zodResolver(logInSchema),
     defaultValues: { email: '', password: '' },
   })
-  const { submit, pending, alert, error } = useAuthForm(form, logIn, onDone)
+  const { submit, pending, alert, alertKey, error } = useAuthForm(form, logIn, onDone)
   useFocusFirst(form, 'email', focusFirst)
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-3.5">
       <FormAlert message={alert} />
+      {onUnconfirmed && alertKey === 'auth.errors.emailNotConfirmed' && (
+        <button
+          type="button"
+          onClick={() => onUnconfirmed(form.getValues('email').trim())}
+          className="-mt-1.5 min-h-6 self-start type-ui font-semibold text-foreground underline underline-offset-2"
+        >
+          {t('confirm.resend')}
+        </button>
+      )}
       <AuthField
         id={`${ids}-email`}
         label={t('fields.email.label')}

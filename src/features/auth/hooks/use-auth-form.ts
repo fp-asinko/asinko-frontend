@@ -21,12 +21,15 @@ export function useAuthForm<Values extends FieldValues, Data>(
     translate(key.replace(/^auth\./, '') as Parameters<typeof translate>[0])
   const [pending, startTransition] = useTransition()
   const [alert, setAlert] = useState<string | null>(null)
+  // The alert's key: a form may offer something for one of them (specs/launch-0104 LA-44).
+  const [alertKey, setAlertKey] = useState<string | null>(null)
   // A second Enter or tap while it runs sends nothing (security.md § 7, password-recovery PR-05):
   // `pending` arrives a render late, the ref does not. Only the handler reads it.
   const running = useRef(false)
 
   function send(values: Values): Promise<void> {
     setAlert(null)
+    setAlertKey(null)
     return new Promise((resolve) =>
       startTransition(async () => {
         const result = await action(values)
@@ -41,7 +44,10 @@ export function useAuthForm<Values extends FieldValues, Data>(
         }
         const [first] = fields
         if (first) form.setFocus(first[0] as Path<Values>)
-        else setAlert(t(result.error))
+        else {
+          setAlert(t(result.error))
+          setAlertKey(result.error)
+        }
       }),
     )
   }
@@ -63,5 +69,5 @@ export function useAuthForm<Values extends FieldValues, Data>(
     return key ? t(key) : undefined
   }
 
-  return { submit, pending, alert, error }
+  return { submit, pending, alert, alertKey, error }
 }

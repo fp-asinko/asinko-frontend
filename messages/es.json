@@ -395,7 +395,9 @@
       "recover": "Recupera tu contraseña",
       "reset": "Elige una contraseña nueva",
       "onboarding": "Primeros pasos",
-      "notify": "Únete a Asinko para que te avisemos del lanzamiento"
+      "notify": "Únete a Asinko para que te avisemos del lanzamiento",
+      "checkEmail": "Revisa tu correo",
+      "confirm": "Confirma tu correo"
     },
     "value": "En Asinko, cada predicción tiene un historial público y verificable.",
     "signup": "Crear cuenta",
@@ -1641,7 +1643,19 @@
       }
     },
     "confirm": {
-      "expired": "Este link venció o ya se usó"
+      "expired": "Este link venció o ya se usó",
+      "checkEmail": "Enviamos un link a {email}. Ábrelo para terminar de crear tu cuenta. Revisa también la carpeta de spam.",
+      "resent": "Enviamos un link nuevo a {email}.",
+      "resend": "Enviarlo de nuevo",
+      "resendIn": "Enviarlo de nuevo en {seconds} s",
+      "pending": "Enviando…",
+      "useAnother": "Usar otro correo",
+      "prompt": "Confirma tu correo para terminar de crear tu cuenta.",
+      "continue": "Continuar",
+      "continuing": "Confirmando…",
+      "login": "Iniciar sesión",
+      "requestNew": "Enviar un link nuevo",
+      "expiredHint": "Escribe el correo con el que te registraste y te enviaremos un link nuevo."
     }
   },
   "thesisTicket": {

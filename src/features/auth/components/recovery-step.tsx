@@ -4,6 +4,10 @@ import type { ComponentProps } from 'react'
 import { RecoverForm } from './recover-form'
 import { ResetPasswordForm } from './reset-password-form'
 
+// The email confirmation's views travel in this same chunk (specs/launch-0104 design.md § 3.3):
+// another deferred module would cost on every route (seo.md).
+export { CheckEmail, ConfirmEmailStep } from './email-confirmation'
+
 /**
  * The two recovery forms of the account modal in one deferred chunk (specs/password-recovery
  * design.md § 12): asking for the email, or choosing the new password from its link. Each deferred

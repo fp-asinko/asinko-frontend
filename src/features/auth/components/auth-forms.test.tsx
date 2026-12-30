@@ -98,6 +98,18 @@ describe('auth forms (specs/auth AU-02 to AU-11, AU-18)', () => {
       expect(onDone).not.toHaveBeenCalled()
     })
 
+    it('offers the link again to an email that never confirmed it (specs/launch-0104 LA-44)', async () => {
+      actions.logIn.mockResolvedValue({ ok: false, error: 'auth.errors.emailNotConfirmed' })
+      const onUnconfirmed = vi.fn()
+      renderWithIntl(<LogInForm onDone={vi.fn()} onUnconfirmed={onUnconfirmed} />)
+      await userEvent.type(screen.getByLabelText('Email'), ' ana@example.com ')
+      await userEvent.type(screen.getByLabelText('Password'), 'long-enough')
+      await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+      expect(await screen.findByRole('alert')).toHaveTextContent('Confirm your email first.')
+      await userEvent.click(screen.getByRole('button', { name: 'Send it again' }))
+      expect(onUnconfirmed).toHaveBeenCalledWith('ana@example.com')
+    })
+
     it('shows and hides the password', async () => {
       renderWithIntl(<LogInForm onDone={vi.fn()} />)
       const password = screen.getByLabelText('Password')
@@ -131,6 +143,34 @@ describe('auth forms (specs/auth AU-02 to AU-11, AU-18)', () => {
         password: 'long-enough',
       })
       expect(onDone).toHaveBeenCalledWith({ needsProfile: true })
+    })
+
+    it('waits for the email when it must be confirmed, with where its link comes back (LA-40)', async () => {
+      actions.signUp.mockResolvedValue({
+        ok: true,
+        data: { confirm: true, email: 'ana@example.com' },
+      })
+      const onDone = vi.fn()
+      const onCheckEmail = vi.fn()
+      renderWithIntl(
+        <SignUpForm
+          onDone={onDone}
+          onCheckEmail={onCheckEmail}
+          next="/es/hub/macro"
+          landing="page"
+        />,
+      )
+      await userEvent.type(screen.getByLabelText('Email'), 'ana@example.com')
+      await userEvent.type(screen.getByLabelText('Password'), 'long-enough')
+      await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+      expect(actions.signUp).toHaveBeenCalledWith({
+        email: 'ana@example.com',
+        password: 'long-enough',
+        next: '/es/hub/macro',
+        landing: 'page',
+      })
+      expect(onCheckEmail).toHaveBeenCalledWith('ana@example.com')
+      expect(onDone).not.toHaveBeenCalled()
     })
 
     it('asks for 8 characters before sending (AU-06)', async () => {

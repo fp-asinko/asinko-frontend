@@ -51,6 +51,8 @@ export function AuthGateDialog({
   const recover = view === 'recover'
   // Choosing the new password, from the email's link (PR-06, design.md § 12): only its form.
   const reset = view === 'reset'
+  // Waiting for the email's link, or back from it (specs/launch-0104 LA-40, LA-42): only its step.
+  const confirming = view === 'checkEmail' || view === 'confirm'
   // The onboarding brings its own title per step, and no providers (specs/onboarding R2-1, R2-3).
   // "Complete your profile" is its first step, in the same wide modal with the dark panel (R3-12).
   const onboarding = view === 'onboarding' || second
@@ -158,7 +160,7 @@ export function AuthGateDialog({
           </button>
         )}
 
-        {!second && !recover && !reset && !onboarding && (
+        {!second && !recover && !reset && !onboarding && !confirming && (
           <>
             <div className="flex items-center gap-3 type-meta text-muted-foreground">
               <span aria-hidden className="h-px flex-1 bg-border" />
