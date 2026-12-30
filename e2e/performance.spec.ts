@@ -74,6 +74,12 @@ test.describe('JavaScript budget', () => {
     '/en/onboarding?step=people',
     // specs/investor-quiz QZ-20: the quiz's page
     '/en/quiz',
+    // specs/launch-0104 LA-70: the legal pages
+    '/en/terms',
+    '/en/privacy',
+    '/en/rules',
+    '/en/cookies',
+    '/en/risk',
     // specs/auth AU-19
     ['/en/login', GUEST],
     ['/en/login?mode=signup', GUEST],

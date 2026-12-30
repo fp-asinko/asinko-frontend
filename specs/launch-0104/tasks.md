@@ -37,7 +37,7 @@ Cada tarea incluye sus tests y deja la suite en verde. Las que esperan algo de a
   - Textos en `en`, `es` y `pt`.
   - Tests unitarios de cada vista y estado.
 
-- [ ] **T-04 E2E de la confirmación** (M) — LA-40 a LA-46 · Depende de T-03
+- [x] **T-04 E2E de la confirmación** (M) — LA-40 a LA-46 · Depende de T-03
   - Con los mocks: registrarse con `confirm-…`, ver "Check your email", reenviar y ver la espera, abrir el link, [Continue] y llegar al paso de bienvenida y al onboarding.
   - Link vencido; login sin confirmar con su reenvío; un email común sigue entrando directo.
   - En mobile y desktop, con axe.
@@ -52,7 +52,7 @@ Cada tarea incluye sus tests y deja la suite en verde. Las que esperan algo de a
   - `LEGAL_PUBLISHED_ON` en `env.ts` (formato `AAAA-MM-DD`, opcional) y en `.env.example`.
   - Tests: el contenido igual a los `.md`, cada mención, títulos y links existentes sin tocar, publicada o no según el ambiente, la fecha en inglés.
 
-- [ ] **T-06 Las cinco páginas** (M) — LA-01 a LA-03, LA-07, LA-08, LA-70, LA-71 · Depende de T-05
+- [x] **T-06 Las cinco páginas** (M) — LA-01 a LA-03, LA-07, LA-08, LA-70, LA-71 · Depende de T-05
   - `LegalMarkdown` (`server-only`, lista blanca, links internos con el idioma, externos con `rel`) y `LegalPage`.
   - Las rutas en `src/app/[locale]/(legal)/`, el 404 sin publicar en producción, `generateMetadata` con el canonical a `/en/<slug>` y `noindex` en `es` y `pt`, y el sitemap.
   - Si los textos tienen tablas: `remark-gfm`, en `libraries.md`.

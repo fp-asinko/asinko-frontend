@@ -6,3 +6,4 @@ export {
   isLegalSlug,
   type LegalSlug,
 } from './lib/legal-pages'
+export { legalPublication, type LegalPublication } from './lib/legal-published'
