@@ -60,9 +60,11 @@ export function SiteHeader({
           {menu}
           {/* What each control does, under it on hover (PO, 2026-10-27). */}
           <HoverHint label={t('hints.home')} side="bottom" align="start">
+            {/* From md the logo starts where the left column's content does: 28px from the edge
+                (specs/sidebar-toggle SL-15, Juan 2026-12-30). */}
             <Link
               href="/"
-              className="flex min-h-11 shrink-0 items-center rounded-lg px-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:px-2"
+              className="flex min-h-11 shrink-0 items-center rounded-lg px-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:px-3"
             >
               <AsinkoLogo label={t('logo')} />
             </Link>
