@@ -373,7 +373,7 @@
       "risk": "Risk Disclosure"
     },
     "copyright": "Asinko Oy © {year}. All rights reserved.",
-    "version": "Version {version}",
+    "version": "v{version}",
     "disclaimer": "Not financial advice. Investing involves risk of loss.",
     "legalLabel": "Legal"
   },

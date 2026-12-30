@@ -56,7 +56,7 @@ test.describe('Resources, at the end of the left column', () => {
     await expect(resources(scope).getByRole('link', { name: 'Investor quiz' })).toBeVisible()
     // The legal links, copyright and version are the right column's footer (RS-13).
     await expect(resources(scope).getByText(/Privacy/)).toHaveCount(0)
-    await expect(resources(scope).getByText(/^Version /)).toHaveCount(0)
+    await expect(resources(scope).getByText(/v\d+\.\d/)).toHaveCount(0)
 
     await page.reload()
     await expect(toggle(column(page))).toHaveAttribute('aria-expanded', 'true')
@@ -125,7 +125,7 @@ test.describe('Resources, at the end of the left column', () => {
     await expect(page.getByRole('complementary', { name: 'Related' })).toBeHidden()
     await toggle(column(page)).click()
     await expect(resources(column(page)).getByRole('button', { name: 'About' })).toBeVisible()
-    await expect(page.getByText(/^Version /)).toBeHidden()
+    await expect(page.getByText(/v\d+\.\d/)).toBeHidden()
   })
 
   test('is there without a session too (RS-01)', async ({ page, context, baseURL }) => {
@@ -176,7 +176,7 @@ test.describe('The right column footer (RS-13, RS-14)', () => {
     await page.goto('/en')
     const aside = page.getByRole('complementary', { name: 'Related' })
     // Inside the aside a <footer> is no landmark: found by its text, its list the column's last.
-    await expect(aside.getByText(/^Version /)).toBeVisible()
+    await expect(aside.getByText(/v\d+\.\d/)).toBeVisible()
     await expect(aside.getByText(/All rights reserved/)).toBeVisible()
     const footer = aside.getByRole('list').last()
     // Six links in a few rows, not one per row (Reddit's format).
@@ -188,7 +188,7 @@ test.describe('The right column footer (RS-13, RS-14)', () => {
     // At the bottom of the column, under the cards (as before RS-06).
     const [column, version] = [
       await aside.boundingBox(),
-      await aside.getByText(/^Version /).boundingBox(),
+      await aside.getByText(/v\d+\.\d/).boundingBox(),
     ]
     expect(version!.y + version!.height).toBeGreaterThan(column!.y + column!.height - 40)
   })

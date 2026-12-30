@@ -38,8 +38,8 @@ export function SiteFooter({
   )
 
   return (
-    <footer className={cn('border-t px-3.5 py-4', className)}>
-      <ul className="flex flex-wrap gap-x-3 gap-y-1">
+    <footer className={cn('border-t px-3.5 py-3', className)}>
+      <ul className="flex flex-wrap gap-x-3">
         {LEGAL_LINKS.map((key) =>
           published ? (
             <li key={key}>
@@ -53,10 +53,14 @@ export function SiteFooter({
         )}
         {soon('accessibility')}
       </ul>
-      <p className="mt-3 type-meta text-muted-foreground">{t('copyright', { year })}</p>
-      {/* Which version is running (PO, 2026-10-21). */}
-      <p className="mt-1 type-meta text-muted-foreground tabular-nums">
-        {t('version', { version: APP_VERSION })}
+      {/* The copyright and, on the same line, which version is running (PO, 2026-10-21; Juan,
+          2026-12-30: less room). */}
+      <p className="mt-1.5 type-meta text-muted-foreground">
+        {t('copyright', { year })}{' '}
+        {/* The dot goes with the version: if the line is short, both wrap together. */}
+        <span className="whitespace-nowrap tabular-nums">
+          · {t('version', { version: APP_VERSION })}
+        </span>
       </p>
     </footer>
   )

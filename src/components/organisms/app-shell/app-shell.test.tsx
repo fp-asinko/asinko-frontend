@@ -102,14 +102,14 @@ describe('AppShell', () => {
           navItems={[]}
           sidebar={null}
           right={<p>Season tokens</p>}
-          rightFooter={<footer>Version 1.0.0</footer>}
+          rightFooter={<footer>v1.0.0</footer>}
         >
           <h1>Page</h1>
         </AppShell>
       </ThemeProvider>,
     )
     const aside = screen.getByRole('complementary', { name: 'Related' })
-    const footer = screen.getByText('Version 1.0.0')
+    const footer = screen.getByText('v1.0.0')
     expect(aside).toContainElement(footer)
     expect(
       screen.getByText('Season tokens').compareDocumentPosition(footer) &

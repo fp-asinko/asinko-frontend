@@ -52,7 +52,7 @@ describe('SiteFooter (specs/sidebar-resources RS-13, RS-14)', () => {
 
   it('says which version is running (PO, 2026-10-21)', () => {
     renderWithIntl(<SiteFooter />)
-    expect(screen.getByText(`Version ${pkg.version}`)).toBeInTheDocument()
+    expect(screen.getByText(`· v${pkg.version}`)).toBeInTheDocument()
   })
 
   it('shows the legal name and the current year (Q3, decided 2026-10-05)', () => {

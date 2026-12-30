@@ -46,3 +46,4 @@ La cookie de `specs/sidebar-sections` guarda las secciones **plegadas**, y todas
 - Mismos mensajes (`siteFooter.*`): ningún texto nuevo.
 - **Presupuesto:** todo de servidor; `ComingSoon` y `Link` ya viajan en todas las rutas. Se mide igual.
 - **Tests:** `resource-rows.test.tsx` (los dos bloques); `site-footer.test.tsx` (links o "Próximamente", copyright, versión, en renglones); `app-shell.test.tsx` (el pie después de la columna); `interests-sections.test.tsx` sin cambios de comportamiento; e2e: `sidebar-resources.spec.ts` busca los legales y la versión en la columna derecha y no en Recursos; `right-column.spec.ts`, el pie de vuelta.
+- _RS-16:_ `py-3` y renglones sin `gap-y` (los links ya miden 24 px); el copyright y la versión en un `<p>`, la versión en un `<span>` `whitespace-nowrap` con el punto medio adelante. `siteFooter.version` pasa a `v{version}` en en/es/pt.

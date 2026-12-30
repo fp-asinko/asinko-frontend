@@ -26,7 +26,7 @@ test.describe('Right column', () => {
     await expect(column.getByRole('heading', { name: 'Post well. Get paid.' })).toBeInViewport()
     // The site's footer at its end, back from the left column (specs/sidebar-resources RS-13).
     // Inside the aside a <footer> is no landmark: found by its text.
-    await expect(column.getByText(/^Version /)).toBeVisible()
+    await expect(column.getByText(/v\d+\.\d/)).toBeVisible()
     await expect(column.getByText(/All rights reserved/)).toBeVisible()
   })
 

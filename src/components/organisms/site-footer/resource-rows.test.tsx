@@ -40,7 +40,7 @@ describe('ResourceRows (specs/sidebar-resources RS-09, RS-12)', () => {
   it('has neither the legal links, the copyright nor the version: the right footer does (RS-12)', () => {
     const { container } = renderWithIntl(<ResourceRows />)
     expect(screen.queryByRole('button', { name: 'Privacy Policy' })).toBeNull()
-    expect(screen.queryByText(/^Version /)).toBeNull()
+    expect(screen.queryByText(/v\d+\.\d/)).toBeNull()
     expect(screen.queryByText(/All rights reserved/)).toBeNull()
     expect(container.querySelectorAll('hr')).toHaveLength(0)
   })

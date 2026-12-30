@@ -406,7 +406,7 @@ describe('InterestsSections', () => {
       expect(screen.getByRole('button', { name: 'About' })).toHaveAttribute('aria-disabled', 'true')
       // The legal links, copyright and version are the right column's footer (RS-13).
       expect(screen.queryByRole('button', { name: 'Privacy Policy' })).toBeNull()
-      expect(screen.queryByText(/^Version /)).toBeNull()
+      expect(screen.queryByText(/v\d+\.\d/)).toBeNull()
       // The only real one: the investor quiz (RS-10).
       expect(screen.getByRole('link', { name: 'Investor quiz' })).toHaveAttribute('href', '/quiz')
     })
