@@ -85,6 +85,11 @@ type AuthGate = {
   openOnboarding: (step: OnboardingStart) => void
   /** The legal pages are published: the terms' links go to them (specs/launch-0104 LA-11). */
   legalPublished: boolean
+  /**
+   * The account's emails in this language, after the site changes to it (specs/launch-0104 LA-56):
+   * the layout passes the Server Action. Never awaited.
+   */
+  saveLocale: (locale: string) => Promise<unknown>
 }
 
 // Without a provider (isolated component tests) everything behaves as signed in, like before.
@@ -98,6 +103,7 @@ const AuthGateContext = createContext<AuthGate>({
   logOut: async () => {},
   openOnboarding: () => {},
   legalPublished: false,
+  saveLocale: async () => {},
 })
 
 /** For the forms inside the modal: which one, switching, closing and where to come back. */
@@ -143,9 +149,11 @@ export function AuthGateProvider({
   forms = null,
   logOut = async () => {},
   legalPublished = false,
+  saveLocale = async () => {},
   children,
 }: {
   legalPublished?: boolean
+  saveLocale?: (locale: string) => Promise<unknown>
   signedIn: boolean
   needsProfile?: boolean
   viewerAvatar?: ReactNode
@@ -201,6 +209,7 @@ export function AuthGateProvider({
       logOut,
       openOnboarding,
       legalPublished,
+      saveLocale,
       requireAccount: (action) => {
         if (signedIn) return true
         openGate(action)
@@ -216,6 +225,7 @@ export function AuthGateProvider({
       logOut,
       openOnboarding,
       legalPublished,
+      saveLocale,
     ],
   )
 

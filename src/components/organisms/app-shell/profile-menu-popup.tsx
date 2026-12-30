@@ -45,13 +45,19 @@ import { submitPath } from '@/i18n/submit-path'
 // One module for the dropdown, the phone's panel and their links: each small module shared
 // between deferred chunks adds an entry to the loader list every route loads (seo.md).
 
-/** The same page in another language, keeping its filters (H-27). */
+/**
+ * The same page in another language, keeping its filters (H-27), and the account's emails in it
+ * too, without waiting (specs/launch-0104 LA-56).
+ */
 function useSwitchLocale() {
   const pathname = usePathname()
   const router = useRouter()
+  const { saveLocale } = useAuthGate()
   const [, startTransition] = useTransition()
-  return (next: Locale) =>
+  return (next: Locale) => {
+    void saveLocale(next)
     startTransition(() => router.replace(`${pathname}${window.location.search}`, { locale: next }))
+  }
 }
 
 type ProfileLink = {

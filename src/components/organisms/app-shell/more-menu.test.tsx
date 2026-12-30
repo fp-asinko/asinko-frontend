@@ -9,10 +9,12 @@ import { MoreMenu } from './more-menu'
 
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
 
+const saveLocale = vi.fn(async () => {})
+
 function renderMenu(signedIn = true, logOut = vi.fn(async () => {})) {
   return renderWithIntl(
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-      <AuthGateProvider signedIn={signedIn} logOut={logOut}>
+      <AuthGateProvider signedIn={signedIn} logOut={logOut} saveLocale={saveLocale}>
         <MoreMenu />
       </AuthGateProvider>
     </ThemeProvider>,
@@ -63,7 +65,19 @@ describe('MoreMenu (HR-03)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'More options' }))
     await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Español' }))
     expect(router.replace).toHaveBeenCalledWith('/?community=BTC', { locale: 'es' })
+    // With a session, the account's emails too (specs/launch-0104 LA-56).
+    expect(saveLocale).toHaveBeenCalledWith('es')
     window.history.replaceState(null, '', '/')
+  })
+
+  it('saves no language without a session', async () => {
+    saveLocale.mockClear()
+    setPathname('/')
+    renderMenu(false)
+    await userEvent.click(screen.getByRole('button', { name: 'More options' }))
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Português' }))
+    expect(router.replace).toHaveBeenCalledWith('/', { locale: 'pt' })
+    expect(saveLocale).not.toHaveBeenCalled()
   })
 
   it('turns the dark mode on', async () => {

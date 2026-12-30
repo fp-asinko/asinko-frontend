@@ -79,7 +79,7 @@ Cada tarea incluye sus tests y deja la suite en verde. Las que esperan algo de a
   - `SocialLogins` sin el botón y `/auth/google` con 404.
   - Tests unitarios de los dos, y un e2e con un build con `off`, si entra en el CI sin otro build: si no, solo unitarios.
 
-- [ ] **T-10 El idioma al entrar con Google y al cambiarlo** (S) — LA-56 a LA-58 · Depende de T-01
+- [x] **T-10 El idioma al entrar con Google y al cambiarlo** (S) — LA-56 a LA-58 · Depende de T-01
   - `/auth/callback` guarda `locale` si la cuenta no tiene uno.
   - La action `saveLocale(locale)`, llamada sin esperarla desde el menú del perfil y el "⋯".
   - Tests: el callback con y sin `locale`, la action con y sin sesión y con un idioma inválido, y que un fallo se reporta sin cortar nada.

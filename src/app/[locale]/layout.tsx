@@ -39,6 +39,7 @@ import { readSession } from '@/lib/auth/session'
 import { getAccountState, getViewer } from '@/lib/session'
 // By their paths (JS budget): the modal's forms load when it shows them.
 import { logOut } from '@/features/auth/actions/log-out.action'
+import { saveLocale } from '@/features/auth/actions/save-locale.action'
 import { AuthGateForms } from '@/features/auth/components/auth-gate-forms'
 import { Providers } from './providers'
 import '../globals.css'
@@ -150,6 +151,8 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
                 }
                 logOut={logOut}
                 legalPublished={legalPublished}
+                // The account's emails in the site's language (specs/launch-0104 LA-56).
+                saveLocale={saveLocale}
               >
                 {/* The page's community for every "Create" (specs/submit-page SU-02). */}
                 <ComposeProvider>

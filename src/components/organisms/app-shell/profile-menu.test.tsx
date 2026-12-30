@@ -9,10 +9,12 @@ import { ProfileMenu } from './profile-menu'
 
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
 
+const saveLocale = vi.fn(async () => {})
+
 function renderMenu(logOut = vi.fn(async () => {})) {
   renderWithIntl(
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-      <AuthGateProvider signedIn logOut={logOut}>
+      <AuthGateProvider signedIn logOut={logOut} saveLocale={saveLocale}>
         <ProfileMenu variant="icon" username="maria" avatarUrl={null} />
       </AuthGateProvider>
     </ThemeProvider>,
@@ -60,6 +62,8 @@ describe('ProfileMenu (specs/profile-menu PM-01 to PM-04)', () => {
     const { menu } = await openMenu()
     await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'Español' }))
     expect(router.replace).toHaveBeenCalledWith('/hub/defi', { locale: 'es' })
+    // The account's emails too (specs/launch-0104 LA-56).
+    expect(saveLocale).toHaveBeenCalledWith('es')
   })
 
   it('logs out', async () => {

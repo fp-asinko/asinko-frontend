@@ -39,11 +39,13 @@ export function MoreMenuPopup({
   const pathname = usePathname()
   const router = useRouter()
   const { resolvedTheme, setTheme } = useTheme()
-  const { signedIn, needsProfile, openGate, logOut } = useAuthGate()
+  const { signedIn, needsProfile, openGate, logOut, saveLocale } = useAuthGate()
   const [, startTransition] = useTransition()
   const tAuth = useTranslations('authGate.menu')
 
   function switchLocale(next: Locale) {
+    // The account's emails in it too, without waiting (specs/launch-0104 LA-56).
+    if (signedIn) void saveLocale(next)
     // Same page in the other language, keeping the filters (H-27).
     startTransition(() => router.replace(`${pathname}${window.location.search}`, { locale: next }))
   }
