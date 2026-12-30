@@ -291,7 +291,9 @@ describe('ThesisEditor (specs/thesis-create)', () => {
     expect(actions.createThesis).not.toHaveBeenCalled()
 
     await userEvent.click(
-      within(dialog).getByRole('checkbox', { name: 'I understand this is not financial advice' }),
+      within(dialog).getByRole('checkbox', {
+        name: /^I understand that this is my personal opinion, not financial advice/,
+      }),
     )
     await userEvent.click(send)
     const [sent] = actions.createThesis.mock.calls[0]!

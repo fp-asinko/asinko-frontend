@@ -1341,7 +1341,7 @@
       "confirm": {
         "title": "Publicar tese",
         "final": "Uma tese publicada não pode ser editada nem apagada. Ela se resolve sozinha no prazo, contra o preço de mercado.",
-        "disclaimer": "Entendo que isto não é aconselhamento financeiro",
+        "disclaimer": "I understand that this is my personal opinion, not financial advice, and that it becomes part of my public track record.",
         "back": "Voltar",
         "submit": "Publicar tese",
         "submitting": "Publicando…"
@@ -1693,7 +1693,11 @@
     "number": "Tese número {number}{hasAuthor, select, yes { de {author}} other {}}",
     "asset": "Ativo",
     "target": "Alvo",
-    "convictionScale": "{level} de 4"
+    "convictionScale": "{level} de 4",
+    "disclaimer": {
+      "thesis": "This is the author’s opinion, not financial advice. The author may hold a position in this asset.",
+      "asset": "Theses here are their authors’ opinions, not financial advice."
+    }
   },
   "thesisChart": {
     "label": "Preço de {symbol} desde {start}: de {entry} a {price} {closed, select, yes {no fechamento} other {hoje}}{hasTarget, select, yes {; alvo {target} até {deadline}} other {}}",

@@ -24,6 +24,11 @@ describe('ThesisCard in a feed (specs/thesis-detail TD-02 to TD-05, specs/thesis
     expect(screen.getByText('Thesis')).not.toHaveClass('sr-only')
   })
 
+  it('says under the claim that it is its author’s opinion (specs/launch-0104 LA-16)', () => {
+    renderWithIntl(<ThesisCard thesis={thesisItem()} />)
+    expect(screen.getByText(/^This is the author’s opinion, not financial advice\./)).toBeVisible()
+  })
+
   it('names its group only when it is not the asset’s own (TK-02)', () => {
     const { unmount } = renderWithIntl(<ThesisCard thesis={thesisItem()} />)
     expect(screen.getByRole('link', { name: 'macro' })).toHaveAttribute('href', '/hub/macro')

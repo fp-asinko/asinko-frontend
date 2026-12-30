@@ -58,8 +58,9 @@ describe('ThesisConfirm (specs/thesis-create TC-11, TC-12)', () => {
 
   it('sends only with the disclaimer accepted, which takes the focus', async () => {
     const { onConfirm } = renderConfirm()
+    // In English in every language until it is translated (specs/launch-0104 LA-17, LA-18).
     const checkbox = await screen.findByRole('checkbox', {
-      name: 'Entiendo que esto no es asesoramiento financiero',
+      name: /^I understand that this is my personal opinion, not financial advice/,
     })
     await vi.waitFor(() => expect(checkbox).toHaveFocus())
     const send = screen.getByRole('button', { name: 'Publicar tesis' })

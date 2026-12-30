@@ -31,7 +31,9 @@ test.describe('Create a thesis', () => {
     const send = dialog.getByRole('button', { name: 'Publish thesis' })
     await expect(send).toHaveAttribute('aria-disabled', 'true')
     await dialog
-      .getByRole('checkbox', { name: 'I understand this is not financial advice' })
+      .getByRole('checkbox', {
+        name: /^I understand that this is my personal opinion, not financial advice/,
+      })
       .click()
     await send.click()
 

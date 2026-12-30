@@ -52,7 +52,11 @@ export async function publishThesis(page: Page, username: string, claim: string)
   await fillThesis(page, claim)
   await main(page).getByRole('button', { name: 'Publish' }).click()
   const dialog = page.getByRole('dialog', { name: 'Publish thesis' })
-  await dialog.getByRole('checkbox', { name: 'I understand this is not financial advice' }).click()
+  await dialog
+    .getByRole('checkbox', {
+      name: /^I understand that this is my personal opinion, not financial advice/,
+    })
+    .click()
   await dialog.getByRole('button', { name: 'Publish thesis' }).click()
   await expect(page).toHaveURL(`/en/user/${username}?tab=theses`)
 }

@@ -25,6 +25,11 @@ const thesis = (overrides: Partial<ThesisItem> = {}): ThesisItem => ({
 })
 
 describe('ThesisCard (specs/profile-track-record PT-07, PT-08)', () => {
+  it('says it is its author’s opinion (specs/launch-0104 LA-16)', () => {
+    renderWithIntl(<ThesisCard thesis={thesis()} />)
+    expect(screen.getByText(/^This is the author’s opinion, not financial advice\./)).toBeVisible()
+  })
+
   it('opens its page from its claim (specs/thesis-detail TD-17)', () => {
     renderWithIntl(<ThesisCard thesis={thesis()} />)
     expect(

@@ -4,7 +4,12 @@ import type { ReactNode } from 'react'
 import { ShareButton } from '@/components/molecules/share-button'
 import { thesisImageRoute } from '@/lib/share-image/share-metadata'
 import { ThesisState } from '@/components/organisms/thesis-summary'
-import { ThesisBadge, ThesisClaim, ThesisTicket } from '@/components/organisms/thesis-ticket'
+import {
+  ThesisBadge,
+  ThesisClaim,
+  ThesisTicket,
+  ThesisDisclaimer,
+} from '@/components/organisms/thesis-ticket'
 import { Link } from '@/i18n/navigation'
 import { betOf } from '@/lib/theses/bet'
 import { cn } from '@/lib/utils'
@@ -120,6 +125,8 @@ export function ThesisCard({
         heading={detail ? 'h1' : 'h2'}
         href={detail ? undefined : thesis.path}
       />
+      {/* Its author's opinion, not advice (specs/launch-0104 LA-16). */}
+      <ThesisDisclaimer className="mt-2" />
 
       {/* "Do you agree?" right after what has to happen: the claim (specs/thesis-agree AG-01, PO
           2026-11-06). Closed, only its result, if anyone answered (AG-02); without the backend's

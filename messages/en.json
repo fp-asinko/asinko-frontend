@@ -1341,7 +1341,7 @@
       "confirm": {
         "title": "Publish thesis",
         "final": "A published thesis can't be edited or deleted. It resolves by itself at the deadline, against the market price.",
-        "disclaimer": "I understand this is not financial advice",
+        "disclaimer": "I understand that this is my personal opinion, not financial advice, and that it becomes part of my public track record.",
         "back": "Back",
         "submit": "Publish thesis",
         "submitting": "Publishing…"
@@ -1693,7 +1693,11 @@
     "number": "Thesis number {number}{hasAuthor, select, yes { by {author}} other {}}",
     "asset": "Asset",
     "target": "Target",
-    "convictionScale": "{level} of 4"
+    "convictionScale": "{level} of 4",
+    "disclaimer": {
+      "thesis": "This is the author’s opinion, not financial advice. The author may hold a position in this asset.",
+      "asset": "Theses here are their authors’ opinions, not financial advice."
+    }
   },
   "thesisChart": {
     "label": "Price of {symbol} since {start}: from {entry} to {price} {closed, select, yes {at its close} other {today}}{hasTarget, select, yes {; target {target} by {deadline}} other {}}",

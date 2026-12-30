@@ -1341,7 +1341,7 @@
       "confirm": {
         "title": "Publicar tesis",
         "final": "Una tesis publicada no se puede editar ni borrar. Se resuelve sola en la fecha límite, contra el precio de mercado.",
-        "disclaimer": "Entiendo que esto no es asesoramiento financiero",
+        "disclaimer": "I understand that this is my personal opinion, not financial advice, and that it becomes part of my public track record.",
         "back": "Volver",
         "submit": "Publicar tesis",
         "submitting": "Publicando…"
@@ -1693,7 +1693,11 @@
     "number": "Tesis número {number}{hasAuthor, select, yes { de {author}} other {}}",
     "asset": "Activo",
     "target": "Objetivo",
-    "convictionScale": "{level} de 4"
+    "convictionScale": "{level} de 4",
+    "disclaimer": {
+      "thesis": "This is the author’s opinion, not financial advice. The author may hold a position in this asset.",
+      "asset": "Theses here are their authors’ opinions, not financial advice."
+    }
   },
   "thesisChart": {
     "label": "Precio de {symbol} desde el {start}: de {entry} a {price} {closed, select, yes {al cierre} other {hoy}}{hasTarget, select, yes {; objetivo {target} al {deadline}} other {}}",

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { PageColumns, PageHero } from '@/components/organisms/app-shell'
+import { ThesisDisclaimer } from '@/components/organisms/thesis-ticket'
 import {
   AssetWithoutCommunity,
   communityMetadata,
@@ -57,6 +58,8 @@ export default async function AssetPage({
         <CommunityTop page={page} />
       </PageHero>
       <PageColumns>
+        {/* Under the header: its theses are their authors' opinions (specs/launch-0104 LA-16, Q6). */}
+        <ThesisDisclaimer scope="asset" className="px-4 pt-3 md:px-0" />
         <ComposeScope
           id={page.id}
           slug={page.slug}

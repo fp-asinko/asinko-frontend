@@ -2,7 +2,12 @@ import { useFormatter, useNow, useTranslations } from 'next-intl'
 import { CardLink } from '@/components/molecules/card-link'
 import { FeatureMenu } from '@/components/organisms/featured'
 import { ThesisState } from '@/components/organisms/thesis-summary'
-import { ThesisBadge, ThesisClaim, ThesisTicket } from '@/components/organisms/thesis-ticket'
+import {
+  ThesisBadge,
+  ThesisClaim,
+  ThesisDisclaimer,
+  ThesisTicket,
+} from '@/components/organisms/thesis-ticket'
 import { useThesisTitle } from '@/hooks/use-thesis-title'
 import { betOf } from '@/lib/theses/bet'
 import { thesisPath } from '@/lib/theses/paths'
@@ -56,6 +61,8 @@ export function ThesisCard({ thesis, menu = false }: { thesis: ThesisItem; menu?
         heading="h3"
         href={thesisPath(thesis.id)}
       />
+      {/* Its author's opinion, not advice (specs/launch-0104 LA-16). */}
+      <ThesisDisclaimer className="mt-2" />
     </CardLink>
   )
 }

@@ -66,7 +66,7 @@ Cada tarea incluye sus tests y deja la suite en verde. Las que esperan algo de a
   - Los `<terms>` y `<privacy>` del modal y del onboarding, como links en otra pestaña.
   - Tests unitarios de `LegalStrip` y del pie (publicadas o no), y un e2e: en la home sin sesión se ven la frase y los links a Términos y Privacidad, y llevan a sus páginas.
 
-- [ ] **T-08 Las frases de las tesis** (S) — LA-16 a LA-18
+- [x] **T-08 Las frases de las tesis** (S) — LA-16 a LA-18
   - Debajo de cada tesis (tarjeta y página) y en la cabecera de un activo (Q6).
   - El checkbox de publicar una tesis, con el texto de Federico; se ajustan `publishThesis` (`e2e/fixtures/theses.ts`) y los tests del diálogo.
   - En inglés en los tres idiomas, con `TODO(i18n)`.
