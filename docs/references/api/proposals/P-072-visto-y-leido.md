@@ -2,7 +2,7 @@
 
 **Pide:** web y app.
 
-**Estado:** propuesta (2026-12-25), sin mock todavía. Se mockea con la spec que la adopte.
+**Estado:** propuesta (2026-12-25), sin mock todavía. Se mockea con la spec que la adopte. Resumida en `para-backend-2026-12-28.md` (fuera del repo); el archivo, mandado el 2026-12-30.
 
 **Endpoints:** `GET /api/v1/notifications/unread-count` (un campo más) y uno nuevo, `PUT /api/v1/notifications/seen`.
 

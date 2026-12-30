@@ -2,7 +2,7 @@
 
 **Pide:** web
 
-**Estado:** propuesta (2026-12-25), mockeada con `specs/onboarding` revisión 3 (MVP-152). Sin mandar.
+**Estado:** propuesta (2026-12-25), mockeada con `specs/onboarding` revisión 3 (MVP-152). Resumida en `para-backend-2026-12-28.md` (fuera del repo); el archivo, mandado el 2026-12-30, antes que los demás: la web la quiere para el 04/01.
 
 **Endpoints:** el recurso `User` del dueño (E01): `GET /users/{userId}` y la respuesta de `PATCH /users/{userId}`.
 

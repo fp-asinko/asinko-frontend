@@ -2,7 +2,7 @@
 
 **Pide:** app.
 
-**Estado:** propuesta (2026-12-25), sin mock todavía. Se mockea con la spec de la app que la adopte.
+**Estado:** propuesta (2026-12-25), sin mock todavía. Se mockea con la spec de la app que la adopte. Resumida en `para-backend-2026-12-28.md` (fuera del repo); el archivo, mandado el 2026-12-30.
 
 **Endpoints:** dos nuevos, `PUT /api/v1/push-tokens` y `DELETE /api/v1/push-tokens`, y el envío desde el worker.
 

@@ -2,7 +2,7 @@
 
 **Pide:** app (y la web, que lo va a necesitar igual)
 
-**Estado:** propuesta (2026-12-27). Se mockea con `asinko-mobile/specs/report-block`, con esta forma. Sin mandar.
+**Estado:** propuesta (2026-12-27). Se mockea con `asinko-mobile/specs/report-block`, con esta forma. Resumida en `para-backend-2026-12-28.md` (fuera del repo); el archivo, mandado el 2026-12-30.
 
 **Endpoints:** nuevo `GET /api/v1/users/{userId}/blocks`; `viewerBlocked` en `GET /profiles/{identifier}`; y filtrar en los feeds, los comentarios, la búsqueda de contenido y las menciones.
 

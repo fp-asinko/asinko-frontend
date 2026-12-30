@@ -1,6 +1,6 @@
 # P-069: Banners a 2400×480
 
-**Estado:** propuesta (2026-12-22), mandada el 2026-12-23. Sin mock: no cambia ningún endpoint.
+**Estado:** implementada en el backend (2026-12-30). Propuesta el 2026-12-22, mandada el 2026-12-23. Sin mock: no cambia ningún endpoint.
 
 **Endpoints:** la subida del banner de un perfil y de un grupo (`POST /uploads/...`, el procesado de `profile-images.ts` en `asinko-app`).
 

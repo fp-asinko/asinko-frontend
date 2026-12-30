@@ -2,7 +2,7 @@
 
 **Pide:** web
 
-**Estado:** propuesta (2026-12-27), mockeada con `specs/investor-quiz` QZ-22 (MVP-631). Sin mandar.
+**Estado:** propuesta (2026-12-27), mockeada con `specs/investor-quiz` QZ-22 (MVP-631). Resumida en `para-backend-2026-12-28.md` (fuera del repo); el archivo, mandado el 2026-12-30.
 
 **Endpoint:** `GET /api/v1/quiz/stats` (público, como `GET /api/v1/quiz`).
 

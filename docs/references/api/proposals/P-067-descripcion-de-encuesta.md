@@ -2,7 +2,7 @@
 
 **Pide:** web
 
-**Estado:** propuesta (2026-12-17). Se mockea con el cambio de `specs/poll-create` (MVP-135). Mientras el backend no la guarde, el formulario no la ofrece (PO, 2026-12-25, `specs/poll-create` PL-05); la tarjeta y la página la muestran si viene.
+**Estado:** implementada en el backend (2026-12-30): falta habilitar el campo en el formulario (PL-05). Propuesta el 2026-12-17. Se mockea con el cambio de `specs/poll-create` (MVP-135). Mientras el backend no la guarde, el formulario no la ofrece (PO, 2026-12-25, `specs/poll-create` PL-05); la tarjeta y la página la muestran si viene.
 
 **Endpoints:** `POST /api/v1/polls` y el recurso `Poll` (E03): `GET /polls/{id}`, `PUT /polls/{id}/vote` y la encuesta dentro del feed.
 

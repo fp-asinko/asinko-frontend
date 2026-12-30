@@ -2,7 +2,7 @@
 
 **Pide:** web
 
-**Estado:** implementada en el backend, falta en el contrato (2026-12-16). `specs/poll-create` Q6 (MVP-135).
+**Estado:** implementada en el backend (2026-12-16); el backend confirmó el 2026-12-30 que está. `specs/poll-create` Q6 (MVP-135).
 
 **Endpoint:** `POST /api/v1/polls` (E03).
 

@@ -2,7 +2,7 @@
 
 **Pide:** app
 
-**Estado:** propuesta (2026-12-28), sin mockear: hoy la cubre un archivo de la web (`specs/versioning`, MVP-246). No bloquea la publicación en las tiendas. Sin mandar.
+**Estado:** propuesta (2026-12-28), sin mockear: hoy la cubre un archivo de la web (`specs/versioning`, MVP-246). No bloquea la publicación en las tiendas. Resumida en `para-backend-2026-12-28.md` (fuera del repo); el archivo, mandado el 2026-12-30.
 
 **Endpoint:** `GET /api/v1/app-config` (público, sin sesión).
 
