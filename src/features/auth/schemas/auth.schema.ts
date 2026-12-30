@@ -39,6 +39,22 @@ export const signUpSchema = z.object({
     .max(PASSWORD_MAX, { message: 'auth.fields.password.long' }),
 })
 
+/**
+ * What the sign-up action gets besides the form (specs/launch-0104 design.md § 3.2): where the
+ * confirmation link comes back to, and where the welcome step ends (specs/signup-landing).
+ */
+export const signUpActionSchema = signUpSchema.extend({
+  next: z.string().max(2048).optional(),
+  landing: z.enum(['profile', 'page']).optional(),
+})
+
+/** Sending the confirmation link again (LA-43): where it comes back to, too. */
+export const resendConfirmationSchema = signUpActionSchema.pick({
+  email: true,
+  next: true,
+  landing: true,
+})
+
 /** Asking for the recovery email (specs/password-recovery PR-02): where it was asked from, too. */
 export const recoverSchema = z.object({ email, next: z.string().max(2048).optional() })
 

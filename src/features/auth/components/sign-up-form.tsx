@@ -18,9 +18,12 @@ import { AuthField, FormAlert } from './auth-field'
  */
 export function SignUpForm({
   onDone,
+  onCheckEmail,
   focusFirst = false,
 }: {
   onDone: (result: { needsProfile: boolean; suggestion?: string | null }) => void
+  /** Supabase waits for the email's link (specs/launch-0104 LA-40): "Check your email". */
+  onCheckEmail?: (email: string) => void
   /** It takes another form's place: the focus goes to its first field. */
   focusFirst?: boolean
 }) {
@@ -30,7 +33,9 @@ export function SignUpForm({
     resolver: zodResolver(signUpSchema),
     defaultValues: { email: '', password: '' },
   })
-  const { submit, pending, alert, error } = useAuthForm(form, signUp, onDone)
+  const { submit, pending, alert, error } = useAuthForm(form, signUp, (done) =>
+    'confirm' in done ? onCheckEmail?.(done.email) : onDone(done),
+  )
   useFocusFirst(form, 'email', focusFirst)
 
   return (

@@ -36,6 +36,7 @@ vi.mock('@/lib/auth/session', () => ({
   clearSession: deps.clearSession,
 }))
 vi.mock('@/lib/auth/account', () => ({ startSession: deps.startSession }))
+vi.mock('@/lib/auth/recovery-cookie', () => ({ requestOrigin: async () => 'https://asinko.app' }))
 vi.mock('../lib/profile-api', () => ({
   createProfile: deps.createProfile,
   saveDisplayName: deps.saveDisplayName,
@@ -98,6 +99,14 @@ describe('auth actions (specs/auth design.md § 6)', () => {
       expect(deps.startSession).not.toHaveBeenCalled()
     })
 
+    it('says an email waiting for its link must be confirmed first (specs/launch-0104 LA-44)', async () => {
+      deps.auth!.signInWithPassword!.mockResolvedValue({ ok: false, reason: 'emailNotConfirmed' })
+      expect(await logIn({ email: 'ana@example.com', password: 'x' })).toEqual({
+        ok: false,
+        error: 'auth.errors.emailNotConfirmed',
+      })
+    })
+
     it('says too many tries, and unavailable without Supabase', async () => {
       deps.auth!.signInWithPassword!.mockResolvedValue({ ok: false, reason: 'rateLimited' })
       expect(await logIn({ email: 'ana@example.com', password: 'x' })).toMatchObject({
@@ -116,13 +125,45 @@ describe('auth actions (specs/auth design.md § 6)', () => {
         ok: true,
         data: { needsProfile: true, suggestion: 'ana_perez' },
       })
-      expect(deps.auth?.signUp).toHaveBeenCalledWith('ana.perez@example.com', 'long-enough')
+      // In the page's language, coming back through /auth/confirm if it must be confirmed (LA-55).
+      expect(deps.auth?.signUp).toHaveBeenCalledWith('ana.perez@example.com', 'long-enough', {
+        locale: 'es',
+        redirectTo: 'https://asinko.app/auth/confirm?next=%2F&landing=page',
+      })
       // The welcome screen asks for the username, suggested from the email.
       expect(deps.writeSession).toHaveBeenCalledWith(
         expect.objectContaining({ userId: USER_ID, username: null, suggestion: 'ana_perez' }),
       )
       expect(deps.createProfile).not.toHaveBeenCalled()
       expect(deps.revalidatePath).toHaveBeenCalledWith('/', 'layout')
+    })
+
+    it('waits for the email when Supabase asks to confirm it, signed out (specs/launch-0104 LA-40)', async () => {
+      deps.auth!.signUp!.mockResolvedValue({ ok: true, confirm: true })
+      expect(await signUp({ ...SIGN_UP, next: '/es/hub/macro', landing: 'profile' })).toEqual({
+        ok: true,
+        data: { confirm: true, email: 'ana.perez@example.com' },
+      })
+      expect(deps.auth?.signUp).toHaveBeenCalledWith(
+        'ana.perez@example.com',
+        'long-enough',
+        expect.objectContaining({
+          redirectTo: 'https://asinko.app/auth/confirm?next=%2Fes%2Fhub%2Fmacro&landing=profile',
+        }),
+      )
+      expect(deps.writeSession).not.toHaveBeenCalled()
+    })
+
+    it('never sends a next that leaves the site in the link (security.md § 5)', async () => {
+      deps.auth!.signUp!.mockResolvedValue({ ok: true, confirm: true })
+      await signUp({ ...SIGN_UP, next: '//evil.example' })
+      expect(deps.auth?.signUp).toHaveBeenCalledWith(
+        'ana.perez@example.com',
+        'long-enough',
+        expect.objectContaining({
+          redirectTo: 'https://asinko.app/auth/confirm?next=%2F&landing=page',
+        }),
+      )
     })
 
     it('puts a taken email next to its field (AU-08)', async () => {

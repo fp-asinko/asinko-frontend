@@ -1587,7 +1587,8 @@
       "photoUpload": "Tu perfil está listo, pero la foto no se subió. Prueba de nuevo, o quítala para continuar",
       "nameSave": "Tu perfil está listo, pero el nombre no se guardó. Prueba de nuevo, o bórralo para continuar",
       "samePassword": "Elige una contraseña distinta de la actual",
-      "bannerUpload": "Tu perfil está listo, pero el banner no se subió. Prueba de nuevo, o quítalo para continuar"
+      "bannerUpload": "Tu perfil está listo, pero el banner no se subió. Prueba de nuevo, o quítalo para continuar",
+      "emailNotConfirmed": "Primero confirma tu correo. Te enviamos un link cuando te registraste."
     },
     "photo": {
       "label": "Foto de perfil (opcional)",
@@ -1638,6 +1639,9 @@
         "posts": "Tus posts y comentarios",
         "network": "A quién sigues y tus grupos"
       }
+    },
+    "confirm": {
+      "expired": "Este link venció o ya se usó"
     }
   },
   "thesisTicket": {

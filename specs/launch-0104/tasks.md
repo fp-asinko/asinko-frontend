@@ -19,7 +19,7 @@ Cada tarea incluye sus tests y deja la suite en verde. Las que esperan algo de a
   - El Supabase simulado (`src/mocks/auth.ts`): los emails `confirm-…` necesitan confirmar; `verify` con `mock-confirm:<email>` (una vez) y `mock-confirm-expired`; `resend`; `PUT /user` con `data`.
   - Tests unitarios con `fetch` falso, y los del mock.
 
-- [ ] **T-02 El link del correo y las actions** (M) — LA-41, LA-42, LA-43, LA-44, LA-55 · Depende de T-01
+- [x] **T-02 El link del correo y las actions** (M) — LA-41, LA-42, LA-43, LA-44, LA-55 · Depende de T-01
   - `/auth/confirm` (Route Handler): valida `token_hash` y `next`, guarda `asinko-confirm` (`HttpOnly`, `Lax`, 1 h) y redirige a `<next>?confirm=1` (o `welcome` según `landing`).
   - Actions:
     - `signUp`: el `locale` con `getLocale()`, el `redirect_to` a `/auth/confirm`, y `{ confirm: true, email }` sin escribir la sesión.

@@ -1587,7 +1587,8 @@
       "photoUpload": "Your profile is ready, but the photo didn’t upload. Try again, or remove it to continue",
       "nameSave": "Your profile is ready, but the name didn’t save. Try again, or clear it to continue",
       "samePassword": "Choose a password different from your current one",
-      "bannerUpload": "Your profile is ready, but the banner didn’t upload. Try again, or remove it to continue"
+      "bannerUpload": "Your profile is ready, but the banner didn’t upload. Try again, or remove it to continue",
+      "emailNotConfirmed": "Confirm your email first. We sent you a link when you signed up."
     },
     "photo": {
       "label": "Profile photo (optional)",
@@ -1638,6 +1639,9 @@
         "posts": "Your posts and comments",
         "network": "Who you follow and your groups"
       }
+    },
+    "confirm": {
+      "expired": "This link has expired or was already used"
     }
   },
   "thesisTicket": {
