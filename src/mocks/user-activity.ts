@@ -1,5 +1,6 @@
 import type { RawContentFeedItem, RawUserComment } from '@/lib/api/contract'
 import { COMMENTS_BY_CONTENT } from './fixtures/comments'
+import { MOCK_NOW } from './fixtures/ids'
 import { CREATED_POLLS, POLLS } from './fixtures/polls'
 import { POSTS } from './fixtures/posts'
 import { THESES } from './fixtures/theses'
@@ -61,7 +62,10 @@ export function activeCommunities(userId: string, query: Record<string, string>)
   const limit = Number(query.limit ?? 5)
   if (!Number.isInteger(days) || days < 1 || days > 365) return invalid
   if (!Number.isInteger(limit) || limit < 1 || limit > 20) return invalid
-  const since = Date.now() - days * DAY
+  // From the fixtures' clock, not today's: against Date.now() the seeded posts aged out as real
+  // time passed (e2e, 2026-12-30: 90 days back was MOCK_NOW, and "Participates in" was empty).
+  // What is published with mocks comes after MOCK_NOW, so it always counts.
+  const since = MOCK_NOW - days * DAY
   type Published = { community: RawContentFeedItem['content']['community']; publishedAt: string }
   const counts = new Map<
     string,

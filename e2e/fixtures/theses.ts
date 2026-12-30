@@ -8,6 +8,9 @@ import { skipOnboarding } from './onboarding'
 export const main = (page: Page) => page.getByRole('main')
 
 /** A new account with its username (specs/auth, as e2e/auth.spec.ts): the simulated Supabase. */
+/** A navigation that waits on the server (an action and its redirect, a dynamic page). */
+export const SERVER_NAVIGATION_MS = 15_000
+
 export async function signUp(page: Page, baseURL: string): Promise<string> {
   const username = `th_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
   // Without the demo user: the account's own session.
@@ -16,7 +19,9 @@ export async function signUp(page: Page, baseURL: string): Promise<string> {
   await page.getByLabel('Email').fill(`${username}@asinko.dev`)
   await page.getByLabel('Password', { exact: true }).fill('long-enough')
   await main(page).getByRole('button', { name: 'Create account' }).click()
-  await expect(page).toHaveURL(/\/en\/welcome/)
+  // Signing up goes through the server and a redirect: with the whole suite running it can take
+  // longer than the default 5 s (flaky on 2026-12-28, passing alone).
+  await expect(page).toHaveURL(/\/en\/welcome/, { timeout: SERVER_NAVIGATION_MS })
   await expect(page.getByLabel('Username')).toHaveValue(username)
   await page.getByRole('checkbox', { name: /I’m 18 or older/ }).click()
   await main(page).getByRole('button', { name: 'Continue', exact: true }).click()
