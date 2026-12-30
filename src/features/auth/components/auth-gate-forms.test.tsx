@@ -33,7 +33,10 @@ vi.mock('../actions/signup-prefill.action', () => ({ getSignupPrefill: async () 
 vi.mock('../actions/check-username.action', () => ({ checkUsername: async () => 'unknown' }))
 const recovery = vi.hoisted(() => ({ requestRecovery: vi.fn() }))
 vi.mock('../actions/confirm-email.action', () => ({ confirmEmail: vi.fn() }))
-vi.mock('../actions/resend-confirmation.action', () => ({ resendConfirmation: vi.fn() }))
+const resend = vi.hoisted(() => ({ resendConfirmation: vi.fn() }))
+vi.mock('../actions/resend-confirmation.action', () => ({
+  resendConfirmation: resend.resendConfirmation,
+}))
 vi.mock('../actions/request-recovery.action', () => ({
   requestRecovery: recovery.requestRecovery,
 }))
@@ -111,6 +114,22 @@ describe('the forms in the modal (specs/auth AU-01, AU-02, AU-11)', () => {
     ).toBeInTheDocument()
     expect(await screen.findByLabelText('Username', {}, { timeout: 5000 })).toHaveValue('ana_perez')
     expect(router.push).not.toHaveBeenCalled()
+  })
+
+  it('sends the confirmation again from an unconfirmed login, in the same modal (specs/launch-0104 LA-44)', async () => {
+    actions.logIn.mockResolvedValue({ ok: false, error: 'auth.errors.emailNotConfirmed' })
+    resend.resendConfirmation.mockResolvedValue({ ok: true, data: null })
+    await logInThroughTheModal()
+    await userEvent.click(await screen.findByRole('button', { name: 'Send it again' }))
+    expect(
+      await screen.findByRole('dialog', { name: 'Check your email' }, { timeout: 5000 }),
+    ).toBeInTheDocument()
+    expect(await screen.findByRole('status')).toHaveTextContent('a@b.co')
+    await vi.waitFor(() =>
+      expect(resend.resendConfirmation).toHaveBeenCalledWith(
+        expect.objectContaining({ email: 'a@b.co' }),
+      ),
+    )
   })
 
   async function welcome(action?: GatedAction) {

@@ -1652,6 +1652,7 @@
       "resent": "Enviamos un link nuevo a {email}.",
       "resend": "Enviarlo de nuevo",
       "resendIn": "Enviarlo de nuevo en {seconds} s",
+      "resendWait": "Puedes volver a enviarlo un minuto después del último.",
       "pending": "Enviando…",
       "useAnother": "Usar otro correo",
       "prompt": "Confirma tu correo para terminar de crear tu cuenta.",

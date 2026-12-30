@@ -1,4 +1,4 @@
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 
 /**
@@ -15,5 +15,11 @@ export function ThesisDisclaimer({
   className?: string
 }) {
   const t = useTranslations('thesisTicket.disclaimer')
-  return <p className={cn('type-meta text-muted-foreground', className)}>{t(scope)}</p>
+  // Read with an English voice where the page is not (WCAG 3.1.2), until it is translated.
+  const lang = useLocale() === 'en' ? undefined : 'en'
+  return (
+    <p lang={lang} className={cn('type-meta text-muted-foreground', className)}>
+      {t(scope)}
+    </p>
+  )
 }

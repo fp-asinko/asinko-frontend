@@ -30,6 +30,10 @@ describe('email confirmation (specs/launch-0104 LA-40 to LA-44)', () => {
       const resend = screen.getByRole('button', { name: 'Send it again' })
       expect(resend).toHaveAttribute('aria-disabled', 'true')
       expect(resend).toHaveTextContent(`Send it again in ${RESEND_SECONDS} s`)
+      // The countdown is hidden from it; the wait is said once, as its description.
+      expect(resend).toHaveAccessibleDescription(
+        'You can send it again a minute after the last one.',
+      )
       fireEvent.click(resend)
       await settle()
       expect(actions.resendConfirmation).not.toHaveBeenCalled()
@@ -104,6 +108,8 @@ describe('email confirmation (specs/launch-0104 LA-40 to LA-44)', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
       const expired = await screen.findByText('This link has expired or was already used')
       expect(expired).toHaveFocus()
+      // Read once, by the focus (no role="alert" too).
+      expect(expired).not.toHaveAttribute('role')
 
       await userEvent.click(screen.getByRole('button', { name: 'Send a new link' }))
       expect(await screen.findByText('Enter a valid email')).toBeInTheDocument()

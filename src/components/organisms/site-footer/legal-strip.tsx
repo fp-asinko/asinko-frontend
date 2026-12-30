@@ -1,4 +1,4 @@
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { LEGAL_LINKS } from './legal-links'
 
@@ -10,17 +10,20 @@ import { LEGAL_LINKS } from './legal-links'
  */
 export function LegalStrip({ published }: { published: boolean }) {
   const t = useTranslations('siteFooter')
+  // The phrase is English in every language (LA-18): read with an English voice (WCAG 3.1.2).
+  const lang = useLocale() === 'en' ? undefined : 'en'
   return (
     <footer className="flex flex-col gap-1.5 border-t border-border pt-4 type-meta text-muted-foreground">
-      <p>{t('disclaimer')}</p>
+      <p lang={lang}>{t('disclaimer')}</p>
       {published && (
         <nav aria-label={t('legalLabel')}>
-          <ul className="flex flex-wrap gap-x-3 gap-y-1">
+          <ul className="flex flex-wrap gap-x-3">
             {LEGAL_LINKS.map((slug) => (
               <li key={slug}>
                 <Link
                   href={`/${slug}`}
-                  className="underline-offset-2 hover:text-foreground hover:underline"
+                  // 24 px tall: a list to tap, not words in a sentence (WCAG 2.5.8).
+                  className="inline-flex min-h-6 items-center underline-offset-2 hover:text-foreground hover:underline"
                 >
                   {t(`links.${slug}`)}
                 </Link>

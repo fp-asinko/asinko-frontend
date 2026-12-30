@@ -44,6 +44,7 @@ export function CheckEmail({
   const [sends, setSends] = useState(0)
   const status = useRef<HTMLParagraphElement>(null)
   const sentOnOpen = useRef(false)
+  const waitId = useId()
 
   function send() {
     setAlert(null)
@@ -90,6 +91,7 @@ export function CheckEmail({
         aria-disabled={blocked || undefined}
         // A fixed name: a countdown in it would be read again every second.
         aria-label={t('confirm.resend')}
+        aria-describedby={wait > 0 ? waitId : undefined}
         onClick={() => {
           if (!blocked) send()
         }}
@@ -103,6 +105,9 @@ export function CheckEmail({
               : t('confirm.resend')}
         </span>
       </Button>
+      <span id={waitId} hidden>
+        {t('confirm.resendWait')}
+      </span>
       {onUseAnother && (
         <button type="button" className={LINK} onClick={onUseAnother}>
           {t('confirm.useAnother')}
@@ -139,7 +144,8 @@ export function ConfirmEmailStep({
   if (expired) {
     return (
       <div className="flex flex-col gap-3.5">
-        <p ref={status} tabIndex={-1} role="alert" className="type-ui outline-none">
+        {/* Read once, as it takes the focus: no role="alert" too, or it is read twice. */}
+        <p ref={status} tabIndex={-1} className="type-ui outline-none">
           {t('confirm.expired')}
         </p>
         <NewLinkForm next={next} landing={landing} />

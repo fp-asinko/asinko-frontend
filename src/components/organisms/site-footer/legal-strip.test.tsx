@@ -26,7 +26,10 @@ describe('LegalStrip (specs/launch-0104 LA-10, LA-13, LA-15)', () => {
 
   it('says the phrase in English in every language until it is translated (LA-18)', () => {
     renderWithIntl(<LegalStrip published />, { locale: 'es' })
-    expect(screen.getByText('Not financial advice. Investing involves risk of loss.')).toBeVisible()
+    const phrase = screen.getByText('Not financial advice. Investing involves risk of loss.')
+    expect(phrase).toBeVisible()
+    // Marked English, so a screen reader uses an English voice (WCAG 3.1.2).
+    expect(phrase).toHaveAttribute('lang', 'en')
     expect(screen.getByRole('link', { name: 'Términos de uso' })).toBeInTheDocument()
   })
 })

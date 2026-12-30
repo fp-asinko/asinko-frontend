@@ -63,6 +63,11 @@ describe('ThesisConfirm (specs/thesis-create TC-11, TC-12)', () => {
       name: /^I understand that this is my personal opinion, not financial advice/,
     })
     await vi.waitFor(() => expect(checkbox).toHaveFocus())
+    // Marked English on this Spanish page (WCAG 3.1.2).
+    expect(screen.getByText(/^I understand that this is my personal opinion/)).toHaveAttribute(
+      'lang',
+      'en',
+    )
     const send = screen.getByRole('button', { name: 'Publicar tesis' })
     await userEvent.click(send)
     expect(onConfirm).not.toHaveBeenCalled()

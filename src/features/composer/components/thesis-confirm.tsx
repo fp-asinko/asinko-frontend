@@ -1,6 +1,6 @@
 'use client'
 
-import { useFormatter, useNow, useTranslations } from 'next-intl'
+import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl'
 import { useId, useState } from 'react'
 import { UserAvatar } from '@/components/molecules/user-avatar'
 import { ThesisBadge } from '@/components/organisms/thesis-ticket/thesis-badge'
@@ -56,6 +56,7 @@ export function ThesisConfirm({
   onConfirm: () => void
 }) {
   const t = useTranslations('composer.thesis')
+  const locale = useLocale()
   const ids = useId()
   const format = useFormatter()
   const now = useNow()
@@ -139,7 +140,12 @@ export function ThesisConfirm({
                 aria-invalid={Boolean(shown) || undefined}
                 className="mt-0.5"
               />
-              <label htmlFor={`${ids}-disclaimer`} className="cursor-pointer type-small">
+              <label
+                htmlFor={`${ids}-disclaimer`}
+                // English in every language until it is translated (LA-18, WCAG 3.1.2).
+                lang={locale === 'en' ? undefined : 'en'}
+                className="cursor-pointer type-small"
+              >
                 {t('confirm.disclaimer')}
               </label>
             </div>
