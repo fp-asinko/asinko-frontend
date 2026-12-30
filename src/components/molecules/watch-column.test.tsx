@@ -138,6 +138,68 @@ describe('watchColumn (specs/sidebar-priority)', () => {
     expect(screen.getAllByRole('listitem', { hidden: true })[1]).not.toBeVisible()
   })
 
+  it('measures every frame while a section folds, not only at its end (SP-11)', () => {
+    stubResizeObserver()
+    const frames: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      frames.push(callback)
+      return frames.length
+    })
+    vi.stubGlobal('cancelAnimationFrame', () => {})
+    render(<Wrapped items={['One', 'Two']} />)
+    place([0, 0])
+    const column = document.querySelector('section')!
+    watchColumn(column)
+    const fire = (type: string) => {
+      const event = new Event(type, { bubbles: true }) as TransitionEvent
+      Object.defineProperty(event, 'propertyName', { value: 'height' })
+      column.querySelector('li')!.dispatchEvent(event)
+    }
+    fire('transitionrun')
+    // Mid-fold, the room shrank: the next frame already hides what no longer fits.
+    place([0, 260])
+    frames.shift()!(0)
+    expect(screen.getAllByRole('listitem', { hidden: true })[1]).not.toBeVisible()
+    // Once it ends, no more frames.
+    fire('transitionend')
+    frames.shift()?.(0)
+    expect(frames).toHaveLength(0)
+  })
+
+  it('fades in what comes into sight after the first measure (SP-11)', () => {
+    stubResizeObserver()
+    const animate = vi.fn()
+    HTMLElement.prototype.animate = animate as unknown as HTMLElement['animate']
+    // jsdom has no layout: an item shows while it is not hidden.
+    const height = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight')
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.hidden ? 0 : 40
+      },
+    })
+    try {
+      render(<Wrapped items={['One', 'Two']} />)
+      place([0, 260])
+      const column = document.querySelector('section')!
+      watchColumn(column)
+      expect(animate).not.toHaveBeenCalled()
+      place([0, 0])
+      const event = new Event('transitionend', { bubbles: true }) as TransitionEvent
+      Object.defineProperty(event, 'propertyName', { value: 'height' })
+      column.dispatchEvent(event)
+      expect(animate).toHaveBeenCalledTimes(1)
+      expect(animate).toHaveBeenCalledWith(
+        [{ opacity: 0 }, { opacity: 1 }],
+        expect.objectContaining({ duration: 200 }),
+      )
+    } finally {
+      if (height) Object.defineProperty(HTMLElement.prototype, 'offsetHeight', height)
+      // @ts-expect-error -- jsdom has no animate: put it back as it was
+      delete HTMLElement.prototype.animate
+    }
+  })
+
   describe('the list that fills the rest (specs/sidebar-fill SF-02, SF-06)', () => {
     it('hides the items that wrapped out of sight, and shows them again when they fit', () => {
       const resized = stubResizeObserver()

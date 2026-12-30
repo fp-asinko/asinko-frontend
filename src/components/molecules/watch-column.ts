@@ -2,6 +2,17 @@ import { fitCounts } from '@/lib/column-fit'
 
 const px = (value: string) => parseFloat(value) || 0
 
+/** --ease-out (globals.css): the Web Animations API does not read CSS variables. */
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)'
+
+/** The items of the column's lists that show now. */
+function shownItems(column: HTMLElement) {
+  const items = column.querySelectorAll<HTMLElement>(
+    '[data-fit-list] > *, [data-fit-wrap] > *, [data-fit-wrap] > * > li',
+  )
+  return new Set([...items].filter((item) => item.offsetHeight > 0))
+}
+
 /**
  * Shares a size container's height among its lists, in page order (specs/sidebar-priority § 3):
  * minimums first, then the first list, then the next. Lists carry `data-fit-list`,
@@ -12,7 +23,24 @@ const px = (value: string) => parseFloat(value) || 0
  * steps of specs/sidebar-fill. Returns the way to stop watching.
  */
 export function watchColumn(column: HTMLElement): () => void {
+  let first = true
+
   function fit() {
+    const before = first ? null : shownItems(column)
+    first = false
+    place()
+    // What comes into sight fades in, where the room already is (specs/sidebar-priority SP-11):
+    // never a row that pops in.
+    if (!before || typeof HTMLElement.prototype.animate !== 'function') return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    for (const item of shownItems(column)) {
+      if (!before.has(item)) {
+        item.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: EASE_OUT })
+      }
+    }
+  }
+
+  function place() {
     share()
     // The list that fills the rest (`data-fit-wrap`, Suggested) wraps what does not fit whole
     // into a second column, clipped (specs/sidebar-fill SF-02): out of sight is also out of
@@ -82,15 +110,34 @@ export function watchColumn(column: HTMLElement): () => void {
   resized.observe(column)
   const changed = new MutationObserver(fit)
   changed.observe(column, { childList: true, subtree: true })
-  // A section folded or unfolded, once its height stops moving: what it frees goes to the others
-  // (specs/sidebar-sections SS-09). Only height: hovers animate colors all the time.
-  const moved = (event: TransitionEvent) => {
-    if (event.propertyName === 'height') fit()
+  // A section folding or unfolding: what it frees goes to the others while its height moves, one
+  // frame at a time, not once it stops (specs/sidebar-sections SS-09, SP-11). Only height: hovers
+  // animate colors all the time.
+  let moving = 0
+  let frame = 0
+  const step = () => {
+    fit()
+    frame = moving > 0 ? requestAnimationFrame(step) : 0
   }
-  column.addEventListener('transitionend', moved)
+  const started = (event: TransitionEvent) => {
+    if (event.propertyName !== 'height') return
+    moving += 1
+    if (!frame) frame = requestAnimationFrame(step)
+  }
+  const stopped = (event: TransitionEvent) => {
+    if (event.propertyName !== 'height') return
+    moving = Math.max(0, moving - 1)
+    fit()
+  }
+  column.addEventListener('transitionrun', started)
+  column.addEventListener('transitionend', stopped)
+  column.addEventListener('transitioncancel', stopped)
   return () => {
     resized.disconnect()
     changed.disconnect()
-    column.removeEventListener('transitionend', moved)
+    cancelAnimationFrame(frame)
+    column.removeEventListener('transitionrun', started)
+    column.removeEventListener('transitionend', stopped)
+    column.removeEventListener('transitioncancel', stopped)
   }
 }

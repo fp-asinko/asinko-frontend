@@ -18,3 +18,5 @@ Rama: `feature/sidebar-priority-fill`, desde `develop`.
 | SP-08        | `group-list.test.tsx`, `people-list.test.tsx`, `asset-list.test.tsx` (escalones sin `data-fitted`); e2e `sidebar-fill.spec.ts` |
 | SP-09        | e2e (axe, Tab no llega a lo escondido)                                                                                         |
 | SP-10        | `performance.spec.ts`                                                                                                          |
+
+- [x] **T-SP11 (S)** `watchColumn` reparte en cada cuadro mientras una sección cambia de alto (`transitionrun` → `requestAnimationFrame` → `transitionend`) y funde lo que entra a la vista; tests en `watch-column.test.tsx`. → SP-11

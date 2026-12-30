@@ -32,6 +32,7 @@ Que la columna use el alto que tiene para mostrar más de lo tuyo, con los grupo
 
 - [x] **SP-08** Antes de que cargue el JavaScript, la columna se ve como hoy (escalones por alto de `specs/sidebar-fill` § 3, nunca más de lo que entra); al cargar, solo puede sumar ítems, sin cortar ninguno.
 - [x] **SP-09** Lo escondido no se lee ni se alcanza con Tab (`display: none`, SF-06). Axe sin violaciones en claro y oscuro. Sin textos nuevos.
+- [x] **SP-11** **Cambio de Juan (2026-12-30), "aparece medio lageado":** al plegar o desplegar una sección, el reparto acompaña el movimiento cuadro a cuadro, no recién cuando termina: las filas que entran en el lugar que se libera (en Sugeridos y en las demás listas) aparecen a medida que hay lugar, con un fundido de 200 ms, y las que ya no entran se van a medida que se ocupa. Sin fundido con `prefers-reduced-motion`.
 - [x] **SP-10** Presupuesto de JS (`seo.md`): se mide en todas las rutas. Hoy `/quiz` tiene 0,2 KB de margen y este cambio suma código cliente en todas las páginas: si lo pasa, se para y se decide con el PO (ver design § 5). _Medido (2026-12-28): `/quiz` 205,6 KB (antes 205,8), un grupo 204,4 (antes 204,6). Sin subir el tope._
 
 ## Fuera de alcance
