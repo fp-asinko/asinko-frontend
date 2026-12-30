@@ -52,6 +52,14 @@ function useDay() {
  * One conversation (DM-12 to DM-28): who, the anti-scam notice, the messages and, below, the
  * composer, a request's buttons or why one cannot write.
  */
+const CONVERSATION_SKELETON = [
+  { width: 'w-3/5', mine: false },
+  { width: 'w-2/5', mine: false },
+  { width: 'w-1/2', mine: true },
+  { width: 'w-3/5', mine: false },
+  { width: 'w-2/5', mine: true },
+] as const
+
 export function ConversationView({
   mode,
   back,
@@ -174,15 +182,19 @@ export function ConversationView({
           {back}
           {close}
         </div>
-        <div aria-busy className="flex flex-1 flex-col gap-2 p-4">
+        <div aria-busy className="flex flex-1 flex-col justify-end gap-2 p-4">
           <span className="sr-only">{t('window.loading')}</span>
-          {[0, 1, 2].map((each) => (
+          {/* Bubbles of different widths, from both sides, at the bottom like the messages. */}
+          {CONVERSATION_SKELETON.map((each, index) => (
             <Skeleton
-              key={each}
+              key={index}
               aria-hidden
-              className={cn('h-10 w-2/3 rounded-2xl bg-surface', each % 2 && 'self-end')}
+              className={cn('h-9 rounded-2xl bg-muted', each.width, each.mine && 'self-end')}
             />
           ))}
+        </div>
+        <div aria-hidden className="border-t p-3">
+          <Skeleton className="h-10 rounded-full bg-muted" />
         </div>
       </>
     )

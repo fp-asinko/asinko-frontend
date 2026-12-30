@@ -123,7 +123,13 @@ export function MessagesWindow() {
           'flex translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden p-0 type-ui',
           desktop
             ? // shadow-float: approved exception for the floating window (design-system.md).
-              'top-auto right-4 bottom-4 left-auto h-[min(600px,calc(100dvh-5rem))] w-96 max-w-none border shadow-float sm:max-w-none'
+              cn(
+                'top-auto right-4 bottom-4 left-auto max-h-[min(600px,calc(100dvh-5rem))] w-96 max-w-none border shadow-float sm:max-w-none',
+                // The lists take the height of their rows; a conversation keeps the whole height,
+                // so the composer doesn't jump while messages load.
+                (view.kind === 'conversation' || (target && open)) &&
+                  'h-[min(600px,calc(100dvh-5rem))]',
+              )
             : 'inset-0 h-dvh w-full max-w-none rounded-none pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ring-0 sm:max-w-none',
         )}
       >
@@ -150,20 +156,22 @@ export function MessagesWindow() {
               </h2>
               {close}
             </div>
-            <InboxView
-              key={view.kind}
-              list={view.kind}
-              requests={unread?.requests ?? 0}
-              version={unread?.count ?? 0}
-              onOpen={(conversation) =>
-                setView({
-                  kind: 'conversation',
-                  from: view.kind,
-                  mode: { kind: 'existing', id: conversation.id },
-                })
-              }
-              onRequests={() => toList('requests')}
-            />
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <InboxView
+                key={view.kind}
+                list={view.kind}
+                requests={unread?.requests ?? 0}
+                version={unread?.count ?? 0}
+                onOpen={(conversation) =>
+                  setView({
+                    kind: 'conversation',
+                    from: view.kind,
+                    mode: { kind: 'existing', id: conversation.id },
+                  })
+                }
+                onRequests={() => toList('requests')}
+              />
+            </div>
           </>
         )}
       </DialogContent>

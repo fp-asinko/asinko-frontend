@@ -119,12 +119,22 @@ export function InboxView({
   }
   if (!items) {
     return (
-      <div aria-busy className="flex flex-col gap-1 p-2">
+      <div aria-busy className="flex flex-col">
         <span role="status" className="sr-only">
           {tWindow('loading')}
         </span>
-        {[0, 1, 2].map((each) => (
-          <Skeleton key={each} aria-hidden className="h-14 rounded-lg bg-surface" />
+        {/* The shape of a row: avatar, name with its time and the last message. */}
+        {[0, 1, 2, 3].map((each) => (
+          <div key={each} aria-hidden className="flex items-center gap-3 px-4 py-2.5">
+            <Skeleton className="size-9 shrink-0 rounded-full bg-muted" />
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <Skeleton className="h-3.5 w-24 bg-muted" />
+                <Skeleton className="h-3 w-10 bg-muted" />
+              </div>
+              <Skeleton className="h-3 w-4/5 bg-muted" />
+            </div>
+          </div>
         ))}
       </div>
     )
