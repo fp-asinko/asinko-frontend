@@ -108,7 +108,8 @@ export function AppShell({
             {children}
           </main>
           {/* A third row under the center column: inside <main> a hero's subgrid has no room
-              for it. */}
+              for it. The right column spans it too, so a short page stays the window's height
+              (the footer beside the column, not under it). */}
           {footer && (
             <div className="min-w-0 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-8 lg:col-start-1 lg:row-start-3">
               {footer}
@@ -123,12 +124,12 @@ export function AppShell({
             <StickyColumn
               label={tr('label')}
               // Under the header and its border, as the left column.
-              className="sticky top-15 hidden min-h-[calc(100dvh-3.75rem-1px)] w-75 shrink-0 flex-col self-start overflow-x-clip border-l lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex lg:group-has-[main>[data-hero]]/row:row-span-1 lg:group-has-[main>[data-hero]]/row:row-start-2"
+              className="sticky top-15 hidden min-h-[calc(100dvh-3.75rem-1px)] w-75 shrink-0 flex-col self-start overflow-x-clip border-l lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:flex lg:group-has-[main>[data-hero]]/row:row-span-2 lg:group-has-[main>[data-hero]]/row:row-start-2"
             >
               {right}
             </StickyColumn>
           ) : (
-            <div className="hidden w-75 shrink-0 border-l lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block lg:group-has-[main>[data-hero]]/row:row-span-1 lg:group-has-[main>[data-hero]]/row:row-start-2" />
+            <div className="hidden w-75 shrink-0 border-l lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:block lg:group-has-[main>[data-hero]]/row:row-span-2 lg:group-has-[main>[data-hero]]/row:row-start-2" />
           )}
         </div>
       </div>

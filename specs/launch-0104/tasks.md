@@ -97,7 +97,7 @@ Cada tarea incluye sus tests y deja la suite en verde. Las que esperan algo de a
 
 ## Cierre
 
-- [ ] **T-14 Peso, revisión y guías** (M) · Depende de T-03 a T-11
+- [x] **T-14 Peso, revisión y guías** (M) · Depende de T-03 a T-11
   - `e2e/performance.spec.ts` y los números en `seo.md`. Si `/quiz` u otra ruta se pasa, se busca qué la empuja antes de proponer subir el tope.
   - `ui-reviewer` sobre las páginas, la franja y las vistas del modal, y sus hallazgos aplicados.
   - Las guías:

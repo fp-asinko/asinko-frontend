@@ -112,6 +112,7 @@ React escapa el texto por defecto. Las reglas son para no romper esa protección
 ### 3. Sesión y tokens
 
 - El token de sesión vive en una **cookie `HttpOnly`, `Secure`, `SameSite=Lax`**. **Nunca** en `localStorage`, `sessionStorage` ni en estado de JS: cualquier XSS lo robaría.
+- **Links de correo** (recuperar la contraseña, confirmar el correo): `/auth/reset` y `/auth/confirm` no verifican nada al abrirse, porque un escáner de correo que sigue el link lo gastaría. Guardan el `token_hash` en una cookie `HttpOnly` de una hora (`asinko-recovery`, `asinko-confirm`) y el modal lo verifica cuando la persona toca el botón. El `next` que viaja con el link pasa por la misma regla de redirecciones (§ 5).
 - **El navegador no habla directo con la API con un token.** Las llamadas autenticadas salen del servidor de Next (Server Components y Server Actions), que lee la cookie y la reenvía al backend.
 - Ocultar un botón **no es seguridad**. El front muestra u oculta acciones para la UX; quien decide si un usuario puede editar, borrar o moderar es el backend.
 

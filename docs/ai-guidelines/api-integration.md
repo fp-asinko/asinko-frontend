@@ -102,7 +102,9 @@ Definida en `specs/auth` (MVP-210).
 - La sesión vive en la cookie `HttpOnly` `asinko-session` (`src/lib/auth/session.ts`): access token, refresh token, usuario y username (`null` mientras la cuenta no eligió uno).
 - Cada llamada del servidor a la API lleva **`Authorization: Bearer <access_token>`** (P-002). Con Bearer, el backend ignora sus cookies y no rota nada: el riesgo de rotación del refresh token que tenía el reenvío de cookies ya no existe.
 - `src/proxy.ts` renueva el access token en su último minuto, **antes** de que cualquier página o action llame a la API (`src/lib/auth/refresh-session.ts`). Convive con la lógica de locale de next-intl y la CSP (ver `i18n.md` y `security.md`).
-- Google usa PKCE con dos Route Handlers fuera del locale: `/auth/google` y `/auth/callback`. El proxy no corre en `/auth/`.
+- Google usa PKCE con dos Route Handlers fuera del locale: `/auth/google` y `/auth/callback`. El proxy no corre en `/auth/`. `NEXT_PUBLIC_GOOGLE_LOGIN=off` saca el botón y `/auth/google` da 404 (`specs/launch-0104`).
+- **Confirmar el correo** (`specs/launch-0104`): el registro manda `redirectTo` y el idioma de la página. Si Supabase pide confirmar, el modal muestra "Check your email". El link del correo llega a `/auth/confirm`, que guarda el `token_hash` en la cookie `asinko-confirm` (1 h) y abre el paso "Confirm your email"; recién al tocar Continue se verifica y se abre la sesión. Un login sin confirmar ofrece reenviar el correo.
+- **El idioma de la cuenta** vive en la metadata de Supabase (`locale`) y elige el idioma de sus correos. Se guarda al registrarse, al cambiar de idioma desde los menús con sesión y al entrar con Google si la cuenta no tenía uno. Si falla, no se ve nada: se reporta a Sentry sin datos personales.
 - Con `API_MOCKS=true` responde un **Supabase simulado** (`src/mocks/auth.ts`): `demo@asinko.dev` / `demo-password` es el usuario demo.
 
 ## `userId` explícito

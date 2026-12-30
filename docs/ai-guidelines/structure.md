@@ -14,6 +14,7 @@
 CHANGELOG.md              # Lo escribe release-please, nunca a mano
 e2e/                      # Tests end to end (Playwright), ver testing.md
 messages/                 # Traducciones: en.json (default), es.json, pt.json (ver i18n.md)
+scripts/                  # legal-import.mjs: los .md legales a legal-content.ts (pnpm legal:import)
 specs/                    # Specs SDD: specs/<feature>/{requirements,design,tasks}.md
 src/
 ├── app/                  # Rutas (App Router): layouts = templates, pages = pages
@@ -22,6 +23,7 @@ src/
 │   │   ├── (main)/       # Vistas de la app con su loading.tsx (ver i18n.md § 404)
 │   │   │   ├── page.tsx
 │   │   │   └── loading.tsx
+│   │   ├── (legal)/      # Términos, privacidad, reglas, cookies y riesgos (specs/launch-0104)
 │   │   ├── [...rest]/    # Catch-all: notFound() para URLs inexistentes
 │   │   ├── error.tsx
 │   │   └── not-found.tsx
@@ -35,6 +37,7 @@ src/
 │   ├── molecules/
 │   └── organisms/        # app-shell/ (layout de 3 columnas), status-message, empty-state, load-more ("Cargar más" de toda lista), …
 ├── features/             # Un directorio por dominio de negocio (feed, interests, auth…)
+│   ├── legal/            # content/*.md (lo manda el backend) → lib/legal-content.ts, generado; nunca a mano
 │   └── <feature>/
 ├── hooks/                # Hooks transversales (use-mobile.ts, etc.)
 ├── i18n/                 # routing, navigation, request (next-intl), alternates (SEO) y client-messages
