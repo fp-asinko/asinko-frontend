@@ -36,3 +36,13 @@ La cookie de `specs/sidebar-sections` guarda las secciones **plegadas**, y todas
 - _Al implementar:_ el test que hace clic en un link espera a que el panel termine de abrirse: con `force`, Playwright no espera a que el elemento esté quieto, y el clic caía en el título mientras la sección subía.
 - **E2E** (`e2e/sidebar-resources.spec.ts`): plegada al llegar; abrirla muestra los links y la versión, y recargar la deja abierta; un link muestra "Próximamente"; a 800 px de tablet se ve (sin columna derecha); en el panel del teléfono; abierta, las listas ceden filas y nada queda cortado; axe en claro y oscuro. `e2e/right-column.spec.ts` deja de buscar el pie ahí.
 - `docs/ai-guidelines/conventions.md` (§ Versiones) dice "el pie de la columna derecha": pasa a "Recursos, al final de la columna izquierda".
+
+## 6. Revisión 2: el pie vuelve a la derecha (RS-12 a RS-15)
+
+- `site-footer/` queda con dos organismos de servidor, sin negocio:
+  - `ResourceRows` (`resource-rows.tsx`, antes `SiteFooter`): las filas de la empresa y, si viene, `discover` (el cuestionario), con la línea entre los dos. Exporta `RESOURCE_ROW` y `ResourceIcon`. Sin `legalPublished`, sin copyright ni versión; el `pb-4` del final de la columna se queda.
+  - `SiteFooter` (`site-footer.tsx`): un `<footer>` con `border-t` y `px-3.5 py-4`, como el de antes de RS-06. Una `<ul>` `flex flex-wrap gap-x-3 gap-y-1` con los legales (`LEGAL_LINKS`) y Accessibility: `Link` si `published`, si no `ComingSoon` (`placement="above"`); cada uno `inline-flex min-h-6 items-center type-meta text-muted-foreground hover:text-foreground` (24 px, WCAG 2.5.8). Debajo, el copyright y la versión. Sin `<nav>`: la franja legal ya es la región con ese nombre (dos iguales serían un landmark repetido).
+- **Dónde se dibuja:** una sola vez, en el shell. `AppShell` recibe `rightFooter` y lo pone en `StickyColumn` después de `right`, con `mt-auto` (abajo de la columna aunque las tarjetas ocupen poco, como antes). El layout se lo pasa con `legalPublication().published`: las páginas de `@right` no cambian, y los organismos no conocen `features/legal`. `RightColumn` vuelve a `pb-3.5` (el aire entre la última tarjeta y la línea).
+- Mismos mensajes (`siteFooter.*`): ningún texto nuevo.
+- **Presupuesto:** todo de servidor; `ComingSoon` y `Link` ya viajan en todas las rutas. Se mide igual.
+- **Tests:** `resource-rows.test.tsx` (los dos bloques); `site-footer.test.tsx` (links o "Próximamente", copyright, versión, en renglones); `app-shell.test.tsx` (el pie después de la columna); `interests-sections.test.tsx` sin cambios de comportamiento; e2e: `sidebar-resources.spec.ts` busca los legales y la versión en la columna derecha y no en Recursos; `right-column.spec.ts`, el pie de vuelta.

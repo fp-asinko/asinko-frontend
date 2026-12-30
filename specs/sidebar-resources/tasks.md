@@ -8,6 +8,8 @@ Rama: `feature/sidebar-resources-footer`, desde `feature/sidebar-sections-reddit
 - [x] **T-04 (M)** E2E `sidebar-resources.spec.ts`, ajustar `right-column.spec.ts`; medir el presupuesto; anotar en `seo.md` y `conventions.md`. → RS-01 a RS-08
 - [x] **T-05 (S)** Filas con ícono en tres bloques y el link al cuestionario (en/es/pt); tests unitarios y e2e. → RS-09 a RS-11
 
+- [x] **T-06 (M)** Revisión 2: `ResourceRows` a la izquierda y `SiteFooter` en el pie de la columna derecha desde el shell; tests unitarios y e2e; medir el presupuesto; `conventions.md`. → RS-12 a RS-15
+
 | Criterio | Test                                                                        |
 | -------- | --------------------------------------------------------------------------- |
 | RS-01    | `interests-sections.test.tsx`, e2e                                          |
@@ -18,3 +20,7 @@ Rama: `feature/sidebar-resources-footer`, desde `feature/sidebar-sections-reddit
 | RS-06    | `right-column.test.tsx`, e2e                                                |
 | RS-07    | e2e (axe), test de claves de i18n                                           |
 | RS-08    | `performance.spec.ts`                                                       |
+| RS-12    | `resource-rows.test.tsx`, e2e                                               |
+| RS-13    | `app-shell.test.tsx`, e2e (`right-column.spec.ts`)                          |
+| RS-14    | `site-footer.test.tsx`, e2e ("Próximamente" sin cortarse)                   |
+| RS-15    | e2e (tablet sin la versión)                                                 |

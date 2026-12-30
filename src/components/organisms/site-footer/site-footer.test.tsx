@@ -7,7 +7,7 @@ import { SiteFooter } from './site-footer'
 
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
 
-describe('SiteFooter (RC-03, specs/sidebar-resources)', () => {
+describe('SiteFooter (specs/sidebar-resources RS-13, RS-14)', () => {
   const legal = [
     ['Terms of Use', '/terms'],
     ['Privacy Policy', '/privacy'],
@@ -15,17 +15,24 @@ describe('SiteFooter (RC-03, specs/sidebar-resources)', () => {
     ['Cookie Policy', '/cookies'],
     ['Risk Disclosure', '/risk'],
   ] as const
-  const names = [...legal.map(([name]) => name), 'Accessibility', 'About', 'Careers', 'Press']
 
-  it('offers every link as coming soon until the pages exist', () => {
+  it('is a footer with the legal links and Accessibility in one wrapping list, in order', () => {
+    const { container } = renderWithIntl(<SiteFooter />)
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument()
+    const items = [...container.querySelectorAll('ul > li')].map((item) => item.textContent)
+    expect(items).toEqual([...legal.map(([name]) => name), 'Accessibility'])
+    expect(container.querySelectorAll('ul')).toHaveLength(1)
+  })
+
+  it('offers every link as coming soon until the pages are published (LA-13)', () => {
     renderWithIntl(<SiteFooter />)
-    for (const name of names) {
+    for (const name of [...legal.map(([name]) => name), 'Accessibility']) {
       expect(screen.getByRole('button', { name })).toHaveAttribute('aria-disabled', 'true')
     }
   })
 
-  it('links the five legal pages once published (specs/launch-0104 LA-12, LA-13)', () => {
-    renderWithIntl(<SiteFooter legalPublished />)
+  it('links the five legal pages once published (specs/launch-0104 LA-12)', () => {
+    renderWithIntl(<SiteFooter published />)
     for (const [name, href] of legal) {
       expect(screen.getByRole('link', { name })).toHaveAttribute('href', href)
     }
@@ -53,31 +60,5 @@ describe('SiteFooter (RC-03, specs/sidebar-resources)', () => {
     expect(
       screen.getByText(`Asinko Oy © ${new Date().getUTCFullYear()}. All rights reserved.`),
     ).toBeInTheDocument()
-  })
-
-  it('groups its rows as Reddit: the company, what to discover, then the legal ones (RS-09)', () => {
-    const { container } = renderWithIntl(
-      <SiteFooter
-        discover={
-          <ul>
-            <li>Investor quiz</li>
-          </ul>
-        }
-      />,
-    )
-    const lists = [...container.querySelectorAll('ul')].map((list) => list.textContent)
-    expect(lists).toEqual([
-      'AboutCareersPress',
-      'Investor quiz',
-      'Terms of UsePrivacy PolicyCommunity RulesCookie PolicyRisk DisclosureAccessibility',
-    ])
-    // A line between each block.
-    expect(container.querySelectorAll('hr')).toHaveLength(2)
-  })
-
-  it('without anything to discover, has two blocks and one line', () => {
-    const { container } = renderWithIntl(<SiteFooter />)
-    expect(container.querySelectorAll('ul')).toHaveLength(2)
-    expect(container.querySelectorAll('hr')).toHaveLength(1)
   })
 })

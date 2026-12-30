@@ -77,7 +77,7 @@ Closes TICKET-247
 Definido en `specs/versioning`. La versión de la web sale de los commits: **nadie edita `version` en `package.json` ni `CHANGELOG.md` a mano**.
 
 - **release-please** (`.github/workflows/release.yml`) corre en cada push a `develop`. Si hay commits que suben la versión, abre o actualiza **un solo** PR de release, `chore(release): X.Y.Z`, con `package.json` y la entrada nueva de `CHANGELOG.md`.
-- **Publicar una versión es mergear ese PR** (squash, desde GitHub). La corrida siguiente crea el tag `vX.Y.Z` y la release de GitHub. Se mergea antes de pasar `develop` a `staging`. Mientras tanto el PR se actualiza solo, y Recursos, al final de la columna izquierda, sigue mostrando la versión anterior (`specs/sidebar-resources`).
+- **Publicar una versión es mergear ese PR** (squash, desde GitHub). La corrida siguiente crea el tag `vX.Y.Z` y la release de GitHub. Se mergea antes de pasar `develop` a `staging`. Mientras tanto el PR se actualiza solo, y el pie de la columna derecha sigue mostrando la versión anterior (`specs/sidebar-resources` RS-13).
 - La versión se calcula **solo en `develop`**: a `staging` y `main` se mergea con squash y ahí se pierde el tipo de cada commit. Esas ramas reciben la versión con el código.
 - **Mientras la web no esté en público (0.x):**
 

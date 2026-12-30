@@ -400,14 +400,13 @@ describe('InterestsSections', () => {
       expect(toggle()).toHaveAttribute('aria-expanded', 'false')
     })
 
-    it('arrives open when this device left it open, with the links, copyright and version (RS-02)', () => {
+    it('arrives open when this device left it open, with the company and the quiz (RS-12)', () => {
       renderWithIntl(<InterestsSections interests={interests} remembered={['resources']} />)
       expect(toggle()).toHaveAttribute('aria-expanded', 'true')
-      expect(screen.getByRole('button', { name: 'Privacy Policy' })).toHaveAttribute(
-        'aria-disabled',
-        'true',
-      )
-      expect(screen.getByText(/^Version /)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'About' })).toHaveAttribute('aria-disabled', 'true')
+      // The legal links, copyright and version are the right column's footer (RS-13).
+      expect(screen.queryByRole('button', { name: 'Privacy Policy' })).toBeNull()
+      expect(screen.queryByText(/^Version /)).toBeNull()
       // The only real one: the investor quiz (RS-10).
       expect(screen.getByRole('link', { name: 'Investor quiz' })).toHaveAttribute('href', '/quiz')
     })

@@ -26,6 +26,7 @@ import { InterestsSidebar, InterestsSkeleton } from '@/features/interests'
 import { legalPublication } from '@/features/legal'
 // By its path: the organisms' index would bring more to every route (seo.md).
 import { LegalStrip } from '@/components/organisms/site-footer/legal-strip'
+import { SiteFooter } from '@/components/organisms/site-footer/site-footer'
 import { OG_LOCALES } from '@/i18n/alternates'
 import { pickClientMessages } from '@/i18n/client-messages'
 // By its path: the organisms' index would bring more to every route (seo.md).
@@ -169,6 +170,8 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
                     }
                     // Each page's right column (the @right slot): the widgets, or its own (specs/submit-page).
                     right={right}
+                    // The legal links, copyright and version, at its end (specs/sidebar-resources RS-13).
+                    rightFooter={<SiteFooter published={legalPublished} />}
                     // Their photo in place of the icon, when they have one (HR-02).
                     profileName={viewer?.username ?? null}
                     profileAvatarUrl={viewer?.avatarUrl ?? null}

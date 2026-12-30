@@ -24,8 +24,10 @@ test.describe('Right column', () => {
     const box = await column.boundingBox()
     expect(box?.y).toBeLessThanOrEqual(61)
     await expect(column.getByRole('heading', { name: 'Post well. Get paid.' })).toBeInViewport()
-    // No footer: it moved to the end of the left column (specs/sidebar-resources RS-06).
-    await expect(column.getByRole('button', { name: 'Rules' })).toHaveCount(0)
+    // The site's footer at its end, back from the left column (specs/sidebar-resources RS-13).
+    // Inside the aside a <footer> is no landmark: found by its text.
+    await expect(column.getByText(/^Version /)).toBeVisible()
+    await expect(column.getByText(/All rights reserved/)).toBeVisible()
   })
 
   for (const width of [360, 768, 1023]) {

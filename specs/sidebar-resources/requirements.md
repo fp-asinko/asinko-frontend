@@ -1,6 +1,6 @@
 # Columna izquierda: Recursos (el pie del sitio) — Requirements
 
-> **Estado:** aprobado por Juan el 2026-12-28 ("si"); implementado el mismo día.
+> **Estado:** aprobado por Juan el 2026-12-28 ("si"); implementado el mismo día. **Revisión 2** (RS-12 a RS-15): aprobada por Juan el 2026-12-30, después de verla con Fede.
 > **Fuente:** Juan (2026-12-28), con una captura de la columna de Reddit: "¿qué opinás de agregar los shortcuts abajo como hace Reddit?" → "dale" a moverlos (no duplicarlos). Respuestas del mismo día:
 >
 > - ~~Los links, en texto chico en renglones, como el pie de hoy (no filas con ícono).~~ **Revisión del mismo día:** "¿y los otros links?" → solo lo que ya existe, "la idea es no pedirle más cosas al back" → "en base a Reddit" → **filas con ícono, en tres bloques como Reddit** (RS-09 a RS-11).
@@ -36,6 +36,15 @@ Que los links del sitio (reglas, privacidad, términos, accesibilidad, la empres
 
 - [x] **RS-07** Un texto nuevo en en, es y pt (el título). La sección es una región con título, como las demás. Los avisos "Próximamente" no se cortan contra el borde de la columna. Axe sin violaciones en claro y oscuro.
 - [x] **RS-08** Presupuesto de JS (`seo.md`; `/quiz` está en el tope de 206 KB): no suma JavaScript propio, porque la sección plegable y los avisos ya viajan en todas las rutas. Se mide; si pasa el tope, se para y se decide con el PO. _Medido (2026-12-28, macOS): baja, porque el pie ya no viaja en cada columna derecha. `/quiz` 205,7 KB (antes 206,0); un grupo 205,2 (antes 205,5); el Home 201,3 (antes 201,6)._
+
+### Revisión 2: los legales vuelven a la derecha (Juan con Fede, 2026-12-30)
+
+> Fuente: Juan, 2026-12-30, con una captura del pie de la columna derecha de Reddit: "pasar todo lo del sidebar debajo del investor quiz, a la derecha como estaba antes, pero con este formato, obviamente agregándole el separador". Respuestas del mismo día: se mueve solo lo que está debajo del cuestionario; en tablet y teléfono, el copyright y la versión no se ven, como Reddit.
+
+- [x] **RS-12** Recursos se queda con la empresa (About, Careers, Press) y el cuestionario, en filas con ícono (RS-09, RS-10), separados por la línea. Ya no tiene los legales, el copyright ni la versión. Sigue plegada al llegar y recordada (RS-03).
+- [x] **RS-13** Los legales (Terms, Privacy, Rules, Cookies, Risk, en el orden de `specs/launch-0104` LA-12) y Accessibility, el copyright y la versión vuelven al **pie de la columna derecha**, como antes de RS-06: al final de la columna, con una línea arriba (el separador), en todas las páginas que la tienen (también crear post).
+- [x] **RS-14** Con el formato de Reddit: los links en texto chico gris (`type-meta`), **seguidos en renglones** que se cortan donde no entran, y debajo el copyright y la versión. Los legales publicados son links (LA-12); sin publicar, y Accessibility siempre, "Próximamente" (H-26), con el aviso hacia arriba sin cortarse contra el borde.
+- [x] **RS-15** En tablet y en el teléfono, donde no hay columna derecha, el copyright y la versión no se ven, como en Reddit. Los legales se siguen viendo en la franja del final de cada página (`specs/launch-0104` LA-10).
 
 ## Fuera de alcance
 

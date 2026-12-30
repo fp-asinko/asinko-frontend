@@ -95,6 +95,28 @@ describe('AppShell', () => {
     expect(aside).toContainElement(screen.getByText('Season tokens'))
   })
 
+  it('ends the right column with the site footer, after what the page brings (specs/sidebar-resources RS-13)', () => {
+    renderWithIntl(
+      <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+        <AppShell
+          navItems={[]}
+          sidebar={null}
+          right={<p>Season tokens</p>}
+          rightFooter={<footer>Version 1.0.0</footer>}
+        >
+          <h1>Page</h1>
+        </AppShell>
+      </ThemeProvider>,
+    )
+    const aside = screen.getByRole('complementary', { name: 'Related' })
+    const footer = screen.getByText('Version 1.0.0')
+    expect(aside).toContainElement(footer)
+    expect(
+      screen.getByText('Season tokens').compareDocumentPosition(footer) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
   it('has no empty region when there is no right column', () => {
     renderShell()
     expect(screen.queryByRole('complementary')).toBeNull()

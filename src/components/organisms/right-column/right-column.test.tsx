@@ -4,7 +4,7 @@ import { renderWithIntl } from '@/test/render-with-intl'
 import { RightColumn } from './right-column'
 
 describe('RightColumn (RC-01, specs/community-widgets CW-02)', () => {
-  it('shows what the page brings, without a footer (specs/sidebar-resources RS-06)', () => {
+  it('shows what the page brings, without a footer: the shell adds it (specs/sidebar-resources RS-13)', () => {
     renderWithIntl(
       <RightColumn>
         <section aria-label="Lead" />

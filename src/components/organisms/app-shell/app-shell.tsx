@@ -26,8 +26,11 @@ export function AppShell({
   search,
   leftFolded = false,
   footer,
+  rightFooter,
   children,
 }: {
+  /** The site's footer, at the end of the right column (specs/sidebar-resources RS-13). */
+  rightFooter?: ReactNode
   /** The end of the page, under the center column (specs/launch-0104 LA-15): outside <main>. */
   footer?: ReactNode
   /** The left column folded, as the viewer left it (the cookie, specs/sidebar-toggle SL-08). */
@@ -127,6 +130,9 @@ export function AppShell({
               className="sticky top-15 hidden min-h-[calc(100dvh-3.75rem-1px)] w-75 shrink-0 flex-col self-start overflow-x-clip border-l lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:flex lg:group-has-[main>[data-hero]]/row:row-span-2 lg:group-has-[main>[data-hero]]/row:row-start-2"
             >
               {right}
+              {/* The site's footer under what the page brings, at the bottom of the column however
+                  little the cards take, as before RS-06 (specs/sidebar-resources RS-13). */}
+              {rightFooter && <div className="mt-auto">{rightFooter}</div>}
             </StickyColumn>
           ) : (
             <div className="hidden w-75 shrink-0 border-l lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:block lg:group-has-[main>[data-hero]]/row:row-span-2 lg:group-has-[main>[data-hero]]/row:row-start-2" />

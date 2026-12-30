@@ -1,5 +1,5 @@
 import { JoinCard } from '@/components/organisms/auth-gate'
-import { RESOURCE_ROW, ResourceIcon, SiteFooter } from '@/components/organisms/site-footer'
+import { RESOURCE_ROW, ResourceIcon, ResourceRows } from '@/components/organisms/site-footer'
 import { ColumnFit } from '@/components/molecules/column-fit'
 import { HoverHint } from '@/components/molecules/hover-hint'
 import { useTranslations } from 'next-intl'
@@ -50,8 +50,9 @@ export function InterestsSections({
     initialOpen,
     defaultOpen: initialOpen !== remembered.includes(name),
   })
-  // The site's links, copyright and version, at the end of the column on every size, folded until
-  // opened (specs/sidebar-resources RS-01 to RS-03). Not a list: no "more", out of the sharing.
+  // The company and what to discover, at the end of the column on every size, folded until opened
+  // (specs/sidebar-resources RS-01 to RS-03, RS-12): the legal links, copyright and version are
+  // the right column's footer (RS-13). Not a list: no "more", out of the sharing.
   const resources = (className?: string) => (
     <SidebarSection
       {...section('resources', false)}
@@ -60,8 +61,7 @@ export function InterestsSections({
       className={className}
     >
       {() => (
-        <SiteFooter
-          legalPublished={legalPublished}
+        <ResourceRows
           // What to discover, as Reddit's "Best of": the only page that already exists, and that
           // only the Home's right column and the profile reached (RS-10).
           discover={
