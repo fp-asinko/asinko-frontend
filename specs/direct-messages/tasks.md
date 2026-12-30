@@ -13,7 +13,7 @@
 - [x] **T-09 (M)** Pedidos (aceptar y seguir, rechazar con confirmación, tu pedido pendiente) y Bloquear con confirmación. Tests. → DM-22 a DM-25, DM-28
 - [x] **T-10 (M)** El botón Mensaje del perfil y el abridor (`open-conversation-with`, la conversación nueva). Tests: aparece y desaparece al seguir y dejar de seguir, y no está en tu propio perfil. → DM-26, DM-27
 - [x] **T-11 (S)** Textos en en, es y pt; `directMessages` en `CLIENT_NAMESPACES`; la cuarta superficie con sombra en `design-system.md`. → DM-32
-- [ ] **T-12 (L)** E2E `e2e/direct-messages.spec.ts`, en mobile y desktop:
+- [x] **T-12 (L)** E2E `e2e/direct-messages.spec.ts`, en mobile y desktop:
   - abrir desde el ícono, la bandeja, entrar a una conversación, mandar un mensaje y verlo;
   - el número que baja al leer;
   - el aviso anti-scam y un link;

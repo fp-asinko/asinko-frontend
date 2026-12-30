@@ -51,7 +51,10 @@ type Inbox = {
   next: number
 }
 
-const INBOXES = new Map<string, Inbox>()
+// On globalThis: Next builds the Route Handler of the icon's number apart from the pages and their
+// Server Actions, each with its own copy of this module. One process, one set of inboxes.
+const shared = globalThis as typeof globalThis & { asinkoMockInboxes?: Map<string, Inbox> }
+const INBOXES = (shared.asinkoMockInboxes ??= new Map<string, Inbox>())
 
 /** Deterministic ids per account and conversation: `mockId(12, n)` for conversations, 13 messages. */
 export const SEEDED = {
