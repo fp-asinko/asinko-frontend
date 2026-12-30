@@ -17,7 +17,16 @@ export type AuthTokens = {
   email: string | null
   /** The provider's name (Google), the new account's display name (design.md § 16). */
   name?: string | null
+  /**
+   * The language its emails go out in (`user_metadata.locale`, specs/launch-0104 § 5): null when
+   * the account has none yet, or Supabase sent something else.
+   */
+  locale?: AccountLocale | null
 }
+
+/** The values Supabase's email templates read (specs/launch-0104 LA-55): exact, no region. */
+export const ACCOUNT_LOCALES = ['en', 'es', 'pt'] as const
+export type AccountLocale = (typeof ACCOUNT_LOCALES)[number]
 
 export type AuthFailure =
   | 'credentials'
@@ -30,11 +39,19 @@ export type AuthFailure =
   | 'expired'
   /** The new password is the one the account already had (specs/password-recovery PR-09). */
   | 'samePassword'
+  /** Signing in before opening the confirmation email (specs/launch-0104 LA-43). */
+  | 'emailNotConfirmed'
 
 export type AuthResult = { ok: true; tokens: AuthTokens } | { ok: false; reason: AuthFailure }
 
 /** An answer without tokens: asking for the recovery email, or saving a new password. */
 export type AuthDone = { ok: true } | { ok: false; reason: AuthFailure }
+
+/**
+ * Signing up: signed in, or, with email confirmation on in the project (production), the account
+ * waits for its link (specs/launch-0104 § 3.2).
+ */
+export type SignUpResult = AuthResult | { ok: true; confirm: true }
 
 const tokensSchema = z.object({
   access_token: z.string().min(1),
@@ -43,11 +60,12 @@ const tokensSchema = z.object({
   user: z.object({
     id: z.uuid(),
     email: z.string().nullish(),
-    // Google's name: `full_name`, or `name`.
+    // Google's name: `full_name`, or `name`; the emails' language, `locale`.
     user_metadata: z
       .object({
         full_name: z.unknown(),
         name: z.unknown(),
+        locale: z.unknown(),
       })
       .partial()
       .nullish()
@@ -63,6 +81,18 @@ function nameOf(metadata: { full_name?: unknown; name?: unknown } | null | undef
   const name = metadata?.full_name ?? metadata?.name
   return typeof name === 'string' && name.trim() ? name.trim() : null
 }
+
+/** The account's language, when it is one the templates know (LA-55). */
+function localeOf(metadata: { locale?: unknown } | null | undefined): AccountLocale | null {
+  const locale = metadata?.locale
+  return ACCOUNT_LOCALES.find((each) => each === locale) ?? null
+}
+
+/**
+ * A sign up waiting for its confirmation: Supabase answers with the user and no tokens. Only its id
+ * is checked, as the sign that it is the user and not an error.
+ */
+const pendingUserSchema = z.object({ id: z.uuid() })
 
 const EMAIL_TAKEN = new Set(['user_already_exists', 'email_exists'])
 
@@ -122,6 +152,7 @@ export function createSupabaseAuth({
     if (code === 'weak_password') return 'weakPassword'
     if (code === 'same_password') return 'samePassword'
     if (code === 'email_address_invalid') return 'invalidEmail'
+    if (code === 'email_not_confirmed') return 'emailNotConfirmed'
     if (status === 400 || status === 401 || status === 403 || status === 422) return refused
     return 'unavailable'
   }
@@ -139,8 +170,16 @@ export function createSupabaseAuth({
     return { ok: false, reason: failure(answer.status, answer.json, refused) }
   }
 
-  async function tokens(path: string, body: unknown, refused: AuthFailure): Promise<AuthResult> {
-    const answer = await call(path, body)
+  type Answer = { status: number; json: unknown }
+
+  /** The tokens of an answer: asked here, or one already asked (`signUp` reads it first). */
+  async function tokens(
+    path: string,
+    body: unknown,
+    refused: AuthFailure,
+    asked?: Answer,
+  ): Promise<AuthResult> {
+    const answer = asked ?? (await call(path, body))
     if (!answer) return { ok: false, reason: 'unavailable' }
     const { status, json } = answer
     if (status >= 200 && status < 300) {
@@ -156,19 +195,66 @@ export function createSupabaseAuth({
           userId: user.id,
           email: user.email ?? null,
           name: nameOf(user.user_metadata),
+          locale: localeOf(user.user_metadata),
         },
       }
     }
     return { ok: false, reason: failure(status, json, refused) }
   }
 
+  /** `redirect_to`, when there is one, in the query: where Supabase's email link goes back to. */
+  const withRedirect = (path: string, redirectTo?: string) =>
+    redirectTo ? `${path}?redirect_to=${encodeURIComponent(redirectTo)}` : path
+
   return {
     signInWithPassword: (email: string, password: string) =>
       tokens('token?grant_type=password', { email, password }, 'credentials'),
 
-    /** Email confirmation is off in the project: the account comes back signed in. */
-    signUp: (email: string, password: string) =>
-      tokens('signup', { email, password }, 'credentials'),
+    /**
+     * Creates the account with its language (LA-55). With email confirmation off (development,
+     * the mocks) it comes back signed in; on (production), it waits for the link, which goes back
+     * to `redirectTo` (specs/launch-0104 § 3.2). An email that already has an account answers the
+     * same as a new one: Supabase does not tell them apart, and neither do we.
+     */
+    signUp: async (
+      email: string,
+      password: string,
+      options: { locale?: AccountLocale; redirectTo?: string } = {},
+    ): Promise<SignUpResult> => {
+      const body = { email, password, ...(options.locale && { data: { locale: options.locale } }) }
+      const answer = await call(withRedirect('signup', options.redirectTo), body)
+      if (!answer) return { ok: false, reason: 'unavailable' }
+      const { status, json } = answer
+      if (status >= 200 && status < 300 && !tokensSchema.safeParse(json).success) {
+        return pendingUserSchema.safeParse(json).success
+          ? { ok: true, confirm: true }
+          : { ok: false, reason: 'unavailable' }
+      }
+      return tokens(withRedirect('signup', options.redirectTo), body, 'credentials', answer)
+    },
+
+    /** The confirmation link's token for a session (§ 3.3): spent once used. */
+    verifySignup: (tokenHash: string) =>
+      tokens('verify', { type: 'signup', token_hash: tokenHash }, 'expired'),
+
+    /**
+     * Sends the confirmation email again (LA-40, LA-44). As `recover`, a refusal for the email
+     * itself is never said: it would tell whether it has an account.
+     */
+    resendConfirmation: async (email: string, redirectTo: string): Promise<AuthDone> => {
+      const result = await done(
+        withRedirect('resend', redirectTo),
+        { type: 'signup', email },
+        'credentials',
+      )
+      return result.ok || result.reason === 'rateLimited' || result.reason === 'unavailable'
+        ? result
+        : { ok: true }
+    },
+
+    /** The language of the account's emails (LA-56, LA-57): merged into its metadata. */
+    updateLocale: (accessToken: string, locale: AccountLocale) =>
+      done('user', { data: { locale } }, 'expired', accessToken, 'PUT'),
 
     refresh: (refreshToken: string) =>
       tokens('token?grant_type=refresh_token', { refresh_token: refreshToken }, 'expired'),

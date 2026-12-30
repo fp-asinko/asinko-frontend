@@ -11,7 +11,7 @@ Cada tarea incluye sus tests y deja la suite en verde. Las que esperan algo de a
 
 ## Confirmación del email
 
-- [ ] **T-01 Supabase: registro con y sin confirmación** (M) — LA-40, LA-43, LA-45, LA-55
+- [x] **T-01 Supabase: registro con y sin confirmación** (M) — LA-40, LA-43, LA-45, LA-55
   - `supabase-auth.ts`:
     - `signUp(email, password, { locale, redirectTo })` manda `data: { locale }` y `redirect_to`, y responde `{ ok, tokens }` o `{ ok, confirm: true }`.
     - `verifySignup(tokenHash)`, `resendConfirmation(email, redirectTo)` y `updateLocale(accessToken, locale)`.

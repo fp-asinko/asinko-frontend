@@ -1,12 +1,15 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest'
 import {
+  MOCK_CONFIRM_EXPIRED,
+  MOCK_CONFIRM_PREFIX,
   MOCK_DEMO_EMAIL,
   MOCK_DEMO_PASSWORD,
   MOCK_LIMITED_EMAIL,
   MOCK_RECOVERY_TOKEN,
   MOCK_SUPABASE_URL,
   MOCK_TAKEN_EMAIL,
+  mockConfirmToken,
   mockSupabaseFetch,
   mockTokenUser,
 } from '@/mocks/auth'
@@ -67,6 +70,7 @@ describe('createSupabaseAuth (specs/auth design.md § 2)', () => {
         userId: USER_ID,
         email: 'a@b.co',
         name: null,
+        locale: null,
       },
     })
     const [url, init] = vi.mocked(fetchImpl).mock.calls[0]!
@@ -84,6 +88,7 @@ describe('createSupabaseAuth (specs/auth design.md § 2)', () => {
     [429, { error_code: 'over_request_rate_limit' }, 'rateLimited'],
     [503, {}, 'unavailable'],
     [200, { access_token: 'only this' }, 'unavailable'],
+    [400, { error_code: 'email_not_confirmed' }, 'emailNotConfirmed'],
   ])(
     'turns a %i %j into a reason, never Supabase message (AU-04, AU-08)',
     async (status, body, reason) => {
@@ -203,6 +208,93 @@ describe('createSupabaseAuth (specs/auth design.md § 2)', () => {
     })
   })
 
+  describe('email confirmation and the emails language (specs/launch-0104 § 3.2, § 5)', () => {
+    const PENDING = { id: USER_ID, email: 'a@b.co', confirmation_sent_at: '2026-12-30T12:00:00Z' }
+
+    it('signs up with the language and where the link goes back to', async () => {
+      const fetchImpl = answer(200, TOKENS)
+      await withFetch(fetchImpl).signUp('a@b.co', 'secret-123', {
+        locale: 'es',
+        redirectTo: 'https://beta.asinko.com/auth/confirm?next=%2Fes',
+      })
+      const [url, init] = vi.mocked(fetchImpl).mock.calls[0]!
+      expect(String(url)).toBe(
+        'https://project.supabase.co/auth/v1/signup?redirect_to=https%3A%2F%2Fbeta.asinko.com%2Fauth%2Fconfirm%3Fnext%3D%252Fes',
+      )
+      expect(JSON.parse(String(init?.body))).toEqual({
+        email: 'a@b.co',
+        password: 'secret-123',
+        data: { locale: 'es' },
+      })
+      expect(fetchImpl).toHaveBeenCalledOnce()
+    })
+
+    it('says the account waits for its link when Supabase answers the user without tokens (LA-40)', async () => {
+      expect(await withFetch(answer(200, PENDING)).signUp('a@b.co', 'secret-123')).toEqual({
+        ok: true,
+        confirm: true,
+      })
+      // Neither tokens nor a user: an answer we do not know.
+      expect(await withFetch(answer(200, { hello: 1 })).signUp('a@b.co', 'secret-123')).toEqual({
+        ok: false,
+        reason: 'unavailable',
+      })
+    })
+
+    it('exchanges the confirmation token, and says expired when it is spent (LA-42)', async () => {
+      const fetchImpl = answer(200, TOKENS)
+      expect(await withFetch(fetchImpl).verifySignup('hash')).toMatchObject({ ok: true })
+      const [url, init] = vi.mocked(fetchImpl).mock.calls[0]!
+      expect(String(url)).toBe('https://project.supabase.co/auth/v1/verify')
+      expect(JSON.parse(String(init?.body))).toEqual({ type: 'signup', token_hash: 'hash' })
+      expect(
+        await withFetch(answer(403, { error_code: 'otp_expired' })).verifySignup('hash'),
+      ).toEqual({ ok: false, reason: 'expired' })
+    })
+
+    it('resends the link, and never tells an email apart (LA-44)', async () => {
+      const fetchImpl = answer(200, {})
+      expect(await withFetch(fetchImpl).resendConfirmation('a@b.co', 'https://x.co/c')).toEqual({
+        ok: true,
+      })
+      const [url, init] = vi.mocked(fetchImpl).mock.calls[0]!
+      expect(String(url)).toBe(
+        'https://project.supabase.co/auth/v1/resend?redirect_to=https%3A%2F%2Fx.co%2Fc',
+      )
+      expect(JSON.parse(String(init?.body))).toEqual({ type: 'signup', email: 'a@b.co' })
+      const resend = (status: number, body: unknown) =>
+        withFetch(answer(status, body)).resendConfirmation('a@b.co', 'https://x.co/c')
+      expect(await resend(429, { error_code: 'over_email_send_rate_limit' })).toEqual({
+        ok: false,
+        reason: 'rateLimited',
+      })
+      expect(await resend(503, {})).toEqual({ ok: false, reason: 'unavailable' })
+      expect(await resend(422, { error_code: 'email_address_invalid' })).toEqual({ ok: true })
+    })
+
+    it('saves the language with PUT and the Bearer, and reads it back (LA-56, LA-57)', async () => {
+      const fetchImpl = answer(200, {})
+      expect(await withFetch(fetchImpl).updateLocale('token', 'pt')).toEqual({ ok: true })
+      const [url, init] = vi.mocked(fetchImpl).mock.calls[0]!
+      expect(String(url)).toBe('https://project.supabase.co/auth/v1/user')
+      expect(init).toMatchObject({ method: 'PUT', headers: { Authorization: 'Bearer token' } })
+      expect(JSON.parse(String(init?.body))).toEqual({ data: { locale: 'pt' } })
+
+      for (const [locale, read] of [
+        ['es', 'es'],
+        ['pt-BR', null],
+        [7, null],
+      ] as const) {
+        const auth = withFetch(
+          answer(200, { ...TOKENS, user: { id: USER_ID, user_metadata: { locale } } }),
+        )
+        expect(await auth.exchangeCode('code', 'verifier')).toMatchObject({
+          tokens: { locale: read },
+        })
+      }
+    })
+  })
+
   it("builds Google's authorize URL with the challenge (S256)", () => {
     const url = new URL(
       withFetch(answer(200, {})).googleUrl('https://asinko.app/auth/callback', 'challenge'),
@@ -245,6 +337,49 @@ describe('the simulated Supabase (API_MOCKS=true, design.md § 9)', () => {
       ok: false,
       reason: 'emailTaken',
     })
+  })
+
+  it('makes a confirm- email wait for its link, once (specs/launch-0104 § 3.4)', async () => {
+    const email = `${MOCK_CONFIRM_PREFIX}${crypto.randomUUID()}@asinko.dev`
+    expect(await auth.signUp(email, 'long-enough', { locale: 'es' })).toEqual({
+      ok: true,
+      confirm: true,
+    })
+    // Signing up again does not tell it exists; logging in says it is not confirmed.
+    expect(await auth.signUp(email, 'long-enough')).toEqual({ ok: true, confirm: true })
+    expect(await auth.signInWithPassword(email, 'long-enough')).toEqual({
+      ok: false,
+      reason: 'emailNotConfirmed',
+    })
+    expect(await auth.resendConfirmation(email, 'https://x.co/c')).toEqual({ ok: true })
+
+    const confirmed = await auth.verifySignup(mockConfirmToken(email))
+    expect(confirmed).toMatchObject({ ok: true, tokens: { email, locale: 'es' } })
+    expect(await auth.verifySignup(mockConfirmToken(email))).toEqual({
+      ok: false,
+      reason: 'expired',
+    })
+    expect(await auth.verifySignup(MOCK_CONFIRM_EXPIRED)).toEqual({
+      ok: false,
+      reason: 'expired',
+    })
+    expect((await auth.signInWithPassword(email, 'long-enough')).ok).toBe(true)
+    expect(await auth.resendConfirmation(MOCK_LIMITED_EMAIL, 'https://x.co/c')).toEqual({
+      ok: false,
+      reason: 'rateLimited',
+    })
+  })
+
+  it('keeps the language an account saves (specs/launch-0104 § 5)', async () => {
+    const email = `new-${crypto.randomUUID()}@asinko.dev`
+    const created = await auth.signUp(email, 'long-enough', { locale: 'pt' })
+    expect(created).toMatchObject({ ok: true, tokens: { locale: 'pt' } })
+    const token = 'tokens' in created ? created.tokens.accessToken : ''
+    expect(await auth.updateLocale(token, 'en')).toEqual({ ok: true })
+    expect(await auth.signInWithPassword(email, 'long-enough')).toMatchObject({
+      tokens: { locale: 'en' },
+    })
+    expect(await auth.updateLocale('not-a-token', 'en')).toEqual({ ok: false, reason: 'expired' })
   })
 
   it('recovers a password: the same answer for any email, and the old one still logs in', async () => {

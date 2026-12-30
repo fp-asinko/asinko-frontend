@@ -22,6 +22,8 @@ export async function signUp(
 
   const created = await supabaseAuth.signUp(parsed.data.email, parsed.data.password)
   if (!created.ok) return authFailure(created.reason)
+  // Waiting for the confirmation link: "Check your email" comes with specs/launch-0104 T-02.
+  if (!('tokens' in created)) return UNAVAILABLE
   const session = sessionFromTokens(created.tokens, null)
   await writeSession(session)
   revalidatePath('/', 'layout')
