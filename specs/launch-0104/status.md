@@ -16,11 +16,12 @@
 
 - **Tests:** unitarios de cada componente, action, ruta y función de `lib/`. E2E: `email-confirmation`, `legal-pages`, `legal-links`, y las tesis con el checkbox nuevo.
 - **E2E completo** contra el build (2026-12-30): 1093 pasaron. Falló uno, "a short page does not scroll on a tall window": la franja agregaba su alto debajo de la columna derecha. Se arregló y se volvieron a correr las suites del layout, el peso y las tesis: 177 pasaron.
-- **Peso (2026-12-30, macOS):**
-  - Un grupo, 205,7 KB; el perfil, 204,7; el activo, 204,2.
-  - `/quiz`, 205,4; `/onboarding`, 204,2; el Home, 200,9.
-  - Las páginas legales, 187,7.
-  - **Margen: 0,3 KB en un grupo** sobre el tope de 206 (`seo.md`).
+- **Peso (2026-12-30, macOS, sobre `develop` con los mensajes):**
+  - Un grupo, 206,1 KB; el perfil, 205,3; el activo, 204,7.
+  - `/quiz`, 205,9; `/onboarding`, 204,7; el Home, 201,3.
+  - Las páginas legales, 188,2.
+  - **Margen: 0,9 KB en un grupo** sobre el tope de 207 (`seo.md`).
+- **E2E completo después del rebase:** 1107 pasaron.
 - **Guías:** `structure.md` (`features/legal`, `(legal)/` y `scripts/`), `api-integration.md § Sesión` (la confirmación, el idioma, el flag de Google), `security.md § 3` (los links de correo) y `seo.md` (el peso).
 
 ## Arreglos que salieron del `ui-reviewer`
