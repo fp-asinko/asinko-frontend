@@ -1,14 +1,18 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import type { ReactNode } from 'react'
 import { Controller, type Control, type FieldValues, type Path } from 'react-hook-form'
 import { ComingSoon } from '@/components/molecules/coming-soon'
+import { useAuthGate } from '@/components/organisms/auth-gate'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { Link } from '@/i18n/navigation'
 
 /**
  * "I'm 18 or older and I accept the Terms and the Privacy Policy" (specs/auth AU-05, Q1). The
- * links are "Coming soon" until there is a legal text.
+ * links open the pages in another tab, so what was written stays (specs/launch-0104 LA-11);
+ * "Coming soon" until they are published (LA-13).
  */
 export function AcceptTerms<Values extends FieldValues & { accepted: boolean }>({
   id,
@@ -22,6 +26,22 @@ export function AcceptTerms<Values extends FieldValues & { accepted: boolean }>(
 }) {
   const t = useTranslations('auth.fields.accepted')
   const errorId = `${id}-error`
+  const { legalPublished } = useAuthGate()
+  const legal = (slug: 'terms' | 'privacy', chunks: ReactNode) =>
+    legalPublished ? (
+      <Link
+        href={`/${slug}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-foreground underline underline-offset-2"
+      >
+        {chunks}
+      </Link>
+    ) : (
+      <ComingSoon label={t(slug)} className="text-foreground underline underline-offset-2">
+        {chunks}
+      </ComingSoon>
+    )
 
   return (
     <Field
@@ -54,22 +74,8 @@ export function AcceptTerms<Values extends FieldValues & { accepted: boolean }>(
           className="block type-meta leading-relaxed font-normal text-muted-foreground"
         >
           {t.rich('label', {
-            terms: (chunks) => (
-              <ComingSoon
-                label={t('terms')}
-                className="text-foreground underline underline-offset-2"
-              >
-                {chunks}
-              </ComingSoon>
-            ),
-            privacy: (chunks) => (
-              <ComingSoon
-                label={t('privacy')}
-                className="text-foreground underline underline-offset-2"
-              >
-                {chunks}
-              </ComingSoon>
-            ),
+            terms: (chunks) => legal('terms', chunks),
+            privacy: (chunks) => legal('privacy', chunks),
           })}
         </FieldLabel>
         {error && <FieldError id={errorId}>{error}</FieldError>}

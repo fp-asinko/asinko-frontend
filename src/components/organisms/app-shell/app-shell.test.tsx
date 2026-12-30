@@ -23,6 +23,22 @@ function renderShell(right?: ReactNode) {
 }
 
 describe('AppShell', () => {
+  it('ends the page with its footer, under the center column and outside main (specs/launch-0104 LA-15)', () => {
+    renderWithIntl(
+      <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+        <AppShell navItems={[]} sidebar={null} footer={<footer>Not financial advice.</footer>}>
+          <h1>Page</h1>
+        </AppShell>
+      </ThemeProvider>,
+    )
+    const footer = screen.getByRole('contentinfo')
+    expect(footer).toHaveTextContent('Not financial advice.')
+    expect(screen.getByRole('main')).not.toContainElement(footer)
+    expect(
+      screen.getByRole('main').compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
   it('opens and folds the left column from its toggle, starting as the cookie said (specs/sidebar-toggle)', async () => {
     renderWithIntl(
       <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>

@@ -84,7 +84,7 @@ scripts/legal-import.mjs    # pnpm legal:import: md → legal-content.ts
 
 - `generateMetadata`: el título de la página ("Terms of Use · ASINKO"), una descripción corta en inglés y el canonical.
 - **El canonical de las tres apunta a `/en/<slug>`**, con `hreflang` de los tres idiomas. `/es/<slug>` y `/pt/<slug>` llevan `noindex, follow`.
-- El sitemap incluye solo las cinco en inglés, y solo si están publicadas.
+- El sitemap incluye solo las cinco en inglés, y solo si están publicadas. Se genera en el build, como `robots.txt`: en Vercel, cambiar la variable ya pide un deploy nuevo, que lo vuelve a generar.
 
 ### 1.7 Dónde van los links
 
@@ -107,7 +107,7 @@ Not financial advice. Investing involves risk of loss.
 Terms of Use · Privacy Policy · Community Rules · Cookie Policy · Risk Disclosure
 ```
 
-- `type-meta text-muted-foreground`, separada por un borde arriba.
+- `type-meta text-muted-foreground`, separada por un borde arriba. Es un `<footer>` fuera de `<main>`, en una tercera fila de la grilla bajo la columna central (`AppShell`, prop `footer`): adentro de `<main>`, la subgrilla del banner de un grupo no le deja lugar.
 - Está en el HTML desde el servidor: Google la ve en la home sin sesión, en mobile y en desktop (`seo.md § Mobile first indexing`).
 - Al final de un feed con "Cargar más" queda abajo de todo, y no molesta.
 - Sin las páginas publicadas, la frase se ve igual y los links no.

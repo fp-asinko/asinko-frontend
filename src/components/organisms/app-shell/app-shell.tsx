@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
+import { cn } from '@/lib/utils'
 import { BottomNav } from './bottom-nav'
 import { LeftColumnToggle } from './left-column-toggle'
 import { MobileSidebar } from './mobile-sidebar'
@@ -24,8 +25,11 @@ export function AppShell({
   messages,
   search,
   leftFolded = false,
+  footer,
   children,
 }: {
+  /** The end of the page, under the center column (specs/launch-0104 LA-15): outside <main>. */
+  footer?: ReactNode
   /** The left column folded, as the viewer left it (the cookie, specs/sidebar-toggle SL-08). */
   leftFolded?: boolean
   navItems: NavItem[]
@@ -95,10 +99,21 @@ export function AppShell({
           <main
             id="content"
             tabIndex={-1}
-            className="min-w-0 pb-[calc(5rem+env(safe-area-inset-bottom))] outline-none sm:px-4 sm:pt-6 md:pb-8 lg:col-start-1 lg:row-start-1 lg:row-end-3 lg:has-[>[data-hero]]:col-end-3 lg:has-[>[data-hero]]:grid lg:has-[>[data-hero]]:grid-cols-subgrid lg:has-[>[data-hero]]:grid-rows-subgrid lg:has-[>[data-hero]]:content-start"
+            className={cn(
+              'min-w-0 outline-none sm:px-4 sm:pt-6 lg:col-start-1 lg:row-start-1 lg:row-end-3 lg:has-[>[data-hero]]:col-end-3 lg:has-[>[data-hero]]:grid lg:has-[>[data-hero]]:grid-cols-subgrid lg:has-[>[data-hero]]:grid-rows-subgrid lg:has-[>[data-hero]]:content-start',
+              // The room for the bottom bar goes under the footer when there is one.
+              footer ? 'pb-6' : 'pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-8',
+            )}
           >
             {children}
           </main>
+          {/* A third row under the center column: inside <main> a hero's subgrid has no room
+              for it. */}
+          {footer && (
+            <div className="min-w-0 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-8 lg:col-start-1 lg:row-start-3">
+              {footer}
+            </div>
+          )}
           {/* Right column (RC-01): no scroll of its own, as Reddit's (PO, 2026-10-21): it scrolls
               with the page and stays at the bottom once its end shows (StickyColumn). At least the
               screen's height, so a short one keeps its footer at the bottom. Without content it

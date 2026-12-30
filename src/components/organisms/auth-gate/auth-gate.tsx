@@ -83,6 +83,8 @@ type AuthGate = {
   logOut: () => Promise<unknown>
   /** Opens the onboarding in the modal, over this page (specs/onboarding OB-13 rev. 2). */
   openOnboarding: (step: OnboardingStart) => void
+  /** The legal pages are published: the terms' links go to them (specs/launch-0104 LA-11). */
+  legalPublished: boolean
 }
 
 // Without a provider (isolated component tests) everything behaves as signed in, like before.
@@ -95,6 +97,7 @@ const AuthGateContext = createContext<AuthGate>({
   openGate: () => {},
   logOut: async () => {},
   openOnboarding: () => {},
+  legalPublished: false,
 })
 
 /** For the forms inside the modal: which one, switching, closing and where to come back. */
@@ -139,8 +142,10 @@ export function AuthGateProvider({
   viewerName = null,
   forms = null,
   logOut = async () => {},
+  legalPublished = false,
   children,
 }: {
+  legalPublished?: boolean
   signedIn: boolean
   needsProfile?: boolean
   viewerAvatar?: ReactNode
@@ -195,13 +200,23 @@ export function AuthGateProvider({
       openGate,
       logOut,
       openOnboarding,
+      legalPublished,
       requireAccount: (action) => {
         if (signedIn) return true
         openGate(action)
         return false
       },
     }),
-    [signedIn, needsProfile, viewerAvatar, viewerName, openGate, logOut, openOnboarding],
+    [
+      signedIn,
+      needsProfile,
+      viewerAvatar,
+      viewerName,
+      openGate,
+      logOut,
+      openOnboarding,
+      legalPublished,
+    ],
   )
 
   // Back from Google without a username, the second step; back from the email's link, "Choose a

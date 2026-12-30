@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl'
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import { ComingSoon } from '@/components/molecules/coming-soon'
+import { Link } from '@/i18n/navigation'
 import { EmailSignUpButton } from './gate-buttons'
 import { SocialLogins } from './social-logins'
 
@@ -20,12 +21,22 @@ const MENTIONS = [
 /**
  * The invitation to have an account, on top of the left column without a session
  * (specs/guest-sidebar), as Reddit does: Google, Reddit (coming soon) and email, as the account
- * modal (specs/auth AU-10, AU-12). The legal links are coming soon until there is a legal text. The
- * mentions at the bottom are decorative.
+ * modal (specs/auth AU-10, AU-12). The legal links go to their pages, "Coming soon" until they are
+ * published (specs/launch-0104 LA-11, LA-13). The mentions at the bottom are decorative.
  */
-export function JoinCard() {
+export function JoinCard({ legalPublished = false }: { legalPublished?: boolean }) {
   const t = useTranslations('authGate')
   const titleId = useId()
+  const legal = (slug: 'terms' | 'privacy', chunks: ReactNode) =>
+    legalPublished ? (
+      <Link href={`/${slug}`} className="underline underline-offset-2">
+        {chunks}
+      </Link>
+    ) : (
+      <ComingSoon label={t(`joinCard.${slug}`)} className="underline underline-offset-2">
+        {chunks}
+      </ComingSoon>
+    )
 
   return (
     <section
@@ -46,16 +57,8 @@ export function JoinCard() {
 
       <p className="mt-3 text-center text-[0.6875rem] leading-4 text-muted-foreground">
         {t.rich('joinCard.legal', {
-          terms: (chunks) => (
-            <ComingSoon label={t('joinCard.terms')} className="underline underline-offset-2">
-              {chunks}
-            </ComingSoon>
-          ),
-          privacy: (chunks) => (
-            <ComingSoon label={t('joinCard.privacy')} className="underline underline-offset-2">
-              {chunks}
-            </ComingSoon>
-          ),
+          terms: (chunks) => legal('terms', chunks),
+          privacy: (chunks) => legal('privacy', chunks),
         })}
       </p>
 

@@ -23,6 +23,9 @@ import { UnreadCount } from '@/features/notifications/components/unread-count'
 // By its path: the feature's index would bring the window along (seo.md).
 import { MessagesLauncher } from '@/features/messages/components/messages-launcher'
 import { InterestsSidebar, InterestsSkeleton } from '@/features/interests'
+import { legalPublication } from '@/features/legal'
+// By its path: the organisms' index would bring more to every route (seo.md).
+import { LegalStrip } from '@/components/organisms/site-footer/legal-strip'
 import { OG_LOCALES } from '@/i18n/alternates'
 import { pickClientMessages } from '@/i18n/client-messages'
 // By its path: the organisms' index would bring more to every route (seo.md).
@@ -110,6 +113,8 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
   const session = needsProfile ? await readSession() : null
   // The left column as the viewer left it: drawn so on the server, nothing jumps (specs/sidebar-toggle).
   const leftFolded = siteFolded((await cookies()).get(LEFT_COLUMN_COOKIE)?.value)
+  // Whether the legal pages are published: their links, or "Coming soon" (specs/launch-0104 LA-13).
+  const legalPublished = legalPublication().published
 
   // Only views that exist (F-23b): each view's spec registers its own item.
   const navItems: NavItem[] = [{ href: '/', label: t('home'), icon: <HouseIcon /> }]
@@ -144,6 +149,7 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
                   />
                 }
                 logOut={logOut}
+                legalPublished={legalPublished}
               >
                 {/* The page's community for every "Create" (specs/submit-page SU-02). */}
                 <ComposeProvider>
@@ -154,7 +160,7 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
                       // (specs/feed-navigation FN-08), as a language switch re-renders the layout.
                       <Suspense fallback={<InterestsSkeleton />}>
                         <div className="arrive">
-                          <InterestsSidebar />
+                          <InterestsSidebar legalPublished={legalPublished} />
                         </div>
                       </Suspense>
                     }
@@ -181,6 +187,8 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
                       nav: <SearchLauncher variant="nav" />,
                     }}
                     leftFolded={leftFolded}
+                    // "Not financial advice" and the legal pages, at the end of every page (LA-15).
+                    footer={<LegalStrip published={legalPublished} />}
                   >
                     {children}
                   </AppShell>

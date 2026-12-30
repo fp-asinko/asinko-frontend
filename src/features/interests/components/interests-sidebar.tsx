@@ -9,7 +9,12 @@ import { DEV_SAMPLE_ASSETS } from '../interests.constants'
 import { InterestsSections } from './interests-sections'
 
 /** Loads the column's data on the server (from the API: mocks today, the backend tomorrow). */
-export async function InterestsSidebar() {
+export async function InterestsSidebar({
+  legalPublished = false,
+}: {
+  /** The legal pages are published (specs/launch-0104 LA-12): the layout knows. */
+  legalPublished?: boolean
+}) {
   // A slow backend on demand, for the e2e of the streaming (mocks only, never production).
   await mockDelay()
   const viewer = await getViewer()
@@ -26,6 +31,12 @@ export async function InterestsSidebar() {
   const owner = interests.signedIn && viewer ? viewer.id : null
   const recent = owner ? readRecent(jar.get(RECENT_COOKIE)?.value, owner) : []
   return (
-    <InterestsSections interests={interests} remembered={closed} recent={recent} owner={owner} />
+    <InterestsSections
+      interests={interests}
+      remembered={closed}
+      recent={recent}
+      owner={owner}
+      legalPublished={legalPublished}
+    />
   )
 }

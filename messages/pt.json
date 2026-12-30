@@ -361,17 +361,21 @@
   },
   "siteFooter": {
     "links": {
-      "rules": "Regras",
-      "privacy": "Privacidade",
-      "terms": "Termos",
+      "rules": "Regras da comunidade",
+      "privacy": "Política de privacidade",
+      "terms": "Termos de uso",
       "accessibility": "Acessibilidade",
       "about": "Sobre",
       "careers": "Carreiras",
       "press": "Imprensa",
-      "quiz": "Questionário do investidor"
+      "quiz": "Questionário do investidor",
+      "cookies": "Política de cookies",
+      "risk": "Aviso de riscos"
     },
     "copyright": "Asinko Oy © {year}. Todos os direitos reservados.",
-    "version": "Versão {version}"
+    "version": "Versão {version}",
+    "disclaimer": "Not financial advice. Investing involves risk of loss.",
+    "legalLabel": "Legal"
   },
   "seasonTokens": {
     "label": "Tokens",

@@ -30,7 +30,10 @@ export function InterestsSections({
   remembered = [],
   recent = [],
   owner = null,
+  legalPublished = false,
 }: {
+  /** The legal pages are published (specs/launch-0104 LA-12): their links, not "Coming soon". */
+  legalPublished?: boolean
   interests: Interests
   /** The sections this device left unlike they start (specs/sidebar-sections SS-08). */
   remembered?: string[]
@@ -58,6 +61,7 @@ export function InterestsSections({
     >
       {() => (
         <SiteFooter
+          legalPublished={legalPublished}
           // What to discover, as Reddit's "Best of": the only page that already exists, and that
           // only the Home's right column and the profile reached (RS-10).
           discover={
@@ -86,7 +90,7 @@ export function InterestsSections({
     return (
       <>
         {/* The invitation to have an account, as Reddit (specs/guest-sidebar GS-01). */}
-        <JoinCard />
+        <JoinCard legalPublished={legalPublished} />
         {/* Without suggestions, only the invitation (specs/sidebar-priority SP-02). */}
         {hasSuggested && (
           <>

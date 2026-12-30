@@ -1,9 +1,11 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/render-with-intl'
 import { AuthGateProvider } from './auth-gate'
 import { JoinCard } from './join-card'
+
+vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
 
 describe('JoinCard (specs/guest-sidebar)', () => {
   it('says why to join, named by its title (GS-02, GS-06)', () => {
@@ -33,6 +35,12 @@ describe('JoinCard (specs/guest-sidebar)', () => {
     expect(screen.getByText(/By continuing, you agree to our/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Terms' })).toHaveAttribute('aria-disabled', 'true')
     expect(screen.getByRole('button', { name: 'Privacy Policy' })).toBeInTheDocument()
+  })
+
+  it('links the Terms and the Privacy Policy once published (specs/launch-0104 LA-10, LA-11)', () => {
+    renderWithIntl(<JoinCard legalPublished />)
+    expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms')
+    expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy')
   })
 
   it('keeps the mentions background away from screen readers (GS-04)', () => {

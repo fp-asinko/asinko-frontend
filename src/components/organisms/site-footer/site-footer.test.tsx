@@ -1,12 +1,21 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/render-with-intl'
 import pkg from '../../../../package.json'
 import { SiteFooter } from './site-footer'
 
+vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
+
 describe('SiteFooter (RC-03, specs/sidebar-resources)', () => {
-  const names = ['Rules', 'Privacy', 'Terms', 'Accessibility', 'About', 'Careers', 'Press']
+  const legal = [
+    ['Terms of Use', '/terms'],
+    ['Privacy Policy', '/privacy'],
+    ['Community Rules', '/rules'],
+    ['Cookie Policy', '/cookies'],
+    ['Risk Disclosure', '/risk'],
+  ] as const
+  const names = [...legal.map(([name]) => name), 'Accessibility', 'About', 'Careers', 'Press']
 
   it('offers every link as coming soon until the pages exist', () => {
     renderWithIntl(<SiteFooter />)
@@ -15,9 +24,20 @@ describe('SiteFooter (RC-03, specs/sidebar-resources)', () => {
     }
   })
 
+  it('links the five legal pages once published (specs/launch-0104 LA-12, LA-13)', () => {
+    renderWithIntl(<SiteFooter legalPublished />)
+    for (const [name, href] of legal) {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', href)
+    }
+    expect(screen.getByRole('button', { name: 'Accessibility' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+  })
+
   it('says "Coming soon" when one is activated', async () => {
     renderWithIntl(<SiteFooter />)
-    await userEvent.click(screen.getByRole('button', { name: 'Privacy' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Privacy Policy' }))
     expect(
       screen.getAllByRole('status').some((status) => status.textContent === 'Coming soon'),
     ).toBe(true)
@@ -46,7 +66,11 @@ describe('SiteFooter (RC-03, specs/sidebar-resources)', () => {
       />,
     )
     const lists = [...container.querySelectorAll('ul')].map((list) => list.textContent)
-    expect(lists).toEqual(['AboutCareersPress', 'Investor quiz', 'RulesPrivacyTermsAccessibility'])
+    expect(lists).toEqual([
+      'AboutCareersPress',
+      'Investor quiz',
+      'Terms of UsePrivacy PolicyCommunity RulesCookie PolicyRisk DisclosureAccessibility',
+    ])
     // A line between each block.
     expect(container.querySelectorAll('hr')).toHaveLength(2)
   })

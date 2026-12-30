@@ -59,7 +59,7 @@ Cada tarea incluye sus tests y deja la suite en verde. Las que esperan algo de a
   - Las cinco suman a `e2e/performance.spec.ts`.
   - Tests unitarios de `LegalMarkdown`, y un e2e: las cinco sin sesión, en los tres idiomas, a 360 px, en los dos temas y con axe.
 
-- [ ] **T-07 Los links y la franja** (M) — LA-10 a LA-13, LA-15 · Depende de T-06
+- [x] **T-07 Los links y la franja** (M) — LA-10 a LA-13, LA-15 · Depende de T-06
   - El layout lee si están publicadas y lo pasa por props.
   - El pie de "Recursos" con las cinco ("Próximamente" sin publicar).
   - `LegalStrip` al final de la columna central, con la frase y los links.

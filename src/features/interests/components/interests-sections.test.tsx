@@ -403,7 +403,7 @@ describe('InterestsSections', () => {
     it('arrives open when this device left it open, with the links, copyright and version (RS-02)', () => {
       renderWithIntl(<InterestsSections interests={interests} remembered={['resources']} />)
       expect(toggle()).toHaveAttribute('aria-expanded', 'true')
-      expect(screen.getByRole('button', { name: 'Privacy' })).toHaveAttribute(
+      expect(screen.getByRole('button', { name: 'Privacy Policy' })).toHaveAttribute(
         'aria-disabled',
         'true',
       )
