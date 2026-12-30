@@ -225,9 +225,13 @@ describe('InterestsSections', () => {
       />,
     )
 
-    for (const name of ['Groups', 'People', 'Assets', 'Suggested']) {
+    for (const name of ['People', 'Assets', 'Suggested']) {
       expect(screen.queryByRole('region', { name })).toBeNull()
     }
+    // Groups stays, empty, for its "+" (SS-16).
+    const groups = screen.getByRole('region', { name: 'Groups' })
+    expect(within(groups).getByRole('link', { name: 'Create group' })).toBeInTheDocument()
+    expect(within(groups).queryByRole('list')).toBeNull()
     // Resources stays: it is not a list.
     expect(screen.getByRole('region', { name: 'Resources' })).toBeInTheDocument()
   })
@@ -337,7 +341,7 @@ describe('InterestsSections', () => {
       expect(screen.queryByRole('region', { name: 'Moderation' })).toBeNull()
     })
 
-    it('leaves out Groups, with its "+", when you moderate them all (SS-16)', () => {
+    it('keeps Groups, empty, with its "+", when you moderate them all (SS-16)', () => {
       const groups = interests.groups.ok ? interests.groups.data : []
       renderWithIntl(
         <InterestsSections
@@ -345,8 +349,8 @@ describe('InterestsSections', () => {
         />,
       )
       expect(screen.getByRole('region', { name: 'Moderation' })).toBeInTheDocument()
-      expect(screen.queryByRole('region', { name: 'Groups' })).toBeNull()
-      expect(screen.queryByRole('link', { name: 'Create group' })).toBeNull()
+      expect(screen.getByRole('region', { name: 'Groups' })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Create group' })).toBeInTheDocument()
     })
   })
 

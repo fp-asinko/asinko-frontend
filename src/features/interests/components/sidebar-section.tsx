@@ -26,6 +26,7 @@ export function SidebarSection<T>({
   defaultOpen = true,
   initialOpen = true,
   keepMounted = false,
+  always = false,
   title,
   result,
   more = false,
@@ -45,6 +46,8 @@ export function SidebarSection<T>({
    * has items (Recent, specs/sidebar-sections SS-03), so folding it never hides its header too.
    */
   keepMounted?: boolean
+  /** Shown without items too, as its title and its action (Groups and its "+", SS-16). */
+  always?: boolean
   title: string
   result: SectionResult<T[]>
   /** "more" under its list, while some item is out of sight (specs/sidebar-more). */
@@ -70,7 +73,8 @@ export function SidebarSection<T>({
 
   // Nothing to show: no section (SS-16). Recent stays, hidden by its CSS, to show the first visit
   // without a reload (`keepMounted`, SS-03).
-  if (result.ok && result.data.length === 0 && !keepMounted) return null
+  const empty = result.ok && result.data.length === 0
+  if (empty && !keepMounted && !always) return null
 
   return (
     <section
@@ -79,7 +83,7 @@ export function SidebarSection<T>({
         // `group/section`: its list shows everything while "more" is open (specs/sidebar-more).
         'group/section mb-3', // At least its title and one whole item: below it, the column scrolls (SF-04).
         // Its list emptied in the browser (the last suggestion joined): gone too (SS-16).
-        'has-[[data-fit-list]:empty]:hidden has-[[data-fit-wrap]:empty]:hidden',
+        !always && 'has-[[data-fit-list]:empty]:hidden has-[[data-fit-wrap]:empty]:hidden',
         fill && 'md:flex md:min-h-24 md:flex-col',
         className,
       )}
@@ -142,7 +146,7 @@ export function SidebarSection<T>({
                 size="inline"
                 className="px-1"
               />
-            ) : (
+            ) : empty && always ? null : (
               <>
                 {children(result.data, listId)}
                 {more && (

@@ -142,6 +142,8 @@ export function InterestsSections({
         {...section('groups')}
         title={t('groups')}
         result={groups}
+        // Always, for its "+": the only way to create a group (Juan, 2026-12-30, SS-16).
+        always
         more
         // In the header, right after the title (chevrons stay aligned), to save the column's
         // height (PO, 2026-11-12; specs/community-create CG-01). Shown even without groups.
