@@ -1,6 +1,6 @@
 # P-070: Lista de espera de Season Tokens
 
-**Estado:** propuesta (2026-12-23), mockeada (`src/mocks/waitlists.ts`).
+**Estado:** fuera de amigos y familia (backend, 2026-12-30). Propuesta (2026-12-23), mockeada (`src/mocks/waitlists.ts`).
 
 **Endpoints:** `GET /api/v1/waitlists/{name}?userId=` y `PUT /api/v1/waitlists/{name}`. Hoy `name` es solo `season-tokens`.
 
