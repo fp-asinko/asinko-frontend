@@ -23,7 +23,9 @@ const maria = PROFILES.find((profile) => profile.username === 'maria')!.id
 
 describe('getActiveCommunities (P-027, specs/profile-aside PA-05)', () => {
   it('maps where the person publishes, the most posts first', async () => {
-    const list = await getActiveCommunities(maria)
+    // The fixtures have fixed dates: a day inside the last 90 days they cover.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-15T12:00:00.000Z') })
+    const list = await getActiveCommunities(maria).finally(() => vi.useRealTimers())
     expect(list.length).toBeGreaterThan(0)
     expect(list[0]).toMatchObject({
       handle: expect.stringMatching(/^[$#@]/),

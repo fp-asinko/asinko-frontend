@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PROFILES } from './fixtures/users'
 import { activeCommunities } from './user-activity'
 
@@ -10,6 +10,14 @@ const counts = (query: Record<string, string> = {}) =>
   )
 
 describe('active communities mock (P-027, specs/profile-aside)', () => {
+  // The fixtures have fixed dates: a day inside the last 90 days they cover.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-15T12:00:00.000Z') })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('counts where the person published, the most posts first', () => {
     const list = counts()
     expect(list.length).toBeGreaterThan(0)
