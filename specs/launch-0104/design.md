@@ -1,6 +1,6 @@
 # Abrir la beta el 04/01 — Design
 
-> **Spec:** `launch-0104` · **Rama:** `feature/launch-0104-spec` · **Estado:** 📝 borrador (2026-12-30)
+> **Spec:** `launch-0104` · **Rama:** `feature/launch-0104-spec` · **Estado:** ✅ aprobado (Juan, 2026-12-30)
 > **Fase:** 2 de 3 · Requirements aprobados por Juan el 2026-12-30, con las cinco propuestas de las preguntas (Q1 a Q5).
 
 ## 0. Lo que se encontró en el código
