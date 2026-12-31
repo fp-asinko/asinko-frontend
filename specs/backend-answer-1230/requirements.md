@@ -48,7 +48,7 @@ Que la web no muestre mal una cuenta borrada antes de abrir el 04/01, conectar l
 - [x] **BR-02** Un post, una encuesta, una tesis o un comentario de una cuenta borrada muestra "Deleted account", sin foto (el lugar neutro de siempre), sin link y sin tarjeta al pasar el mouse (Q1). El contenido se ve igual. Su `del_…` no aparece en ningún lado: ni en el texto, ni en un `href`, ni en el nombre accesible.
 - [x] **BR-03** En las listas de personas (seguidores, seguidos, miembros, búsqueda, sugerencias del onboarding y de la columna) una cuenta borrada no aparece (Q2).
 - [x] **BR-04** En un aviso, una cuenta borrada se nombra "Deleted account" y sin foto. El aviso lleva al contenido si tiene uno; un `NEW_FOLLOWER` de una cuenta borrada no lleva a ningún lado. En un aviso agrupado, las cuentas borradas no se nombran entre los otros (Q3).
-- [ ] **BR-05** `/user/del_…` da 404, igual que una cuenta con `status: DELETED` (Q4).
+- [x] **BR-05** `/user/del_…` da 404, igual que una cuenta con `status: DELETED` (Q4).
 - [x] **BR-06** Los mocks tienen una cuenta borrada, con un post, un comentario, un seguidor y un aviso, con la forma de producción (`del_…` y `deleted: true`). `fixtures.test.ts` la valida.
 
 ### El aviso nuevo (§ 2, Q5, Q6)

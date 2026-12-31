@@ -7,19 +7,23 @@ import { getProfileDetails, toProfileDetails, updateProfileAs } from './profile-
 const state = vi.hoisted(() => ({
   viewer: null as { id: string; username: string } | null,
   bodies: [] as unknown[],
+  calls: 0,
+  routes: null as typeof MOCK_ROUTES | null,
 }))
 vi.mock('@/lib/session', () => ({ getViewer: async () => state.viewer }))
 vi.mock('@/lib/api', async () => {
   const { createApiClient } = await import('@/lib/api/create-client')
-  const { invalidInput } = await import('@/lib/api/errors')
+  const { invalidInput, toExpectedFailure } = await import('@/lib/api/errors')
   return {
     invalidInput,
+    toExpectedFailure,
     apiRequest: (request: Parameters<ReturnType<typeof createApiClient>>[0]) => {
       if (request.method === 'PATCH') state.bodies.push(request.body)
+      state.calls += 1
       return createApiClient({
         baseUrl: 'http://mock',
         fetch: () => Promise.reject(new Error('offline')),
-        mocks: MOCK_ROUTES,
+        mocks: state.routes ?? MOCK_ROUTES,
       })(request)
     },
   }
@@ -129,6 +133,25 @@ describe('profile details (specs/community-pages § 12)', () => {
     expect(await getProfileDetails('federico')).toMatchObject({ ok: true, data: { isSelf: true } })
     expect(await getProfileDetails('nobody')).toMatchObject({ ok: false, code: 'NOT_FOUND' })
     expect(await getProfileDetails('../x')).toMatchObject({ ok: false, code: 'INVALID' })
+  })
+
+  describe('a deleted account (P-076, specs/backend-answer-1230 BR-05)', () => {
+    it('never asks for a del_ name, which the backend reserves', async () => {
+      state.calls = 0
+      expect(await getProfileDetails('del_7f3a2c91')).toMatchObject({ ok: false, code: 'INVALID' })
+      expect(state.calls).toBe(0)
+    })
+
+    it('answers NOT_FOUND for an account the backend says is DELETED', async () => {
+      state.routes = MOCK_ROUTES.map((route) =>
+        route.path === '/api/v1/profiles/:identifier' && route.method === 'GET'
+          ? { ...route, handler: () => ({ status: 200, body: { ...federico, status: 'DELETED' } }) }
+          : route,
+      )
+      const result = await getProfileDetails('federico')
+      state.routes = null
+      expect(result).toMatchObject({ ok: false, code: 'NOT_FOUND', status: 404 })
+    })
   })
 })
 

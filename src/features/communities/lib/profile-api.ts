@@ -1,6 +1,6 @@
 import 'server-only'
 import { cache } from 'react'
-import { apiRequest, invalidInput, type ApiResult } from '@/lib/api'
+import { apiRequest, invalidInput, toExpectedFailure, type ApiResult } from '@/lib/api'
 import { profileSchema, userSchema, type RawProfile } from '@/lib/api/contract'
 import { communitySlugSchema } from '@/lib/communities/community-slug.schema'
 import { allowedImageUrl } from '@/lib/images'
@@ -60,6 +60,8 @@ export const getProfileDetails = cache(async function getProfileDetails(
   username: string,
 ): Promise<ApiResult<ProfileDetails>> {
   if (!communitySlugSchema.safeParse(username).success) return invalidInput(ENDPOINT)
+  // The backend reserves `del_` for deleted accounts (P-076): no live one has it, nothing to ask.
+  if (username.startsWith('del_')) return invalidInput(ENDPOINT)
   const [result, viewer] = await Promise.all([
     apiRequest({
       method: 'GET',
@@ -69,9 +71,10 @@ export const getProfileDetails = cache(async function getProfileDetails(
     }),
     getViewer(),
   ])
-  return result.ok
-    ? { ok: true, data: toProfileDetails(result.data, viewer?.username ?? null) }
-    : result
+  if (!result.ok) return result
+  // A deleted account has no page: as missing (specs/backend-answer-1230 BR-05).
+  if (result.data.status === 'DELETED') return toExpectedFailure(ENDPOINT, 404, undefined)
+  return { ok: true, data: toProfileDetails(result.data, viewer?.username ?? null) }
 })
 
 /**

@@ -65,6 +65,7 @@ export type { ApiClient, ApiRequest, ApiResult, HttpMethod } from './create-clie
 export {
   ApiRequestError,
   invalidInput,
+  toExpectedFailure,
   type ApiFailure,
   type ExpectedFailure,
   type UnexpectedFailure,
