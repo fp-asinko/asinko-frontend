@@ -32,7 +32,7 @@
       versión que corre, en **itálica**, chica (`type-meta`) y en gris (`text-muted-foreground`).
 - [x] **BT-02** La versión sale de `package.json`, la misma que muestra Recursos
       (`specs/sidebar-resources`). Cambia sola con cada release (`conventions.md § Versiones`).
-- [ ] **BT-03** Se ve **en todos los tamaños**, también a 360 px, sin empujar los íconos de la barra
+- [x] **BT-03** Se ve **en todos los tamaños**, también a 360 px, sin empujar los íconos de la barra
       ni provocar scroll horizontal.
 - [x] **BT-04** Es texto, no un link: el link del logo sigue llevando al Home con su nombre de
       siempre. Un lector de pantalla lee "beta 0.4.0" después del logo.

@@ -1,10 +1,14 @@
 import { expect, test } from '@playwright/test'
+import { WELCOME_SEEN } from './fixtures/welcome'
 
 // specs/local-time against the production build with API_MOCKS=true: a browser in Santiago
 // (UTC−3) sees every date in its zone, drawn by the server once the cookie is there.
 
 // Without the cookie every other test starts with (playwright.config.ts): a first visit.
-test.use({ timezoneId: 'America/Santiago', storageState: { cookies: [], origins: [] } })
+test.use({
+  timezoneId: 'America/Santiago',
+  storageState: { cookies: [WELCOME_SEEN], origins: [] },
+})
 
 test.describe('Dates in the viewer’s time zone', () => {
   test('the first visit writes the zone, and the server draws the times in it (LT-01, LT-02, LT-04)', async ({

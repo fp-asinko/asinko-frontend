@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+import { WELCOME_SEEN } from './e2e/fixtures/welcome'
 
 // docs/ai-guidelines/testing.md: every test runs on mobile and desktop, against the production build.
 const PORT = 3100
@@ -28,6 +29,7 @@ export default defineConfig({
           secure: false,
           sameSite: 'Lax',
         },
+        WELCOME_SEEN,
       ],
       origins: [],
     },

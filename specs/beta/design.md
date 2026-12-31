@@ -116,3 +116,6 @@ suman a `CLIENT_NAMESPACES`.
   página y la bienvenida no se le encime (BT-09).
 - **El título usa clases sueltas** (`text-xl font-bold`), como las otras ventanas: `type-step-title`
   no le gana al tamaño que trae `DialogTitle` (`design-system.md § Tipografía`).
+- **La cookie de la bienvenida en los e2e (T-05)** vive en `e2e/fixtures/welcome.ts` (`WELCOME_SEEN`):
+  la suma la config de Playwright y las dos specs que reemplazan el `storageState` entero
+  (`thesis-create` y `local-time`). `e2e/beta.spec.ts` arranca sin ella.

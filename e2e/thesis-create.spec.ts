@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { expectNoA11yViolations } from './fixtures/axe'
 import { fillThesis as fill, main, signUp } from './fixtures/theses'
+import { WELCOME_SEEN } from './fixtures/welcome'
 
 // specs/thesis-create against the production build with API_MOCKS=true. What publishes does it
 // with an account of its own (signUp), and the mocked POST /theses puts the thesis first in its
@@ -182,6 +183,7 @@ test.describe('A thesis from UTC−3 (specs/local-time LT-05)', () => {
           secure: false,
           sameSite: 'Lax',
         },
+        WELCOME_SEEN,
       ],
       origins: [],
     },
