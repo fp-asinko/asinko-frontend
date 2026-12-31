@@ -24,6 +24,7 @@ import { ThesisMenu } from './thesis-menu'
 import { ThesisArguments } from './thesis-arguments'
 import { ThesisUpdates } from './thesis-updates'
 import { thesisArgumentsQuerySchema } from '../schemas/thesis-arguments-query.schema'
+import { liveAuthor } from '../lib/authors'
 
 /** "Above $150,000 by Dec 3, 2026": the thesis's description, as its summary says it. */
 async function targetLine(thesis: ThesisItem, locale: ReturnType<typeof safeLocale>) {
@@ -138,8 +139,7 @@ export async function ThesisDetail({
             canPublish={
               thesis.state === 'open' &&
               viewer !== null &&
-              thesis.author !== null &&
-              viewer.username === thesis.author.username
+              viewer.username === liveAuthor(thesis.author)?.username
             }
           />
         </div>
@@ -166,7 +166,7 @@ function UpdatesSkeleton() {
 function recentThesis(thesis: ThesisItem, title: string) {
   const label = thesis.asset
     ? `$${thesis.asset.symbol}`
-    : (thesis.community?.handle ?? thesis.author?.handle ?? '')
+    : (thesis.community?.handle ?? liveAuthor(thesis.author)?.handle ?? '')
   return {
     id: thesis.id,
     href: thesis.path,

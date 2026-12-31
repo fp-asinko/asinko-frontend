@@ -26,6 +26,24 @@ describe('CommentsPreview (H-28)', () => {
     expect(document.querySelector('script')).toBeNull()
   })
 
+  it('names a deleted account "Deleted account", with a gray circle (BR-02)', () => {
+    renderWithIntl(
+      <CommentsPreview
+        comments={[
+          {
+            id: 'c1',
+            author: { deleted: true },
+            body: 'Still readable',
+            createdAt: new Date(Date.now() - 3600_000).toISOString(),
+          },
+        ]}
+      />,
+    )
+    expect(screen.getByRole('listitem')).toHaveTextContent('Deleted account')
+    expect(screen.getByText('Still readable')).toBeInTheDocument()
+    expect(screen.getByTestId('user-avatar')).toHaveTextContent('')
+  })
+
   it('gives each author their identity color (FC-07)', () => {
     renderWithIntl(
       <CommentsPreview

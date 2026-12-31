@@ -9,6 +9,7 @@ import { clampTitle, shareFonts } from '@/lib/share-image/share-image'
 import { SHARE_CONTENT_TYPE, SHARE_HEADERS, SHARE_SIZE } from '@/lib/share-image/share-size'
 import { LOGO_SRC } from '../../_share/brand'
 import { GenericShareCard } from '../../_share/generic-card'
+import { liveAuthor } from '@/features/feed/lib/authors'
 
 // A poll's image for other apps (specs/poll-create PL-20, specs/share-cards SC-10): its question and
 // up to three options with their bars. One that cannot be shown gets the brand's image.
@@ -70,16 +71,16 @@ export default async function Image({ params }: { params: Promise<Params> }) {
         community
           ? {
               handle: community.personal
-                ? (poll.author?.handle ?? community.handle)
+                ? (liveAuthor(poll.author)?.handle ?? community.handle)
                 : community.handle,
               colorKey: community.personal
-                ? (poll.author?.username ?? community.slug)
+                ? (liveAuthor(poll.author)?.username ?? community.slug)
                 : community.slug,
               person: community.personal,
             }
           : null
       }
-      author={community?.personal ? null : (poll.author?.handle ?? null)}
+      author={community?.personal ? null : (liveAuthor(poll.author)?.handle ?? null)}
       stats={t('votes', { count: votes, label: format.number(votes, countFormat(votes)) })}
     />,
     options,

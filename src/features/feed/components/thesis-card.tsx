@@ -20,6 +20,7 @@ import { FeedReasonLine } from './feed-reason-line'
 import { CardByline } from './card-byline'
 import { ThesisAgree } from './thesis-agree'
 import { VoteControl } from './vote-control'
+import { liveAuthor } from '../lib/authors'
 
 /**
  * A thesis in a feed as a betting ticket (specs/thesis-ticket), a Server Component: the header of
@@ -114,7 +115,7 @@ export function ThesisCard({
         thesis={thesis}
         variant={detail ? 'detail' : 'card'}
         stateChip={<ThesisState state={thesis.state} onSurface />}
-        author={thesis.author?.username}
+        author={liveAuthor(thesis.author)?.username}
       />
 
       {/* The claim, second (TK-09): its page's h1, or the card's title and link. */}
@@ -137,9 +138,9 @@ export function ThesisCard({
             thesisId={thesis.id}
             assetSymbol={thesis.asset?.symbol ?? null}
             bet={
-              thesis.author && thesis.target
+              liveAuthor(thesis.author) && thesis.target
                 ? {
-                    handle: thesis.author.handle,
+                    handle: liveAuthor(thesis.author)!.handle,
                     direction: thesis.target.direction,
                     price: thesis.target.price,
                     deadline: thesis.deadline,

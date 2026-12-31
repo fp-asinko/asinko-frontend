@@ -18,7 +18,8 @@ export const feedTeaserSchema = z.object({
   title: z.string().nullable(),
   type: z.enum(['POST', 'THESIS', 'POLL']).optional(),
   community: z.object({ slug: z.string() }).optional(),
-  author: z.object({ username: z.string() }).optional(),
+  /** `deleted` (P-076, 2026-12-30): a deleted account's teaser names no author. */
+  author: z.object({ username: z.string(), deleted: z.boolean().optional() }).optional(),
   createdAt: z.iso.datetime().optional(),
   meta: z
     .object({

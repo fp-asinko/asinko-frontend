@@ -172,6 +172,7 @@
       },
       "edited": "editado",
       "deleted": "[excluído]",
+      "deletedAccount": "Conta excluída",
       "accuracy": "{value} de precisão, {tier, select, high {alta} mid {média} other {baixa}}",
       "seeMore": "Ver mais",
       "seeLess": "Ver menos",

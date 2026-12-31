@@ -158,6 +158,38 @@ describe('CardByline (specs/community-first)', () => {
     expect(screen.getByText('edited')).toBeInTheDocument()
   })
 
+  it('shows a deleted account as "Deleted account", without photo, link or accuracy (BR-02)', () => {
+    renderWithIntl(
+      <CardByline
+        author={{ deleted: true }}
+        community={defi()}
+        publishedAt={hourAgo()}
+        titleId="t"
+      />,
+    )
+    expect(screen.getByText('Deleted account')).toBeInTheDocument()
+    // The only link is the group's: none to a profile, no del_… anywhere.
+    expect(screen.getAllByRole('link').map((each) => each.getAttribute('href'))).toEqual([
+      '/hub/defi',
+    ])
+    expect(document.body).not.toHaveTextContent(/del_/)
+    expect(screen.queryByText(/%/)).toBeNull()
+  })
+
+  it('shows a deleted account in its personal channel with a gray circle, no initials (BR-02)', () => {
+    renderWithIntl(
+      <CardByline
+        author={{ deleted: true }}
+        community={defi({ slug: 'del_7f3a2c91', handle: '#del_7f3a2c91', personal: true })}
+        publishedAt={hourAgo()}
+        titleId="t"
+      />,
+    )
+    expect(screen.getByText('Deleted account')).toBeInTheDocument()
+    expect(screen.queryByRole('link')).toBeNull()
+    expect(screen.getByTestId('user-avatar')).toHaveTextContent('')
+  })
+
   it.each([
     ['es', /hace 1 hora/, /74\s%\sde precisión, alta/, 'Unirse a #defi'],
     ['pt', /há 1 hora/, /74%\sde precisão, alta/, 'Participar de #defi'],

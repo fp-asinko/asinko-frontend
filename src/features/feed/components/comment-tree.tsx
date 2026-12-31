@@ -5,6 +5,7 @@ import { UserAvatar } from '@/components/molecules/user-avatar'
 import { Link } from '@/i18n/navigation'
 import { previewProps } from '@/lib/communities/preview'
 import { cn } from '@/lib/utils'
+import { liveAuthor } from '../lib/authors'
 import type { CommentNode, CommentTarget } from '../feed.types'
 import { FOLD_DEPTH } from '../lib/comment-fold'
 import { CommentAnchor } from './comment-anchor'
@@ -109,16 +110,18 @@ function CommentItem({
   const format = useFormatter()
   const now = useNow()
   const id = elementId(comment.id)
-  const handle = comment.author?.handle ?? tc('deleted')
+  const person = liveAuthor(comment.author)
+  // A deleted comment says [deleted]; one by a deleted account, "Deleted account" (BR-02).
+  const handle = person?.handle ?? (comment.author?.deleted ? tc('deletedAccount') : tc('deleted'))
   const replies = comment.replies.map((reply) => (
     <CommentItem key={reply.id} target={target} comment={reply} depth={depth + 1} />
   ))
   const fold = depth + 1 === FOLD_DEPTH && comment.replies.length > 0
 
-  const avatar = comment.author ? (
+  const avatar = person ? (
     <UserAvatar
-      name={comment.author.username}
-      imageUrl={comment.author.avatarUrl}
+      name={person.username}
+      imageUrl={person.avatarUrl}
       size="sm"
       className="size-(--av)"
     />
@@ -128,16 +131,22 @@ function CommentItem({
 
   const meta = (
     <p className="flex min-w-0 flex-wrap items-center gap-x-1 type-meta text-muted-foreground">
-      {comment.author && (
+      {comment.author?.deleted && (
+        <>
+          <span className="min-w-0 truncate font-bold text-foreground">{handle}</span>
+          <span aria-hidden>•</span>
+        </>
+      )}
+      {person && (
         <>
           {/* py-1 -my-1: a 24px target (WCAG 2.5.8) on the 18px line, without moving it. */}
           <Link
-            href={comment.author.path}
+            href={person.path}
             // Its hover card (specs/mention-preview MP-01).
-            {...previewProps('user', comment.author.username)}
+            {...previewProps('user', person.username)}
             className="-my-1 inline-block max-w-full min-w-0 truncate py-1 font-bold text-foreground hover:underline"
           >
-            {comment.author.handle}
+            {person.handle}
           </Link>
           <span aria-hidden>•</span>
         </>

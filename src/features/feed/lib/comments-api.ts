@@ -8,12 +8,11 @@ import {
   type RawComment,
 } from '@/lib/api/contract'
 import type { AdItem, CommentNode, CommentPreview, CommentTarget } from '../feed.types'
+import { DELETED_AUTHOR } from './authors'
 import type { CreateCommentInput } from '../schemas/comment.schema'
 import type { CommentSort } from '../schemas/comments-query.schema'
 import type { CommentsTarget } from '../schemas/comments-preview.schema'
 import { toAdItem, toAuthor } from './mappers'
-import { communityPath } from '@/lib/communities/paths'
-import { allowedImageUrl } from '@/lib/images'
 
 /** How many comments the card shows (H-28, as the prototype). */
 export const PREVIEW_SIZE = 3
@@ -29,13 +28,7 @@ const PREVIEW_QUERY = { limit: String(PREVIEW_FETCH), replies: 'false' }
 function toCommentPreview(comment: RawComment): CommentPreview {
   return {
     id: comment.id,
-    author: {
-      username: comment.author.username,
-      path: communityPath('user', comment.author.username),
-      handle: `@${comment.author.username}`,
-      avatarUrl: allowedImageUrl(comment.author.avatarUrl),
-      accuracyRate: comment.author.accuracyRate ?? null,
-    },
+    author: toAuthor(comment.author) ?? DELETED_AUTHOR,
     body: comment.body,
     createdAt: comment.createdAt,
   }

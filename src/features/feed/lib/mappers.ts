@@ -32,6 +32,7 @@ import type {
   ThesisItem,
 } from '../feed.types'
 import { toThesisTicket } from '@/lib/theses/ticket'
+import { DELETED_AUTHOR } from './authors'
 import { markMentions, type MentionLookup } from './mentions'
 
 /** The mention handle of a community: $ for an asset, # for a group (overview.md § Menciones). */
@@ -80,10 +81,13 @@ export function toCardCommunity(summary: RawCommunitySummary, signedIn: boolean)
 type RawAuthor = Pick<RawUserSummary, 'username' | 'avatarUrl'> & {
   accuracyRate?: number | null
   displayName?: string | null
+  deleted?: boolean
 }
 
 export function toAuthor(user: RawAuthor | null): Author | null {
   if (!user) return null
+  // A deleted account (P-076): its `del_…` name never leaves the server (BR-02).
+  if (user.deleted) return DELETED_AUTHOR
   return {
     username: user.username,
     path: communityPath('user', user.username),

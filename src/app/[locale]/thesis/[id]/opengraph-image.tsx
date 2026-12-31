@@ -12,6 +12,7 @@ import { thesisPrice } from '@/lib/theses/price'
 import { getThesisTitle } from '@/lib/theses/thesis-title'
 import { LOGO_SRC } from '../../_share/brand'
 import { GenericShareCard } from '../../_share/generic-card'
+import { liveAuthor } from '@/features/feed/lib/authors'
 
 // A thesis's image for other apps (specs/thesis-detail TD-11, specs/share-cards SC-12, SC-13): its
 // claim (its bet without one, P-042) and its ticket, as the app draws it, with its author's accuracy.
@@ -63,7 +64,7 @@ export default async function Image({ params }: { params: Promise<Params> }) {
   const day = (iso: string) => format.dateTime(new Date(iso), { dateStyle: 'medium' })
   const open = thesis.state === 'open'
   const community = thesis.community
-  const accuracy = thesis.author?.accuracyRate
+  const accuracy = liveAuthor(thesis.author)?.accuracyRate
   return new ImageResponse(
     <ThesisShareCard
       logoSrc={LOGO_SRC}
@@ -72,10 +73,10 @@ export default async function Image({ params }: { params: Promise<Params> }) {
         community
           ? {
               handle: community.personal
-                ? (thesis.author?.handle ?? community.handle)
+                ? (liveAuthor(thesis.author)?.handle ?? community.handle)
                 : community.handle,
               colorKey: community.personal
-                ? (thesis.author?.username ?? community.slug)
+                ? (liveAuthor(thesis.author)?.username ?? community.slug)
                 : community.slug,
               person: community.personal,
             }
@@ -113,7 +114,7 @@ export default async function Image({ params }: { params: Promise<Params> }) {
       state={thesis.state}
       stamp={open ? null : ts(`state.${thesis.state}`)}
       byline={[
-        thesis.author?.handle ?? null,
+        liveAuthor(thesis.author)?.handle ?? null,
         accuracy === null || accuracy === undefined
           ? null
           : tShare('accuracy', { rate: format.number(accuracy, { style: 'percent' }) }),

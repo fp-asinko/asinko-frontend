@@ -18,6 +18,7 @@ import { PostCard } from './post-card'
 import { PostComments } from './post-comments'
 import { RecordView } from './record-view'
 import { ScrollToTop } from './scroll-to-top'
+import { liveAuthor } from '../lib/authors'
 
 /**
  * Title, description, canonical and hreflang of a post's page (PC-12). A deleted post keeps its
@@ -43,7 +44,7 @@ export async function postMetadata(id: string, rawLocale: string): Promise<Metad
   const t = await getTranslations({ locale, namespace: 'feed.card' })
   const title = post.thought
     ? post.author
-      ? t('thoughtBy', { author: post.author.username })
+      ? t('thoughtBy', { author: liveAuthor(post.author)?.username ?? t('deletedAccount') })
       : t('thought')
     : post.title
   // The page's openGraph replaces the layout's: the site's name goes again (specs/share-preview).
@@ -124,7 +125,7 @@ function recentItem(post: PostItem) {
   const label =
     community && !community.personal
       ? community.handle
-      : (post.author?.handle ?? community?.handle ?? '')
+      : (liveAuthor(post.author)?.handle ?? community?.handle ?? '')
   return {
     id: post.id,
     href: post.path,

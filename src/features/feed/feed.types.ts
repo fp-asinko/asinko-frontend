@@ -4,7 +4,9 @@
 import type { ThesisTicketData } from '@/lib/theses/ticket.types'
 import type { CommunityKind } from '@/lib/communities/paths'
 
-export type Author = {
+/** A person who wrote something, with an account that still exists. */
+export type LiveAuthor = {
+  deleted?: false
   username: string
   /** The profile: /user/{username} (specs/community-pages CP-21). */
   path: string
@@ -15,6 +17,14 @@ export type Author = {
   avatarUrl: string | null
   accuracyRate: number | null
 }
+
+/**
+ * Who wrote it deleted their account (P-076, specs/backend-answer-1230 BR-02): shown as "Deleted
+ * account", without photo or link. Nothing of theirs reaches the page, not even the `del_…` name.
+ */
+export type DeletedAuthor = { deleted: true }
+
+export type Author = LiveAuthor | DeletedAuthor
 
 export type CommunityRef = {
   slug: string

@@ -4,6 +4,7 @@ import { UserAvatar } from '@/components/molecules/user-avatar'
 import { Link } from '@/i18n/navigation'
 import { previewProps } from '@/lib/communities/preview'
 import type { CommentNode } from '../feed.types'
+import { liveAuthor } from '../lib/authors'
 import { highlightMatches } from '../lib/highlight'
 import { markdownText } from '../lib/post-excerpt'
 import { SearchXIcon } from 'lucide-react'
@@ -28,6 +29,7 @@ export function CommentSearchResults({
   announcer: string
 }) {
   const t = useTranslations('postDetail.search')
+  const tc = useTranslations('feed.card')
   const format = useFormatter()
   const now = useNow()
   const summary = t('results', { count: comments.length, q: query })
@@ -55,24 +57,32 @@ export function CommentSearchResults({
             <li key={comment.id} className="flex gap-2.5">
               {comment.author && (
                 <UserAvatar
-                  name={comment.author.username}
-                  imageUrl={comment.author.avatarUrl}
+                  name={liveAuthor(comment.author)?.username ?? ''}
+                  imageUrl={liveAuthor(comment.author)?.avatarUrl}
+                  tone={comment.author.deleted ? 'neutral' : 'identity'}
                   size="xs"
                 />
               )}
               <div className="min-w-0 flex-1 wrap-anywhere">
                 <p className="mb-0.75 flex flex-wrap items-center gap-x-1.25 type-meta text-muted-foreground">
-                  {comment.author && (
+                  {comment.author?.deleted ? (
                     <>
-                      <Link
-                        href={comment.author.path}
-                        {...previewProps('user', comment.author.username)}
-                        className="-my-1 inline-block py-1 font-bold text-foreground hover:underline"
-                      >
-                        {comment.author.handle}
-                      </Link>
+                      <span className="font-bold text-foreground">{tc('deletedAccount')}</span>
                       <span aria-hidden>·</span>
                     </>
+                  ) : (
+                    comment.author && (
+                      <>
+                        <Link
+                          href={comment.author.path}
+                          {...previewProps('user', comment.author.username)}
+                          className="-my-1 inline-block py-1 font-bold text-foreground hover:underline"
+                        >
+                          {comment.author.handle}
+                        </Link>
+                        <span aria-hidden>·</span>
+                      </>
+                    )
                   )}
                   <time dateTime={comment.createdAt}>
                     {format.relativeTime(new Date(comment.createdAt), now)}

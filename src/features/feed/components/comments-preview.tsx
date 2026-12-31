@@ -1,6 +1,7 @@
 import { useFormatter, useNow, useTranslations } from 'next-intl'
 import { UserAvatar } from '@/components/molecules/user-avatar'
 import type { CommentPreview } from '../feed.types'
+import { liveAuthor } from '../lib/authors'
 import { PostMarkdown } from './post-markdown'
 import { MessageCircleIcon } from 'lucide-react'
 import { EmptyState } from '@/components/organisms/empty-state'
@@ -13,6 +14,7 @@ import { EmptyState } from '@/components/organisms/empty-state'
  */
 export function CommentsPreview({ comments }: { comments: CommentPreview[] }) {
   const t = useTranslations('feed.comments')
+  const tc = useTranslations('feed.card')
   const format = useFormatter()
   const now = useNow()
 
@@ -20,29 +22,35 @@ export function CommentsPreview({ comments }: { comments: CommentPreview[] }) {
     <EmptyState icon={<MessageCircleIcon />} title={t('empty')} size="inline" />
   ) : (
     <ul className="flex stagger flex-col gap-3.5">
-      {comments.map((comment) => (
-        <li key={comment.id} className="group flex gap-2.5">
-          <UserAvatar
-            name={comment.author.username}
-            imageUrl={comment.author.avatarUrl}
-            size="xs"
-            className="transition-[scale] duration-150 ease-out motion-safe:group-hover:scale-105"
-          />
-          <div className="min-w-0 flex-1 wrap-anywhere">
-            <p className="mb-0.75 flex gap-1.25 type-meta text-muted-foreground">
-              {/* Without the @, as the card's author (specs/byline-handles BH-01). */}
-              <span className="font-bold text-foreground">{comment.author.username}</span>
-              <span aria-hidden>·</span>
-              <time dateTime={comment.createdAt}>
-                {format.relativeTime(new Date(comment.createdAt), now)}
-              </time>
-            </p>
-            <div className="type-small text-foreground">
-              <PostMarkdown>{comment.body}</PostMarkdown>
+      {comments.map((comment) => {
+        const person = liveAuthor(comment.author)
+        return (
+          <li key={comment.id} className="group flex gap-2.5">
+            <UserAvatar
+              name={person?.username ?? ''}
+              imageUrl={person?.avatarUrl}
+              tone={person ? 'identity' : 'neutral'}
+              size="xs"
+              className="transition-[scale] duration-150 ease-out motion-safe:group-hover:scale-105"
+            />
+            <div className="min-w-0 flex-1 wrap-anywhere">
+              <p className="mb-0.75 flex gap-1.25 type-meta text-muted-foreground">
+                {/* Without the @, as the card's author (specs/byline-handles BH-01). */}
+                <span className="font-bold text-foreground">
+                  {person?.username ?? tc('deletedAccount')}
+                </span>
+                <span aria-hidden>·</span>
+                <time dateTime={comment.createdAt}>
+                  {format.relativeTime(new Date(comment.createdAt), now)}
+                </time>
+              </p>
+              <div className="type-small text-foreground">
+                <PostMarkdown>{comment.body}</PostMarkdown>
+              </div>
             </div>
-          </div>
-        </li>
-      ))}
+          </li>
+        )
+      })}
     </ul>
   )
 }

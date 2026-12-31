@@ -1,3 +1,4 @@
+import { liveAuthor } from './authors'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { COMMENTS_BY_CONTENT } from '@/mocks/fixtures/comments'
 import { POLLS } from '@/mocks/fixtures/polls'
@@ -45,7 +46,7 @@ describe('getCommentsPreview', () => {
     ).slice(0, PREVIEW_SIZE)
     expect(result.data.map((comment) => comment.id)).toEqual(expected.map((each) => each.id))
     expect(result.data.length).toBeLessThanOrEqual(PREVIEW_SIZE)
-    expect(result.data[0]!.author.handle).toMatch(/^@/)
+    expect(liveAuthor(result.data[0]!.author)?.handle).toMatch(/^@/)
   })
 
   it.each(['post', 'poll'] as const)(
@@ -112,7 +113,9 @@ describe('getCommentTree (specs/post-create-detail PC-14)', () => {
     const deleted = result.data.comments.find((each) => each.deleted)!
     expect(deleted).toMatchObject({ author: null, body: '' })
     expect(deleted.replies).toHaveLength(1)
-    expect(result.data.comments[0]!.replies[0]!.replies[0]!.author?.path).toBe('/user/quantsimula')
+    expect(liveAuthor(result.data.comments[0]!.replies[0]!.replies[0]!.author)?.path).toBe(
+      '/user/quantsimula',
+    )
   })
 
   it('drops a deleted comment without replies', async () => {
@@ -223,7 +226,7 @@ describe('sorted and searched (specs/post-detail-refresh P-014)', () => {
     if (!result.ok) throw new Error('expected ok')
     expect(result.data).toHaveLength(2)
     expect(result.data.every((each) => each.replies.length === 0)).toBe(true)
-    expect(result.data[0]!.author?.handle).toBe('@quantsimula')
+    expect(liveAuthor(result.data[0]!.author)?.handle).toBe('@quantsimula')
   })
 
   it("searches a poll's comments on its own path, its tree too (specs/poll-create PL-17)", async () => {

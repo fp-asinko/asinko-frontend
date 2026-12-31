@@ -48,7 +48,7 @@ export function toFeedTeaser(raw: RawFeedTeaser, communityHandle?: string): Feed
     id: raw.id,
     title: text(raw.title),
     communityHandle: communityHandle ?? (raw.community ? `#${raw.community.slug}` : null),
-    authorHandle: raw.author ? `@${raw.author.username}` : null,
+    authorHandle: raw.author && !raw.author.deleted ? `@${raw.author.username}` : null,
     createdAt: raw.createdAt ?? null,
   }
   const meta = raw.meta ?? {}

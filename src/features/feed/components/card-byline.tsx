@@ -7,6 +7,7 @@ import { joinCommunity } from '@/lib/communities/join-community.action'
 import { previewProps } from '@/lib/communities/preview'
 import { cn } from '@/lib/utils'
 import type { Author, CardCommunity } from '../feed.types'
+import { liveAuthor } from '../lib/authors'
 import { ACCURACY_CLASSES, accuracyTier } from '@/lib/accuracy-tier'
 
 /**
@@ -53,19 +54,21 @@ export function CardByline({
   const now = useNow()
   const group = community && !community.personal ? community : null
   const join = group && canJoin && group.viewerIsMember !== true ? group : null
-  const authorName = author ? author.handle : t('system')
+  const person = liveAuthor(author)
+  // A deleted account (BR-02): its own words, never its `del_…` name; a system item, "Asinko".
+  const authorName = author?.deleted ? t('deletedAccount') : person ? person.handle : t('system')
   const accuracy =
-    author?.accuracyRate != null
+    person?.accuracyRate != null
       ? {
-          tier: accuracyTier(author.accuracyRate),
-          value: format.number(author.accuracyRate, { style: 'percent' }),
+          tier: accuracyTier(person.accuracyRate),
+          value: format.number(person.accuracyRate, { style: 'percent' }),
         }
       : null
 
   // A thesis's author with too few resolved theses for a rate (the backend sends null under 5,
   // P-045): a gray pill that says they are new, the shape of the tier's, without its color
   // (specs/backend-answer-1125 BB-06, PO 2026-12-06). A post's chip says nothing then, as before.
-  const notEnough = !accuracy && author && accuracyDisplay === 'words' && (
+  const notEnough = !accuracy && person && accuracyDisplay === 'words' && (
     <span className="shrink-0 rounded-full bg-muted px-1.5 type-caption font-bold">
       {t('accuracyNew')}
     </span>
@@ -97,9 +100,11 @@ export function CardByline({
   return (
     <div className="flex min-w-0 items-center gap-2">
       <UserAvatar
-        name={group ? group.handle : authorName}
+        // A deleted account: a gray circle, without initials (BR-02).
+        name={group ? group.handle : author?.deleted ? '' : authorName}
         colorKey={group ? group.slug : authorName}
-        imageUrl={group ? group.avatarUrl : author?.avatarUrl}
+        imageUrl={group ? group.avatarUrl : person?.avatarUrl}
+        tone={!group && author?.deleted ? 'neutral' : 'identity'}
         // The same 32px for a group (square, beside its two lines) and a person (round, beside one),
         // as Reddit's post header: no jump in size from one card to the next (PO, 2026-10-09).
         size="md"
@@ -199,18 +204,19 @@ export function AuthorName({
   linked?: boolean
   className?: string
 }) {
-  if (!author || !linked) {
-    return <span className={cn('min-w-0 truncate', className)}>{author?.username ?? fallback}</span>
+  const person = liveAuthor(author)
+  if (!person || !linked) {
+    return <span className={cn('min-w-0 truncate', className)}>{person?.username ?? fallback}</span>
   }
   return (
     // pb-2 -mb-2: a 24px target (WCAG 2.5.8) on a 16px line, without moving it. Only downwards,
     // over the header's bottom margin: upwards it would overlap the group's link (axe).
     <Link
-      href={author.path}
-      {...previewProps('user', author.username)}
+      href={person.path}
+      {...previewProps('user', person.username)}
       className={cn('-mb-2 inline-block min-w-0 truncate pb-2 hover:underline', className)}
     >
-      {author.username}
+      {person.username}
     </Link>
   )
 }

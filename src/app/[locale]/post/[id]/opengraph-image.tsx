@@ -10,6 +10,7 @@ import { SHARE_CONTENT_TYPE, SHARE_HEADERS, SHARE_SIZE } from '@/lib/share-image
 import { LOGO_SRC } from '../../_share/brand'
 import { GenericShareCard } from '../../_share/generic-card'
 import { markdownText, postExcerpt } from '@/features/feed/lib/post-excerpt'
+import { liveAuthor } from '@/features/feed/lib/authors'
 
 // A post's image for other apps (specs/share-preview SP-01, SP-06; specs/share-cards SC-08, SC-09,
 // SC-11). In post/[id], not in [[...slug]]: the same image with or without the slug. The post is the
@@ -73,16 +74,16 @@ export default async function Image({ params }: { params: Promise<Params> }) {
         community
           ? {
               handle: community.personal
-                ? (post.author?.handle ?? community.handle)
+                ? (liveAuthor(post.author)?.handle ?? community.handle)
                 : community.handle,
               colorKey: community.personal
-                ? (post.author?.username ?? community.slug)
+                ? (liveAuthor(post.author)?.username ?? community.slug)
                 : community.slug,
               person: community.personal,
             }
           : null
       }
-      author={community?.personal ? null : (post.author?.handle ?? null)}
+      author={community?.personal ? null : (liveAuthor(post.author)?.handle ?? null)}
       stats={t('stats', {
         votes: post.score,
         votesLabel: format.number(post.score, countFormat(post.score)),

@@ -68,6 +68,14 @@ describe('CommentTree (specs/post-create-detail PC-14)', () => {
     expect(screen.getAllByRole('button', { name: 'Reply' })).toHaveLength(1)
   })
 
+  it('shows a comment by a deleted account as "Deleted account", unlinked, with its body (BR-02)', () => {
+    renderTree([node({ author: { deleted: true }, body: 'Shelter is doing the work' })])
+    expect(screen.getByText('Deleted account')).toBeInTheDocument()
+    expect(screen.getByText('Shelter is doing the work')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /deleted/i })).toBeNull()
+    expect(document.body).not.toHaveTextContent(/del_/)
+  })
+
   it('folds the replies from level 4 as "⊕ N more replies" and opens them on demand (CT-08)', async () => {
     renderTree([
       node({ body: 'Level 1' }, [

@@ -1,3 +1,4 @@
+import { liveAuthor } from './authors'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { POSTS } from '@/mocks/fixtures/posts'
 import { PROFILES } from '@/mocks/fixtures/users'
@@ -89,7 +90,9 @@ describe('getFeed', () => {
     if (!result.ok) throw new Error('expected ok')
     expect(result.data.items.length).toBeGreaterThan(0)
     expect(
-      result.data.items.every((item) => item.kind === 'post' && item.author?.username === 'maria'),
+      result.data.items.every(
+        (item) => item.kind === 'post' && liveAuthor(item.author)?.username === 'maria',
+      ),
     ).toBe(true)
     // Not only their channel: groups too.
     const communities = new Set(

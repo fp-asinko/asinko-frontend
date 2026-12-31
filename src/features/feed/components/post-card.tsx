@@ -27,6 +27,7 @@ import { PostMarkdown } from './post-markdown'
 import { RelatedPills } from './related-pills'
 import { SeeAllComments } from './see-all-comments'
 import { VoteControl } from './vote-control'
+import { liveAuthor } from '../lib/authors'
 
 /** The card's image width per layout: shared by the image and its blurred fill (one download). */
 const IMAGE_SIZES = '(min-width: 1024px) 732px, (min-width: 768px) calc(100vw - 300px), 100vw'
@@ -69,7 +70,9 @@ export function PostCard({
   const preview = variant === 'preview'
   const Title = detail ? 'h1' : 'h2'
   // A thought's name, with no title of its own: "Thought by jeppe" (specs/thoughts TH-06).
-  const heading = post.author ? t('thoughtBy', { author: post.author.username }) : t('thought')
+  const heading = post.author
+    ? t('thoughtBy', { author: liveAuthor(post.author)?.username ?? t('deletedAccount') })
+    : t('thought')
   const commentCount = (
     <>
       <MessageCircleIcon aria-hidden className="size-4" />
@@ -235,7 +238,10 @@ export function PostCard({
                 detail ? 'type-ui' : 'type-small',
               )}
             >
-              — {post.author.displayName ?? post.author.handle}
+              —{' '}
+              {liveAuthor(post.author)?.displayName ??
+                liveAuthor(post.author)?.handle ??
+                t('deletedAccount')}
             </p>
           )}
         </div>

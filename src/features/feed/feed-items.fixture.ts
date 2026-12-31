@@ -1,8 +1,8 @@
-import type { Author, CommentNode, PollItem, PostItem, ThesisItem } from './feed.types'
+import type { LiveAuthor, CommentNode, PollItem, PostItem, ThesisItem } from './feed.types'
 
 // Domain items for component tests (the mappers have their own tests against the mock fixtures).
 
-export const MARIA: Author = {
+export const MARIA: LiveAuthor = {
   username: 'maria',
   path: '/user/maria',
   handle: '@maria',

@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { liveAuthor } from './authors'
 import { describe, expect, it } from 'vitest'
 import type { RawPost } from '@/lib/api/contract'
 import { COMMUNITIES } from '@/mocks/fixtures/communities'
@@ -90,6 +91,14 @@ describe('toPostItem', () => {
     expect(toPostItem(post(10), communities).edited).toBe(true)
     const deleted = toPostItem(post(12), communities)
     expect(deleted).toMatchObject({ deleted: true, body: '', media: null })
+  })
+
+  it('keeps nothing of a deleted account but the fact, not even its del_… name (BR-02)', () => {
+    const byDeleted = POSTS.find((each) => each.creator?.deleted)!
+    const item = toPostItem(byDeleted, communities)
+    expect(item.author).toEqual({ deleted: true })
+    expect(JSON.stringify(item.author)).not.toContain('del_')
+    expect(item.body).toContain('2s10s')
   })
 
   it('takes the community from the content, whatever page of communities it is on (BC-01)', () => {
@@ -376,7 +385,9 @@ describe('toThesisItem (specs/thesis-detail § 2)', () => {
   it('shows its author’s accuracy as the backend sends it, null under five (BB-05)', () => {
     const raw = byState('OPEN')
     const author = (accuracyRate: number | null, resolvedCount: number) =>
-      toThesisItem({ ...raw, creator: { ...raw.creator!, accuracyRate, resolvedCount } }).author
+      liveAuthor(
+        toThesisItem({ ...raw, creator: { ...raw.creator!, accuracyRate, resolvedCount } }).author,
+      )
     // The backend applies the threshold: the front no longer hides a rate it sends.
     expect(author(1, 3)?.accuracyRate).toBe(1)
     expect(author(null, 4)?.accuracyRate).toBeNull()

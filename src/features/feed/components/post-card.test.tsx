@@ -1,3 +1,4 @@
+import { liveAuthor } from '../lib/authors'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
@@ -338,7 +339,9 @@ describe('PostCard: thoughts and posts without a body (specs/thoughts)', () => {
     unmount()
     const named = thought()
     renderWithIntl(
-      <PostCard post={{ ...named, author: { ...named.author!, displayName: 'María Gómez' } }} />,
+      <PostCard
+        post={{ ...named, author: { ...liveAuthor(named.author)!, displayName: 'María Gómez' } }}
+      />,
     )
     expect(screen.getByText('— María Gómez')).toBeInTheDocument()
   })
