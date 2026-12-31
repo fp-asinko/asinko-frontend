@@ -99,4 +99,12 @@ suman a `CLIENT_NAMESPACES`.
 
 ## 6. Ajustes de la implementación
 
-_(vacío)_
+- **Con sesión, en el menú de tu foto (T-03, Juan 2026-12-31).** El "⋯" solo existe sin sesión
+  (`specs/profile-menu` PM-05). "Report a bug" va en el "⋯" y en el menú de la foto, en el
+  desplegable y en el panel de mobile. La versión baja por props desde la barra superior y la
+  inferior (`version`), y el `mailto:` lo arma `useBugReportHref` (`app-shell/use-bug-report-href.ts`).
+- **Los textos del reporte van en `common.bugReport`**, no en un namespace propio: `common` ya llega
+  al navegador.
+- **El ítem del menú es un `<a>` por `render` con función** (Base UI le pasa los hijos por props);
+  `jsx-a11y/anchor-has-content` no lo ve y se desactiva en esa línea con su motivo.
+- **La bienvenida dice el menú que corresponde**: el "⋯" sin sesión y tu foto con sesión (BT-07).

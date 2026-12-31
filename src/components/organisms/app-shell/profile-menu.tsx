@@ -24,10 +24,13 @@ export function ProfileMenu({
   variant,
   username,
   avatarUrl,
+  version,
 }: {
   variant: 'icon' | 'bar'
   username: string
   avatarUrl: string | null
+  /** For Report a bug (specs/beta BT-12). */
+  version: string
 }) {
   const t = useTranslations('profileMenu')
   const tNav = useTranslations('common.nav')
@@ -82,6 +85,7 @@ export function ProfileMenu({
           anchor={trigger}
           username={username}
           avatarUrl={avatarUrl}
+          version={version}
         />
       )}
     </>

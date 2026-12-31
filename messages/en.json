@@ -69,7 +69,13 @@
       "step": "Step {n} of {total}:",
       "stepDone": "Step {n} of {total}, done:"
     },
-    "beta": "beta {version}"
+    "beta": "beta {version}",
+    "bugReport": {
+      "label": "Report a bug",
+      "subject": "Bug report — Asinko beta {version}",
+      "happened": "What happened?",
+      "expected": "What did you expect?"
+    }
   },
   "errors": {
     "notFound": {

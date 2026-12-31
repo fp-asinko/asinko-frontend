@@ -15,13 +15,25 @@ function renderMenu(signedIn = true, logOut = vi.fn(async () => {})) {
   return renderWithIntl(
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
       <AuthGateProvider signedIn={signedIn} logOut={logOut} saveLocale={saveLocale}>
-        <MoreMenu />
+        <MoreMenu version="0.4.0" />
       </AuthGateProvider>
     </ThemeProvider>,
   )
 }
 
 describe('MoreMenu (HR-03)', () => {
+  it('offers Report a bug as an email to the team (specs/beta BT-12)', async () => {
+    setPathname('/hub/defi')
+    renderMenu(false)
+    await userEvent.click(screen.getByRole('button', { name: 'More options' }))
+    const item = await screen.findByRole('menuitem', { name: 'Report a bug' }, { timeout: 5000 })
+    const href = item.getAttribute('href') ?? ''
+    expect(href.startsWith('mailto:dev@asinko.com?')).toBe(true)
+    const params = new URL(href).searchParams
+    expect(params.get('subject')).toBe('Bug report — Asinko beta 0.4.0')
+    expect(params.get('body')).toContain('Page: /en/hub/defi\nVersion: 0.4.0\nLanguage: en')
+  })
+
   it('logs out from the menu with a session, and offers no log out without one (specs/auth AU-14)', async () => {
     const logOut = vi.fn(async () => {})
     const { unmount } = renderMenu(true, logOut)

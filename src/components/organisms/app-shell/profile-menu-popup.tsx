@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  BugIcon,
   FileTextIcon,
   LanguagesIcon,
   LogOutIcon,
@@ -41,6 +42,7 @@ import { Link, usePathname, useRouter } from '@/i18n/navigation'
 import { routing, type Locale } from '@/i18n/routing'
 import { settingsPath } from '@/i18n/settings-path'
 import { submitPath } from '@/i18n/submit-path'
+import { useBugReportHref } from './use-bug-report-href'
 
 // One module for the dropdown, the phone's panel and their links: each small module shared
 // between deferred chunks adds an entry to the loader list every route loads (seo.md).
@@ -98,6 +100,7 @@ export function ProfileMenuPopup({
   anchor,
   username,
   avatarUrl,
+  version,
 }: {
   mode: 'menu' | 'panel'
   open: boolean
@@ -105,6 +108,7 @@ export function ProfileMenuPopup({
   anchor: RefObject<HTMLButtonElement | null>
   username: string
   avatarUrl: string | null
+  version: string
 }) {
   const t = useTranslations('profileMenu')
   const tCommon = useTranslations('common')
@@ -116,6 +120,7 @@ export function ProfileMenuPopup({
   const [, startTransition] = useTransition()
   const { profile, links } = profileLinks(locale, username)
   const handle = `@${username}`
+  const bugReport = useBugReportHref(version)
 
   if (mode === 'panel') {
     return (
@@ -125,6 +130,7 @@ export function ProfileMenuPopup({
         anchor={anchor}
         username={username}
         avatarUrl={avatarUrl}
+        version={version}
       />
     )
   }
@@ -186,6 +192,15 @@ export function ProfileMenuPopup({
                 {t(key)}
               </DropdownMenuItem>
             ))}
+          {/* Opens the person's email app: nothing is sent from here (specs/beta BT-13). */}
+          <DropdownMenuItem
+            // eslint-disable-next-line jsx-a11y/anchor-has-content -- Base UI passes the item's children in props
+            render={(props) => <a {...props} href={bugReport} />}
+            className={ITEM}
+          >
+            <BugIcon aria-hidden />
+            {tCommon('bugReport.label')}
+          </DropdownMenuItem>
           <DropdownMenuItem
             className={ITEM}
             onClick={() =>
@@ -217,12 +232,14 @@ function ProfilePanel({
   anchor,
   username,
   avatarUrl,
+  version,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   anchor: RefObject<HTMLButtonElement | null>
   username: string
   avatarUrl: string | null
+  version: string
 }) {
   const t = useTranslations('profileMenu')
   const tCommon = useTranslations('common')
@@ -234,6 +251,7 @@ function ProfilePanel({
   const switchLocale = useSwitchLocale()
   const [, startTransition] = useTransition()
   const languageId = useId()
+  const bugReport = useBugReportHref(version)
   const { profile, links } = profileLinks(locale, username)
   const handle = `@${username}`
   // Whether our history entry is the current one: Back (or the X) takes it out.
@@ -358,6 +376,10 @@ function ProfilePanel({
               {t(key)}
             </Link>
           ))}
+        <a href={bugReport} className={ROW}>
+          <BugIcon aria-hidden />
+          {tCommon('bugReport.label')}
+        </a>
         <button
           type="button"
           className={ROW}

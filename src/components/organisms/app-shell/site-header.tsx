@@ -118,7 +118,12 @@ export function SiteHeader({
               {profileName && (
                 // Your account's menu, as Reddit's (specs/profile-menu PM-01): against the edge.
                 <HoverHint label={t('hints.profile')} side="bottom" align="end">
-                  <ProfileMenu variant="icon" username={profileName} avatarUrl={profileAvatarUrl} />
+                  <ProfileMenu
+                    variant="icon"
+                    username={profileName}
+                    avatarUrl={profileAvatarUrl}
+                    version={version ?? ''}
+                  />
                 </HoverHint>
               )}
             </span>
@@ -127,7 +132,7 @@ export function SiteHeader({
               Against the window's right edge: the bubble lines up from there. */}
           <SignedOutOnly>
             <HoverHint label={t('hints.more')} side="bottom" align="end">
-              <MoreMenu />
+              <MoreMenu version={version ?? ''} />
             </HoverHint>
           </SignedOutOnly>
         </div>

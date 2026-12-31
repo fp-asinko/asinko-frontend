@@ -15,7 +15,7 @@ function renderMenu(logOut = vi.fn(async () => {})) {
   renderWithIntl(
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
       <AuthGateProvider signedIn logOut={logOut} saveLocale={saveLocale}>
-        <ProfileMenu variant="icon" username="maria" avatarUrl={null} />
+        <ProfileMenu variant="icon" username="maria" avatarUrl={null} version="0.4.0" />
       </AuthGateProvider>
     </ThemeProvider>,
   )
@@ -87,7 +87,7 @@ describe('ProfileMenu on a phone (specs/profile-menu PM-06)', () => {
     renderWithIntl(
       <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
         <AuthGateProvider signedIn>
-          <ProfileMenu variant="bar" username="maria" avatarUrl={null} />
+          <ProfileMenu variant="bar" username="maria" avatarUrl={null} version="0.4.0" />
         </AuthGateProvider>
       </ThemeProvider>,
     )
@@ -121,5 +121,29 @@ describe('ProfileMenu on a phone (specs/profile-menu PM-06)', () => {
     await screen.findByRole('dialog', { name: 'Profile: your account menu' })
     window.dispatchEvent(new PopStateEvent('popstate'))
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+})
+
+describe('Report a bug in the profile menu (specs/beta BT-12)', () => {
+  it('is in the dropdown', async () => {
+    const { menu } = await openMenu()
+    const item = within(menu).getByRole('menuitem', { name: 'Report a bug' })
+    expect(item.getAttribute('href')).toMatch(/^mailto:dev@asinko\.com\?subject=/)
+  })
+
+  it('is in the phone panel too', async () => {
+    renderWithIntl(
+      <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+        <AuthGateProvider signedIn>
+          <ProfileMenu variant="bar" username="maria" avatarUrl={null} version="0.4.0" />
+        </AuthGateProvider>
+      </ThemeProvider>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Profile: your account menu' }))
+    const panel = await screen.findByRole('dialog', { name: 'Profile: your account menu' })
+    expect(within(panel).getByRole('link', { name: 'Report a bug' })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^mailto:dev@asinko\.com\?/),
+    )
   })
 })

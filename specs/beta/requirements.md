@@ -5,7 +5,8 @@
 > de reportarlos que mande un mail a `dev@asinko.com`. Decisiones del mismo día:
 >
 > - **El reporte abre el correo** de la persona (`mailto:`), sin backend ni proveedor de email.
-> - **"Reportar un bug" vive en el menú "⋯"** de la barra superior, en todos los tamaños.
+> - **"Reportar un bug" vive en el menú "⋯"** de la barra superior, en todos los tamaños. Con sesión
+>   el "⋯" no existe: va en el menú de tu foto (Juan, mismo día).
 > - **La bienvenida aparece una vez por navegador**, con o sin sesión.
 > - **"beta" y la versión se ven en todos los tamaños**, también a 360 px.
 >
@@ -45,8 +46,8 @@
   - un título, "Welcome to the Asinko beta";
   - qué es Asinko, en una o dos frases;
   - que es una beta: puede haber errores y cosas que cambien;
-  - **dónde reportar un bug**: el menú "⋯" de la barra superior → "Report a bug", con el ícono del
-    "⋯" dibujado en el texto para que se reconozca;
+  - **dónde reportar un bug**: sin sesión, el menú "⋯" de la barra superior, con su ícono dibujado
+    en el texto; con sesión, el menú de tu foto (BT-12);
   - un botón principal, "Got it", que la cierra, y un botón secundario "Report a bug" que abre el
     mismo correo que el menú (BT-12).
 - [ ] **BT-08** Se cierra con "Got it", con la ✕ y con Escape. Cerrarla de cualquier forma la
@@ -61,16 +62,18 @@
 
 ### Reportar un bug
 
-- [ ] **BT-12** El menú "⋯" de la barra superior tiene **"Report a bug"**, con y sin sesión, en todos
-      los tamaños. Abre la app de correo de la persona con un mail nuevo:
+- [x] **BT-12** **"Report a bug"** está en el menú "⋯" de la barra superior sin sesión y, con sesión,
+      en el menú de tu foto (el desplegable desde `md` y el panel de mobile), donde están idioma y
+      tema (Juan, 2026-12-31: el "⋯" solo existe sin sesión, PM-05). Abre la app de correo de la
+      persona con un mail nuevo:
   - **para** `dev@asinko.com`;
   - **asunto** "Bug report — Asinko beta 0.4.0";
   - **cuerpo** con dos preguntas para completar ("What happened?", "What did you expect?") y, abajo,
     los datos para reproducirlo: la página (la ruta, sin la parte de la query), la versión, el
     idioma y el navegador.
-- [ ] **BT-13** La persona ve y puede editar todo antes de mandarlo: nada se manda solo. El cuerpo no
+- [x] **BT-13** La persona ve y puede editar todo antes de mandarlo: nada se manda solo. El cuerpo no
       lleva datos de la cuenta (ni username ni email).
-- [ ] **BT-14** El asunto y las preguntas van en el idioma de la página. Los datos de abajo van
+- [x] **BT-14** El asunto y las preguntas van en el idioma de la página. Los datos de abajo van
       siempre en inglés, para el equipo.
 
 ## Fuera de alcance

@@ -1,5 +1,6 @@
 'use client'
 
+import { BugIcon } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useTheme } from 'next-themes'
 import { useTransition, type RefObject } from 'react'
@@ -17,22 +18,27 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { usePathname, useRouter } from '@/i18n/navigation'
 import { routing, type Locale } from '@/i18n/routing'
+import { useBugReportHref } from './use-bug-report-href'
 
 /**
  * The "⋯" menu itself (Base UI Menu), loaded on the first open by MoreMenu (HR-03, HR-07):
- * language, dark mode and, on phones without a session, Sign up; with one, Log out (specs/auth AU-14).
+ * language, dark mode, Report a bug (specs/beta BT-12) and, on phones without a session, Sign up;
+ * with one, Log out (specs/auth AU-14).
  */
 export function MoreMenuPopup({
   open,
   onOpenChange,
   anchor,
   compact,
+  version,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   anchor: RefObject<HTMLButtonElement | null>
   /** Below md, where Sign up does not fit in the bar (HR-04). */
   compact: boolean
+  /** For the bug report's subject and details (specs/beta BT-12). */
+  version: string
 }) {
   const t = useTranslations('common')
   const locale = useLocale()
@@ -42,6 +48,7 @@ export function MoreMenuPopup({
   const { signedIn, needsProfile, openGate, logOut, saveLocale } = useAuthGate()
   const [, startTransition] = useTransition()
   const tAuth = useTranslations('authGate.menu')
+  const bugReport = useBugReportHref(version)
 
   function switchLocale(next: Locale) {
     // The account's emails in it too, without waiting (specs/launch-0104 LA-56).
@@ -84,6 +91,16 @@ export function MoreMenuPopup({
         >
           {t('theme.toggle')}
         </DropdownMenuCheckboxItem>
+        <DropdownMenuSeparator />
+        {/* Opens the person's email app: nothing is sent from here (BT-13). */}
+        <DropdownMenuItem
+          // eslint-disable-next-line jsx-a11y/anchor-has-content -- Base UI passes the item's children in props
+          render={(props) => <a {...props} href={bugReport} />}
+          className="min-h-10 gap-2"
+        >
+          <BugIcon aria-hidden />
+          {t('bugReport.label')}
+        </DropdownMenuItem>
         {(signedIn || needsProfile) && (
           <DropdownMenuGroup>
             <DropdownMenuSeparator />

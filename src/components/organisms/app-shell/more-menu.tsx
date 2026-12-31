@@ -12,7 +12,7 @@ const loadPopup = () => import('./more-menu-popup')
 const MoreMenuPopup = dynamic(() => loadPopup().then((mod) => mod.MoreMenuPopup), { ssr: false })
 
 /** The "⋯" of the top bar, as Reddit's: the settings that do not need their own button (HR-03). */
-export function MoreMenu() {
+export function MoreMenu({ version }: { version: string }) {
   const t = useTranslations('common')
   const triggerRef = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
@@ -45,7 +45,13 @@ export function MoreMenu() {
         <EllipsisIcon aria-hidden className="size-5" />
       </Button>
       {requested && (
-        <MoreMenuPopup open={open} onOpenChange={setOpen} anchor={triggerRef} compact={compact} />
+        <MoreMenuPopup
+          open={open}
+          onOpenChange={setOpen}
+          anchor={triggerRef}
+          compact={compact}
+          version={version}
+        />
       )}
     </>
   )
