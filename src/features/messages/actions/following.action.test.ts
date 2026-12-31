@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { FOLLOWING_PAGES_MAX, loadFollowing } from './following.action'
+import { FOLLOWING_PAGES_MAX } from '../lib/match-person'
+import { loadFollowing } from './following.action'
 
 const deps = vi.hoisted(() => ({ getViewer: vi.fn(), getFollowing: vi.fn() }))
 vi.mock('@/lib/session', () => ({ getViewer: deps.getViewer }))

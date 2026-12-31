@@ -1,5 +1,8 @@
 import { fold } from '@/lib/text/fold'
 
+/** With a query, how many pages are read at most: 200 people (specs/message-compose NM-08). */
+export const FOLLOWING_PAGES_MAX = 10
+
 /** As P-081 cuts it: longer queries are cut, without an error. */
 const QUERY_MAX = 100
 

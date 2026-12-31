@@ -23,7 +23,7 @@ T-01 ── T-02 ── T-03 ── T-04 ── T-05
   - `rememberBlocked` y `blockedIds` en `messages-store`, y el bloqueo de la ventana los llama;
   - Tests: `messages-api.test.ts` (con y sin P-081, ítem roto, cursor inválido), `following.action.test.ts` (input inválido, sin sesión, el id de la sesión, el tope de 10 y `more`), el del mock y el del store.
   - → NM-05, NM-07, NM-08, NM-09, NM-16
-- [ ] **T-03 (M)** La vista (DNM-4, DNM-6):
+- [x] **T-03 (M)** La vista (DNM-4, DNM-6):
   - `PersonRow` y `ComposeView`, con los textos en en, es y pt;
   - Tests: `person-row.test.tsx` (nombre y sin nombre), `compose-view.test.tsx` (cada estado, filtrar con espera, la respuesta vieja descartada, "Cargar más" y el foco, `more`, sin buscador sin seguir a nadie, el anuncio de "nadie coincide", sacar lo bloqueado, elegir llama a `onPick`).
   - → NM-04, NM-06, NM-11 a NM-15, NM-17

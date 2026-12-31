@@ -2185,7 +2185,7 @@
       "requests": "Pedidos de mensaje",
       "requestsCount": "{count, plural, one {# en espera} other {# en espera}}",
       "emptyTitle": "Todavía no hay mensajes",
-      "emptyBody": "Escríbele a alguien que sigues desde su perfil.",
+      "emptyBody": "Escríbele a alguien que sigues con «Nuevo mensaje» o desde su perfil.",
       "noRequestsTitle": "No hay pedidos de mensaje",
       "noRequestsBody": "Cuando te escriba alguien a quien no sigues, aparece aquí.",
       "errorTitle": "No pudimos cargar tus mensajes",
@@ -2257,6 +2257,23 @@
     "profile": {
       "message": "Mensaje",
       "messageTo": "Mensaje a @{username}"
+    },
+    "compose": {
+      "button": "Nuevo mensaje",
+      "title": "Nuevo mensaje",
+      "searchLabel": "Buscar a quien sigues",
+      "placeholder": "Buscar a quien sigues",
+      "rowLabel": "{name}, @{username}",
+      "rowLabelHandle": "@{username}",
+      "loading": "Cargando a quien sigues",
+      "noFollowingTitle": "Todavía no sigues a nadie",
+      "noFollowingBody": "Solo puedes escribirle a quien sigues.",
+      "noMatch": "Nadie que sigues coincide con «{q}»",
+      "more": "Puede haber más: búscalo desde su perfil.",
+      "errorTitle": "No pudimos cargar a quien sigues",
+      "retry": "Reintentar",
+      "loadMore": "Cargar más",
+      "loadMoreError": "No pudimos cargar más. Intenta de nuevo."
     }
   },
   "betaWelcome": {

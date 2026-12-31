@@ -5,10 +5,7 @@ import type { ActionResult } from '@/lib/result'
 import { getViewer } from '@/lib/session'
 import type { MessagesTarget } from '@/lib/messages/messages-store'
 import { getFollowing } from '../lib/messages-api'
-import { cleanQuery } from '../lib/match-person'
-
-/** With a query, how many pages are read at most: 200 people (specs/message-compose NM-08). */
-export const FOLLOWING_PAGES_MAX = 10
+import { cleanQuery, FOLLOWING_PAGES_MAX } from '../lib/match-person'
 
 export type FollowingResult = {
   items: MessagesTarget[]
