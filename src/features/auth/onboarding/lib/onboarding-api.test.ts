@@ -71,6 +71,33 @@ const RAW_GROUP = {
   topPost: null,
 }
 
+/** The route answers its list plus a deleted account (P-076, specs/backend-answer-1230 BR-03). */
+function withDeleted(path: string, key: string): readonly MockRoute[] {
+  return MOCK_ROUTES.map((route) =>
+    route.path === path && route.method === 'GET'
+      ? {
+          ...route,
+          handler: async (context) => {
+            const response = await route.handler(context)
+            const body = response.body as Record<string, Record<string, unknown>[]>
+            const list = body[key]!
+            return {
+              ...response,
+              body: {
+                ...body,
+                [key]: [
+                  ...list,
+                  { ...list[0], id: DELETED_ID, username: 'del_7f3a2c91', deleted: true },
+                ],
+              },
+            }
+          },
+        }
+      : route,
+  )
+}
+const DELETED_ID = '00000000-0000-4000-8000-0000000000d1'
+
 describe('onboarding-api', () => {
   beforeEach(() => {
     state.routes = MOCK_ROUTES
@@ -129,6 +156,14 @@ describe('onboarding-api', () => {
       handle: expect.stringMatching(/^@/),
       path: expect.stringMatching(/^\/user\//),
     })
+  })
+
+  it('leaves out a deleted account (specs/backend-answer-1230 BR-03)', async () => {
+    const before = await getPeopleSuggestions()
+    state.routes = withDeleted('/api/v1/onboarding/suggestions', 'users')
+    const after = await getPeopleSuggestions()
+    expect(after.ok && after.data.length).toBe(before.ok && before.data.length)
+    expect(after.ok && after.data.map((each) => each.handle)).not.toContain('@del_7f3a2c91')
   })
 
   it('maps a person, dropping a blank name and a foreign image', () => {

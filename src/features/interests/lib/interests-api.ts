@@ -85,7 +85,12 @@ export async function getInterests(
     signedInSuggestions(),
   ])
 
-  const people = following.ok ? section(following.data.items.map(toPerson)) : failed
+  const people = following.ok
+    ? section(
+        // A deleted account is no one to show (P-076, specs/backend-answer-1230 BR-03).
+        following.data.items.filter((user) => !user.deleted).map(toPerson),
+      )
+    : failed
   const base = { signedIn: true, people, suggested }
   if (!assetCommunities.ok) {
     return {

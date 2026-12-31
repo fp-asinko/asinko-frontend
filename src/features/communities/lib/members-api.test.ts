@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { MOCK_ROUTES } from '@/mocks/handlers'
+import type { MockRoute } from '@/mocks/types'
 import { getMembers, toMemberItem } from './members-api'
 
-const network = vi.hoisted(() => ({ calls: 0 }))
+const network = vi.hoisted(() => ({ calls: 0, routes: null as readonly MockRoute[] | null }))
 vi.mock('@/lib/api', async () => {
   const { createApiClient } = await import('@/lib/api/create-client')
   const { invalidInput } = await import('@/lib/api/errors')
@@ -15,11 +16,38 @@ vi.mock('@/lib/api', async () => {
       return createApiClient({
         baseUrl: 'http://mock',
         fetch: () => Promise.reject(new Error('offline')),
-        mocks: MOCK_ROUTES,
+        mocks: network.routes ?? MOCK_ROUTES,
       })(request)
     },
   }
 })
+
+/** The route answers its list plus a deleted account (P-076, specs/backend-answer-1230 BR-03). */
+function withDeleted(path: string, key: string): readonly MockRoute[] {
+  return MOCK_ROUTES.map((route) =>
+    route.path === path && route.method === 'GET'
+      ? {
+          ...route,
+          handler: async (context) => {
+            const response = await route.handler(context)
+            const body = response.body as Record<string, Record<string, unknown>[]>
+            const list = body[key]!
+            return {
+              ...response,
+              body: {
+                ...body,
+                [key]: [
+                  ...list,
+                  { ...list[0], id: DELETED_ID, username: 'del_7f3a2c91', deleted: true },
+                ],
+              },
+            }
+          },
+        }
+      : route,
+  )
+}
+const DELETED_ID = '00000000-0000-4000-8000-0000000000d1'
 
 describe('getMembers (specs/community-members CM-03, CM-05, CM-09)', () => {
   it("pages #defi's members, 20 at a time, newest first, the viewer's row without a button", async () => {
@@ -36,6 +64,15 @@ describe('getMembers (specs/community-members CM-03, CM-05, CM-09)', () => {
     if (!second.ok) throw new Error('expected a page')
     expect(second.data.items.length).toBeGreaterThan(0)
     expect(second.data.nextCursor).toBeNull()
+  })
+
+  it('leaves out a deleted account (specs/backend-answer-1230 BR-03)', async () => {
+    network.routes = withDeleted('/api/v1/communities/:slug/members', 'items')
+    const page = await getMembers('defi', 'demo')
+    network.routes = null
+    if (!page.ok) throw new Error('expected a page')
+    expect(page.data.items).toHaveLength(20)
+    expect(page.data.items.map((each) => each.username)).not.toContain('del_7f3a2c91')
   })
 
   it('is an empty list for a community that does not exist, as the backend', async () => {

@@ -29,6 +29,33 @@ function without(...paths: string[]) {
   return MOCK_ROUTES.filter((route) => !paths.includes(route.path))
 }
 
+/** The route answers its list plus a deleted account (P-076, specs/backend-answer-1230 BR-03). */
+function withDeleted(path: string, key: string): readonly MockRoute[] {
+  return MOCK_ROUTES.map((route) =>
+    route.path === path && route.method === 'GET'
+      ? {
+          ...route,
+          handler: async (context) => {
+            const response = await route.handler(context)
+            const body = response.body as Record<string, Record<string, unknown>[]>
+            const list = body[key]!
+            return {
+              ...response,
+              body: {
+                ...body,
+                [key]: [
+                  ...list,
+                  { ...list[0], id: DELETED_ID, username: 'del_7f3a2c91', deleted: true },
+                ],
+              },
+            }
+          },
+        }
+      : route,
+  )
+}
+const DELETED_ID = '00000000-0000-4000-8000-0000000000d1'
+
 describe('getInterests', () => {
   beforeEach(() => {
     state.routes = MOCK_ROUTES
@@ -50,6 +77,14 @@ describe('getInterests', () => {
       isModerator: true,
     })
     expect(interests.suggested.ok && interests.suggested.data.length).toBeLessThanOrEqual(3)
+  })
+
+  it('leaves out a deleted account from the people (specs/backend-answer-1230 BR-03)', async () => {
+    state.routes = withDeleted('/api/v1/users/:userId/following', 'items')
+    const interests = await getInterests(viewer)
+    expect(interests.people.ok && interests.people.data.map((p) => p.username)).not.toContain(
+      'del_7f3a2c91',
+    )
   })
 
   it('carries the logo and class of each asset, and keeps one without a price (SA-03, SA-07)', async () => {

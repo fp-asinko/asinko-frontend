@@ -228,7 +228,8 @@ export async function getPeopleSuggestions(): Promise<Loaded<PersonSuggestion[]>
   const result = await suggestions(PEOPLE_SUGGESTIONS)
   if (!result.ok) return failed
   const items = keepValidItems(result.data.users, suggestedUserSchema, SUGGESTIONS)
-  return { ok: true, data: items.map(toPersonSuggestion) }
+  // A deleted account is no one to follow (P-076, specs/backend-answer-1230 BR-03).
+  return { ok: true, data: items.filter((user) => !user.deleted).map(toPersonSuggestion) }
 }
 
 /**

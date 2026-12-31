@@ -85,7 +85,10 @@ function hitsOf(data: { assets: unknown[]; communities: unknown[]; users: unknow
   return {
     assets: keepValidItems(data.assets, assetSchema, SEARCH).map(toAssetHit),
     groups: keepValidItems(data.communities, searchCommunitySchema, SEARCH).map(toGroupHit),
-    users: keepValidItems(data.users, searchUserSchema, SEARCH).map(toUserHit),
+    users: keepValidItems(data.users, searchUserSchema, SEARCH)
+      // A deleted account is no one to show (P-076, specs/backend-answer-1230 BR-03).
+      .filter((user) => !user.deleted)
+      .map(toUserHit),
   }
 }
 

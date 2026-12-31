@@ -49,9 +49,10 @@ export async function getMembers(
   return {
     ok: true,
     data: {
-      items: keepValidItems(result.data.items, communityMemberSchema, ENDPOINT).map((member) =>
-        toMemberItem(member, viewerName),
-      ),
+      items: keepValidItems(result.data.items, communityMemberSchema, ENDPOINT)
+        // A deleted account is no one to show (P-076, specs/backend-answer-1230 BR-03).
+        .filter((member) => !member.deleted)
+        .map((member) => toMemberItem(member, viewerName)),
       nextCursor: result.data.nextCursor,
     },
   }

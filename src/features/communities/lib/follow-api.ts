@@ -52,9 +52,10 @@ export async function getFollowList(
   return {
     ok: true,
     data: {
-      items: keepValidItems(result.data.items, userSummarySchema, endpoint).map((user) =>
-        toFollowItem(user, viewerName),
-      ),
+      items: keepValidItems(result.data.items, userSummarySchema, endpoint)
+        // A deleted account is no one to show (P-076, specs/backend-answer-1230 BR-03).
+        .filter((user) => !user.deleted)
+        .map((user) => toFollowItem(user, viewerName)),
       nextCursor: result.data.nextCursor,
     },
   }

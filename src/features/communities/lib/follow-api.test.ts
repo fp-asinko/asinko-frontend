@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { DEMO_USER } from '@/mocks/demo-user'
 import { MOCK_ROUTES } from '@/mocks/handlers'
-import { PROFILES } from '@/mocks/fixtures/users'
+import { DELETED_USERNAME, PROFILES } from '@/mocks/fixtures/users'
 import { getFollowList, toFollowItem } from './follow-api'
 
 const network = vi.hoisted(() => ({ calls: 0 }))
@@ -38,6 +38,15 @@ describe('getFollowList (specs/follow-lists FL-03, FL-09)', () => {
     if (!second.ok) throw new Error('expected a page')
     expect(second.data.items.length).toBeGreaterThan(0)
     expect(second.data.nextCursor).toBeNull()
+  })
+
+  it('leaves out a deleted account (specs/backend-answer-1230 BR-03)', async () => {
+    const first = await getFollowList(id('maria'), 'followers', 'demo')
+    if (!first.ok) throw new Error('expected a page')
+    const second = await getFollowList(id('maria'), 'followers', 'demo', first.data.nextCursor!)
+    if (!second.ok) throw new Error('expected a page')
+    const names = [...first.data.items, ...second.data.items].map((each) => each.username)
+    expect(names).not.toContain(DELETED_USERNAME)
   })
 
   it('lists whom someone follows, marking who the viewer follows too', async () => {
