@@ -67,7 +67,7 @@
 ## 9. El backend de desarrollo (BR-11, BR-12)
 
 - `.env.example`: `API_BASE_URL` de desarrollo y su comentario.
-- `src/mocks/contract.smoke.ts`: el default de `API_SMOKE_BASE_URL` pasa a la dirección `-git-dev-`.
+- `src/mocks/contract.smoke.ts` y `vitest.smoke.config.mts` (que también fijaba el default, corregido al implementar): el default de `API_SMOKE_BASE_URL` pasa a la dirección `-git-dev-`. Resultado del 2026-12-31: 23 de 23.
 - `api-integration.md § Configuración` y `§ Smoke tests`: la dirección nueva, que `asinko-app-web.vercel.app` es producción y que la API y Supabase van juntos por ambiente.
 - `launch-0104/tasks.md`: T-13 hecha; `status.md` la saca de "Qué espera de afuera".
 - `contract.smoke.ts` suma una verificación: el `creator` de los posts del feed valida con `deleted` presente.

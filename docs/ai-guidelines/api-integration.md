@@ -15,13 +15,13 @@ Navegador ──► asinko-web (Next.js)  ──HTTP──►  asinko-app /api/v
 
 ## Configuración
 
-| Variable            | Dónde    | Para qué                                                                                                                                                                                                             |
-| ------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `API_BASE_URL`      | Servidor | URL base de `asinko-app` por ambiente (sin `NEXT_PUBLIC_`). Desarrollo: `https://asinko-app-web.vercel.app` (o `http://localhost:3001` con el backend local)                                                         |
-| `SUPABASE_URL`      | Servidor | Mismo proyecto Supabase que el backend (`specs/auth`). Obligatoria en producción                                                                                                                                     |
-| `SUPABASE_ANON_KEY` | Servidor | Key pública; la protección real son las políticas RLS. Solo del servidor: el navegador no habla con Supabase                                                                                                         |
-| `RESEND_API_KEY`    | Servidor | Clave de Resend para mandar los reportes de bugs (`specs/beta`). Obligatoria en producción; sin ella, el envío se simula                                                                                             |
-| `API_FRONT_KEY`     | Servidor | Secreto compartido con el backend para su límite de pedidos (`specs/rate-limit-ip`, P-063). Uno por ambiente, de 32 caracteres o más; lo genera el backend y lo pasa por un canal privado. Obligatoria en producción |
+| Variable            | Dónde    | Para qué                                                                                                                                                                                                                                                                          |
+| ------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `API_BASE_URL`      | Servidor | URL base de `asinko-app` por ambiente (sin `NEXT_PUBLIC_`). Desarrollo: `https://asinko-app-web-git-dev-asinko1.vercel.app`, la rama `dev` (o `http://localhost:3001` con el backend local). `asinko-app-web.vercel.app` es producción. La API y Supabase van juntos por ambiente |
+| `SUPABASE_URL`      | Servidor | Mismo proyecto Supabase que el backend (`specs/auth`). Obligatoria en producción                                                                                                                                                                                                  |
+| `SUPABASE_ANON_KEY` | Servidor | Key pública; la protección real son las políticas RLS. Solo del servidor: el navegador no habla con Supabase                                                                                                                                                                      |
+| `RESEND_API_KEY`    | Servidor | Clave de Resend para mandar los reportes de bugs (`specs/beta`). Obligatoria en producción; sin ella, el envío se simula                                                                                                                                                          |
+| `API_FRONT_KEY`     | Servidor | Secreto compartido con el backend para su límite de pedidos (`specs/rate-limit-ip`, P-063). Uno por ambiente, de 32 caracteres o más; lo genera el backend y lo pasa por un canal privado. Obligatoria en producción                                                              |
 
 Todas validadas en `src/env.ts` (ver `libraries.md`).
 
@@ -95,7 +95,7 @@ El `message` del backend **nunca llega a la UI** (viene en español y es para de
 
 ### Smoke tests contra el backend real
 
-`pnpm api:smoke` llama al backend de desarrollo (`API_SMOKE_BASE_URL`, por defecto el deploy de `asinko-app` en Vercel, `https://asinko-app-web.vercel.app`) con el `liveExample` de cada mock de tipo "contrato" y valida la respuesta con **el mismo esquema** que usa el mock. Detecta cuándo el backend y nuestro contrato se separaron. Solo en desarrollo: nunca en el CI normal ni contra producción. Además del `liveExample` de cada ruta, encadena lecturas que necesitan un id real (el de un perfil, el primer post del feed) para cubrir lo adoptado del backend. Solo hace `GET`: nunca escribe en la base. Se corre antes de pasarle `proposals.md` al backend, y el resultado se anota ahí.
+`pnpm api:smoke` llama al backend de desarrollo (`API_SMOKE_BASE_URL`, por defecto el deploy de la rama `dev` de `asinko-app`, `https://asinko-app-web-git-dev-asinko1.vercel.app`; nunca producción) con el `liveExample` de cada mock de tipo "contrato" y valida la respuesta con **el mismo esquema** que usa el mock. Detecta cuándo el backend y nuestro contrato se separaron. Solo en desarrollo: nunca en el CI normal ni contra producción. Además del `liveExample` de cada ruta, encadena lecturas que necesitan un id real (el de un perfil, el primer post del feed) para cubrir lo adoptado del backend. Solo hace `GET`: nunca escribe en la base. Se corre antes de pasarle `proposals.md` al backend, y el resultado se anota ahí.
 
 ## Sesión
 

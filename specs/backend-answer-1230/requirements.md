@@ -63,8 +63,8 @@ Que la web no muestre mal una cuenta borrada antes de abrir el 04/01, conectar l
 
 ### El backend de desarrollo (§ 6, LA-72)
 
-- [ ] **BR-11** `api-integration.md`, el default de `API_SMOKE_BASE_URL` y `.env.example` usan `https://asinko-app-web-git-dev-asinko1.vercel.app` para desarrollo. Dicen que `asinko-app-web.vercel.app` es producción, y que la API y Supabase tienen que ser del mismo ambiente (el de desarrollo es el proyecto que empieza con `hqarefes`). T-13 de `launch-0104` queda hecha.
-- [ ] **BR-12** `pnpm api:smoke` pasa contra desarrollo, con `deleted` en los autores. El resultado se anota en `proposals.md`.
+- [x] **BR-11** `api-integration.md`, el default de `API_SMOKE_BASE_URL` y `.env.example` usan `https://asinko-app-web-git-dev-asinko1.vercel.app` para desarrollo. Dicen que `asinko-app-web.vercel.app` es producción, y que la API y Supabase tienen que ser del mismo ambiente (el de desarrollo es el proyecto que empieza con `hqarefes`). T-13 de `launch-0104` queda hecha.
+- [x] **BR-12** `pnpm api:smoke` pasa contra desarrollo, con `deleted` en los autores. El resultado se anota en `proposals.md`.
 
 ### Documentación y respuesta
 

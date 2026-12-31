@@ -32,8 +32,10 @@ import { MOCK_ROUTES } from './handlers'
 // Contract drift detector (api-integration.md § Smoke tests): every implemented endpoint with a
 // liveExample is called on the real dev backend and its response validated with the mock's schema.
 // Set by vitest.smoke.config.mts (test infrastructure, not app code).
-// The development deploy of asinko-app (Vercel). http://localhost:3001 for a local backend.
-const baseUrl = process.env.API_SMOKE_BASE_URL ?? 'https://asinko-app-web.vercel.app'
+// The deploy of asinko-app's dev branch (Vercel), never production (asinko-app-web.vercel.app).
+// http://localhost:3001 for a local backend.
+const baseUrl =
+  process.env.API_SMOKE_BASE_URL ?? 'https://asinko-app-web-git-dev-asinko1.vercel.app'
 const failures: unknown[] = []
 // Same reason as the test timeout: the dev database is far from the local backend.
 const api = createApiClient({
@@ -61,6 +63,21 @@ describe(`contract smoke against ${baseUrl}`, () => {
       expect(result, JSON.stringify(failures.at(-1) ?? result)).toMatchObject({ ok: true })
     },
   )
+
+  // P-076 (specs/backend-answer-1230 BR-12): every creator says whether the account was deleted.
+  it('GET /api/v1/feed/explore sends deleted on each creator', async () => {
+    const feed = await api({
+      method: 'GET',
+      path: '/api/v1/feed/explore',
+      query: { kind: 'POST' },
+      schema: paginatedSchema(feedItemSchema),
+    })
+    if (!feed.ok) throw new Error(JSON.stringify(feed))
+    for (const item of feed.data.items) {
+      const creator = 'creator' in item.content ? item.content.creator : null
+      if (creator) expect(typeof creator.deleted, creator.username).toBe('boolean')
+    }
+  })
 
   // P-007 needs a real id: the first post of the feed, asked as the card preview does.
   it('GET /api/v1/posts/:id/comments?limit&replies=false answers only the top level', async () => {

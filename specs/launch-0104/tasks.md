@@ -92,7 +92,7 @@ Cada tarea incluye sus tests y deja la suite en verde. Las que esperan algo de a
   - `favicon.ico` y, según el formato, `icon` y `apple-icon` en `src/app/`.
   - Se verifica con `curl` que el build los sirve.
 
-- [ ] **T-13 El backend de desarrollo** (S) — LA-72 · **Espera la dirección `-git-dev-`**
+- [x] **T-13 El backend de desarrollo** (S) — LA-72 · Hecha en `specs/backend-answer-1230` (la dirección llegó el 2026-12-30)
   - `api-integration.md`, el default de `API_SMOKE_BASE_URL` y `.env.example`.
 
 ## Cierre
