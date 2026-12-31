@@ -2283,6 +2283,14 @@
       "email": "Escribe un email válido, o déjalo vacío.",
       "send": "No pudimos mandar tu reporte. Inténtalo de nuevo en un momento.",
       "invalid": "Revisa los campos marcados en rojo."
+    },
+    "tips": {
+      "title": "Cómo escribir un buen reporte",
+      "steps": "Qué hiciste, paso a paso.",
+      "saw": "Qué viste: el error o lo que salió mal.",
+      "expected": "Qué esperabas que pasara.",
+      "device": "Si fue en el teléfono o en la computadora.",
+      "note": "Cada reporte llega al equipo, y los leemos todos."
     }
   }
 }

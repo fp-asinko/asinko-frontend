@@ -2283,6 +2283,14 @@
       "email": "Digite um e-mail válido, ou deixe em branco.",
       "send": "Não conseguimos enviar seu relato. Tente de novo em instantes.",
       "invalid": "Confira os campos marcados em vermelho."
+    },
+    "tips": {
+      "title": "Como escrever um bom relato",
+      "steps": "O que você fez, passo a passo.",
+      "saw": "O que você viu: o erro ou o que deu errado.",
+      "expected": "O que você esperava que acontecesse.",
+      "device": "Se foi no celular ou no computador.",
+      "note": "Cada relato chega à equipe, e lemos todos."
     }
   }
 }

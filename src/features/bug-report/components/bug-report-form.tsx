@@ -3,8 +3,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CheckIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState, useTransition } from 'react'
-import { useForm } from 'react-hook-form'
-import { FIELD_BOX } from '@/components/molecules/field-styles'
+import { useForm, useWatch } from 'react-hook-form'
+import { ACTIONS_BAR, FIELD_BOX } from '@/components/molecules/field-styles'
+import { StepTitle } from '@/components/molecules/step-title'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -12,13 +13,23 @@ import { Link } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
 import { sendBugReport } from '../actions/send-bug-report.action'
 import type { BugReportTexts } from '../bug-report.types'
-import { bugReportSchema, type BugReport, type BugReportInput } from '../schemas/bug-report.schema'
+import {
+  bugReportSchema,
+  HAPPENED_MIN,
+  TEXT_MAX,
+  type BugReport,
+  type BugReportInput,
+} from '../schemas/bug-report.schema'
 
 const FIELDS = ['happened', 'expected', 'email'] as const
 type FieldName = (typeof FIELDS)[number]
 
 const PILL =
-  'inline-flex min-h-11 tap items-center justify-center rounded-full px-5 type-action outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:opacity-60 aria-disabled:active:scale-100'
+  'inline-flex min-h-11 tap items-center justify-center rounded-full px-5 type-action font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:opacity-60 aria-disabled:active:scale-100'
+
+/** The counter shows from 80% of the limit, as in Create a group. */
+const NEAR = TEXT_MAX * 0.8
+const LOOKS_LIKE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 type Props = {
   texts: BugReportTexts
@@ -44,7 +55,17 @@ export function BugReportForm({ texts, from, askEmail }: Props) {
     mode: 'onTouched',
     defaultValues: { happened: '', expected: '', email: '', website: '' },
   })
-  const { register, formState, setError, setFocus, handleSubmit } = form
+  const { register, formState, setError, setFocus, handleSubmit, control } = form
+  const [happened = '', expected = '', email = ''] = useWatch({
+    control,
+    name: ['happened', 'expected', 'email'],
+  })
+  const steps = askEmail ? 3 : 2
+  const done = {
+    happened: happened.trim().length >= HAPPENED_MIN && happened.trim().length <= TEXT_MAX,
+    expected: expected.trim().length > 0 && expected.trim().length <= TEXT_MAX,
+    email: LOOKS_LIKE_EMAIL.test(email.trim()),
+  }
 
   // The thanks takes the focus: the form it replaces had it (WCAG 2.4.3).
   useEffect(() => {
@@ -103,16 +124,38 @@ export function BugReportForm({ texts, from, askEmail }: Props) {
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
+    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-6">
       <Field data-invalid={invalid('happened') || undefined} className="gap-2">
-        <FieldLabel htmlFor={`${ids}-happened`}>{texts.happened}</FieldLabel>
+        <div className="flex items-baseline justify-between gap-2">
+          <FieldLabel htmlFor={`${ids}-happened`}>
+            <StepTitle n={1} total={steps} done={done.happened}>
+              {texts.happened}
+            </StepTitle>
+          </FieldLabel>
+          {happened.length >= NEAR && (
+            <span
+              id={`${ids}-happened-count`}
+              className={cn(
+                'type-meta tabular-nums',
+                happened.length > TEXT_MAX ? 'text-destructive' : 'text-muted-foreground',
+              )}
+            >
+              {happened.length}/{TEXT_MAX}
+            </span>
+          )}
+        </div>
         <Textarea
           id={`${ids}-happened`}
           rows={5}
           {...register('happened')}
           aria-invalid={invalid('happened') || undefined}
           aria-required
-          aria-describedby={describedBy('happened', `${ids}-happened-hint`)}
+          aria-describedby={describedBy(
+            'happened',
+            happened.length >= NEAR
+              ? `${ids}-happened-hint ${ids}-happened-count`
+              : `${ids}-happened-hint`,
+          )}
           className={cn(FIELD_BOX, 'min-h-32 py-3')}
         />
         <FieldDescription id={`${ids}-happened-hint`} className="type-meta">
@@ -126,7 +169,11 @@ export function BugReportForm({ texts, from, askEmail }: Props) {
       </Field>
 
       <Field data-invalid={invalid('expected') || undefined} className="gap-2">
-        <FieldLabel htmlFor={`${ids}-expected`}>{texts.expected}</FieldLabel>
+        <FieldLabel htmlFor={`${ids}-expected`}>
+          <StepTitle n={2} total={steps} done={done.expected}>
+            {texts.expected}
+          </StepTitle>
+        </FieldLabel>
         <Textarea
           id={`${ids}-expected`}
           rows={3}
@@ -144,7 +191,11 @@ export function BugReportForm({ texts, from, askEmail }: Props) {
 
       {askEmail && (
         <Field data-invalid={invalid('email') || undefined} className="gap-2">
-          <FieldLabel htmlFor={`${ids}-email`}>{texts.email}</FieldLabel>
+          <FieldLabel htmlFor={`${ids}-email`}>
+            <StepTitle n={3} total={steps} done={done.email}>
+              {texts.email}
+            </StepTitle>
+          </FieldLabel>
           <Input
             id={`${ids}-email`}
             type="email"
@@ -170,13 +221,14 @@ export function BugReportForm({ texts, from, askEmail }: Props) {
         <input id={`${ids}-website`} tabIndex={-1} autoComplete="off" {...register('website')} />
       </div>
 
-      <p className="type-meta text-muted-foreground">{texts.context}</p>
+      <p className="-mt-2 type-meta text-muted-foreground">{texts.context}</p>
       {sendError && (
-        <p role="alert" className="type-meta text-destructive">
+        <p role="alert" className="-mt-2 type-meta text-destructive">
           {texts.errors.send}
         </p>
       )}
-      <div className="flex justify-end">
+      {/* In phones it sticks over the bottom bar while the form is filled (BT-24). */}
+      <div data-sticky-actions className={cn(ACTIONS_BAR, 'mt-0')}>
         {/* aria-disabled, not disabled: the button keeps the focus while it sends (WCAG 2.4.3). */}
         <button
           type="submit"
@@ -185,6 +237,10 @@ export function BugReportForm({ texts, from, askEmail }: Props) {
         >
           {pending ? texts.sending : texts.send}
         </button>
+        {/* The label changes inside the focused button: said aloud too (WCAG 4.1.3). */}
+        <span role="status" className="sr-only">
+          {pending ? texts.sending : ''}
+        </span>
       </div>
     </form>
   )

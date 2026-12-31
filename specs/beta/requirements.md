@@ -15,7 +15,7 @@
 > - **"beta" y la versión se ven en todos los tamaños**, también a 360 px.
 >
 > **Aprobada** por Juan el 2026-12-31, con los textos de Q1. Jira: MVP-701 (T-01 a T-06 = MVP-702 a
-> MVP-707). **Revisión 2 aprobada** por Juan el 2026-12-31 (BT-12 a BT-22; T-07 a T-11 = MVP-708 a MVP-712).
+> MVP-707). **Revisión 2 aprobada** por Juan el 2026-12-31 (BT-12 a BT-22; T-07 a T-11 = MVP-708 a MVP-712); **revisión 3** (BT-23 a BT-25, T-12), pedida y decidida por Juan el mismo día.
 
 ## User stories
 
@@ -106,6 +106,23 @@
       el build falla.
 - [x] **BT-22** Accesible y mobile first: cada campo con su rótulo visible, entra en 360 px sin scroll
       horizontal, campos de 16 px o más. El formulario se carga diferido (zod, `seo.md`).
+
+### Revisión 3: el estilo de la página (Juan, 2026-12-31)
+
+> Pedido de Juan: mejorar el estilo del form, sumar una ilustración arriba y la columna de la
+> derecha. Eligió la ilustración arriba y los tips para un buen reporte en la columna.
+
+- [x] **BT-23** Arriba del form, una **tarjeta de cabecera** con el título y la línea de
+      introducción y, a la derecha, el bicho (`BugIcon` de lucide) sobre el círculo azul del logo,
+      entero y con un halo suave. Decorativo (`aria-hidden`). La primera versión, un escarabajo
+      dibujado y cortado por la esquina, "quedó raro" (Juan, 2026-12-31).
+- [x] **BT-24** El form por **pasos numerados** como crear un grupo (`StepTitle`): 1 qué pasó, 2 qué
+      esperabas y, sin sesión, 3 tu email. Cada paso se marca con ✓ al completarlo. "Qué pasó"
+      muestra cuántos caracteres van al acercarse al máximo. El botón va en la barra de acciones,
+      fija sobre la barra inferior en el teléfono.
+- [x] **BT-25** La **columna derecha** de la página tiene la tarjeta **"How to write a good
+      report"**: qué hiciste paso a paso, qué viste, qué esperabas y en qué dispositivo; y una nota
+      de que cada reporte llega al equipo. Debajo, el pie de siempre.
 
 ## Fuera de alcance
 

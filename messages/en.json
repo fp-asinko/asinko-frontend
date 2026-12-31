@@ -2283,6 +2283,14 @@
       "email": "Enter a valid email, or leave it empty.",
       "send": "We couldn't send your report. Try again in a moment.",
       "invalid": "Check the fields marked in red."
+    },
+    "tips": {
+      "title": "How to write a good report",
+      "steps": "What you did, step by step.",
+      "saw": "What you saw: the error or what went wrong.",
+      "expected": "What you expected to happen.",
+      "device": "Whether it was on a phone or a computer.",
+      "note": "Every report reaches the team, and we read them all."
     }
   }
 }

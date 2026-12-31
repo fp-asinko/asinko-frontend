@@ -30,6 +30,13 @@
 - [x] **T-11** (M) e2e del formulario, presupuesto de JS de la ruta nueva, `ui-reviewer`, y
       `libraries.md` / `api-integration.md` con Resend por `fetch`.
 
+### Revisión 3
+
+- [x] **T-12** (M) La tarjeta de cabecera con su ilustración, el form por pasos con contador y barra
+      de acciones, y la columna derecha con los tips (`@right/report-bug` y `@right/reportar-bug`).
+      Textos `bugReport.tips.*`. Tests de la cabecera, los tips y el form; e2e y presupuesto de la
+      ruta (BT-23 a BT-25).
+
 ## Criterios → tests
 
 | Criterio             | Test                                                                                                         |

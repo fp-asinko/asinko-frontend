@@ -44,8 +44,8 @@ describe('BugReportForm (specs/beta BT-14 to BT-17)', () => {
     renderForm()
     expect(screen.getByText('We also send the page.')).toBeInTheDocument()
 
-    await user.type(screen.getByLabelText('What happened?'), 'The vote button does nothing')
-    await user.type(screen.getByLabelText('Your email (optional)'), 'ana@example.com')
+    await user.type(screen.getByLabelText(/What happened\?/), 'The vote button does nothing')
+    await user.type(screen.getByLabelText(/Your email/), 'ana@example.com')
     await user.click(screen.getByRole('button', { name: 'Send' }))
 
     expect(sendBugReport).toHaveBeenCalledWith({
@@ -66,7 +66,7 @@ describe('BugReportForm (specs/beta BT-14 to BT-17)', () => {
   it('goes back to the Home without a page', async () => {
     const user = userEvent.setup()
     renderForm({ from: undefined })
-    await user.type(screen.getByLabelText('What happened?'), 'The vote button does nothing')
+    await user.type(screen.getByLabelText(/What happened\?/), 'The vote button does nothing')
     await user.click(screen.getByRole('button', { name: 'Send' }))
     expect(await screen.findByRole('link', { name: 'Back to where you were' })).toHaveAttribute(
       'href',
@@ -76,20 +76,20 @@ describe('BugReportForm (specs/beta BT-14 to BT-17)', () => {
 
   it('asks for an email only without a session', () => {
     renderForm({ askEmail: false })
-    expect(screen.queryByLabelText('Your email (optional)')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/Your email/)).not.toBeInTheDocument()
   })
 
   it('marks an invalid field, focuses it, and sends nothing', async () => {
     const user = userEvent.setup()
     renderForm()
-    await user.type(screen.getByLabelText('What happened?'), 'short')
-    await user.type(screen.getByLabelText('Your email (optional)'), 'nope')
+    await user.type(screen.getByLabelText(/What happened\?/), 'short')
+    await user.type(screen.getByLabelText(/Your email/), 'nope')
     await user.click(screen.getByRole('button', { name: 'Send' }))
 
     expect(await screen.findByText('Tell us what happened.')).toBeInTheDocument()
     expect(screen.getByText('Enter a valid email.')).toBeInTheDocument()
-    expect(screen.getByLabelText('What happened?')).toHaveAttribute('aria-invalid', 'true')
-    expect(screen.getByLabelText('What happened?')).toHaveFocus()
+    expect(screen.getByLabelText(/What happened\?/)).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText(/What happened\?/)).toHaveFocus()
     expect(sendBugReport).not.toHaveBeenCalled()
   })
 
@@ -101,10 +101,10 @@ describe('BugReportForm (specs/beta BT-14 to BT-17)', () => {
       fieldErrors: { happened: ['bugReport.errors.happened'] },
     })
     renderForm()
-    await user.type(screen.getByLabelText('What happened?'), 'The vote button does nothing')
+    await user.type(screen.getByLabelText(/What happened\?/), 'The vote button does nothing')
     await user.click(screen.getByRole('button', { name: 'Send' }))
     expect(await screen.findByText('Tell us what happened.')).toBeInTheDocument()
-    expect(screen.getByLabelText('What happened?')).toHaveFocus()
+    expect(screen.getByLabelText(/What happened\?/)).toHaveFocus()
   })
 
   it('keeps what was written when sending fails, and can not send twice meanwhile', async () => {
@@ -112,7 +112,7 @@ describe('BugReportForm (specs/beta BT-14 to BT-17)', () => {
     let resolve: (value: unknown) => void = () => {}
     sendBugReport.mockReturnValue(new Promise((done) => (resolve = done)))
     renderForm()
-    await user.type(screen.getByLabelText('What happened?'), 'The vote button does nothing')
+    await user.type(screen.getByLabelText(/What happened\?/), 'The vote button does nothing')
     await user.click(screen.getByRole('button', { name: 'Send' }))
 
     // aria-disabled keeps the focus on the button while it sends (WCAG 2.4.3).
@@ -124,7 +124,26 @@ describe('BugReportForm (specs/beta BT-14 to BT-17)', () => {
     resolve({ ok: false, error: 'bugReport.errors.send' })
 
     expect(await screen.findByRole('alert')).toHaveTextContent('We could not send it.')
-    expect(screen.getByLabelText('What happened?')).toHaveValue('The vote button does nothing')
+    expect(screen.getByLabelText(/What happened\?/)).toHaveValue('The vote button does nothing')
     expect(screen.getByRole('button', { name: 'Send' })).not.toHaveAttribute('aria-disabled')
+  })
+  it('numbers the steps and counts the characters near the limit (BT-24)', async () => {
+    const user = userEvent.setup()
+    renderForm()
+    expect(screen.getByLabelText(/Step 1 of 3/)).toBe(screen.getByLabelText(/What happened\?/))
+    expect(screen.queryByText(/\/2000$/)).not.toBeInTheDocument()
+
+    await user.click(screen.getByLabelText(/What happened\?/))
+    await user.paste('a'.repeat(1700))
+    const counter = screen.getByText('1700/2000')
+    expect(screen.getByLabelText(/What happened\?/)).toHaveAccessibleDescription(
+      expect.stringContaining('1700/2000'),
+    )
+    expect(counter).toBeInTheDocument()
+  })
+
+  it('numbers two steps with a session', () => {
+    renderForm({ askEmail: false })
+    expect(screen.getByLabelText(/Step 2 of 2/)).toBe(screen.getByLabelText(/What did you expect/))
   })
 })

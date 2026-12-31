@@ -6,6 +6,7 @@ import type { Locale } from '@/i18n/routing'
 import { getViewer } from '@/lib/session'
 import { fromPathSchema, HAPPENED_MIN, TEXT_MAX } from '../schemas/bug-report.schema'
 import type { BugReportTexts } from '../bug-report.types'
+import { BugReportHero } from './bug-report-hero'
 import { BugReportLoader } from './bug-report-loader'
 
 type RawSearchParams = Record<string, string | string[] | undefined>
@@ -73,11 +74,8 @@ export async function BugReportPage({ from }: { from?: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-4 px-4 pt-4 pb-8 md:px-0 md:pt-0">
-      <div className="flex flex-col gap-1">
-        <h1 className="type-page-title">{t('title')}</h1>
-        <p className="type-post-body text-muted-foreground">{t('intro')}</p>
-      </div>
+    <div className="flex flex-col gap-6 px-4 pt-4 md:px-0 md:pt-0">
+      <BugReportHero title={t('title')} intro={t('intro')} />
       <BugReportLoader texts={texts} from={from} askEmail={!viewer} />
     </div>
   )

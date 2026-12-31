@@ -272,3 +272,21 @@ https://api.resend.com/emails` con `fetch`, `Authorization: Bearer RESEND_API_KE
   inglés, "2.000" en portugués); con sesión, "También mandamos…" nombra el username y el gracias no
   habla del email; "Volver" sin `from` es un `Link` al Home. El hook queda en `app-shell/`: en
   `hooks/` no podría importar de `i18n/` (boundaries).
+
+## 8. Revisión 3: el estilo de la página (BT-23 a BT-25)
+
+- **Cabecera** (`bug-report-hero.tsx`, servidor): tarjeta `bg-surface` con borde y `rounded-2xl`,
+  el h1 y la intro a la izquierda y el círculo `bg-brand-dot` (64 px, 72 desde `md`) con
+  `ring-8 ring-brand-dot/15` a la derecha. El azul es una excepción anotada en `design-system.md`.
+- **Pasos** (`bug-report-form.tsx`): `StepTitle` dentro de cada `FieldLabel`, así el nombre
+  accesible lleva "Step 1 of 3:" (los tests buscan las etiquetas con regex). El ✓ sale de
+  `useWatch`: qué pasó con 10 caracteres o más, qué esperabas con algo escrito y el email válido.
+- **Contador** desde el 80 % de `TEXT_MAX` (como crear un grupo), sumado al `aria-describedby`; en
+  rojo pasado el máximo.
+- **Barra de acciones**: `ACTIONS_BAR` de `field-styles`, fija sobre la barra inferior en el teléfono
+  y estática desde `md`.
+- **Esqueleto** con las alturas medidas en el navegador: 182, 124 y 102 px por campo, la línea de
+  contexto (dos renglones en el teléfono) y la misma barra de acciones.
+- **Columna derecha**: `@right/report-bug` y `@right/reportar-bug` con `RightColumn` y
+  `BugReportTips` (servidor, `bugReport.tips.*`). No suma JS: `/en/report-bug` sigue en unos
+  189 KB.
