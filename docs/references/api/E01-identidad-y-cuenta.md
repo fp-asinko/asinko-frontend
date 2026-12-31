@@ -274,7 +274,7 @@ Reemplaza las respuestas anteriores. `422 INVALID_ANSWER` con `index` si una opc
 
 **Campos nuevos de las sugerencias (2026-12-23):** cada comunidad trae `topics: [{ slug, name }]` (en el idioma de `?locale=`) y `reason`; `topPost` y `latestPost` tienen la forma `{ id, title, type: POST | THESIS | POLL, community: { slug }, author: { username }, createdAt, meta }`, con en `meta` solo lo de su tipo (`score` y `commentCount`; `conviction` y `deadline`; `voteCount`). Cada persona suma `identity`, `badges`, `resolvedTheses`, `activeCommunities: [{ slug }]` (hasta 3, de los últimos 90 días) y `latestPost`.
 
-**Propuesta:** `onboardingAnsweredAt` en el `User` del dueño, para saber si ya respondió ([P-074](proposals/P-074-preguntas-respondidas.md)).
+**`onboardingAnsweredAt` (P-074, 2026-12-30):** en el `User` del dueño, fecha ISO o `null` si nunca respondió; para cualquier otro, `null`. También en la respuesta del `PATCH`.
 
 ---
 

@@ -15,7 +15,7 @@
 | 7   | `onboardingAnsweredAt` contra el backend real                                                                        | BR-10                | `handlers.test.ts`                                                                                              | S      | —       | Hecha (MVP-697) |
 | 8   | La dirección de desarrollo: `.env.example`, `API_SMOKE_BASE_URL`, `api-integration.md`; T-13 de `launch-0104`; smoke | BR-11, BR-12         | `pnpm api:smoke`                                                                                                | S      | 2       | Hecha (MVP-698) |
 | 9   | e2e con la cuenta borrada, peso y `ui-reviewer`                                                                      | BR-15                | e2e de avisos, feed, detalle y perfil; `e2e/performance.spec.ts`                                                | S      | 3 a 6   | Pendiente       |
-| 10  | `proposals.md` y nuestra respuesta (`respuesta-2026-12-30.md`)                                                       | BR-14                | Manual                                                                                                          | S      | 1 a 9   | Pendiente       |
+| 10  | `proposals.md` y nuestra respuesta (`respuesta-2026-12-30.md`)                                                       | BR-14                | Manual                                                                                                          | S      | 1 a 9   | Hecha (MVP-700) |
 
 ## Notas
 

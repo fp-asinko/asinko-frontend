@@ -59,7 +59,7 @@ Que la web no muestre mal una cuenta borrada antes de abrir el 04/01, conectar l
 
 ### `onboardingAnsweredAt` (§ 3)
 
-- [ ] **BR-10** `onboardingAnsweredAt` se lee del backend real. Con `API_MOCKS=true` sigue el mock. P-074 pasa a "Adoptado por el front" en `proposals.md`.
+- [x] **BR-10** `onboardingAnsweredAt` se lee del backend real. Con `API_MOCKS=true` sigue el mock. P-074 pasa a "Adoptado por el front" en `proposals.md`.
 
 ### El backend de desarrollo (§ 6, LA-72)
 
@@ -69,7 +69,7 @@ Que la web no muestre mal una cuenta borrada antes de abrir el 04/01, conectar l
 ### Documentación y respuesta
 
 - [x] **BR-13** El snapshot del contrato suma `deleted`, `GROUP_OWNERSHIP_RECEIVED` y `onboardingAnsweredAt`. Donde el backend no mandó su versión nueva de un documento, una nota dice qué cambió según esta respuesta.
-- [ ] **BR-14** Una respuesta al backend (`docs/references/api/respuesta-2026-12-30.md`) les dice:
+- [x] **BR-14** Una respuesta al backend (`docs/references/api/respuesta-2026-12-30.md`) les dice:
   - que en producción ya está todo lo del punto 2 de su tabla, en la 0.4.0;
   - que la web lee `deleted`, conectó P-074 y muestra el aviso nuevo, con los textos de Q5 y Q6;
   - que la web no tiene la pantalla de borrar la cuenta: los puntos 0, 2b, 6, 7 y 8 de su tabla, y las rutas del § 6, se contestan desde la app.
