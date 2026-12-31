@@ -1,6 +1,6 @@
 # Nuevo mensaje desde la bandeja — Tasks
 
-> **Spec:** `message-compose` · **Estado:** en revisión (Juan)
+> **Spec:** `message-compose` · **Estado:** ✅ aprobado (Juan, 2026-12-31), con Q3 en el panel derecho
 > Cada tarea lleva sus tests (`testing.md`) y deja el gate verde (`format:check`, `lint`, `typecheck`, `test:coverage`).
 
 ## Orden
@@ -11,7 +11,7 @@ T-01 ── T-02 ── T-03 ── T-04 ── T-05
 
 ## Tareas
 
-- [ ] **T-01 (S)** `fold` compartido y el filtro (DNM-3):
+- [x] **T-01 (S)** `fold` compartido y el filtro (DNM-3):
   - `src/lib/text/fold.ts`; `highlight.ts`, `emoji-search.ts`, `lib/posts/paths.ts` y `mocks/search.ts` pasan a usarlo;
   - `lib/match-person.ts` (`cleanQuery`, `matchesPerson`);
   - Tests: `fold.test.ts`, `match-person.test.ts` (acentos, mayúsculas, `@`, espacios, nombre nulo, 100 caracteres). Los tests de los cuatro que cambian siguen verdes.

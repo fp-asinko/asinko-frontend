@@ -1,15 +1,9 @@
+import { fold } from '@/lib/text/fold'
 import { EMOJI_CATEGORIES, type EmojiRow } from './emoji-data'
 
 export type EmojiLocale = 'en' | 'es' | 'pt'
 
 const COLUMN: Record<EmojiLocale, 1 | 2 | 3> = { en: 1, es: 2, pt: 3 }
-
-/** Lower case and without accents, as the search reads: "Árbol" → "arbol". */
-const fold = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
 
 /** What a screen reader says for an emoji: its keywords in the page's language. */
 export function emojiLabel(row: EmojiRow, locale: EmojiLocale): string {

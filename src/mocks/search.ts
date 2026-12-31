@@ -1,4 +1,5 @@
 import type { RawContentFeedItem } from '@/lib/api/contract'
+import { fold as foldText } from '@/lib/text/fold'
 import { ASSETS } from './fixtures/assets'
 import { COMMUNITIES } from './fixtures/communities'
 import { PROFILES, summary } from './fixtures/users'
@@ -13,11 +14,7 @@ type SearchType = (typeof TYPES)[number]
 const SEARCHABLE_COMMUNITIES = new Set(['USER_PUBLIC', 'SYSTEM_GEO', 'SYSTEM_CATEGORY'])
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-const fold = (value: string | null | undefined) =>
-  (value ?? '')
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
+const fold = (value: string | null | undefined) => foldText(value ?? '')
 
 function matcher(q: string) {
   const term = fold(q)

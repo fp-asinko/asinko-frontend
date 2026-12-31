@@ -1,6 +1,6 @@
 # Nuevo mensaje desde la bandeja — Requirements
 
-> **Spec:** `message-compose` · **Rama:** `feature/message-compose-spec` · **Estado:** en revisión (Juan)
+> **Spec:** `message-compose` · **Rama:** `feature/message-compose-spec` · **Estado:** ✅ aprobado (Juan, 2026-12-31), con Q3 en el panel derecho
 > **Origen:** Juan (2026-12-31): desde la bandeja no hay forma de escribirle a alguien. `specs/direct-messages` lo dejó fuera de alcance. Decidido el mismo día que va en la web y en la app; la app ya lo tiene (`asinko-mobile` `specs/message-compose`, aprobado).
 > **Backend:** sin cambios. Lo que haría mejor la búsqueda va como propuesta (P-081, `docs/references/api/proposals/P-081-buscar-en-a-quien-sigues.md`), sin bloquear.
 
@@ -69,7 +69,7 @@ Las de `specs/direct-messages` (DC-08), sin cambios. La que manda acá: **solo l
 
 - **Q1. ¿Solo a quien sigues, o a cualquiera?** _(decidido en la app: solo a quien sigues)_ `GET /search?type=user` trae a cualquiera y no dice a quién sigues: ofrecería personas a las que el backend no deja escribir (`NOT_FOLLOWING`).
 - **Q2. ¿Mutuos primero?** _(decidido en la app: no, el orden del backend)_ El backend ya pone a tus favoritos primero; separar los mutuos pide un dato que la lista no trae.
-- **Q3. ¿Dónde va con dos paneles?** _Propuesta:_ en el panel de la derecha, como el "nuevo chat" de Reddit, así la bandeja queda a la vista. La alternativa es reemplazar la lista de la izquierda, que deja el panel derecho con "Elige una conversación" mientras se busca.
+- **Q3. ¿Dónde va con dos paneles?** _(decidido: en el panel derecho, Juan, 2026-12-31)_ En el panel de la derecha, como el "nuevo chat" de Reddit, así la bandeja queda a la vista. La alternativa es reemplazar la lista de la izquierda, que deja el panel derecho con "Elige una conversación" mientras se busca.
 
 ## Fuera de alcance
 
