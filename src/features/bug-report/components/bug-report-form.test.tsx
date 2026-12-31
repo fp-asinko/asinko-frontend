@@ -1,0 +1,124 @@
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderWithIntl } from '@/test/render-with-intl'
+import type { BugReportTexts } from '../bug-report.types'
+import { BugReportForm } from './bug-report-form'
+
+const { sendBugReport } = vi.hoisted(() => ({ sendBugReport: vi.fn() }))
+vi.mock('../actions/send-bug-report.action', () => ({ sendBugReport }))
+
+const TEXTS: BugReportTexts = {
+  happened: 'What happened?',
+  happenedHint: 'At least 10 characters.',
+  expected: 'What did you expect? (optional)',
+  email: 'Your email (optional)',
+  emailHint: 'Only to reply to you.',
+  context: 'We also send the page.',
+  send: 'Send',
+  sending: 'Sending…',
+  thanks: 'Thanks! We got your report.',
+  thanksBody: 'We read every report.',
+  back: 'Back to where you were',
+  errors: {
+    happened: 'Tell us what happened.',
+    expected: 'Up to 2000 characters.',
+    email: 'Enter a valid email.',
+    send: 'We could not send it.',
+  },
+}
+
+function renderForm(props: Partial<{ from: string; askEmail: boolean }> = {}) {
+  return renderWithIntl(<BugReportForm texts={TEXTS} from="/en/hub/defi" askEmail {...props} />)
+}
+
+beforeEach(() => {
+  sendBugReport.mockReset()
+  sendBugReport.mockResolvedValue({ ok: true, data: null })
+})
+
+describe('BugReportForm (specs/beta BT-14 to BT-17)', () => {
+  it('sends the answers with the page someone came from, then thanks and the way back', async () => {
+    const user = userEvent.setup()
+    renderForm()
+    expect(screen.getByText('We also send the page.')).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('What happened?'), 'The vote button does nothing')
+    await user.type(screen.getByLabelText('Your email (optional)'), 'ana@example.com')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+
+    expect(sendBugReport).toHaveBeenCalledWith({
+      happened: 'The vote button does nothing',
+      expected: '',
+      email: 'ana@example.com',
+      website: '',
+      from: '/en/hub/defi',
+    })
+    const thanks = await screen.findByRole('heading', { name: 'Thanks! We got your report.' })
+    await waitFor(() => expect(thanks).toHaveFocus())
+    expect(screen.getByRole('link', { name: 'Back to where you were' })).toHaveAttribute(
+      'href',
+      '/en/hub/defi',
+    )
+  })
+
+  it('goes back to the Home without a page', async () => {
+    const user = userEvent.setup()
+    renderForm({ from: undefined })
+    await user.type(screen.getByLabelText('What happened?'), 'The vote button does nothing')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    expect(await screen.findByRole('link', { name: 'Back to where you were' })).toHaveAttribute(
+      'href',
+      '/en',
+    )
+  })
+
+  it('asks for an email only without a session', () => {
+    renderForm({ askEmail: false })
+    expect(screen.queryByLabelText('Your email (optional)')).not.toBeInTheDocument()
+  })
+
+  it('marks an invalid field, focuses it, and sends nothing', async () => {
+    const user = userEvent.setup()
+    renderForm()
+    await user.type(screen.getByLabelText('What happened?'), 'short')
+    await user.type(screen.getByLabelText('Your email (optional)'), 'nope')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+
+    expect(await screen.findByText('Tell us what happened.')).toBeInTheDocument()
+    expect(screen.getByText('Enter a valid email.')).toBeInTheDocument()
+    expect(screen.getByLabelText('What happened?')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('What happened?')).toHaveFocus()
+    expect(sendBugReport).not.toHaveBeenCalled()
+  })
+
+  it('shows the field errors the server returns', async () => {
+    const user = userEvent.setup()
+    sendBugReport.mockResolvedValue({
+      ok: false,
+      error: 'bugReport.errors.invalid',
+      fieldErrors: { happened: ['bugReport.errors.happened'] },
+    })
+    renderForm()
+    await user.type(screen.getByLabelText('What happened?'), 'The vote button does nothing')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    expect(await screen.findByText('Tell us what happened.')).toBeInTheDocument()
+    expect(screen.getByLabelText('What happened?')).toHaveFocus()
+  })
+
+  it('keeps what was written when sending fails, and can not send twice meanwhile', async () => {
+    const user = userEvent.setup()
+    let resolve: (value: unknown) => void = () => {}
+    sendBugReport.mockReturnValue(new Promise((done) => (resolve = done)))
+    renderForm()
+    await user.type(screen.getByLabelText('What happened?'), 'The vote button does nothing')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+
+    expect(await screen.findByRole('button', { name: 'Sending…' })).toBeDisabled()
+    resolve({ ok: false, error: 'bugReport.errors.send' })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('We could not send it.')
+    expect(screen.getByLabelText('What happened?')).toHaveValue('The vote button does nothing')
+    expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled()
+  })
+})

@@ -72,10 +72,10 @@
 - [ ] **BT-12** **"Report a bug"** sigue en los mismos lugares: el menú "⋯" sin sesión, el menú de tu
       foto con sesión (desplegable y panel de mobile) y el botón secundario de la bienvenida. Ahora
       es un link a la página **Report a bug**, que recuerda de qué página venías.
-- [ ] **BT-13** La página vive en `/en/report-bug`, `/es/reportar-bug` y `/pt/reportar-bug`, con el
+- [x] **BT-13** La página vive en `/en/report-bug`, `/es/reportar-bug` y `/pt/reportar-bug`, con el
       shell de siempre. La palabra de otro idioma redirige a la del idioma (como Ajustes). No se
       indexa (`noindex`).
-- [ ] **BT-14** El formulario tiene:
+- [x] **BT-14** El formulario tiene:
   - **What happened?** (obligatorio, de 10 a 2000 caracteres);
   - **What did you expect?** (opcional, hasta 2000);
   - **Your email** (opcional, solo sin sesión), para poder responderte.
@@ -89,10 +89,10 @@
     sesión, el username);
   - **responder a**: el mail que dejó la persona sin sesión. Con sesión, nadie: se le escribe por
     su username.
-- [ ] **BT-16** Mientras se manda, el botón muestra que está enviando y no se puede tocar de nuevo.
+- [x] **BT-16** Mientras se manda, el botón muestra que está enviando y no se puede tocar de nuevo.
       Si sale bien, la página muestra **"Thanks! We got your report."** con un link para volver a la
       página de la que venías.
-- [ ] **BT-17** Errores: cada campo inválido muestra su mensaje debajo, y el foco va al primero. Si el
+- [x] **BT-17** Errores: cada campo inválido muestra su mensaje debajo, y el foco va al primero. Si el
       envío falla, un aviso dice que no se pudo mandar y que lo intente de nuevo, **sin perder lo
       escrito**.
 - [x] **BT-18** La página de la que venías solo puede ser una ruta interna (empieza con `/`, no con

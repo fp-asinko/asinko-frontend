@@ -2263,5 +2263,27 @@
     "reportSignedIn": "¿Encontraste un bug? Abre el menú de tu foto de perfil y elige Reportar un bug.",
     "ok": "Entendido",
     "close": "Cerrar"
+  },
+  "bugReport": {
+    "title": "Reportar un bug",
+    "intro": "Cuéntanos qué falló y lo revisamos.",
+    "happened": "¿Qué pasó?",
+    "happenedHint": "Qué hiciste y qué viste. Al menos 10 caracteres.",
+    "expected": "¿Qué esperabas? (opcional)",
+    "email": "Tu email (opcional)",
+    "emailHint": "Solo para responderte sobre este reporte.",
+    "context": "También mandamos la página de la que venías, la versión, el idioma y tu navegador.",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "thanks": "¡Gracias! Recibimos tu reporte.",
+    "thanksBody": "Leemos todos los reportes. Si dejaste tu email, puede que te escribamos.",
+    "back": "Volver a donde estabas",
+    "errors": {
+      "happened": "Cuéntanos qué pasó, en 10 a 2000 caracteres.",
+      "expected": "Hasta 2000 caracteres.",
+      "email": "Escribe un email válido, o déjalo vacío.",
+      "send": "No pudimos mandar tu reporte. Inténtalo de nuevo en un momento.",
+      "invalid": "Revisa los campos marcados en rojo."
+    }
   }
 }

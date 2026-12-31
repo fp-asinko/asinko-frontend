@@ -22,7 +22,7 @@
       en `env.ts` y `.env.example` (BT-20, BT-21).
 - [x] **T-08** (M) Feature `bug-report`: esquema, mail en texto plano y la action, con sus tests
       (BT-14, BT-15, BT-18, BT-19, BT-20).
-- [ ] **T-09** (M) La página: `bug-report-path.ts`, las dos carpetas, `BugReportPage` y el form
+- [x] **T-09** (M) La página: `bug-report-path.ts`, las dos carpetas, `BugReportPage` y el form
       diferido, textos `bugReport.*` en los tres idiomas. Tests del form y del path (BT-13, BT-14,
       BT-16, BT-17, BT-22).
 - [ ] **T-10** (S) Los menús y la bienvenida linkean a la página con `from`; se sacan `bugReportHref`,

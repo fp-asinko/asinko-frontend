@@ -224,7 +224,7 @@ https://api.resend.com/emails` con `fetch`, `Authorization: Bearer RESEND_API_KE
   que hoy con el `<a>`) y ya no necesitan `version` para el link: la versión deja de bajar a los
   menús.
 
-### Textos (`bugReport.*`, nuevo namespace en `CLIENT_NAMESPACES` por el form)
+### Textos (`bugReport.*`)
 
 | Clave              | en                                                                      | es                                                                 | pt                                                             |
 | ------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------- |
@@ -249,3 +249,15 @@ https://api.resend.com/emails` con `fetch`, `Authorization: Bearer RESEND_API_KE
 - `e2e/beta.spec.ts`: desde el menú (con y sin sesión) se llega a la página con `from`; se manda un
   reporte (simulado, sin key) y se ve el gracias; errores de campos; axe; 360 px.
 - `e2e/performance.spec.ts`: la ruta nueva en la lista del presupuesto.
+
+### Ajustes de la implementación (revisión 2)
+
+- **Los textos del formulario los traduce el servidor (T-09)**, como la bienvenida: `BugReportPage`
+  arma `BugReportTexts` y el form los recibe por props. `bugReport` no se suma a
+  `CLIENT_NAMESPACES`, así no viaja en el HTML de todas las páginas.
+- **"También mandamos…" va dentro del form**, arriba de Enviar: se ve antes de mandar y se va con el
+  gracias.
+- **El gracias toma el foco** (lo tenía el form que reemplaza) y "Volver" es un `<a>` a `from`, que
+  ya trae el idioma; sin `from`, al Home del idioma.
+- **`fetch` se lee al enviar** (`create-send-email.ts`): un default `fetch = fetch` quedaba atado al
+  global de cuando se creó, y un test llegó a llamar a Resend de verdad (401, sin mail).
