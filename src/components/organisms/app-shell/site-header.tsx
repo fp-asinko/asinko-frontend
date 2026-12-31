@@ -76,7 +76,7 @@ export function SiteHeader({
               </Link>
             </HoverHint>
             {version && (
-              <span className="pointer-events-none absolute top-9.5 left-1.5 type-caption leading-none whitespace-nowrap text-muted-foreground italic md:pointer-events-auto md:static md:type-meta">
+              <span className="pointer-events-none absolute top-9.5 left-1.5 text-[11px] leading-none whitespace-nowrap text-muted-foreground italic md:pointer-events-auto md:static md:type-meta">
                 {t('beta', { version })}
               </span>
             )}

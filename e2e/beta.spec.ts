@@ -73,7 +73,7 @@ test.describe('Beta (specs/beta)', () => {
     await send.click()
     const happened = page.getByLabel('What happened?')
     await expect(happened).toBeFocused()
-    await expect(page.getByText('Tell us what happened, in 10 to 2000 characters.')).toBeVisible()
+    await expect(page.getByText('Tell us what happened, in 10 to 2,000 characters.')).toBeVisible()
 
     // Without a session it asks for an email to reply (BT-14). Without Resend's key the e2e server
     // simulates the send (BT-21).

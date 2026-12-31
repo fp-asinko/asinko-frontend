@@ -27,7 +27,7 @@
       BT-16, BT-17, BT-22).
 - [x] **T-10** (S) Los menús y la bienvenida linkean a la página con `from`; se sacan `bugReportHref`,
       `useBugReportHref` y la `version` de los menús. Tests de los menús y la bienvenida (BT-12).
-- [ ] **T-11** (M) e2e del formulario, presupuesto de JS de la ruta nueva, `ui-reviewer`, y
+- [x] **T-11** (M) e2e del formulario, presupuesto de JS de la ruta nueva, `ui-reviewer`, y
       `libraries.md` / `api-integration.md` con Resend por `fetch`.
 
 ## Criterios → tests

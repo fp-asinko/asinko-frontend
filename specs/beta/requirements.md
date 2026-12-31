@@ -81,7 +81,7 @@
   - **Your email** (opcional, solo sin sesión), para poder responderte.
 
   Debajo, en gris, **lo que se manda además**: la página de la que venías, la versión, el idioma y
-  el navegador. La persona lo ve antes de enviar; nada se manda sin que lo vea.
+  el navegador y, con sesión, el username (ui-reviewer, 2026-12-31). La persona lo ve antes de enviar; nada se manda sin que lo vea.
 
 - [x] **BT-15** Al tocar **Send**, el servidor manda **un mail a `dev@asinko.com`**:
   - **asunto** "Bug report — Asinko beta 0.4.0 — /en/hub/defi";

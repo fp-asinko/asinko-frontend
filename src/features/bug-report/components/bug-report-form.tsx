@@ -2,13 +2,13 @@
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CheckIcon } from 'lucide-react'
-import { useLocale } from 'next-intl'
 import { useEffect, useId, useRef, useState, useTransition } from 'react'
 import { useForm } from 'react-hook-form'
 import { FIELD_BOX } from '@/components/molecules/field-styles'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { Link } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
 import { sendBugReport } from '../actions/send-bug-report.action'
 import type { BugReportTexts } from '../bug-report.types'
@@ -18,7 +18,7 @@ const FIELDS = ['happened', 'expected', 'email'] as const
 type FieldName = (typeof FIELDS)[number]
 
 const PILL =
-  'inline-flex min-h-11 tap items-center justify-center rounded-full px-5 type-action outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60 disabled:active:scale-100'
+  'inline-flex min-h-11 tap items-center justify-center rounded-full px-5 type-action outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:opacity-60 aria-disabled:active:scale-100'
 
 type Props = {
   texts: BugReportTexts
@@ -35,7 +35,6 @@ type Props = {
  */
 export function BugReportForm({ texts, from, askEmail }: Props) {
   const ids = useId()
-  const locale = useLocale()
   const [pending, startTransition] = useTransition()
   const [sendError, setSendError] = useState(false)
   const [sent, setSent] = useState(false)
@@ -58,8 +57,13 @@ export function BugReportForm({ texts, from, askEmail }: Props) {
     return [{ message: texts.errors[field] }]
   }
   const invalid = (field: FieldName) => Boolean(formState.errors[field])
+  // Only ids that exist: the error's, while there is one.
+  const describedBy = (field: FieldName, hint?: string) =>
+    [hint, invalid(field) ? `${ids}-${field}-error` : undefined].filter(Boolean).join(' ') ||
+    undefined
 
   const onSubmit = handleSubmit((values) => {
+    if (pending) return
     setSendError(false)
     startTransition(async () => {
       const result = await sendBugReport({ ...values, from })
@@ -84,10 +88,16 @@ export function BugReportForm({ texts, from, askEmail }: Props) {
           {texts.thanks}
         </h2>
         <p className="type-post-body text-muted-foreground">{texts.thanksBody}</p>
-        {/* A full path with its locale (from the address bar), so a plain link. */}
-        <a href={from ?? `/${locale}`} className={cn(PILL, 'bg-muted hover:bg-muted-hover')}>
-          {texts.back}
-        </a>
+        {/* `from` is a full path with its locale (from the address bar), so a plain link. */}
+        {from ? (
+          <a href={from} className={cn(PILL, 'bg-muted hover:bg-muted-hover')}>
+            {texts.back}
+          </a>
+        ) : (
+          <Link href="/" className={cn(PILL, 'bg-muted hover:bg-muted-hover')}>
+            {texts.back}
+          </Link>
+        )}
       </div>
     )
   }
@@ -102,7 +112,7 @@ export function BugReportForm({ texts, from, askEmail }: Props) {
           {...register('happened')}
           aria-invalid={invalid('happened') || undefined}
           aria-required
-          aria-describedby={`${ids}-happened-hint ${ids}-happened-error`}
+          aria-describedby={describedBy('happened', `${ids}-happened-hint`)}
           className={cn(FIELD_BOX, 'min-h-32 py-3')}
         />
         <FieldDescription id={`${ids}-happened-hint`} className="type-meta">
@@ -122,7 +132,7 @@ export function BugReportForm({ texts, from, askEmail }: Props) {
           rows={3}
           {...register('expected')}
           aria-invalid={invalid('expected') || undefined}
-          aria-describedby={`${ids}-expected-error`}
+          aria-describedby={describedBy('expected')}
           className={cn(FIELD_BOX, 'min-h-24 py-3')}
         />
         <FieldError
@@ -141,7 +151,7 @@ export function BugReportForm({ texts, from, askEmail }: Props) {
             autoComplete="email"
             {...register('email')}
             aria-invalid={invalid('email') || undefined}
-            aria-describedby={`${ids}-email-hint ${ids}-email-error`}
+            aria-describedby={describedBy('email', `${ids}-email-hint`)}
             className={cn(FIELD_BOX, 'h-12')}
           />
           <FieldDescription id={`${ids}-email-hint`} className="type-meta">
@@ -167,9 +177,10 @@ export function BugReportForm({ texts, from, askEmail }: Props) {
         </p>
       )}
       <div className="flex justify-end">
+        {/* aria-disabled, not disabled: the button keeps the focus while it sends (WCAG 2.4.3). */}
         <button
           type="submit"
-          disabled={pending}
+          aria-disabled={pending || undefined}
           className={cn(PILL, 'bg-primary text-primary-foreground hover:bg-primary/90')}
         >
           {pending ? texts.sending : texts.send}

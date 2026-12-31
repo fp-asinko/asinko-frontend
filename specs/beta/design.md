@@ -265,3 +265,10 @@ https://api.resend.com/emails` con `fetch`, `Authorization: Bearer RESEND_API_KE
   viaja en todas las rutas igual, y la ventana se carga diferida solo sin la cookie. Sobre lo medido
   al cerrar `launch-0104` suma entre 0,4 y 0,9 KB: el Home, 202,2 KB; un grupo, 206,5; `/quiz`,
   206,8 (queda 0,2 KB); `/en/report-bug`, 189,1. Anotado en `seo.md`.
+- **Revisión de UI de la revisión 2 (ui-reviewer, sin bloqueantes, T-11).** `aria-describedby` solo
+  con ids que existen; "Send" con `aria-disabled` mientras manda, para no perder el foco; el
+  esqueleto sabe si viene el email (por un contexto: `next/dynamic` no le pasa props); sin `from`
+  en la propia página de reporte; los números de los textos con ICU (`{max, number}`: "2,000" en
+  inglés, "2.000" en portugués); con sesión, "También mandamos…" nombra el username y el gracias no
+  habla del email; "Volver" sin `from` es un `Link` al Home. El hook queda en `app-shell/`: en
+  `hooks/` no podría importar de `i18n/` (boundaries).

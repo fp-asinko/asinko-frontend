@@ -4,7 +4,7 @@ import { BUG_REPORT_SEGMENT, bugReportPath, type BugReportSegment } from '@/i18n
 import { permanentRedirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { getViewer } from '@/lib/session'
-import { fromPathSchema } from '../schemas/bug-report.schema'
+import { fromPathSchema, HAPPENED_MIN, TEXT_MAX } from '../schemas/bug-report.schema'
 import type { BugReportTexts } from '../bug-report.types'
 import { BugReportLoader } from './bug-report-loader'
 
@@ -53,19 +53,20 @@ export async function BugReportPage({ from }: { from?: string }) {
   const viewer = await getViewer()
   const texts: BugReportTexts = {
     happened: t('happened'),
-    happenedHint: t('happenedHint'),
+    happenedHint: t('happenedHint', { min: HAPPENED_MIN }),
     expected: t('expected'),
     email: t('email'),
     emailHint: t('emailHint'),
-    context: t('context'),
+    // With a session the username goes too, and it says so (BT-14, BT-15).
+    context: viewer ? t('contextSignedIn') : t('context'),
     send: t('send'),
     sending: t('sending'),
     thanks: t('thanks'),
-    thanksBody: t('thanksBody'),
+    thanksBody: viewer ? t('thanksBodySignedIn') : t('thanksBody'),
     back: t('back'),
     errors: {
-      happened: t('errors.happened'),
-      expected: t('errors.expected'),
+      happened: t('errors.happened', { min: HAPPENED_MIN, max: TEXT_MAX }),
+      expected: t('errors.expected', { max: TEXT_MAX }),
       email: t('errors.email'),
       send: t('errors.send'),
     },

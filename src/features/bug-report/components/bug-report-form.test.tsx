@@ -7,6 +7,7 @@ import { BugReportForm } from './bug-report-form'
 
 const { sendBugReport } = vi.hoisted(() => ({ sendBugReport: vi.fn() }))
 vi.mock('../actions/send-bug-report.action', () => ({ sendBugReport }))
+vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
 
 const TEXTS: BugReportTexts = {
   happened: 'What happened?',
@@ -69,7 +70,7 @@ describe('BugReportForm (specs/beta BT-14 to BT-17)', () => {
     await user.click(screen.getByRole('button', { name: 'Send' }))
     expect(await screen.findByRole('link', { name: 'Back to where you were' })).toHaveAttribute(
       'href',
-      '/en',
+      '/',
     )
   })
 
@@ -114,11 +115,16 @@ describe('BugReportForm (specs/beta BT-14 to BT-17)', () => {
     await user.type(screen.getByLabelText('What happened?'), 'The vote button does nothing')
     await user.click(screen.getByRole('button', { name: 'Send' }))
 
-    expect(await screen.findByRole('button', { name: 'Sending…' })).toBeDisabled()
+    // aria-disabled keeps the focus on the button while it sends (WCAG 2.4.3).
+    const sending = await screen.findByRole('button', { name: 'Sending…' })
+    expect(sending).toHaveAttribute('aria-disabled', 'true')
+    expect(sending).toHaveFocus()
+    await user.click(sending)
+    expect(sendBugReport).toHaveBeenCalledTimes(1)
     resolve({ ok: false, error: 'bugReport.errors.send' })
 
     expect(await screen.findByRole('alert')).toHaveTextContent('We could not send it.')
     expect(screen.getByLabelText('What happened?')).toHaveValue('The vote button does nothing')
-    expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Send' })).not.toHaveAttribute('aria-disabled')
   })
 })
