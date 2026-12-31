@@ -2,6 +2,12 @@
 
 > **Snapshot del 2026-12-23,** tal como lo mandó el backend con su respuesta ([`responses/2026-12-23-backend.md`](responses/2026-12-23-backend.md), § 3). Está desplegado en `dev`: sin `THESIS_UPDATE` ni `FOLLOWED_THESIS_RESOLVED`, con `THESIS_VOTE`. El `payload` de `MENTION` en un comentario no trae `parentContentType` ni `parentContentId`; el front arma el link desde `target` (`specs/backend-answer-1223` BA-08).
 
+> **Cambios del 2026-12-30 que este snapshot todavía no tiene** ([`responses/2026-12-30-backend.md`](responses/2026-12-30-backend.md), §§ 1 y 2; en `dev` y en producción):
+>
+> - **El `actor` de una cuenta borrada** ya no viene `null`: viene con el username `del_…` y `deleted: true`. Lo mismo en `actors`. Las personas vivas traen `deleted: false`.
+> - **Tipo nuevo, `GROUP_OWNERSHIP_RECEIVED`:** quien recibe un grupo de alguien que borró su cuenta. `actor` y `target` en `null`; `payload: { communityId, communitySlug, communityName }`. Lleva al grupo.
+> - **Las preferencias** (`GET /users/{userId}/notification-preferences`) pasan de 7 a 8 tipos con `GROUP_OWNERSHIP_RECEIVED`.
+
 **Spec:** `product/specs/E07-notificaciones-y-mensajeria.md` · **Schema:** `Notification` (`plan/schema-v1.prisma`) · **Entidades:** `Notification` — ver `api/entities.md`
 
 ---

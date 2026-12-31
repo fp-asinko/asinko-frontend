@@ -2,6 +2,15 @@
 
 **Spec:** `product/specs/E01-identidad-y-cuenta.md` · **Schema:** `Profile`, `UserBlock`, `SlugHistory` (`plan/schema-v1.prisma`)
 
+> **Cambios del 2026-12-30 que este snapshot todavía no tiene** ([`responses/2026-12-30-backend.md`](responses/2026-12-30-backend.md), §§ 1 a 3; en `dev` y en producción). Se reemplaza cuando llegue el E01 nuevo:
+>
+> - **Borrar la cuenta (P-076):** `DELETE /users/{userId}` responde `204` y borra también el usuario de Supabase Auth. Un segundo `DELETE` con el token viejo da `401`. Si Supabase falla, `5xx` y no se borra nada. El body es opcional: `{ "newOwners": [{ "communityId", "userId" }] }`, con `422 INVALID_NEW_OWNER` (y `communityId`) si el grupo no es suyo o la persona no es otro miembro activo.
+> - **`GET /users/{userId}/deletion-preview`** (solo el dueño): `{ groups: [{ community, outcome: MODERATOR | CHOOSE | TEAM, otherMemberCount, newOwner }] }`.
+> - **Una cuenta borrada** llega con el username `del_…` y `deleted: true` en el `creator` o `author` de posts, encuestas, tesis y comentarios, en las listas de personas y en el `actor` de los avisos. El resto de las personas trae `deleted: false`.
+> - **`del_` está reservado:** `422 USERNAME_RESERVED` en el alta, al cambiar el username y en `GET /usernames/{username}`, sin distinguir mayúsculas.
+> - **`onboardingAnsweredAt` (P-074):** fecha ISO o `null`, en `GET /users/{userId}` y en la respuesta del `PATCH`. `null` para cualquiera que no sea el dueño.
+> - **Términos:** el alta guarda `termsVersion` y `termsAcceptedAt` con el `termsAccepted: true` de siempre. Los textos del 04/01 son la `v1`.
+
 > **Cambios del 2026-12-23 que este snapshot todavía no tiene** ([`responses/2026-12-23-backend.md`](responses/2026-12-23-backend.md), § 5; ya en `dev`). Se reemplaza cuando llegue el E01 nuevo:
 >
 > - `User` suma `signupProvider` (`EMAIL | GOOGLE | APPLE | LINKEDIN`, o `null`, de solo lectura), `identity` (`REAL | ALIAS`; `REAL` si `POST /users` no la manda; se cambia con `PATCH`), `savedDisplayName` (solo para el dueño) y `badges` (`FOUNDER | LINKEDIN_VERIFIED`, en lugar de `verifiedVia`; una desconocida se ignora). Con `ALIAS`, `displayName` viaja `null` en toda la API.

@@ -73,7 +73,7 @@
 ## 10. Documentos (BR-13, BR-14)
 
 - `docs/references/api/responses/2026-12-30-backend.md`: la respuesta tal como llegó.
-- Los snapshots de E01 (usuario, `onboardingAnsweredAt`, `del_` reservado, `DELETE` con `newOwners`), E07 (el tipo nuevo, el `actor` de una cuenta borrada) y `entities.md` (`deleted` en las personas): una nota en cada uno, hasta que el backend mande su versión.
+- Los snapshots de E01 (usuario, `onboardingAnsweredAt`, `del_` reservado, `DELETE` con `newOwners`), E07 (el tipo nuevo, el `actor` de una cuenta borrada): una nota en cada uno, hasta que el backend mande su versión. `deleted` en las personas va en la nota de E01: el snapshot no tiene `entities.md`.
 - `proposals.md`: P-074 y P-076 pasan a "Adoptado por el front" (P-076 solo en lo que lee la web); se actualiza la línea de "Actualizado el".
 - `docs/references/api/respuesta-2026-12-30.md`: nuestra respuesta.
 
