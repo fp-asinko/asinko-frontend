@@ -1,4 +1,4 @@
-import { HouseIcon } from 'lucide-react'
+import { EllipsisIcon, HouseIcon } from 'lucide-react'
 import { Suspense } from 'react'
 import type { Metadata, Viewport } from 'next'
 import { Figtree } from 'next/font/google'
@@ -33,6 +33,8 @@ import { pickClientMessages } from '@/i18n/client-messages'
 import { TimeZoneSync } from '@/components/organisms/time-zone-sync'
 import { routing } from '@/i18n/routing'
 import { APP_VERSION } from '@/lib/app-version'
+import { BETA_WELCOME_COOKIE } from '@/lib/beta-welcome'
+import { BetaWelcome } from '@/components/organisms/beta-welcome/beta-welcome'
 import { isIndexable } from '@/lib/seo/robots'
 import { isDiscordBot, SHARE_THEME } from '@/lib/share-image/share-metadata'
 import { LEFT_COLUMN_COOKIE, siteFolded } from '@/lib/left-column'
@@ -115,7 +117,12 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
   const needsProfile = (await getAccountState()) === 'needs-profile'
   const session = needsProfile ? await readSession() : null
   // The left column as the viewer left it: drawn so on the server, nothing jumps (specs/sidebar-toggle).
-  const leftFolded = siteFolded((await cookies()).get(LEFT_COLUMN_COOKIE)?.value)
+  const cookieStore = await cookies()
+  const leftFolded = siteFolded(cookieStore.get(LEFT_COLUMN_COOKIE)?.value)
+  // The beta's welcome, until this browser closes it once (specs/beta BT-06, BT-08).
+  const welcomeSeen = cookieStore.has(BETA_WELCOME_COOKIE)
+  const tWelcome = await getTranslations('betaWelcome')
+  const tCommon = await getTranslations('common')
   // Whether the legal pages are published: their links, or "Coming soon" (specs/launch-0104 LA-13).
   const legalPublished = legalPublication().published
 
@@ -202,6 +209,30 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
                   </AppShell>
                   {/* Hover cards of groups, people and assets (specs/mention-preview). */}
                   <MentionPreviews />
+                  {!welcomeSeen && (
+                    <BetaWelcome
+                      version={APP_VERSION}
+                      texts={{
+                        title: tWelcome('title'),
+                        what: tWelcome('what'),
+                        beta: tWelcome('beta'),
+                        // Signed out, the "⋯" of the top bar; signed in, your photo's menu (BT-07).
+                        report: signedIn
+                          ? tWelcome('reportSignedIn')
+                          : tWelcome.rich('reportSignedOut', {
+                              menu: () => (
+                                <span className="inline-flex translate-y-0.5 items-center">
+                                  <EllipsisIcon aria-hidden className="size-4" />
+                                  <span className="sr-only">{tCommon('menu.more')}</span>
+                                </span>
+                              ),
+                            }),
+                        ok: tWelcome('ok'),
+                        reportBug: tCommon('bugReport.label'),
+                        close: tWelcome('close'),
+                      }}
+                    />
+                  )}
                 </ComposeProvider>
               </AuthGateProvider>
             </JoinedProvider>

@@ -2254,5 +2254,14 @@
       "message": "Message",
       "messageTo": "Message @{username}"
     }
+  },
+  "betaWelcome": {
+    "title": "Welcome to the Asinko beta",
+    "what": "Asinko is a social network for investors where reputation is earned by being right: publish theses, discuss in groups and build a public track record.",
+    "beta": "This is a beta, so some things may break or change.",
+    "reportSignedOut": "Found a bug? Open the <menu></menu> menu at the top and choose Report a bug.",
+    "reportSignedIn": "Found a bug? Open the menu of your profile picture and choose Report a bug.",
+    "ok": "Got it",
+    "close": "Close"
   }
 }

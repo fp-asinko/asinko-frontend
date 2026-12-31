@@ -108,3 +108,11 @@ suman a `CLIENT_NAMESPACES`.
 - **El ítem del menú es un `<a>` por `render` con función** (Base UI le pasa los hijos por props);
   `jsx-a11y/anchor-has-content` no lo ve y se desactiva en esa línea con su motivo.
 - **La bienvenida dice el menú que corresponde**: el "⋯" sin sesión y tu foto con sesión (BT-07).
+- **Los textos de la bienvenida los traduce el servidor (T-04).** El layout pasa a `BetaWelcome` sus
+  textos ya armados (`betaWelcome`, con el ícono del "⋯" por `t.rich`): solo viajan en las páginas
+  que la muestran, y el namespace no se suma a `CLIENT_NAMESPACES`. "Report a bug" usa
+  `common.bugReport.label`.
+- **Espera 600 ms antes de abrir (T-04)**, para que un modal de cuenta que abre la URL ya esté en la
+  página y la bienvenida no se le encime (BT-09).
+- **El título usa clases sueltas** (`text-xl font-bold`), como las otras ventanas: `type-step-title`
+  no le gana al tamaño que trae `DialogTitle` (`design-system.md § Tipografía`).

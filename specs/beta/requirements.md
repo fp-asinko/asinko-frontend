@@ -40,9 +40,9 @@
 
 ### Bienvenida
 
-- [ ] **BT-06** La **primera visita** de un navegador muestra una **ventana de bienvenida**, con o sin
+- [x] **BT-06** La **primera visita** de un navegador muestra una **ventana de bienvenida**, con o sin
       sesión, en cualquier página.
-- [ ] **BT-07** Contenido (textos en Q1):
+- [x] **BT-07** Contenido (textos en Q1):
   - un título, "Welcome to the Asinko beta";
   - qué es Asinko, en una o dos frases;
   - que es una beta: puede haber errores y cosas que cambien;
@@ -50,12 +50,12 @@
     en el texto; con sesión, el menú de tu foto (BT-12);
   - un botón principal, "Got it", que la cierra, y un botón secundario "Report a bug" que abre el
     mismo correo que el menú (BT-12).
-- [ ] **BT-08** Se cierra con "Got it", con la ✕ y con Escape. Cerrarla de cualquier forma la
+- [x] **BT-08** Se cierra con "Got it", con la ✕ y con Escape. Cerrarla de cualquier forma la
       recuerda: **no vuelve a aparecer en ese navegador** (un año).
-- [ ] **BT-09** No se encima con otra ventana: si al cargar está abierto el modal de cuenta o el
+- [x] **BT-09** No se encima con otra ventana: si al cargar está abierto el modal de cuenta o el
       onboarding, la bienvenida espera a la próxima página que se cargue sin ellos. Tampoco aparece en
       `/onboarding`.
-- [ ] **BT-10** Accesible: diálogo con su título como nombre, el foco entra en "Got it" y vuelve a la
+- [x] **BT-10** Accesible: diálogo con su título como nombre, el foco entra en "Got it" y vuelve a la
       página al cerrar. A 360 px entra entera, sin scroll horizontal.
 - [ ] **BT-11** No suma peso a la primera carga de quien ya la vio: la ventana se carga diferida y
       solo cuando hace falta.
