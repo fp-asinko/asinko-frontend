@@ -1,6 +1,6 @@
 import type { RawUserSummary } from '@/lib/api/contract'
 import { DEMO_USER } from '../demo-user'
-import { FAN_NAMES, PROFILES } from './users'
+import { DELETED_USERNAME, FAN_NAMES, PROFILES } from './users'
 
 // Who follows whom (E01, specs/follow-lists): @maria has enough followers to page (her fans, the
 // demo viewer and two of the regulars), and follows three people. The demo viewer follows the
@@ -17,6 +17,8 @@ const FOLLOWING: Record<string, string[]> = {
   [named('federico')[0]!]: named('maria'),
   [named('jeppe')[0]!]: named('maria'),
   ...Object.fromEntries(FANS.map((fan) => [fan, named('maria')])),
+  // A deleted account still in @maria's followers: the web leaves it out (BR-03).
+  [named(DELETED_USERNAME)[0]!]: named('maria'),
 }
 
 export function followingOf(userId: string): string[] {
@@ -43,5 +45,6 @@ export function listItem(userId: string): RawUserSummary {
     accuracyRate: user.accuracyRate,
     isFollowedByViewer:
       user.id === DEMO_USER.id ? null : followingOf(DEMO_USER.id).includes(user.id),
+    deleted: user.status === 'DELETED',
   }
 }

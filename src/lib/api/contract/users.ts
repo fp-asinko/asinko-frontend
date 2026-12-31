@@ -18,6 +18,8 @@ export const userSummarySchema = z.object({
    * a favorite; null in anyone else's, absent elsewhere.
    */
   isFavorite: z.boolean().nullable().optional(),
+  /** P-076 (backend 2026-12-30): a deleted account, as `del_…`. Absent in older mocks: false. */
+  deleted: z.boolean().optional(),
 })
 
 export const userSchema = z.object({

@@ -28,6 +28,9 @@ function profile(n: number, seed: Seed): RawProfile {
   }
 }
 
+/** How the backend names a deleted account (P-076): `del_` plus a short id. */
+export const DELETED_USERNAME = 'del_7f3a2c91'
+
 /** @maria's quieter followers (specs/follow-lists). */
 export const FAN_NAMES = [
   'satoshi_nights',
@@ -188,6 +191,15 @@ export const PROFILES: RawProfile[] = [
     followerCount: 23,
     isPublic: false,
   }),
+  // A deleted account (P-076): the backend keeps its content under `del_…` (backend-answer-1230).
+  profile(9, {
+    username: DELETED_USERNAME,
+    bio: null,
+    accuracyRate: null,
+    points: 0,
+    badgeStatus: 'NONE',
+    status: 'DELETED',
+  }),
   // @maria's quieter followers (specs/follow-lists): enough of them to page the list.
   ...FAN_NAMES.map((username, index) =>
     profile(20 + index, {
@@ -219,5 +231,6 @@ export function summary(username: string): RawUserSummary {
       return user.avatarUrl
     },
     accuracyRate: user.accuracyRate,
+    deleted: user.status === 'DELETED',
   }
 }

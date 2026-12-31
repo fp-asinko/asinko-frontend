@@ -3,7 +3,7 @@ import { hoursAgo, minutesAgo, mockId } from './ids'
 import { POSTS } from './posts'
 import { POLLS } from './polls'
 import { THESES } from './theses'
-import { summary } from './users'
+import { DELETED_USERNAME, summary } from './users'
 
 let counter = 0
 
@@ -409,6 +409,15 @@ export const COMMENTS_BY_CONTENT: Record<string, RawComment[]> = {
   ),
   [POLLS[0]!.id]: thread(
     comment({ author: 'jeppe', body: '150k is conservative.', ago: minutesAgo(40), score: 11 }),
+  ),
+  // By a deleted account (P-076): the comment stays, under `del_…` (backend-answer-1230 BR-06).
+  [POSTS.find((each) => each.title.startsWith('CPI comes out'))!.id]: thread(
+    comment({
+      author: DELETED_USERNAME,
+      body: '3.1. Shelter is still doing the heavy lifting.',
+      ago: hoursAgo(2),
+      score: 3,
+    }),
   ),
 }
 

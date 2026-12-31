@@ -2,7 +2,7 @@ import type { RawPost } from '@/lib/api/contract'
 import { communitySummary } from './communities'
 import { extractEntities } from './entities'
 import { hoursAgo, minutesAgo, mockId } from './ids'
-import { summary } from './users'
+import { DELETED_USERNAME, summary } from './users'
 
 type Seed = Pick<RawPost, 'title' | 'body'> & {
   community: string
@@ -313,8 +313,18 @@ export const POSTS: RawPost[] = [
     title: 'CPI comes out Thursday: what is your number?',
     body: '',
     score: 23,
-    commentCount: 0,
+    commentCount: 1,
     publishedAt: hoursAgo(3),
+  }),
+  // By a deleted account (P-076): its post stays, under `del_…` (backend-answer-1230 BR-06).
+  post(28, {
+    community: 'macro',
+    author: DELETED_USERNAME,
+    title: 'Bonds are the only honest market left',
+    body: 'Equities price stories. Bonds price arithmetic. Watch the 2s10s before you watch the headlines.',
+    score: 9,
+    commentCount: 0,
+    publishedAt: hoursAgo(30),
   }),
 ]
 

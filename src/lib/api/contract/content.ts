@@ -259,7 +259,12 @@ export const thesisUpdateSchema = z.object({
   id: z.uuid(),
   body: z.string(),
   createdAt: z.iso.datetime(),
-  author: z.object({ id: z.uuid(), username: z.string(), avatarUrl: z.string().nullable() }),
+  author: z.object({
+    id: z.uuid(),
+    username: z.string(),
+    avatarUrl: z.string().nullable(),
+    deleted: z.boolean().optional(),
+  }),
 })
 
 /** A thesis's updates: `{ items }`, as E11 says (backend 2026-11-25, P-039; our snapshot was off). */

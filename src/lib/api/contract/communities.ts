@@ -66,6 +66,8 @@ export const communityMemberSchema = z.object({
   role: membershipSchema,
   isFollowedByViewer: z.boolean().nullable().optional(),
   displayName: z.string().nullable().optional(),
+  /** P-076 (backend 2026-12-30): a deleted account, as `del_…`. Absent in older mocks: false. */
+  deleted: z.boolean().optional(),
 })
 
 export type RawCommunityMember = z.infer<typeof communityMemberSchema>
@@ -124,6 +126,8 @@ export const suggestedUserSchema = z.object({
   /** Where they published most in the last 90 days, up to 3. */
   activeCommunities: z.array(z.object({ slug: z.string() })).optional(),
   latestPost: feedTeaserSchema.nullable().optional(),
+  /** P-076 (backend 2026-12-30): a deleted account. Absent in older mocks: false. */
+  deleted: z.boolean().optional(),
 })
 
 export type RawSuggestedUser = z.infer<typeof suggestedUserSchema>

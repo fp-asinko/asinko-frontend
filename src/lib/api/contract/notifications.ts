@@ -6,6 +6,8 @@ const person = z.object({
   username: z.string().min(1),
   displayName: z.string().nullable(),
   avatarUrl: z.string().nullable(),
+  /** P-076 (backend 2026-12-30): a deleted account, as `del_…`. Absent in older mocks: false. */
+  deleted: z.boolean().optional(),
 })
 
 const resolvedState = z.enum(['CORRECT', 'INCORRECT', 'DISPUTED', 'CANCELLED'])
