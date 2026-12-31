@@ -4,14 +4,18 @@
 > corre, una bienvenida que explique Asinko muy por arriba y diga dónde reportar bugs, y una forma
 > de reportarlos que mande un mail a `dev@asinko.com`. Decisiones del mismo día:
 >
-> - **El reporte abre el correo** de la persona (`mailto:`), sin backend ni proveedor de email.
+> - ~~**El reporte abre el correo** de la persona (`mailto:`), sin backend ni proveedor de email.~~
+>   **Revisión 2 (Juan, 2026-12-31):** abrir el correo externo no convence. El reporte es **una
+>   página propia con un formulario**; al tocar Enviar, nuestro servidor manda el mail con
+>   **Resend**. Sin sesión también se puede, con un mail opcional para responder. Dos campos (qué
+>   pasó, qué esperabas), sin captura.
 > - **"Reportar un bug" vive en el menú "⋯"** de la barra superior, en todos los tamaños. Con sesión
 >   el "⋯" no existe: va en el menú de tu foto (Juan, mismo día).
 > - **La bienvenida aparece una vez por navegador**, con o sin sesión.
 > - **"beta" y la versión se ven en todos los tamaños**, también a 360 px.
 >
 > **Aprobada** por Juan el 2026-12-31, con los textos de Q1. Jira: MVP-701 (T-01 a T-06 = MVP-702 a
-> MVP-707).
+> MVP-707). **Revisión 2 aprobada** por Juan el 2026-12-31 (BT-12 a BT-22; T-07 a T-11 = MVP-708 a MVP-712).
 
 ## User stories
 
@@ -60,26 +64,53 @@
 - [ ] **BT-11** No suma peso a la primera carga de quien ya la vio: la ventana se carga diferida y
       solo cuando hace falta.
 
-### Reportar un bug
+### Reportar un bug (revisión 2)
 
-- [x] **BT-12** **"Report a bug"** está en el menú "⋯" de la barra superior sin sesión y, con sesión,
-      en el menú de tu foto (el desplegable desde `md` y el panel de mobile), donde están idioma y
-      tema (Juan, 2026-12-31: el "⋯" solo existe sin sesión, PM-05). Abre la app de correo de la
-      persona con un mail nuevo:
-  - **para** `dev@asinko.com`;
-  - **asunto** "Bug report — Asinko beta 0.4.0";
-  - **cuerpo** con dos preguntas para completar ("What happened?", "What did you expect?") y, abajo,
-    los datos para reproducirlo: la página (la ruta, sin la parte de la query), la versión, el
-    idioma y el navegador.
-- [x] **BT-13** La persona ve y puede editar todo antes de mandarlo: nada se manda solo. El cuerpo no
-      lleva datos de la cuenta (ni username ni email).
-- [x] **BT-14** El asunto y las preguntas van en el idioma de la página. Los datos de abajo van
-      siempre en inglés, para el equipo.
+> Reemplaza a la versión con `mailto:` (BT-12 a BT-14 de la revisión 1, implementados en T-02 y
+> T-03 y que se sacan en T-07).
+
+- [ ] **BT-12** **"Report a bug"** sigue en los mismos lugares: el menú "⋯" sin sesión, el menú de tu
+      foto con sesión (desplegable y panel de mobile) y el botón secundario de la bienvenida. Ahora
+      es un link a la página **Report a bug**, que recuerda de qué página venías.
+- [ ] **BT-13** La página vive en `/en/report-bug`, `/es/reportar-bug` y `/pt/reportar-bug`, con el
+      shell de siempre. La palabra de otro idioma redirige a la del idioma (como Ajustes). No se
+      indexa (`noindex`).
+- [ ] **BT-14** El formulario tiene:
+  - **What happened?** (obligatorio, de 10 a 2000 caracteres);
+  - **What did you expect?** (opcional, hasta 2000);
+  - **Your email** (opcional, solo sin sesión), para poder responderte.
+
+  Debajo, en gris, **lo que se manda además**: la página de la que venías, la versión, el idioma y
+  el navegador. La persona lo ve antes de enviar; nada se manda sin que lo vea.
+
+- [ ] **BT-15** Al tocar **Send**, el servidor manda **un mail a `dev@asinko.com`**:
+  - **asunto** "Bug report — Asinko beta 0.4.0 — /en/hub/defi";
+  - **cuerpo** con las dos respuestas y el bloque de datos (página, versión, idioma, navegador y, con
+    sesión, el username);
+  - **responder a**: el mail que dejó la persona sin sesión. Con sesión, nadie: se le escribe por
+    su username.
+- [ ] **BT-16** Mientras se manda, el botón muestra que está enviando y no se puede tocar de nuevo.
+      Si sale bien, la página muestra **"Thanks! We got your report."** con un link para volver a la
+      página de la que venías.
+- [ ] **BT-17** Errores: cada campo inválido muestra su mensaje debajo, y el foco va al primero. Si el
+      envío falla, un aviso dice que no se pudo mandar y que lo intente de nuevo, **sin perder lo
+      escrito**.
+- [ ] **BT-18** La página de la que venías solo puede ser una ruta interna (empieza con `/`, no con
+      `//`), sin query ni hash; si no, se manda sin página (`security.md § 5`).
+- [ ] **BT-19** Contra el spam: un campo trampa invisible (si viene lleno, se responde como si
+      hubiera salido bien y no se manda nada) y los largos máximos de cada campo. Ver Q2.
+- [ ] **BT-20** El mail no lleva HTML de la persona: se manda como texto plano. La clave de Resend
+      solo existe en el servidor y nunca llega al navegador ni a los logs.
+- [ ] **BT-21** Sin la clave de Resend (desarrollo, CI, preview con mocks), el envío se simula: la
+      página responde igual y no sale ningún mail. En producción la clave es obligatoria: sin ella
+      el build falla.
+- [ ] **BT-22** Accesible y mobile first: cada campo con su rótulo visible, entra en 360 px sin scroll
+      horizontal, campos de 16 px o más. El formulario se carga diferido (zod, `seo.md`).
 
 ## Fuera de alcance
 
-- Un formulario dentro de la web o un servidor que mande el mail (se eligió `mailto:`).
-- Capturas de pantalla adjuntas automáticamente: la persona puede adjuntarlas en su correo.
+- Capturas de pantalla adjuntas (pediría subir archivos).
+- Guardar los reportes en una base o un tracker: solo se manda el mail.
 - Recordar la bienvenida por cuenta (pediría al backend guardar que la vio).
 - Ocultar "beta" al lanzar: se saca con otro cambio cuando llegue el `1.0.0`.
 - La app (`asinko-mobile`).
@@ -89,6 +120,8 @@
 - La versión de `package.json` (`src/lib/app-version.ts`), que mantiene release-please.
 - El menú "⋯" (`MoreMenu`, `specs/header-refresh`).
 - El modal de cuenta y el onboarding (`specs/auth`, `specs/onboarding`), para no encimarse.
+- **Resend** (revisión 2): una cuenta, el dominio `asinko.com` verificado (registros DNS) y una API
+  key por ambiente en Vercel (`RESEND_API_KEY`). Lo hace Juan: el front no crea cuentas.
 
 ## Preguntas abiertas
 
@@ -100,3 +133,14 @@
   - "Found a bug? Open the ⋯ menu at the top and choose Report a bug."
 
   **Decidido (Juan, 2026-12-31):** van así.
+
+- **Q2. ¿Hace falta un límite de envíos?** El límite del backend no cubre esto: el mail sale de
+  nuestro servidor. La propuesta es campo trampa + largos máximos (BT-19) y, si llega spam, una
+  regla de límite en el firewall de Vercel para los POST a la página (sin código). Un contador en
+  memoria no sirve en Vercel (cada instancia tiene el suyo).
+
+  **Decidido (Juan, 2026-12-31):** así, sin límite en el código.
+
+- **Q3. El remitente.** Propuesta: `Asinko beta <beta@asinko.com>`, del dominio verificado en Resend.
+
+  **Decidido (Juan, 2026-12-31):** `dev@asinko.com`, el mismo que recibe.

@@ -1,6 +1,7 @@
 # Beta — Design
 
-> Cómo se construye `requirements.md`. Todo es del front: sin endpoints nuevos ni propuestas.
+> Cómo se construye `requirements.md`. Todo es del front: sin endpoints nuevos ni propuestas. La
+> revisión 2 (§ 7) suma el envío del mail con Resend, desde nuestro servidor.
 
 ## 1. "beta 0.4.0" (BT-01 a BT-05)
 
@@ -123,3 +124,123 @@ suman a `CLIENT_NAMESPACES`.
   (`min-h-11`); el globo del "⋯" dice que ahí también se reportan bugs; el reporte toma la URL real
   (`usePathname()` de next-intl devolvía la ruta interna, `/hub/defi`, y en español perdía la
   traducción); el layout solo traduce los textos de la bienvenida si la va a mostrar.
+
+## 7. Revisión 2: el formulario (BT-12 a BT-22)
+
+### Rutas
+
+- `src/i18n/bug-report-path.ts`: `BUG_REPORT_SEGMENT = { en: 'report-bug', es: 'reportar-bug', pt:
+'reportar-bug' }` y `bugReportPath(locale, from?)`, como `settings-path.ts`. Dos carpetas,
+  `app/[locale]/report-bug/` y `app/[locale]/reportar-bug/` (sirve a `es` y `pt`); cada una chequea
+  que su palabra sea la del idioma y si no redirige con 308. Fuera de `(main)`, sin `loading.tsx`.
+- `?from=/en/hub/defi`: la página de la que venías. Lo arman los links de los menús y de la
+  bienvenida con `window.location.pathname` (la URL real, § 6). La página lo valida con zod: ruta
+  interna, sin `//`, sin `?` ni `#`, hasta 300 caracteres; si no cumple, `from` queda vacío (BT-18).
+- Metadata: título "Report a bug", `robots: noindex` (BT-13).
+
+### Feature `bug-report`
+
+```
+src/features/bug-report/
+├── actions/send-bug-report.action.ts   # valida, arma el mail, llama a sendEmail
+├── schemas/bug-report.schema.ts        # happened, expected, email, from, website (trampa)
+├── lib/bug-report-email.ts             # asunto y cuerpo en texto plano (puro, con test)
+├── components/bug-report-page.tsx      # servidor: título, datos que se mandan, el form diferido
+├── components/bug-report-form.tsx      # cliente: react-hook-form + zodResolver, diferido
+└── index.ts
+```
+
+- **Esquema** (BT-14, BT-19): `happened` 10–2000 (trim), `expected` 0–2000, `email` vacío o
+  `z.email()` hasta 254, `from` como arriba, `website` (trampa) cualquier string hasta 200. Mensajes
+  como claves (`bugReport.errors.*`).
+- **La action** (`security.md § 5`): `safeParse` del input; si `website` viene lleno, devuelve
+  `{ ok: true }` sin mandar. Con sesión (`getViewer()`) suma el username y descarta `email`. La
+  versión (`APP_VERSION`), el idioma (`getLocale()`) y el navegador (`headers().get('user-agent')`,
+  hasta 300 caracteres) los pone el servidor, no el form. Devuelve `ActionResult<null>`:
+  `bugReport.errors.invalid` con `fieldErrors` o `bugReport.errors.send`.
+- **El mail** (BT-15, BT-20): `bugReportEmail({...})` devuelve `{ subject, text }`. Texto plano, sin
+  HTML: `text` en Resend.
+
+  ```
+  What happened?
+  <respuesta>
+
+  What did you expect?
+  <respuesta o "—">
+
+  ---
+  Page: /en/hub/defi
+  Version: 0.4.0
+  Language: en
+  Browser: <user agent>
+  User: @federicopiva          (solo con sesión)
+  ```
+
+  Las etiquetas del mail van en inglés, para el equipo (sigue BT-14 de la revisión 1).
+
+### Envío: `src/lib/email/`
+
+- `send-email.ts` (`server-only`): `sendEmail({ to, subject, text, replyTo? })` hace un `POST
+https://api.resend.com/emails` con `fetch`, `Authorization: Bearer RESEND_API_KEY`, timeout de 10 s.
+  **Sin el SDK de Resend**: son unas 30 líneas (criterio 2 de `libraries.md`), y no suma dependencia.
+  Devuelve `{ ok: true }` o `{ ok: false }`; un fallo (red, timeout, `4xx`/`5xx`) se reporta a Sentry
+  con el status, nunca con el contenido del mail ni el email de la persona.
+- Sin `RESEND_API_KEY` (BT-21) devuelve `{ ok: true }` sin llamar a la red.
+- Por Dependency Inversion la action llama a `sendEmail`, y su test la mockea en el borde.
+
+### Variables de entorno (`src/env.ts`)
+
+| Variable          | Dónde    | Para qué                                                                                    |
+| ----------------- | -------- | ------------------------------------------------------------------------------------------- |
+| `RESEND_API_KEY`  | Servidor | Clave de Resend. Opcional fuera de producción; obligatoria con `APP_ENV=production` (BT-21) |
+| `BUG_REPORT_FROM` | Servidor | Remitente, de un dominio verificado. Por defecto `Asinko beta <dev@asinko.com>` (Q3)        |
+
+- Se suman a `.env.example` con placeholders. La key nunca lleva `NEXT_PUBLIC_`.
+- CSP: sin cambios. El navegador no habla con Resend.
+
+### El formulario (BT-14, BT-16, BT-17, BT-22)
+
+- `BugReportPage` (servidor) dibuja el título, una línea corta, la lista de lo que se manda además
+  (página, versión, idioma; el navegador como "your browser") y un esqueleto con el alto del form
+  mientras carga `BugReportForm` (`next/dynamic`), como crear post: zod no viaja en la primera carga.
+- Campos con los mismos estilos que crear post (`FIELD_BOX`, rótulo visible, `text-base`),
+  `Textarea` de shadcn. El campo trampa va fuera de la vista (`sr-only`-like con `aria-hidden`,
+  `tabIndex={-1}`, `autoComplete="off"`), no con `display: none`, que algunos bots saltan.
+- `useTransition` + la action: el botón "Send" pasa a "Sending…" y queda `disabled` (BT-16). Con
+  `ok`, el form se reemplaza por el mensaje de gracias (`role="status"`) y el link "Back to where you
+  were" (a `from`, o al Home). Con error de campos, `setError` y foco al primero; con
+  `bugReport.errors.send`, un aviso `role="alert"` arriba del botón y los textos quedan (BT-17).
+
+### Lo que se saca
+
+- `bugReportHref` (`src/lib/bug-report.ts`) y `useBugReportHref` con sus tests; las claves
+  `common.bugReport.subject`, `happened` y `expected` pasan a `bugReport.*` (formulario).
+- Los menús y la bienvenida usan `Link` de `@/i18n/navigation` (el ítem del menú por `render`, igual
+  que hoy con el `<a>`) y ya no necesitan `version` para el link: la versión deja de bajar a los
+  menús.
+
+### Textos (`bugReport.*`, nuevo namespace en `CLIENT_NAMESPACES` por el form)
+
+| Clave              | en                                                                      | es                                                                 | pt                                                             |
+| ------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------- |
+| `title`            | Report a bug                                                            | Reportar un bug                                                    | Reportar um bug                                                |
+| `intro`            | Tell us what went wrong and we'll look into it.                         | Cuéntanos qué falló y lo revisamos.                                | Conte o que deu errado e vamos verificar.                      |
+| `happened`         | What happened?                                                          | ¿Qué pasó?                                                         | O que aconteceu?                                               |
+| `expected`         | What did you expect? (optional)                                         | ¿Qué esperabas? (opcional)                                         | O que você esperava? (opcional)                                |
+| `email`            | Your email (optional)                                                   | Tu email (opcional)                                                | Seu e-mail (opcional)                                          |
+| `emailHint`        | Only to reply to you about this report.                                 | Solo para responderte sobre este reporte.                          | Só para responder a você sobre este relato.                    |
+| `context`          | We'll also send: this page, the version, the language and your browser. | También mandamos: la página, la versión, el idioma y tu navegador. | Também enviamos: a página, a versão, o idioma e seu navegador. |
+| `send` / `sending` | Send / Sending…                                                         | Enviar / Enviando…                                                 | Enviar / Enviando…                                             |
+| `thanks`           | Thanks! We got your report.                                             | ¡Gracias! Recibimos tu reporte.                                    | Obrigado! Recebemos seu relato.                                |
+| `back`             | Back to where you were                                                  | Volver a donde estabas                                             | Voltar para onde você estava                                   |
+| `errors.*`         | `happened`, `email`, `invalid`, `send`                                  |                                                                    |                                                                |
+
+### Tests
+
+- `bug-report.schema.test.ts`, `bug-report-email.test.ts`, `send-email.test.ts` (fetch falso: ok,
+  status de error, timeout, sin key), `send-bug-report.action.test.ts` (input inválido, trampa, con y
+  sin sesión, el username sale de la sesión, fallo del envío), `bug-report-form.test.tsx`,
+  `bug-report-path.test.ts`, `env` (key obligatoria en producción).
+- `e2e/beta.spec.ts`: desde el menú (con y sin sesión) se llega a la página con `from`; se manda un
+  reporte (simulado, sin key) y se ve el gracias; errores de campos; axe; 360 px.
+- `e2e/performance.spec.ts`: la ruta nueva en la lista del presupuesto.
