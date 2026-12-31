@@ -379,7 +379,7 @@
   "seasonTokens": {
     "label": "Tokens",
     "badge": "Próximamente",
-    "title": "Publica bien. Gana por ello.",
+    "title": "Publica bien. Gana.",
     "body": "Los Season Tokens premian a quienes vale la pena leer. Los miembros del Creator Program podrán cambiarlos por dinero.",
     "notify": "Avísame del lanzamiento",
     "joined": "Ya estás en la lista",
@@ -389,11 +389,11 @@
     "label": "Novedades",
     "duels": {
       "label": "Duelos",
-      "title": "Haz tu predicción. Gánales."
+      "title": "Acierta. Gánales."
     },
     "live": {
       "label": "En vivo",
-      "title": "El mercado se mueve. Coméntalo en vivo."
+      "title": "El mercado, en vivo."
     }
   },
   "authGate": {

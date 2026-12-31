@@ -19,9 +19,9 @@ Anunciar lo que viene en Asinko (Tokens, Duels y Live) en el mismo lugar, sin su
 - [x] **PC-01** Tres banners con la forma del de Tokens (`specs/season-tokens-banner`: tarjeta clara `bg-surface` con borde, ícono y rótulo en mayúsculas, la píldora "Coming soon" y el título), cada uno con su ilustración azul cortada por la esquina. Un poco más grandes que el de Tokens de antes (Juan, 2026-12-30): 16 px de relleno y la ilustración de 80 px:
   - **Tokens:** el de hoy, sin cambios (sin texto ni botón, ST-17).
   - **Duels** ("Duels" / "Duelos" / "Duelos"): "Call it. Beat them." Ilustración: dos espadas cruzadas sobre un rombo azul.
-  - **Live** ("Live" / "En vivo" / "Ao vivo"): "Markets move. Talk it through, live." Ilustración: un círculo azul con las ondas de una señal.
+  - **Live** ("Live" / "En vivo" / "Ao vivo"): "Talk markets, live." (antes "Markets move. Talk it through, live.", PC-13) Ilustración: un círculo azul con las ondas de una señal.
 - [x] **PC-02** Son anuncios: no llevan a ninguna página ni piden nada (Duels es de la fase 4, que necesita validación legal; Live, de la fase 3, `docs/product/overview.md`). Nunca un saldo ni un precio.
-- [x] **PC-03** Textos en en, es y pt. Los títulos de Duels y Live en es y pt son una propuesta a confirmar por el PO (`TODO(i18n)`, `i18n.md`): es "Haz tu predicción. Gánales." y "El mercado se mueve. Coméntalo en vivo."; pt "Faça sua previsão. Vença." y "O mercado se mexe. Comente ao vivo."
+- [x] **PC-03** Textos en en, es y pt. Los títulos de Duels y Live en es y pt son una propuesta a confirmar por el PO (`TODO(i18n)`, `i18n.md`): es "Acierta. Gánales." y "El mercado, en vivo."; pt "Acerte. Vença." y "O mercado, ao vivo." (acortados por PC-13)
 
 ### El carrusel
 
@@ -36,6 +36,13 @@ Anunciar lo que viene en Asinko (Tokens, Duels y Live) en el mismo lugar, sin su
 ### Dónde
 
 - [x] **PC-11** En el lugar del banner de Tokens: la columna derecha del Home y la portada del cuestionario (`specs/investor-quiz` QZ-22).
+
+### Un renglón (Juan, 2026-12-31)
+
+- [x] **PC-13** El título de cada banner entra en **un renglón** en los tres idiomas, así el carrusel es más bajo (toma el alto del más alto, PC-05). Hay 189 px para el texto (el resto lo cubre la ilustración). Se acortaron:
+  - Live: en "Talk markets, live."; es "El mercado, en vivo."; pt "O mercado, ao vivo."
+  - Duels: es "Acierta. Gánales."; pt "Acerte. Vença." (en sigue "Call it. Beat them.").
+  - Tokens: es "Publica bien. Gana."; pt "Publique bem. Ganhe." (en sigue "Post well. Get paid."). Cambia copy aprobado por el PO en `specs/season-tokens-banner` Q2: **a confirmar con el PO** (`TODO(i18n)`).
 
 ### Calidad
 

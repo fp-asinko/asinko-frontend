@@ -16,9 +16,9 @@ describe('The right column banners (specs/promo-carousel)', () => {
     expect(screen.getByRole('region', { name: 'Call it. Beat them.' })).toHaveTextContent(
       'DuelsComing soon',
     )
-    expect(
-      screen.getByRole('region', { name: 'Markets move. Talk it through, live.' }),
-    ).toHaveTextContent('LiveComing soon')
+    expect(screen.getByRole('region', { name: 'Talk markets, live.' })).toHaveTextContent(
+      'LiveComing soon',
+    )
     expect(screen.queryByRole('link')).toBeNull()
   })
 

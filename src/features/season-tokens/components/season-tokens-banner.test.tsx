@@ -61,9 +61,7 @@ describe('SeasonTokensBanner (specs/season-tokens-banner)', () => {
     renderWithIntl(<SeasonTokensBanner notify={<NotifyLaunchButton status="open" />} />, {
       locale: 'pt',
     })
-    expect(
-      screen.getByRole('heading', { name: 'Publique bem. Seja recompensado.' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Publique bem. Ganhe.' })).toBeInTheDocument()
     expect(screen.getByText('Em breve')).toBeInTheDocument()
   })
 })
