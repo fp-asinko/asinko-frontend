@@ -40,7 +40,7 @@ test.describe('Beta (specs/beta)', () => {
   }) => {
     await page.goto('/en')
     await expect(welcome(page)).toBeVisible()
-    await expect(welcome(page)).toContainText('Open the menu of your profile picture')
+    await expect(welcome(page)).toContainText("Open your profile picture's menu")
     await expect(page.getByRole('button', { name: 'Got it' })).toBeFocused()
     await expectNoA11yViolations(page)
 

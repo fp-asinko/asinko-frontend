@@ -1,7 +1,9 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { BugIcon, FlaskConicalIcon, TargetIcon, type LucideIcon } from 'lucide-react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useBugReportPath } from '@/components/organisms/app-shell/use-bug-report-path'
+import { AsinkoLogo } from '@/components/ui/asinko-logo'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Link } from '@/i18n/navigation'
 import { writeBetaWelcomeSeen } from '@/lib/beta-welcome'
@@ -9,6 +11,29 @@ import type { BetaWelcomeTexts } from './beta-welcome.types'
 
 const PILL =
   'inline-flex min-h-11 tap items-center justify-center rounded-full px-4 type-action outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
+
+/** One of the three points (BT-26): its icon in a grey circle, a bold line and the detail. */
+function Point({
+  icon: Icon,
+  title,
+  children,
+}: {
+  icon: LucideIcon
+  title: string
+  children: ReactNode
+}) {
+  return (
+    <li className="flex gap-3">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-foreground">
+        <Icon aria-hidden className="size-4.5" />
+      </span>
+      <div className="min-w-0 pt-0.5">
+        <p className="type-action text-foreground">{title}</p>
+        <p className="mt-0.5 type-small text-muted-foreground">{children}</p>
+      </div>
+    </li>
+  )
+}
 
 /**
  * The welcome itself (BT-07, BT-08, BT-10): what Asinko is, that it's a beta and where to report a
@@ -31,16 +56,38 @@ export function BetaWelcomeDialog({ texts }: { texts: BetaWelcomeTexts }) {
         if (!next) close()
       }}
     >
-      <DialogContent closeLabel={texts.close} initialFocus={ok} className="gap-4 sm:max-w-md">
-        <DialogTitle className="pr-8 text-xl leading-tight font-bold tracking-tight">
+      <DialogContent
+        closeLabel={texts.close}
+        initialFocus={ok}
+        className="gap-5 overflow-hidden sm:max-w-md"
+      >
+        {/* The logo and its beta pill, as in the top bar (BT-26). Decorative: the title names it. */}
+        <div
+          aria-hidden
+          className="-mx-4 -mt-4 flex items-baseline gap-2.5 border-b bg-surface px-5 pt-6 pb-5"
+        >
+          <AsinkoLogo label="" className="h-7" />
+          <span className="rounded-full bg-muted px-2 py-0.5 type-meta text-muted-foreground italic">
+            {texts.badge}
+          </span>
+        </div>
+        <DialogTitle className="text-xl leading-tight font-bold tracking-tight text-balance">
           {texts.title}
         </DialogTitle>
-        <DialogDescription render={<div />} className="flex flex-col gap-3">
-          <p className="text-foreground">{texts.what}</p>
-          <p>{texts.beta}</p>
-          <p>{texts.report}</p>
+        <DialogDescription render={<div />}>
+          <ul className="flex flex-col gap-4">
+            <Point icon={TargetIcon} title={texts.whatTitle}>
+              {texts.what}
+            </Point>
+            <Point icon={FlaskConicalIcon} title={texts.betaTitle}>
+              {texts.beta}
+            </Point>
+            <Point icon={BugIcon} title={texts.reportTitle}>
+              {texts.report}
+            </Point>
+          </ul>
         </DialogDescription>
-        <div className="flex flex-wrap justify-end gap-2 pt-1">
+        <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
           {/* The bug report's page, and the welcome is done (BT-07, BT-12). */}
           <Link
             href={bugReport}

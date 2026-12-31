@@ -2254,10 +2254,13 @@
   },
   "betaWelcome": {
     "title": "Welcome to the Asinko beta",
-    "what": "Asinko is a social network for investors where reputation is earned by being right: publish theses, discuss in groups and build a public track record.",
-    "beta": "This is a beta, so some things may break or change.",
-    "reportSignedOut": "Found a bug? Open the <menu></menu> menu at the top and choose Report a bug.",
-    "reportSignedIn": "Found a bug? Open the menu of your profile picture and choose Report a bug.",
+    "whatTitle": "Reputation is earned by being right",
+    "what": "A social network for investors: publish theses, discuss in groups and build a public track record.",
+    "betaTitle": "It's a beta",
+    "beta": "Some things may break or change.",
+    "reportTitle": "Found a bug?",
+    "reportSignedOut": "Open the <menu></menu> menu at the top and choose Report a bug.",
+    "reportSignedIn": "Open your profile picture's menu and choose Report a bug.",
     "ok": "Got it",
     "close": "Close"
   },

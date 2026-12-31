@@ -15,7 +15,7 @@
 > - **"beta" y la versión se ven en todos los tamaños**, también a 360 px.
 >
 > **Aprobada** por Juan el 2026-12-31, con los textos de Q1. Jira: MVP-701 (T-01 a T-06 = MVP-702 a
-> MVP-707). **Revisión 2 aprobada** por Juan el 2026-12-31 (BT-12 a BT-22; T-07 a T-11 = MVP-708 a MVP-712); **revisión 3** (BT-23 a BT-25, T-12), pedida y decidida por Juan el mismo día.
+> MVP-707). **Revisión 2 aprobada** por Juan el 2026-12-31 (BT-12 a BT-22; T-07 a T-11 = MVP-708 a MVP-712); **revisiones 3 y 4** (BT-23 a BT-26, T-12 y T-13), pedidas y decididas por Juan el mismo día.
 
 ## User stories
 
@@ -123,6 +123,16 @@
 - [x] **BT-25** La **columna derecha** de la página tiene la tarjeta **"How to write a good
       report"**: qué hiciste paso a paso, qué viste, qué esperabas y en qué dispositivo; y una nota
       de que cada reporte llega al equipo. Debajo, el pie de siempre.
+
+### Revisión 4: el estilo de la bienvenida (Juan, 2026-12-31)
+
+> Pedido de Juan: "mejora el modal". Eligió la cabecera con el logo y tres puntos con ícono.
+
+- [x] **BT-26** La bienvenida arranca con una **cabecera** gris con el logo y la píldora
+      "beta {version}" (decorativa), y el texto pasa a **tres puntos con ícono**, cada uno con una
+      línea en negrita y el detalle: la reputación se gana acertando, es una beta, ¿encontraste un
+      bug? (dónde reportarlo, como BT-07). En el teléfono los botones van a lo ancho, Entendido
+      arriba.
 
 ## Fuera de alcance
 

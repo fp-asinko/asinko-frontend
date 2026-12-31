@@ -11,9 +11,13 @@ vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
 
 const texts = {
   title: 'Welcome to the Asinko beta',
-  what: 'Asinko is a social network for investors.',
-  beta: 'This is a beta, so some things may break or change.',
-  report: 'Found a bug? Open the menu and choose Report a bug.',
+  badge: 'beta 0.4.0',
+  whatTitle: 'Reputation is earned by being right',
+  what: 'A social network for investors.',
+  betaTitle: "It's a beta",
+  beta: 'Some things may break or change.',
+  reportTitle: 'Found a bug?',
+  report: 'Open the menu and choose Report a bug.',
   ok: 'Got it',
   reportBug: 'Report a bug',
   close: 'Close',
@@ -28,8 +32,11 @@ describe('BetaWelcomeDialog (specs/beta BT-07, BT-08, BT-10)', () => {
   it('explains the beta, starts on Got it and remembers it when closed', async () => {
     renderWithIntl(<BetaWelcomeDialog texts={texts} />)
     const dialog = await screen.findByRole('dialog', { name: 'Welcome to the Asinko beta' })
-    expect(dialog).toHaveTextContent('This is a beta')
+    expect(dialog).toHaveTextContent("It's a beta")
     expect(dialog).toHaveTextContent('Found a bug?')
+    // The three points, as a list, and the beta pill by the logo (BT-26).
+    expect(screen.getAllByRole('listitem')).toHaveLength(3)
+    expect(dialog).toHaveTextContent('beta 0.4.0')
     const ok = screen.getByRole('button', { name: 'Got it' })
     await waitFor(() => expect(ok).toHaveFocus())
 

@@ -37,15 +37,22 @@
       Textos `bugReport.tips.*`. Tests de la cabecera, los tips y el form; e2e y presupuesto de la
       ruta (BT-23 a BT-25).
 
+### Revisión 4
+
+- [x] **T-13** (S) La bienvenida con cabecera (logo y píldora) y tres puntos con ícono; textos
+      `betaWelcome.*Title` y los detalles más cortos. Test de la ventana (BT-26).
+
 ## Criterios → tests
 
-| Criterio             | Test                                                                                                         |
-| -------------------- | ------------------------------------------------------------------------------------------------------------ |
-| BT-01 a BT-05        | `site-header.test.tsx`, `e2e/beta.spec.ts`                                                                   |
-| BT-06 a BT-10        | `beta-welcome.test.tsx`, `e2e/beta.spec.ts`                                                                  |
-| BT-11                | `e2e/performance.spec.ts`                                                                                    |
-| BT-12                | `more-menu.test.tsx`, `profile-menu.test.tsx`, `beta-welcome.test.tsx`, `e2e/beta.spec.ts`                   |
-| BT-13, BT-18         | `bug-report-path.test.ts`, `bug-report.schema.test.ts`, `e2e/beta.spec.ts`                                   |
-| BT-14 a BT-17, BT-19 | `send-bug-report.action.test.ts`, `bug-report-email.test.ts`, `bug-report-form.test.tsx`, `e2e/beta.spec.ts` |
-| BT-20, BT-21         | `send-email.test.ts`, `env.test.ts`                                                                          |
-| BT-22                | `bug-report-form.test.tsx`, `e2e/beta.spec.ts`, `e2e/performance.spec.ts`                                    |
+| Criterio             | Test                                                                                                                              |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| BT-01 a BT-05        | `site-header.test.tsx`, `e2e/beta.spec.ts`                                                                                        |
+| BT-06 a BT-10        | `beta-welcome.test.tsx`, `e2e/beta.spec.ts`                                                                                       |
+| BT-11                | `e2e/performance.spec.ts`                                                                                                         |
+| BT-12                | `more-menu.test.tsx`, `profile-menu.test.tsx`, `beta-welcome.test.tsx`, `e2e/beta.spec.ts`                                        |
+| BT-13, BT-18         | `bug-report-path.test.ts`, `bug-report.schema.test.ts`, `e2e/beta.spec.ts`                                                        |
+| BT-14 a BT-17, BT-19 | `send-bug-report.action.test.ts`, `bug-report-email.test.ts`, `bug-report-form.test.tsx`, `e2e/beta.spec.ts`                      |
+| BT-20, BT-21         | `send-email.test.ts`, `env.test.ts`                                                                                               |
+| BT-22                | `bug-report-form.test.tsx`, `e2e/beta.spec.ts`, `e2e/performance.spec.ts`                                                         |
+| BT-23 a BT-25        | `bug-report-hero.test.tsx`, `bug-report-tips.test.tsx`, `bug-report-form.test.tsx`, `e2e/beta.spec.ts`, `e2e/performance.spec.ts` |
+| BT-26                | `beta-welcome.test.tsx`, `e2e/beta.spec.ts`                                                                                       |

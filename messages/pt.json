@@ -2254,10 +2254,13 @@
   },
   "betaWelcome": {
     "title": "Boas-vindas à beta da Asinko",
-    "what": "A Asinko é uma rede social de investidores onde a reputação se conquista acertando: publique teses, converse em grupos e construa um histórico público.",
-    "beta": "É uma beta: algumas coisas podem falhar ou mudar.",
-    "reportSignedOut": "Encontrou um bug? Abra o menu <menu></menu> no topo e escolha Reportar um bug.",
-    "reportSignedIn": "Encontrou um bug? Abra o menu da sua foto de perfil e escolha Reportar um bug.",
+    "whatTitle": "A reputação se conquista acertando",
+    "what": "Uma rede social de investidores: publique teses, converse em grupos e construa um histórico público.",
+    "betaTitle": "É uma beta",
+    "beta": "Algumas coisas podem falhar ou mudar.",
+    "reportTitle": "Encontrou um bug?",
+    "reportSignedOut": "Abra o menu <menu></menu> no topo e escolha Reportar um bug.",
+    "reportSignedIn": "Abra o menu da sua foto de perfil e escolha Reportar um bug.",
     "ok": "Entendi",
     "close": "Fechar"
   },

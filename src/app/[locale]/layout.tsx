@@ -214,8 +214,12 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
                     <BetaWelcome
                       texts={{
                         title: tWelcome('title'),
+                        badge: tCommon('beta', { version: APP_VERSION }),
+                        whatTitle: tWelcome('whatTitle'),
                         what: tWelcome('what'),
+                        betaTitle: tWelcome('betaTitle'),
                         beta: tWelcome('beta'),
+                        reportTitle: tWelcome('reportTitle'),
                         // Signed out, the "⋯" of the top bar; signed in, your photo's menu (BT-07).
                         report: signedIn
                           ? tWelcome('reportSignedIn')
