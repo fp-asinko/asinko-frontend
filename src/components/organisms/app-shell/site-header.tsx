@@ -62,22 +62,25 @@ export function SiteHeader({
         <div className="flex shrink-0 items-center md:w-60 lg:w-auto lg:px-4">
           {menu}
           {/* What each control does, under it on hover (PO, 2026-10-27). */}
-          <HoverHint label={t('hints.home')} side="bottom" align="start">
-            {/* From md the logo starts where the left column's content does: 28px from the edge
-                (specs/sidebar-toggle SL-15, Juan 2026-12-30). */}
-            <Link
-              href="/"
-              className="flex min-h-11 shrink-0 items-center rounded-lg px-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:px-3"
-            >
-              <AsinkoLogo label={t('logo')} />
-            </Link>
-          </HoverHint>
-          {/* Text, not part of the logo's link: read after it (BT-04). */}
-          {version && (
-            <span className="ml-1 shrink-0 type-meta whitespace-nowrap text-muted-foreground italic md:ml-0">
-              {t('beta', { version })}
-            </span>
-          )}
+          {/* Text, not part of the logo's link: read after it (BT-04). Under the logo on phones,
+              where a guest's bar has no room for it beside (BT-03); beside it from md. */}
+          <div className="relative flex items-center">
+            <HoverHint label={t('hints.home')} side="bottom" align="start">
+              {/* From md the logo starts where the left column's content does: 28px from the edge
+                  (specs/sidebar-toggle SL-15, Juan 2026-12-30). */}
+              <Link
+                href="/"
+                className="flex min-h-11 shrink-0 items-center rounded-lg px-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:px-3"
+              >
+                <AsinkoLogo label={t('logo')} />
+              </Link>
+            </HoverHint>
+            {version && (
+              <span className="pointer-events-none absolute top-9.5 left-1.5 type-caption leading-none whitespace-nowrap text-muted-foreground italic md:pointer-events-auto md:static md:type-meta">
+                {t('beta', { version })}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Mirrors the shell's center: the main column (sm:px-4, max 780px) and the right one. */}

@@ -125,6 +125,11 @@ suman a `CLIENT_NAMESPACES`.
   (`usePathname()` de next-intl devolvía la ruta interna, `/hub/defi`, y en español perdía la
   traducción); el layout solo traduce los textos de la bienvenida si la va a mostrar.
 
+- **"beta 0.4.0" debajo del logo en el teléfono (T-05).** La suite entera mostró que sin sesión, a
+  360 px, la barra (con "Log in", y en español "Iniciar sesión") se pasaba 15 a 55 px. Por debajo de
+  `md` el texto va debajo del logo, en `type-caption` y con posición absoluta (no ocupa ancho); desde
+  `md`, al lado como antes.
+
 ## 7. Revisión 2: el formulario (BT-12 a BT-22)
 
 ### Rutas
