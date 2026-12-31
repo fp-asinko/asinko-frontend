@@ -44,6 +44,14 @@ export const serverEnvSchema = {
    * that date. Read by src/features/legal/lib/legal-published.ts.
    */
   LEGAL_PUBLISHED_ON: z.iso.date().optional(),
+  /**
+   * Resend's API key (specs/beta BT-20, BT-21): the bug reports are emailed from this server.
+   * Server-only, never NEXT_PUBLIC_. Required in production (refineEnv); without it elsewhere, the
+   * email is simulated and nothing is sent.
+   */
+  RESEND_API_KEY: z.string().min(1).optional(),
+  /** Who the bug reports come from: an address of a domain verified in Resend (specs/beta Q3). */
+  BUG_REPORT_FROM: z.string().min(3).default('Asinko beta <dev@asinko.com>'),
 }
 
 // Set by Next.js; shared by server and client.
@@ -70,6 +78,8 @@ export const SUPABASE_REQUIRED_ERROR =
 
 export const FRONT_KEY_REQUIRED_ERROR = 'API_FRONT_KEY is required when APP_ENV is production'
 
+export const RESEND_REQUIRED_ERROR = 'RESEND_API_KEY is required when APP_ENV is production'
+
 export type MocksMode = 'off' | 'missing' | 'all'
 
 /** Cross-variable rules. On the client only client variables exist, so they are skipped. */
@@ -80,6 +90,7 @@ export function refineEnv(
     SUPABASE_URL?: string
     SUPABASE_ANON_KEY?: string
     API_FRONT_KEY?: string
+    RESEND_API_KEY?: string
   },
   ctx: z.RefinementCtx,
 ): void {
@@ -93,6 +104,10 @@ export function refineEnv(
   // Without it, every visitor shares one rate-limit counter at the backend (RL-05).
   if (env.APP_ENV === 'production' && !env.API_FRONT_KEY) {
     ctx.addIssue({ code: 'custom', path: ['API_FRONT_KEY'], message: FRONT_KEY_REQUIRED_ERROR })
+  }
+  // Without it, a bug report would look sent and never arrive (specs/beta BT-21).
+  if (env.APP_ENV === 'production' && !env.RESEND_API_KEY) {
+    ctx.addIssue({ code: 'custom', path: ['RESEND_API_KEY'], message: RESEND_REQUIRED_ERROR })
   }
 }
 

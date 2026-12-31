@@ -3,6 +3,7 @@ import {
   envSchema,
   FRONT_KEY_REQUIRED_ERROR,
   MOCKS_IN_PRODUCTION_ERROR,
+  RESEND_REQUIRED_ERROR,
   SUPABASE_REQUIRED_ERROR,
 } from './env-schema'
 
@@ -22,6 +23,7 @@ const validProduction = {
   SUPABASE_ANON_KEY: 'public-anon-key',
   // A placeholder of the minimum length, never a real key.
   API_FRONT_KEY: 'x'.repeat(32),
+  RESEND_API_KEY: 'placeholder-resend-key',
 }
 
 function issuesOf(input: Record<string, unknown>) {
@@ -115,5 +117,15 @@ describe('envSchema', () => {
     expect(envSchema.safeParse({ ...validPreview, API_FRONT_KEY: 'x'.repeat(31) }).success).toBe(
       false,
     )
+  })
+
+  it('rejects production without the Resend key, optional elsewhere (specs/beta BT-21)', () => {
+    const { RESEND_API_KEY: _key, ...withoutKey } = validProduction
+    expect(issuesOf(withoutKey).map((issue) => issue.message)).toContain(RESEND_REQUIRED_ERROR)
+    expect(envSchema.safeParse(validPreview).success).toBe(true)
+  })
+
+  it('sends the bug reports from dev@asinko.com by default (specs/beta Q3)', () => {
+    expect(envSchema.parse(validPreview).BUG_REPORT_FROM).toBe('Asinko beta <dev@asinko.com>')
   })
 })

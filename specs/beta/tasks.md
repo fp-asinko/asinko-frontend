@@ -11,14 +11,14 @@
 - [x] **T-04** (M) La bienvenida: organismo `beta-welcome/` (stub + ventana diferida), la cookie, el
       layout que la renderiza sin la cookie, la espera si hay otra ventana o es `/onboarding`.
       Textos `betaWelcome.*`. Tests del stub y de la ventana (BT-06 a BT-10).
-- [ ] **T-05** (M) e2e: la cookie en todos los contextos de Playwright y `e2e/beta.spec.ts` (§ 4).
+- [x] **T-05** (M) e2e: la cookie en todos los contextos de Playwright y `e2e/beta.spec.ts` (§ 4).
       Corre la suite entera para ver que nada más se traba.
 - [ ] **T-06** (S) Presupuesto de JS con y sin la cookie (BT-11, § 5); anotar en `seo.md` si cambia.
       Pasar el `ui-reviewer`.
 
 ### Revisión 2
 
-- [ ] **T-07** (S) `src/lib/email/send-email.ts` con su test, y `RESEND_API_KEY` y `BUG_REPORT_FROM`
+- [x] **T-07** (S) `src/lib/email/send-email.ts` con su test, y `RESEND_API_KEY` y `BUG_REPORT_FROM`
       en `env.ts` y `.env.example` (BT-20, BT-21).
 - [ ] **T-08** (M) Feature `bug-report`: esquema, mail en texto plano y la action, con sus tests
       (BT-14, BT-15, BT-18, BT-19, BT-20).
