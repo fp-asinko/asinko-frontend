@@ -50,7 +50,8 @@
 
 ## 7. `onboardingAnsweredAt` (BR-10)
 
-- En `src/mocks/handlers.ts`, la extensión de P-074 sobre `GET /users/:userId` pasa a `implemented: true`. Con `missing` va al backend real; con `true`, el mock sigue respondiendo.
+- No había una extensión aparte: el mock de `GET /users/:userId` ya tenía `implemented: true` y suma el campo solo con `API_MOCKS=true`. Con `missing` ya iba al backend real, que ahora lo manda. Cambian los comentarios del esquema y del mock (corregido al implementar).
+- El campo sigue opcional en `userSchema`: un ambiente que todavía no lo manda esconde "Answer 3 questions", como hasta hoy.
 - `answers-pending-api.ts` no cambia.
 
 ## 8. Mocks (BR-06, BR-09)

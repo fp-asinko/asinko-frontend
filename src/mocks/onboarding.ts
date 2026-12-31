@@ -355,7 +355,7 @@ const ANSWERED_TOPICS = new Map<string, string[]>()
 /** When each account answered (P-074). */
 const ANSWERED_AT = new Map<string, string>()
 
-/** P-074 (proposal): when the account answered the questions, or null. */
+/** P-074 (implemented 2026-12-30): when the account answered the questions, or null. */
 export function onboardingAnsweredAt(userId: string): string | null {
   return ANSWERED_AT.get(userId) ?? null
 }

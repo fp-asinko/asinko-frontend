@@ -60,8 +60,9 @@ export const userSchema = z.object({
   /** Only for the owner (§ 5.4): the topics of their groups. Null for anyone else. */
   interests: z.array(topicSchema).nullable().optional(),
   /**
-   * P-074 (proposal, specs/onboarding R3-7): when the onboarding's three questions were answered;
-   * null, never. Absent until the backend sends it: "Answer 3 questions" waits for it.
+   * P-074 (specs/onboarding R3-7, implemented 2026-12-30, specs/backend-answer-1230 BR-10): when
+   * the onboarding's three questions were answered; null, never. Only for the owner. Still optional:
+   * an environment without it hides "Answer 3 questions" instead of offering it to everyone.
    */
   onboardingAnsweredAt: z.iso.datetime().nullable().optional(),
 })
