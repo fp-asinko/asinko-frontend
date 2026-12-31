@@ -82,6 +82,7 @@ import { membersOf } from './fixtures/members'
 import { feedTheses, THESES, thesesBy, thesisById } from './fixtures/theses'
 import { answerMockThesis, unanswerMockThesis } from './thesis-agreement'
 import { mockSearch } from './search'
+import { fold } from '@/lib/text/fold'
 import {
   mockInterests,
   mockOnboardingQuestions,
@@ -400,7 +401,16 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
         isFavorite: own ? channelFavorite(id) : null,
       }))
       if (own) items.sort((a, b) => Number(b.isFavorite) - Number(a.isFavorite))
-      return { status: 200, body: paginate(items, query.cursor) }
+      // P-081 (proposal, specs/message-compose DNM-5): `q` filters before paging. The real backend
+      // ignores it until then, and the web filters what comes back either way.
+      const term = fold((query.q ?? '').trim().slice(0, 100))
+      const found = term
+        ? items.filter(
+            (each) =>
+              fold(each.username).includes(term) || fold(each.displayName ?? '').includes(term),
+          )
+        : items
+      return { status: 200, body: paginate(found, query.cursor) }
     },
   },
 

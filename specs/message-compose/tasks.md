@@ -16,7 +16,7 @@ T-01 ── T-02 ── T-03 ── T-04 ── T-05
   - `lib/match-person.ts` (`cleanQuery`, `matchesPerson`);
   - Tests: `fold.test.ts`, `match-person.test.ts` (acentos, mayúsculas, `@`, espacios, nombre nulo, 100 caracteres). Los tests de los cuatro que cambian siguen verdes.
   - → NM-07
-- [ ] **T-02 (M)** La fuente, el mock y la action (DNM-2, DNM-3, DNM-5):
+- [x] **T-02 (M)** La fuente, el mock y la action (DNM-2, DNM-3, DNM-5):
   - `getFollowing(me, { q, cursor })` en `messages-api.ts`, con `q`, el cursor validado, `keepValidItems` y el filtro;
   - `q` en el mock de `following`, antes de paginar;
   - `loadFollowing` (`actions/following.action.ts`): una página sin texto; hasta 10 con texto, con `more`;

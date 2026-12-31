@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   closeMessages,
+  isBlockedHere,
   openMessages,
   setMessagesUnread,
   startMessagesPolling,
@@ -212,6 +213,8 @@ describe('ConversationView (DM-12 to DM-28)', () => {
 
     expect(actions.blockFromMessages).toHaveBeenCalledWith(FEDERICO_ID)
     await waitFor(() => expect(onLeft).toHaveBeenCalledWith('You blocked @federico'))
+    // "New message" leaves them out from now on (specs/message-compose DNM-2).
+    expect(isBlockedHere(FEDERICO_ID)).toBe(true)
   })
 
   it('tells the reader when blocking fails', async () => {

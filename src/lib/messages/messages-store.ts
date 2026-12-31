@@ -27,6 +27,20 @@ type State = {
   requested: boolean
 }
 
+/**
+ * Who was blocked from the window in this visit (specs/message-compose DNM-2): "New message" leaves
+ * them out even before the backend shows it. In memory only: a reload forgets it.
+ */
+const blocked = new Set<string>()
+
+export function rememberBlocked(userId: string) {
+  blocked.add(userId)
+}
+
+export function isBlockedHere(userId: string): boolean {
+  return blocked.has(userId)
+}
+
 let state: State = { unread: null, open: false, target: null, requested: false }
 const listeners = new Set<() => void>()
 let timer: ReturnType<typeof setTimeout> | null = null
@@ -136,5 +150,6 @@ export function startMessagesPolling(): () => void {
     if (timer) clearTimeout(timer)
     timer = null
     state = { unread: null, open: false, target: null, requested: false }
+    blocked.clear()
   }
 }

@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Link } from '@/i18n/navigation'
-import { closeMessages } from '@/lib/messages/messages-store'
+import { closeMessages, rememberBlocked } from '@/lib/messages/messages-store'
 import { cn } from '@/lib/utils'
 import {
   acceptMessageRequest,
@@ -164,6 +164,8 @@ export function ConversationView({
         : await blockFromMessages(conversation.other.id)
     setWorking(false)
     setConfirming(null)
+    // "New message" leaves them out from now on (specs/message-compose DNM-2).
+    if (kind === 'block' && result.ok) rememberBlocked(conversation.other.id)
     if (result.ok || (kind === 'decline' && result.error === 'api.errors.NOT_FOUND')) {
       onLeft(
         kind === 'decline'

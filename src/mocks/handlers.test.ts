@@ -697,3 +697,25 @@ describe('mock writes (stateless, demo viewer)', () => {
     })
   })
 })
+
+describe('GET /users/:userId/following with q (P-081, specs/message-compose DNM-5)', () => {
+  const usernames = (body: unknown) =>
+    (body as { items: Array<{ username: string }> }).items.map((each) => each.username)
+  const following = (q?: string) =>
+    call('GET', '/api/v1/users/:userId/following', {
+      params: { userId: DEMO_USER.id },
+      query: q === undefined ? {} : { q },
+    })
+
+  it('filters by name or username without accents nor case, before paging', async () => {
+    const all = usernames((await following()).body)
+    expect(all).toContain('maria')
+    expect(usernames((await following('RUÍZ')).body)).toEqual(['maria'])
+    expect(usernames((await following('jepp')).body)).toEqual(['jeppe'])
+    expect(usernames((await following('nobody-here')).body)).toEqual([])
+  })
+
+  it('gives everyone with an empty q', async () => {
+    expect(usernames((await following('  ')).body)).toEqual(usernames((await following()).body))
+  })
+})

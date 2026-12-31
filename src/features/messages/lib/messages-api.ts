@@ -13,7 +13,10 @@ import {
   directMessagePageSchema,
   directMessageSchema,
   messagesUnreadSchema,
+  userSummarySchema,
 } from '@/lib/api/contract'
+import { allowedImageUrl } from '@/lib/images'
+import type { MessagesTarget } from '@/lib/messages/messages-store'
 import type {
   Conversation,
   ConversationPage,
@@ -21,6 +24,7 @@ import type {
   MessagePage,
   MessagesUnread,
 } from '../messages.types'
+import { cleanQuery, matchesPerson } from './match-person'
 import { toConversation, toMessage } from './to-conversation'
 
 // The direct messages (E07 § /conversations, specs/direct-messages). Ids and cursors are checked
@@ -31,6 +35,45 @@ const idSchema = z.uuid()
 
 const validCursor = (cursor: string | undefined) =>
   cursor === undefined || cursorSchema.safeParse(cursor).success
+
+const looseListSchema = z.object({ items: z.array(z.unknown()), nextCursor: z.string().nullable() })
+const FOLLOWING = '/api/v1/users/:userId/following'
+
+export type FollowingPage = { items: MessagesTarget[]; nextCursor: string | null }
+
+/**
+ * A page of the people you follow, to write to them (specs/message-compose DNM-2). `q` goes to the
+ * backend (P-081) and what comes back is filtered here too, so a backend without P-081 gives the
+ * same people (DNM-3). Only what opens a conversation reaches the browser.
+ */
+export async function getFollowing(
+  me: string,
+  { q = '', cursor }: { q?: string; cursor?: string } = {},
+): Promise<ApiResult<FollowingPage>> {
+  const endpoint = `GET ${FOLLOWING}`
+  if (!idSchema.safeParse(me).success || !validCursor(cursor)) return invalidInput(endpoint)
+  const term = cleanQuery(q)
+  const query: Record<string, string> = {}
+  if (term) query.q = term
+  if (cursor) query.cursor = cursor
+  const result = await apiRequest({
+    method: 'GET',
+    path: FOLLOWING,
+    params: { userId: me },
+    query: Object.keys(query).length > 0 ? query : undefined,
+    schema: looseListSchema,
+  })
+  if (!result.ok) return result
+  const items = keepValidItems(result.data.items, userSummarySchema, endpoint)
+    .map((user) => ({
+      userId: user.id,
+      username: user.username,
+      displayName: user.displayName?.trim() || null,
+      avatarUrl: allowedImageUrl(user.avatarUrl),
+    }))
+    .filter((person) => matchesPerson(person, term))
+  return { ok: true, data: { items, nextCursor: result.data.nextCursor } }
+}
 
 async function listOf(
   path: '/api/v1/conversations' | '/api/v1/conversations/requests',
