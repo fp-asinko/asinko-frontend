@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.4.0](https://github.com/fp-asinko/asinko-frontend/compare/v0.3.0...v0.4.0) (2026-12-30)
+
+
+### Features
+
+* **interests:** keep groups in the left column with its plus, even empty ([d6755e1](https://github.com/fp-asinko/asinko-frontend/commit/d6755e18b4c2327cebe8780f1c4a850a3a9c3bea))
+* **interests:** leave out the sections of the left column with nothing to show ([4950008](https://github.com/fp-asinko/asinko-frontend/commit/4950008212cdbd59602da5a709ee707ed566d3f0))
+* **interests:** move recent to the end, and animate "more" and "less" ([c3803f7](https://github.com/fp-asinko/asinko-frontend/commit/c3803f7c45606cd182a69ffb56d29cbc64b559cc))
+* **promos:** duels and live banners that take turns with season tokens ([d1ac7b9](https://github.com/fp-asinko/asinko-frontend/commit/d1ac7b97f16f0fdf2e9937e1f626877e34da8f4c))
+* **shell:** a tighter footer, with the version beside the copyright ([adfdcee](https://github.com/fp-asinko/asinko-frontend/commit/adfdcee56dc69d912da56737cd49159280224b67))
+* **shell:** move the legal links, copyright and version back to the right column's footer ([46e11b6](https://github.com/fp-asinko/asinko-frontend/commit/46e11b6f48a824fd4ed1b27d69aea22ba4a249c5))
+* **shell:** start the logo where the left column's content does ([d21cee5](https://github.com/fp-asinko/asinko-frontend/commit/d21cee5590e6ef43861e280f08a27d52e13f5800))
+* **shell:** the same room on both sides of a 272px left column ([03c8009](https://github.com/fp-asinko/asinko-frontend/commit/03c8009995402163f6e2925c22ffd61691174dfa))
+
+
+### Bug fixes
+
+* **interests:** share the column's height while a section folds, not after ([daddb21](https://github.com/fp-asinko/asinko-frontend/commit/daddb21c7cc19b48d6f8464ff0b3a9d00eca39ad))
+
 ## [0.3.0](https://github.com/fp-asinko/asinko-frontend/compare/v0.2.0...v0.3.0) (2026-12-30)
 
 
