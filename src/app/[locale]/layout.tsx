@@ -121,8 +121,9 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
   const leftFolded = siteFolded(cookieStore.get(LEFT_COLUMN_COOKIE)?.value)
   // The beta's welcome, until this browser closes it once (specs/beta BT-06, BT-08).
   const welcomeSeen = cookieStore.has(BETA_WELCOME_COOKIE)
-  const tWelcome = await getTranslations('betaWelcome')
-  const tCommon = await getTranslations('common')
+  // Its texts, only while it may still show: whoever saw it costs nothing more (BT-11).
+  const tWelcome = welcomeSeen ? null : await getTranslations('betaWelcome')
+  const tCommon = welcomeSeen ? null : await getTranslations('common')
   // Whether the legal pages are published: their links, or "Coming soon" (specs/launch-0104 LA-13).
   const legalPublished = legalPublication().published
 
@@ -209,7 +210,7 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
                   </AppShell>
                   {/* Hover cards of groups, people and assets (specs/mention-preview). */}
                   <MentionPreviews />
-                  {!welcomeSeen && (
+                  {tWelcome && tCommon && (
                     <BetaWelcome
                       version={APP_VERSION}
                       texts={{

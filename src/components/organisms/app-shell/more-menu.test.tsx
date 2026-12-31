@@ -23,7 +23,7 @@ function renderMenu(signedIn = true, logOut = vi.fn(async () => {})) {
 
 describe('MoreMenu (HR-03)', () => {
   it('offers Report a bug as an email to the team (specs/beta BT-12)', async () => {
-    setPathname('/hub/defi')
+    window.history.pushState({}, '', '/en/hub/defi')
     renderMenu(false)
     await userEvent.click(screen.getByRole('button', { name: 'More options' }))
     const item = await screen.findByRole('menuitem', { name: 'Report a bug' }, { timeout: 5000 })
@@ -32,6 +32,7 @@ describe('MoreMenu (HR-03)', () => {
     const params = new URL(href).searchParams
     expect(params.get('subject')).toBe('Bug report — Asinko beta 0.4.0')
     expect(params.get('body')).toContain('Page: /en/hub/defi\nVersion: 0.4.0\nLanguage: en')
+    window.history.pushState({}, '', '/')
   })
 
   it('logs out from the menu with a session, and offers no log out without one (specs/auth AU-14)', async () => {

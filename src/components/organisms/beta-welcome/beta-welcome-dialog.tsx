@@ -7,7 +7,7 @@ import { writeBetaWelcomeSeen } from '@/lib/beta-welcome'
 import type { BetaWelcomeTexts } from './beta-welcome.types'
 
 const PILL =
-  'inline-flex min-h-10 tap items-center justify-center rounded-full px-4 type-action outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
+  'inline-flex min-h-11 tap items-center justify-center rounded-full px-4 type-action outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
 
 /**
  * The welcome itself (BT-07, BT-08, BT-10): what Asinko is, that it's a beta and where to report a

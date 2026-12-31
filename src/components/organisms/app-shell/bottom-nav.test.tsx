@@ -114,4 +114,16 @@ describe('BottomNav', () => {
       'Profile',
     ])
   })
+
+  it('passes the version to the profile panel, for Report a bug (specs/beta BT-12)', async () => {
+    renderWithIntl(
+      <AuthGateProvider signedIn>
+        <BottomNav items={ITEMS} search={SEARCH} profileName="maria" version="0.4.0" />
+      </AuthGateProvider>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Profile: your account menu' }))
+    const panel = await screen.findByRole('dialog', { name: 'Profile: your account menu' })
+    const href = within(panel).getByRole('link', { name: 'Report a bug' }).getAttribute('href')
+    expect(new URL(href ?? '').searchParams.get('subject')).toBe('Bug report — Asinko beta 0.4.0')
+  })
 })

@@ -35,8 +35,8 @@
 
   Las dos preguntas, en el idioma de la página; el bloque de abajo, siempre en inglés (BT-14).
 
-- `path` es `usePathname()` de next-intl con el prefijo del idioma: sin query ni hash, que pueden
-  llevar lo que alguien buscó (`security.md § 7`).
+- `path` es `window.location.pathname`, la URL que ve la persona (con el idioma y la ruta
+  traducida): sin query ni hash, que pueden llevar lo que alguien buscó (`security.md § 7`).
 - En el menú "⋯" (`more-menu-popup.tsx`, que ya se carga diferido): un `DropdownMenuItem` con
   `render={<a href={...} />}` y el ícono `BugIcon` de lucide, debajo del tema. Lo mismo en el panel
   de mobile si el menú tiene uno propio.
@@ -119,3 +119,7 @@ suman a `CLIENT_NAMESPACES`.
 - **La cookie de la bienvenida en los e2e (T-05)** vive en `e2e/fixtures/welcome.ts` (`WELCOME_SEEN`):
   la suma la config de Playwright y las dos specs que reemplazan el `storageState` entero
   (`thesis-create` y `local-time`). `e2e/beta.spec.ts` arranca sin ella.
+- **Revisión de UI (ui-reviewer, sin bloqueantes).** Los botones de la bienvenida miden 44 px
+  (`min-h-11`); el globo del "⋯" dice que ahí también se reportan bugs; el reporte toma la URL real
+  (`usePathname()` de next-intl devolvía la ruta interna, `/hub/defi`, y en español perdía la
+  traducción); el layout solo traduce los textos de la bienvenida si la va a mostrar.

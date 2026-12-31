@@ -1,7 +1,6 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
-import { usePathname } from '@/i18n/navigation'
 import { bugReportHref } from '@/lib/bug-report'
 
 /**
@@ -11,12 +10,12 @@ import { bugReportHref } from '@/lib/bug-report'
 export function useBugReportHref(version: string) {
   const t = useTranslations('common.bugReport')
   const locale = useLocale()
-  const pathname = usePathname()
   return bugReportHref({
     subject: t('subject', { version }),
     happened: t('happened'),
     expected: t('expected'),
-    path: `/${locale}${pathname === '/' ? '' : pathname}`,
+    // The address as the person sees it (/es/ajustes, not the internal /settings).
+    path: typeof window === 'undefined' ? '' : window.location.pathname,
     version,
     locale,
     userAgent: typeof navigator === 'undefined' ? '' : navigator.userAgent,
