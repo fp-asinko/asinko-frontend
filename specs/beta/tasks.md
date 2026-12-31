@@ -20,7 +20,7 @@
 
 - [x] **T-07** (S) `src/lib/email/send-email.ts` con su test, y `RESEND_API_KEY` y `BUG_REPORT_FROM`
       en `env.ts` y `.env.example` (BT-20, BT-21).
-- [ ] **T-08** (M) Feature `bug-report`: esquema, mail en texto plano y la action, con sus tests
+- [x] **T-08** (M) Feature `bug-report`: esquema, mail en texto plano y la action, con sus tests
       (BT-14, BT-15, BT-18, BT-19, BT-20).
 - [ ] **T-09** (M) La página: `bug-report-path.ts`, las dos carpetas, `BugReportPage` y el form
       diferido, textos `bugReport.*` en los tres idiomas. Tests del form y del path (BT-13, BT-14,

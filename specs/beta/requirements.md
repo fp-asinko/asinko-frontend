@@ -83,7 +83,7 @@
   Debajo, en gris, **lo que se manda además**: la página de la que venías, la versión, el idioma y
   el navegador. La persona lo ve antes de enviar; nada se manda sin que lo vea.
 
-- [ ] **BT-15** Al tocar **Send**, el servidor manda **un mail a `dev@asinko.com`**:
+- [x] **BT-15** Al tocar **Send**, el servidor manda **un mail a `dev@asinko.com`**:
   - **asunto** "Bug report — Asinko beta 0.4.0 — /en/hub/defi";
   - **cuerpo** con las dos respuestas y el bloque de datos (página, versión, idioma, navegador y, con
     sesión, el username);
@@ -95,13 +95,13 @@
 - [ ] **BT-17** Errores: cada campo inválido muestra su mensaje debajo, y el foco va al primero. Si el
       envío falla, un aviso dice que no se pudo mandar y que lo intente de nuevo, **sin perder lo
       escrito**.
-- [ ] **BT-18** La página de la que venías solo puede ser una ruta interna (empieza con `/`, no con
+- [x] **BT-18** La página de la que venías solo puede ser una ruta interna (empieza con `/`, no con
       `//`), sin query ni hash; si no, se manda sin página (`security.md § 5`).
-- [ ] **BT-19** Contra el spam: un campo trampa invisible (si viene lleno, se responde como si
+- [x] **BT-19** Contra el spam: un campo trampa invisible (si viene lleno, se responde como si
       hubiera salido bien y no se manda nada) y los largos máximos de cada campo. Ver Q2.
-- [ ] **BT-20** El mail no lleva HTML de la persona: se manda como texto plano. La clave de Resend
+- [x] **BT-20** El mail no lleva HTML de la persona: se manda como texto plano. La clave de Resend
       solo existe en el servidor y nunca llega al navegador ni a los logs.
-- [ ] **BT-21** Sin la clave de Resend (desarrollo, CI, preview con mocks), el envío se simula: la
+- [x] **BT-21** Sin la clave de Resend (desarrollo, CI, preview con mocks), el envío se simula: la
       página responde igual y no sale ningún mail. En producción la clave es obligatoria: sin ella
       el build falla.
 - [ ] **BT-22** Accesible y mobile first: cada campo con su rótulo visible, entra en 360 px sin scroll
