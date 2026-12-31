@@ -6,17 +6,15 @@ import { useEffect, useId, useRef, useState, useTransition, type ReactNode } fro
 import { Announce } from '@/components/molecules/announce'
 import { EmptyState } from '@/components/organisms/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
-import { isBlockedHere, type MessagesTarget } from '@/lib/messages/messages-store'
+import type { MessagesTarget } from '@/lib/messages/messages-store'
 import { cn } from '@/lib/utils'
 import { loadFollowing, type FollowingResult } from '../actions/following.action'
 import { cleanQuery } from '../lib/match-person'
 import { PersonRow } from './person-row'
+import { PILL } from './pill'
 
 /** Between the last letter and the request, as the other searches (DNM-3). */
 export const COMPOSE_DELAY_MS = 200
-
-const PILL =
-  'inline-flex h-9 tap items-center rounded-full bg-muted px-4 type-action outline-none hover:bg-muted-hover focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:opacity-60'
 
 /**
  * "New message" (specs/message-compose NM-04 to NM-15): a search over the people you follow, the
@@ -52,17 +50,25 @@ export function ComposeView({
 
   useEffect(() => {
     const id = ++asked.current
-    void loadFollowing({ q: term }).then((answer) => {
-      if (id !== asked.current) return
-      setAnswered(`${attempt}:${term}`)
-      if (!answer.ok) {
+    void loadFollowing({ q: term }).then(
+      (answer) => {
+        if (id !== asked.current) return
+        setAnswered(`${attempt}:${term}`)
+        if (!answer.ok) {
+          setFailed(true)
+          return
+        }
+        setFailed(false)
+        setMoreFailed(false)
+        setResult(answer.data)
+      },
+      () => {
+        // The action itself failed (the connection dropped): the error with Try again (NM-14).
+        if (id !== asked.current) return
+        setAnswered(`${attempt}:${term}`)
         setFailed(true)
-        return
-      }
-      setFailed(false)
-      setMoreFailed(false)
-      setResult(answer.data)
-    })
+      },
+    )
   }, [term, attempt])
 
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -86,9 +92,9 @@ export function ComposeView({
     setMoreFailed(false)
     startTransition(async () => {
       const id = asked.current
-      const answer = await loadFollowing({ cursor })
+      const answer = await loadFollowing({ cursor }).catch(() => null)
       if (id !== asked.current) return
-      if (!answer.ok) {
+      if (!answer?.ok) {
         setMoreFailed(true)
         return
       }
@@ -100,8 +106,8 @@ export function ComposeView({
   }
 
   const searching = answered !== `${attempt}:${term}`
-  // Who was blocked from the window in this visit stays out (DNM-2).
-  const people = (result?.items ?? []).filter((each) => !isBlockedHere(each.userId))
+  // Nobody blocked comes: blocking unfollows both ways in the backend (DNM-2).
+  const people = result?.items ?? []
   // Nobody followed: the search would lead nowhere (NM-12).
   const followsNobody =
     !failed && result !== null && term === '' && people.length === 0 && !result.nextCursor
@@ -135,10 +141,10 @@ export function ComposeView({
         {/* The shape of a row: the photo, the name and the handle (NM-11). */}
         {[0, 1, 2].map((each) => (
           <div key={each} aria-hidden className="flex items-center gap-3 px-4 py-2">
-            <Skeleton className="size-9 shrink-0 rounded-full bg-muted" />
+            <Skeleton className="size-9 shrink-0 rounded-full" />
             <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <Skeleton className="h-3.5 w-28 bg-muted" />
-              <Skeleton className="h-3 w-20 bg-muted" />
+              <Skeleton className="h-3.5 w-28" />
+              <Skeleton className="h-3 w-20" />
             </div>
           </div>
         ))}

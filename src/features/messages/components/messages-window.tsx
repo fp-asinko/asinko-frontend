@@ -26,8 +26,9 @@ type Open = { mode: ConversationMode; from: List }
 
 /** Their conversation, the existing one or a new one (DM-27, specs/message-compose NM-10). */
 async function conversationWith(person: MessagesTarget): Promise<ConversationMode> {
-  const result = await findConversationWith(person.userId)
-  return result.ok && result.data
+  // Unreachable: a new one. Its first message finds the existing one anyway (POST answers 200).
+  const result = await findConversationWith(person.userId).catch(() => null)
+  return result?.ok && result.data
     ? { kind: 'existing', id: result.data.id }
     : { kind: 'new', target: person }
 }

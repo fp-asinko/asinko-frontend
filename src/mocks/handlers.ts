@@ -132,6 +132,7 @@ import {
 import { paginate } from './paginate'
 import {
   acceptRequest,
+  blockedInMessages,
   blockUser,
   countMessagesUnread,
   declineRequest,
@@ -139,6 +140,7 @@ import {
   listConversations,
   listMessages,
   listRequests,
+  messagingFollows,
   openConversation,
   readConversation,
   SEEDED,
@@ -394,9 +396,15 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     example: { ...noRequest, params: { userId: DEMO_USER.id } },
     // P-051 (backend 2026-11-25): your own carries each favorite, and favorites come first.
     handler: ({ params, query, accessToken }) => {
-      if (!PROFILES.some((each) => each.id === params.userId)) return notFound
-      const own = params.userId === mockCaller(accessToken)
-      const items = followingOf(params.userId ?? '').map((id) => ({
+      const caller = mockCaller(accessToken)
+      const own = params.userId === caller
+      const known = PROFILES.some((each) => each.id === params.userId)
+      if (!known && !own) return notFound
+      // An account of its own (an e2e's) follows whom the messages mock says, without whom it
+      // blocked there (specs/message-compose DNM-5, NM-09).
+      const ids = known ? followingOf(params.userId ?? '') : messagingFollows(caller)
+      const visible = own ? ids.filter((id) => !blockedInMessages(caller, id)) : ids
+      const items = visible.map((id) => ({
         ...listItem(id),
         isFavorite: own ? channelFavorite(id) : null,
       }))

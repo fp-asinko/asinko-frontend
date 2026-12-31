@@ -6,18 +6,17 @@
 
 Todo en `features/messages`, que ya tiene la ventana y la conversación nueva.
 
-| Archivo                              | Qué hace                                                                                      |
-| ------------------------------------ | --------------------------------------------------------------------------------------------- |
-| `src/lib/text/fold.ts`               | `fold(texto)`: sin acentos ni mayúsculas. Hoy está copiado igual en cuatro lugares (DNM-3)    |
-| `lib/match-person.ts`                | `matchesPerson(persona, q)` y `cleanQuery(q)` (DNM-3)                                         |
-| `lib/messages-api.ts`                | `getFollowing(me, { q, cursor })`: una página de las personas que sigues, ya filtrada (DNM-2) |
-| `actions/following.action.ts`        | `loadFollowing({ q, cursor })`: sin texto, una página; con texto, hasta 10 (DNM-3)            |
-| `components/compose-view.tsx`        | El buscador, la lista, "Cargar más" y los estados (DNM-4)                                     |
-| `components/person-row.tsx`          | Una fila: foto, nombre y `@username` (NM-06)                                                  |
-| `components/messages-window.tsx`     | La vista nueva, el lápiz y elegir a alguien (DNM-1)                                           |
-| `components/inbox-view.tsx`          | "Nuevo mensaje" en la bandeja vacía (NM-03)                                                   |
-| `src/lib/messages/messages-store.ts` | `rememberBlocked` y `blockedIds`: lo bloqueado en esta visita (DNM-2)                         |
-| `src/mocks/handlers.ts`              | `following` con `q`, como P-081 (DNM-5)                                                       |
+| Archivo                          | Qué hace                                                                                      |
+| -------------------------------- | --------------------------------------------------------------------------------------------- |
+| `src/lib/text/fold.ts`           | `fold(texto)`: sin acentos ni mayúsculas. Hoy está copiado igual en cuatro lugares (DNM-3)    |
+| `lib/match-person.ts`            | `matchesPerson(persona, q)` y `cleanQuery(q)` (DNM-3)                                         |
+| `lib/messages-api.ts`            | `getFollowing(me, { q, cursor })`: una página de las personas que sigues, ya filtrada (DNM-2) |
+| `actions/following.action.ts`    | `loadFollowing({ q, cursor })`: sin texto, una página; con texto, hasta 10 (DNM-3)            |
+| `components/compose-view.tsx`    | El buscador, la lista, "Cargar más" y los estados (DNM-4)                                     |
+| `components/person-row.tsx`      | Una fila: foto, nombre y `@username` (NM-06)                                                  |
+| `components/messages-window.tsx` | La vista nueva, el lápiz y elegir a alguien (DNM-1)                                           |
+| `components/inbox-view.tsx`      | "Nuevo mensaje" en la bandeja vacía (NM-03)                                                   |
+| `src/mocks/handlers.ts`          | `following` con `q`, como P-081 (DNM-5)                                                       |
 
 ## DNM-1. La entrada y la vista
 
@@ -36,9 +35,7 @@ Todo en `features/messages`, que ya tiene la ventana y la conversación nueva.
 - Lo crudo es `paginatedSchema` suelto + `keepValidItems(items, userSummarySchema)`, como `getFollowList`: un ítem roto no tira la lista.
 - **El DTO es `MessagesTarget`** (`lib/messages/messages-store.ts`: `userId`, `username`, `displayName`, `avatarUrl`), el mismo que abre una conversación nueva desde el perfil. `displayName` con `trim()` o `null`, y la foto con `allowedImageUrl`. Al navegador no llegan precisión, seguimiento ni favoritos.
 - El orden es el del backend (Q2). **Por qué no `/search?type=user`:** Q1.
-- **Los bloqueados** (NM-09), en dos partes:
-  - **Lo que ya bloqueaste:** el contrato de E01 no dice si `following` los excluye. Se verifica contra `dev` en T-05; si los trae, se suma a P-081 ("sin los bloqueados, en los dos sentidos") y se anota acá. La web no compensa con una lista propia de bloqueados (`api-integration.md`: no se compensa lo que debe resolver el backend).
-  - **Lo que bloqueas en esta visita:** el bloqueo desde la ventana (DM-28) guarda el id en `messages-store` (`rememberBlocked(userId)`, en memoria, se pierde al recargar), y `ComposeView` saca esos ids. Así la persona no reaparece aunque el backend tarde en reflejarlo.
+- **Los bloqueados** (NM-09) no llegan: en el backend, `PUT /users/{userId}/block/{targetUserId}` borra en la misma transacción el seguimiento en los dos sentidos (ver DNM-9), así que `following` nunca trae a alguien bloqueado, tampoco recién bloqueado desde la ventana. La web no suma nada.
 
 ## DNM-3. Buscar sin que el backend busque
 
@@ -95,3 +92,13 @@ Y `directMessages.inbox.emptyBody` pasa a "Escríbele a alguien que sigues con �
 ## DNM-8. `specs/direct-messages`
 
 Su "Fuera de alcance" deja de decir "escribirle a alguien desde la bandeja" y apunta a este spec. DM-11 (la bandeja vacía) cita NM-03.
+
+## DNM-9. Ajustes de la implementación
+
+- **Los bloqueados los saca el backend (T-05, 2026-12-31).** El contrato de E01 no lo dice, pero el código de `dev` sí: el bloqueo es una transacción que crea el `UserBlock` y borra la membresía a los dos canales personales (`apps/web/src/app/api/v1/users/[userId]/block/[targetUserId]/route.ts`). Se descartó la lista en memoria de lo bloqueado en esta visita que preveía este diseño: no agregaba nada (KISS). El mock simula lo mismo: `following` deja fuera a quien el caller bloqueó en los mensajes.
+- **El backend ignora `q` hasta P-081**: la ruta de `following` solo lee `cursor`. Sin cambios: el servidor de la web filtra (DNM-3).
+- **El avatar es `md` (36 px)**, el de la bandeja: la web no tiene uno de 40.
+- **Una cuenta propia del e2e** (sin perfil en los fixtures) sigue en el mock a quien el mock de mensajes la deja escribir: todos menos `macropilar` (`messagingFollows`). Antes, su `following` respondía `404`.
+- **`FOLLOWING_PAGES_MAX` vive en `lib/match-person.ts`**: un archivo `'use server'` solo exporta funciones async y tipos (`server-actions.test.ts`).
+- **Revisión de UI (T-05):** si la Server Action misma falla (se cae la conexión), la vista muestra el error con Reintentar y "Cargar más" su aviso en el lugar; si falla buscar la conversación al elegir, se abre la nueva, cuyo primer mensaje encuentra la existente (`POST` responde `200`). La píldora gris de la ventana pasó a `components/pill.ts`.
+- **Escape desde el buscador** cierra la ventana con una sola pulsación (verificado en el e2e): el campo sigue siendo `type="search"`.

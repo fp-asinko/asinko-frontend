@@ -3,12 +3,10 @@ import {
   CLOSED_EVERY_MS,
   closeMessages,
   getMessagesState,
-  isBlockedHere,
   OPEN_EVERY_MS,
   openMessages,
   setMessagesUnread,
   startMessagesPolling,
-  rememberBlocked,
   subscribeMessages,
   takeTarget,
 } from './messages-store'
@@ -107,15 +105,5 @@ describe('the messages store (DM-02, DM-03, DM-27)', () => {
     expect(getMessagesState().unread).toEqual({ count: 0, messages: 3, requests: 1 })
     expect(listener).toHaveBeenCalled()
     leave()
-  })
-
-  it('remembers who was blocked in this visit, and forgets on logging out (DNM-2)', () => {
-    const someone = '00000000-0000-4000-8000-000000000099'
-    expect(isBlockedHere(someone)).toBe(false)
-    rememberBlocked(someone)
-    expect(isBlockedHere(someone)).toBe(true)
-    stop()
-    expect(isBlockedHere(someone)).toBe(false)
-    stop = startMessagesPolling()
   })
 })

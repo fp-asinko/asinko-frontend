@@ -46,7 +46,7 @@ Las de `specs/direct-messages` (DC-08), sin cambios. La que manda acá: **solo l
 - [ ] **NM-06** Cada fila: la foto (o sus iniciales), del tamaño de la bandeja, el nombre y el `@username` debajo, cada uno en una línea cortada. Es un botón que se lee "María Gómez, @maria" (o "@maria" sin nombre), de 48 px o más de alto.
 - [ ] **NM-07** Escribiendo, la lista se filtra por nombre o username, sin acentos ni mayúsculas, poco después de dejar de escribir. Un `@` al principio y los espacios de los bordes se ignoran. Una respuesta vieja nunca pisa a una nueva.
 - [ ] **NM-08** Con texto se buscan hasta 200 personas. Si quedan más sin revisar, al final: "Puede haber más: búscalo desde su perfil".
-- [ ] **NM-09** No aparece nadie que bloqueaste.
+- [ ] **NM-09** No aparece nadie que bloqueaste (bloquear deja de seguir en los dos sentidos en el backend).
 
 **Al elegir**
 

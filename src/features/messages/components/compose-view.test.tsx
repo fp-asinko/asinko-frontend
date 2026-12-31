@@ -1,7 +1,7 @@
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { rememberBlocked, startMessagesPolling } from '@/lib/messages/messages-store'
+import { startMessagesPolling } from '@/lib/messages/messages-store'
 import { renderWithIntl } from '@/test/render-with-intl'
 import { ComposeView } from './compose-view'
 
@@ -138,11 +138,19 @@ describe('ComposeView (specs/message-compose)', () => {
     ).toBeInTheDocument()
   })
 
-  it('leaves out who was blocked from the window in this visit (NM-09)', async () => {
-    rememberBlocked(JEPPE.userId)
-    actions.loadFollowing.mockResolvedValue(answer([MARIA, JEPPE]))
+  it('shows the error when the action itself fails, not a skeleton forever (NM-14)', async () => {
+    actions.loadFollowing.mockRejectedValue(new Error('connection dropped'))
     renderCompose()
-    await screen.findByRole('button', { name: /@maria/ })
-    expect(screen.queryByRole('button', { name: /@jeppe/ })).toBeNull()
+    expect(await screen.findByText("We couldn't load the people you follow")).toBeInTheDocument()
+  })
+
+  it('says loading more failed in place, keeping the list (NM-14)', async () => {
+    actions.loadFollowing
+      .mockResolvedValueOnce(answer([MARIA], 'c2'))
+      .mockRejectedValueOnce(new Error('connection dropped'))
+    renderCompose()
+    await userEvent.click(await screen.findByRole('button', { name: 'Load more' }))
+    expect(await screen.findByText("We couldn't load more. Try again.")).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /@maria/ })).toBeInTheDocument()
   })
 })

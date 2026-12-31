@@ -253,6 +253,15 @@ describe('MessagesWindow, new message (specs/message-compose)', () => {
     expect(await screen.findByText(`conversation new ${FEDERICO_ID}`)).toBeInTheDocument()
   })
 
+  it('opens a new conversation when finding the existing one fails (NM-10)', async () => {
+    actions.findConversationWith.mockRejectedValue(new Error('connection dropped'))
+    act(() => openMessages())
+    renderWithIntl(<MessagesWindow />)
+    await userEvent.click(await screen.findByRole('button', { name: 'New message' }))
+    await userEvent.click(screen.getByRole('button', { name: 'pick federico' }))
+    expect(await screen.findByText(`conversation new ${FEDERICO_ID}`)).toBeInTheDocument()
+  })
+
   it('offers it from an empty inbox (NM-03)', async () => {
     actions.loadInbox.mockResolvedValue({ ok: true, data: { items: [], nextCursor: null } })
     act(() => openMessages())

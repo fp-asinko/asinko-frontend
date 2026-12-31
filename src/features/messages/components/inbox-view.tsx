@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/organisms/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { loadInbox, loadRequests } from '../actions/inbox.action'
+import { PILL } from './pill'
 import type { Conversation } from '../messages.types'
 
 type List = 'inbox' | 'requests'
@@ -170,11 +171,7 @@ export function InboxView({
           description={t(list === 'inbox' ? 'emptyBody' : 'noRequestsBody')}
           action={
             list === 'inbox' && onCompose ? (
-              <button
-                type="button"
-                onClick={onCompose}
-                className="inline-flex h-9 tap items-center rounded-full bg-muted px-4 type-action outline-none hover:bg-muted-hover focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
+              <button type="button" onClick={onCompose} className={PILL}>
                 {tCompose('button')}
               </button>
             ) : undefined

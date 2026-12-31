@@ -150,3 +150,63 @@ test.describe('direct messages (specs/direct-messages)', () => {
     await expectNoA11yViolations(page)
   })
 })
+
+test.describe('new message (specs/message-compose)', () => {
+  test.beforeEach(async ({ context, baseURL }) => signIn(context, baseURL!))
+
+  test('from the pencil to their conversation, and back to the inbox (NM-01 to NM-10)', async ({
+    page,
+    isMobile,
+  }) => {
+    const errors = collectConsoleErrors(page)
+    await openInbox(page)
+    await messagesWindow(page).getByRole('button', { name: 'New message' }).click()
+
+    const search = messagesWindow(page).getByRole('searchbox', { name: 'Search people you follow' })
+    await expect(search).toBeFocused()
+    // Who the account cannot write to is not offered (DC-08).
+    await expect(messagesWindow(page).getByRole('button', { name: /@macropilar/ })).toHaveCount(0)
+    await search.fill('@FEDÉ')
+    const federico = messagesWindow(page).getByRole('button', {
+      name: 'Federico Piva, @federico',
+      exact: true,
+    })
+    await expect(federico).toBeVisible()
+    await expect(messagesWindow(page).getByRole('button', { name: /, @maria$/ })).toHaveCount(0)
+    await expectNoA11yViolations(page)
+
+    await federico.click()
+    await expect(
+      messagesWindow(page).getByRole('log', { name: 'Messages with @federico' }),
+    ).toContainText('It broke the range')
+
+    if (isMobile) {
+      await messagesWindow(page).getByRole('button', { name: 'Back to messages' }).click()
+      await expect(row(page, 'federico')).toBeVisible()
+      await expect(messagesWindow(page).getByRole('searchbox')).toHaveCount(0)
+    } else {
+      // Two panes: the list stayed in sight, with their conversation marked.
+      await expect(row(page, 'federico')).toHaveAttribute('aria-current', 'true')
+    }
+    expect(errors).toEqual([])
+  })
+
+  test('nobody you follow matches (NM-13)', async ({ page }) => {
+    await openInbox(page)
+    await messagesWindow(page).getByRole('button', { name: 'New message' }).click()
+    await messagesWindow(page).getByRole('searchbox').fill('zzzz')
+    const noMatch = 'No one you follow matches “zzzz”'
+    // Seen, and said once by the view's status region.
+    await expect(
+      messagesWindow(page).getByRole('paragraph').filter({ hasText: noMatch }),
+    ).toBeVisible()
+    await expect(messagesWindow(page).getByRole('status').filter({ hasText: noMatch })).toHaveCount(
+      1,
+    )
+    await expectNoA11yViolations(page)
+
+    // Escape closes the window from the field too, as everywhere (NM-15, DM-06).
+    await page.keyboard.press('Escape')
+    await expect(messagesWindow(page)).toBeHidden()
+  })
+})
