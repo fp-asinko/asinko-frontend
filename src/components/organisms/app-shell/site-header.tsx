@@ -64,7 +64,8 @@ export function SiteHeader({
           {/* What each control does, under it on hover (PO, 2026-10-27). */}
           {/* Text, not part of the logo's link: read after it (BT-04). Under the logo on phones,
               where a guest's bar has no room for it beside (BT-03); beside it from md. */}
-          <div className="relative flex items-center">
+          {/* The label sits on the letters' line from md (Juan, 2026-12-31): baseline, not centered. */}
+          <div className="relative flex items-center md:items-baseline">
             <HoverHint label={t('hints.home')} side="bottom" align="start">
               {/* From md the logo starts where the left column's content does: 28px from the edge
                   (specs/sidebar-toggle SL-15, Juan 2026-12-30). */}
