@@ -27,7 +27,7 @@ T-01 ── T-02 ── T-03 ── T-04 ── T-05
   - `PersonRow` y `ComposeView`, con los textos en en, es y pt;
   - Tests: `person-row.test.tsx` (nombre y sin nombre), `compose-view.test.tsx` (cada estado, filtrar con espera, la respuesta vieja descartada, "Cargar más" y el foco, `more`, sin buscador sin seguir a nadie, el anuncio de "nadie coincide", sacar lo bloqueado, elegir llama a `onPick`).
   - → NM-04, NM-06, NM-11 a NM-15, NM-17
-- [ ] **T-04 (M)** La ventana (DNM-1):
+- [x] **T-04 (M)** La ventana (DNM-1):
   - el lápiz en la cabecera de la bandeja, `composing`, `openWith(target)` compartido con Mensaje del perfil;
   - "Nuevo mensaje" en la bandeja vacía y su texto nuevo;
   - `specs/direct-messages`: "Fuera de alcance" y DM-11 (DNM-8);

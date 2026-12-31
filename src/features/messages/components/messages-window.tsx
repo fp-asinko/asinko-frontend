@@ -1,13 +1,15 @@
 'use client'
 
-import { ArrowLeftIcon, MessageCircleIcon, XIcon } from 'lucide-react'
+import { ArrowLeftIcon, MessageCircleIcon, SquarePenIcon, XIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { HoverHint } from '@/components/molecules/hover-hint'
 import { notify } from '@/components/organisms/toaster/notify'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import {
   closeMessages,
   getMessagesState,
+  type MessagesTarget,
   SERVER_STATE,
   subscribeMessages,
   takeTarget,
@@ -15,11 +17,20 @@ import {
 import { cn } from '@/lib/utils'
 import { findConversationWith } from '../actions/open-conversation-with.action'
 import type { ConversationMode } from '../hooks/use-conversation'
+import { ComposeView } from './compose-view'
 import { ConversationView } from './conversation-view'
 import { InboxView } from './inbox-view'
 
 type List = 'inbox' | 'requests'
 type Open = { mode: ConversationMode; from: List }
+
+/** Their conversation, the existing one or a new one (DM-27, specs/message-compose NM-10). */
+async function conversationWith(person: MessagesTarget): Promise<ConversationMode> {
+  const result = await findConversationWith(person.userId)
+  return result.ok && result.data
+    ? { kind: 'existing', id: result.data.id }
+    : { kind: 'new', target: person }
+}
 
 /**
  * Two panes from `lg` (the list beside the conversation, like Reddit), one floating pane of the
@@ -75,6 +86,9 @@ export function MessagesWindow() {
   )
   const [list, setList] = useState<List>('inbox')
   const [conversation, setConversation] = useState<Open | null>(null)
+  // "New message" (specs/message-compose DNM-1): beside the list with two panes, in its place with one.
+  const [composing, setComposing] = useState(false)
+  const [picking, setPicking] = useState(false)
   // Declined, blocked or gone: the list beside it is asked again.
   const [refresh, setRefresh] = useState(0)
   const finding = useRef<string | null>(null)
@@ -83,23 +97,30 @@ export function MessagesWindow() {
   useEffect(() => {
     if (!open || !target || finding.current === target.userId) return
     finding.current = target.userId
-    void findConversationWith(target.userId).then((result) => {
+    void conversationWith(target).then((mode) => {
       takeTarget()
       finding.current = null
       setList('inbox')
-      setConversation({
-        from: 'inbox',
-        mode:
-          result.ok && result.data
-            ? { kind: 'existing', id: result.data.id }
-            : { kind: 'new', target },
-      })
+      setComposing(false)
+      setConversation({ from: 'inbox', mode })
     })
   }, [open, target])
+
+  // Back from their conversation goes to the inbox, not to "New message" (NM-10).
+  async function pick(person: MessagesTarget) {
+    if (picking) return
+    setPicking(true)
+    const mode = await conversationWith(person)
+    setPicking(false)
+    setList('inbox')
+    setComposing(false)
+    setConversation({ from: 'inbox', mode })
+  }
 
   const toList = useCallback((next: List) => {
     setList(next)
     setConversation(null)
+    setComposing(false)
   }, [])
   const from = conversation?.from ?? 'inbox'
   const onGone = useCallback(() => {
@@ -129,7 +150,22 @@ export function MessagesWindow() {
     </button>
   )
 
-  const findingTarget = Boolean(target && open)
+  const findingTarget = Boolean(target && open) || picking
+  const compose = () => {
+    setComposing(true)
+    if (!split) setConversation(null)
+  }
+  const composeButton = (
+    <HoverHint label={t('compose.button')} side="bottom" align="end">
+      <button type="button" onClick={compose} className={ICON_BUTTON}>
+        <SquarePenIcon aria-hidden />
+        <span className="sr-only">{t('compose.button')}</span>
+      </button>
+    </HoverHint>
+  )
+  const composePane = composing && (
+    <ComposeView back={split ? null : back('inbox')} close={close} onPick={pick} />
+  )
   const busy = (
     <div aria-busy className="flex flex-1 flex-col">
       <div className="flex justify-end border-b px-2 py-2">{close}</div>
@@ -158,6 +194,7 @@ export function MessagesWindow() {
         <h2 className="flex-1 truncate px-1.5 py-1.5 type-post-title">
           {list === 'requests' ? t('inbox.requests') : t('window.title')}
         </h2>
+        {list === 'inbox' && composeButton}
         {!split && close}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -167,11 +204,15 @@ export function MessagesWindow() {
           requests={unread?.requests ?? 0}
           version={`${unread?.count ?? 0}-${unread?.requests ?? 0}-${refresh}`}
           selected={
-            split && conversation?.mode.kind === 'existing' ? conversation.mode.id : undefined
+            split && !composing && conversation?.mode.kind === 'existing'
+              ? conversation.mode.id
+              : undefined
           }
-          onOpen={(each) =>
+          onOpen={(each) => {
+            setComposing(false)
             setConversation({ from: list, mode: { kind: 'existing', id: each.id } })
-          }
+          }}
+          onCompose={compose}
           onRequests={() => toList('requests')}
         />
       </div>
@@ -212,6 +253,8 @@ export function MessagesWindow() {
             <div className="flex min-w-0 flex-1 flex-col">
               {findingTarget ? (
                 busy
+              ) : composePane ? (
+                composePane
               ) : conversationPane ? (
                 conversationPane
               ) : (
@@ -229,7 +272,7 @@ export function MessagesWindow() {
         ) : findingTarget ? (
           busy
         ) : (
-          (conversationPane ?? listPane)
+          ((composePane || conversationPane) ?? listPane)
         )}
       </DialogContent>
     </Dialog>
