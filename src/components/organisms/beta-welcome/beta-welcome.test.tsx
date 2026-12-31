@@ -26,7 +26,7 @@ afterEach(() => {
 
 describe('BetaWelcomeDialog (specs/beta BT-07, BT-08, BT-10)', () => {
   it('explains the beta, starts on Got it and remembers it when closed', async () => {
-    renderWithIntl(<BetaWelcomeDialog version="0.4.0" texts={texts} />)
+    renderWithIntl(<BetaWelcomeDialog texts={texts} />)
     const dialog = await screen.findByRole('dialog', { name: 'Welcome to the Asinko beta' })
     expect(dialog).toHaveTextContent('This is a beta')
     expect(dialog).toHaveTextContent('Found a bug?')
@@ -39,23 +39,23 @@ describe('BetaWelcomeDialog (specs/beta BT-07, BT-08, BT-10)', () => {
   })
 
   it('closes with Escape too, remembering it', async () => {
-    renderWithIntl(<BetaWelcomeDialog version="0.4.0" texts={texts} />)
+    renderWithIntl(<BetaWelcomeDialog texts={texts} />)
     await screen.findByRole('dialog')
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(document.cookie).toContain(`${BETA_WELCOME_COOKIE}=1`)
   })
 
-  it('offers the bug report email', async () => {
-    renderWithIntl(<BetaWelcomeDialog version="0.4.0" texts={texts} />)
+  it('leads to the bug report page (BT-12)', async () => {
+    renderWithIntl(<BetaWelcomeDialog texts={texts} />)
     const link = await screen.findByRole('link', { name: 'Report a bug' })
-    expect(link.getAttribute('href')).toMatch(/^mailto:dev@asinko\.com\?subject=/)
+    expect(link.getAttribute('href')).toMatch(/^\/report-bug\?from=/)
   })
 })
 
 describe('BetaWelcome (specs/beta BT-06, BT-09)', () => {
   it('opens a moment after the page', async () => {
-    renderWithIntl(<BetaWelcome version="0.4.0" texts={texts} />)
+    renderWithIntl(<BetaWelcome texts={texts} />)
     expect(
       await screen.findByRole('dialog', { name: texts.title }, { timeout: 3000 }),
     ).toBeInTheDocument()
@@ -63,7 +63,7 @@ describe('BetaWelcome (specs/beta BT-06, BT-09)', () => {
 
   it('waits on /onboarding', async () => {
     setPathname('/onboarding')
-    renderWithIntl(<BetaWelcome version="0.4.0" texts={texts} />)
+    renderWithIntl(<BetaWelcome texts={texts} />)
     await new Promise((resolve) => setTimeout(resolve, 800))
     expect(screen.queryByRole('dialog')).toBeNull()
   })
@@ -72,7 +72,7 @@ describe('BetaWelcome (specs/beta BT-06, BT-09)', () => {
     renderWithIntl(
       <>
         <div role="dialog" aria-label="Account" />
-        <BetaWelcome version="0.4.0" texts={texts} />
+        <BetaWelcome texts={texts} />
       </>,
     )
     await new Promise((resolve) => setTimeout(resolve, 800))

@@ -1,8 +1,9 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { useBugReportHref } from '@/components/organisms/app-shell/use-bug-report-href'
+import { useBugReportPath } from '@/components/organisms/app-shell/use-bug-report-path'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { Link } from '@/i18n/navigation'
 import { writeBetaWelcomeSeen } from '@/lib/beta-welcome'
 import type { BetaWelcomeTexts } from './beta-welcome.types'
 
@@ -13,16 +14,10 @@ const PILL =
  * The welcome itself (BT-07, BT-08, BT-10): what Asinko is, that it's a beta and where to report a
  * bug. Closing it in any way remembers it in this browser.
  */
-export function BetaWelcomeDialog({
-  version,
-  texts,
-}: {
-  version: string
-  texts: BetaWelcomeTexts
-}) {
+export function BetaWelcomeDialog({ texts }: { texts: BetaWelcomeTexts }) {
   const [open, setOpen] = useState(true)
   const ok = useRef<HTMLButtonElement>(null)
-  const bugReport = useBugReportHref(version)
+  const bugReport = useBugReportPath()
 
   function close() {
     writeBetaWelcomeSeen()
@@ -46,14 +41,14 @@ export function BetaWelcomeDialog({
           <p>{texts.report}</p>
         </DialogDescription>
         <div className="flex flex-wrap justify-end gap-2 pt-1">
-          {/* Opens the person's email app, and the welcome is done (BT-07, BT-12). */}
-          <a
+          {/* The bug report's page, and the welcome is done (BT-07, BT-12). */}
+          <Link
             href={bugReport}
             onClick={close}
             className={`${PILL} bg-muted text-foreground hover:bg-muted-hover`}
           >
             {texts.reportBug}
-          </a>
+          </Link>
           <button
             ref={ok}
             type="button"

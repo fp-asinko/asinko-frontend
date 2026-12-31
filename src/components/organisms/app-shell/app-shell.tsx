@@ -149,7 +149,6 @@ export function AppShell({
         profileAvatarUrl={profileAvatarUrl}
         bell={bells?.bar}
         search={search?.nav}
-        version={version}
       />
     </>
   )

@@ -21,7 +21,7 @@ function anotherWindowOpen() {
  * It waits for the page to settle and never opens over another window, nor on /onboarding: then it
  * waits for the next page that loads without them, without writing the cookie.
  */
-export function BetaWelcome({ version, texts }: { version: string; texts: BetaWelcomeTexts }) {
+export function BetaWelcome({ texts }: { texts: BetaWelcomeTexts }) {
   const pathname = usePathname()
   const [show, setShow] = useState(false)
 
@@ -34,5 +34,5 @@ export function BetaWelcome({ version, texts }: { version: string; texts: BetaWe
     return () => window.clearTimeout(timer)
   }, [pathname, show])
 
-  return show ? <BetaWelcomeDialog version={version} texts={texts} /> : null
+  return show ? <BetaWelcomeDialog texts={texts} /> : null
 }

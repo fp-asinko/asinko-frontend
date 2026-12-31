@@ -24,7 +24,6 @@ export function BottomNav({
   profileAvatarUrl = null,
   bell,
   search,
-  version = '',
 }: {
   items: NavItem[]
   /** The viewer's username: Profile opens the account menu (specs/profile-menu PM-06). */
@@ -35,8 +34,6 @@ export function BottomNav({
   bell?: ReactNode
   /** The search, which opens the full screen (specs/search SR-05). */
   search?: ReactNode
-  /** For Report a bug in the profile panel (specs/beta BT-12). */
-  version?: string
 }) {
   const t = useTranslations('common.nav')
   return (
@@ -77,12 +74,7 @@ export function BottomNav({
         <li>
           {profileName ? (
             // Your account's menu, a panel from the right as Reddit's (specs/profile-menu PM-06).
-            <ProfileMenu
-              variant="bar"
-              username={profileName}
-              avatarUrl={profileAvatarUrl}
-              version={version}
-            />
+            <ProfileMenu variant="bar" username={profileName} avatarUrl={profileAvatarUrl} />
           ) : (
             <GatedComingSoon action="login" label={t('profile')} className={cn(CREATE_ITEM, 'tap')}>
               <UserIcon aria-hidden className="size-6" />

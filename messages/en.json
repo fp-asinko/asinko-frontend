@@ -71,10 +71,7 @@
     },
     "beta": "beta {version}",
     "bugReport": {
-      "label": "Report a bug",
-      "subject": "Bug report — Asinko beta {version}",
-      "happened": "What happened?",
-      "expected": "What did you expect?"
+      "label": "Report a bug"
     }
   },
   "errors": {

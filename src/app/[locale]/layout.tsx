@@ -212,7 +212,6 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
                   <MentionPreviews />
                   {tWelcome && tCommon && (
                     <BetaWelcome
-                      version={APP_VERSION}
                       texts={{
                         title: tWelcome('title'),
                         what: tWelcome('what'),

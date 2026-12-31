@@ -69,7 +69,7 @@
 > Reemplaza a la versión con `mailto:` (BT-12 a BT-14 de la revisión 1, implementados en T-02 y
 > T-03 y que se sacan en T-07).
 
-- [ ] **BT-12** **"Report a bug"** sigue en los mismos lugares: el menú "⋯" sin sesión, el menú de tu
+- [x] **BT-12** **"Report a bug"** sigue en los mismos lugares: el menú "⋯" sin sesión, el menú de tu
       foto con sesión (desplegable y panel de mobile) y el botón secundario de la bienvenida. Ahora
       es un link a la página **Report a bug**, que recuerda de qué página venías.
 - [x] **BT-13** La página vive en `/en/report-bug`, `/es/reportar-bug` y `/pt/reportar-bug`, con el

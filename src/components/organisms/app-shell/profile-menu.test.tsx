@@ -15,7 +15,7 @@ function renderMenu(logOut = vi.fn(async () => {})) {
   renderWithIntl(
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
       <AuthGateProvider signedIn logOut={logOut} saveLocale={saveLocale}>
-        <ProfileMenu variant="icon" username="maria" avatarUrl={null} version="0.4.0" />
+        <ProfileMenu variant="icon" username="maria" avatarUrl={null} />
       </AuthGateProvider>
     </ThemeProvider>,
   )
@@ -87,7 +87,7 @@ describe('ProfileMenu on a phone (specs/profile-menu PM-06)', () => {
     renderWithIntl(
       <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
         <AuthGateProvider signedIn>
-          <ProfileMenu variant="bar" username="maria" avatarUrl={null} version="0.4.0" />
+          <ProfileMenu variant="bar" username="maria" avatarUrl={null} />
         </AuthGateProvider>
       </ThemeProvider>,
     )
@@ -128,14 +128,14 @@ describe('Report a bug in the profile menu (specs/beta BT-12)', () => {
   it('is in the dropdown', async () => {
     const { menu } = await openMenu()
     const item = within(menu).getByRole('menuitem', { name: 'Report a bug' })
-    expect(item.getAttribute('href')).toMatch(/^mailto:dev@asinko\.com\?subject=/)
+    expect(item.getAttribute('href')).toMatch(/^\/report-bug\?from=/)
   })
 
   it('is in the phone panel too', async () => {
     renderWithIntl(
       <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
         <AuthGateProvider signedIn>
-          <ProfileMenu variant="bar" username="maria" avatarUrl={null} version="0.4.0" />
+          <ProfileMenu variant="bar" username="maria" avatarUrl={null} />
         </AuthGateProvider>
       </ThemeProvider>,
     )
@@ -143,7 +143,7 @@ describe('Report a bug in the profile menu (specs/beta BT-12)', () => {
     const panel = await screen.findByRole('dialog', { name: 'Profile: your account menu' })
     expect(within(panel).getByRole('link', { name: 'Report a bug' })).toHaveAttribute(
       'href',
-      expect.stringMatching(/^mailto:dev@asinko\.com\?/),
+      expect.stringMatching(/^\/report-bug\?from=/),
     )
   })
 })

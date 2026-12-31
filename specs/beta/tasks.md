@@ -25,7 +25,7 @@
 - [x] **T-09** (M) La página: `bug-report-path.ts`, las dos carpetas, `BugReportPage` y el form
       diferido, textos `bugReport.*` en los tres idiomas. Tests del form y del path (BT-13, BT-14,
       BT-16, BT-17, BT-22).
-- [ ] **T-10** (S) Los menús y la bienvenida linkean a la página con `from`; se sacan `bugReportHref`,
+- [x] **T-10** (S) Los menús y la bienvenida linkean a la página con `from`; se sacan `bugReportHref`,
       `useBugReportHref` y la `version` de los menús. Tests de los menús y la bienvenida (BT-12).
 - [ ] **T-11** (M) e2e del formulario, presupuesto de JS de la ruta nueva, `ui-reviewer`, y
       `libraries.md` / `api-integration.md` con Resend por `fetch`.
