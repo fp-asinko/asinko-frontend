@@ -4,7 +4,7 @@
 
 - [x] **T-01** (S) "beta {version}" al lado del logo: prop `version` en `SiteHeader` desde el layout,
       clave `common.beta` en los tres idiomas. Test de `site-header` (BT-01, BT-02, BT-04, BT-05).
-- [ ] **T-02** (S) `src/lib/bug-report.ts` con `bugReportHref` y su test: destinatario, asunto, las
+- [x] **T-02** (S) `src/lib/bug-report.ts` con `bugReportHref` y su test: destinatario, asunto, las
       dos preguntas, el bloque en inglés, la ruta sin query (BT-12 a BT-14).
 - [ ] **T-03** (S) "Report a bug" en el menú "⋯", con y sin sesión, y en su panel de mobile. Textos
       `bugReport.*`. Test de `more-menu` (BT-12).
