@@ -32,6 +32,7 @@ import { pickClientMessages } from '@/i18n/client-messages'
 // By its path: the organisms' index would bring more to every route (seo.md).
 import { TimeZoneSync } from '@/components/organisms/time-zone-sync'
 import { routing } from '@/i18n/routing'
+import { APP_VERSION } from '@/lib/app-version'
 import { isIndexable } from '@/lib/seo/robots'
 import { isDiscordBot, SHARE_THEME } from '@/lib/share-image/share-metadata'
 import { LEFT_COLUMN_COOKIE, siteFolded } from '@/lib/left-column'
@@ -181,6 +182,7 @@ export default async function LocaleLayout({ children, right, params }: LayoutPr
                     }
                     // Direct messages, with a session (specs/direct-messages DM-01): the window is
                     // the top one's, in a portal.
+                    version={APP_VERSION}
                     messages={
                       viewer
                         ? { top: <MessagesLauncher hostsWindow />, mobile: <MessagesLauncher /> }

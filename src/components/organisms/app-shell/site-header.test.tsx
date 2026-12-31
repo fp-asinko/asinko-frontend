@@ -9,7 +9,7 @@ import { SiteHeader } from './site-header'
 
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
 
-function renderHeader(signedIn = true) {
+function renderHeader(signedIn = true, version?: string) {
   return renderWithIntl(
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
       <AuthGateProvider signedIn={signedIn}>
@@ -19,6 +19,7 @@ function renderHeader(signedIn = true) {
           profileName={signedIn ? 'maria' : null}
           search={<button type="button">Search tickers</button>}
           searchIcon={<button type="button">Search</button>}
+          version={version}
         />
       </AuthGateProvider>
     </ThemeProvider>,
@@ -31,6 +32,19 @@ describe('SiteHeader (H-05)', () => {
     expect(screen.getByRole('banner')).toBeInTheDocument()
     const logo = screen.getByRole('img', { name: 'Asinko, go to home' })
     expect(logo.closest('a')).toHaveAttribute('href', '/')
+  })
+
+  it('says beta and the version by the logo, outside its link (specs/beta BT-01, BT-04)', () => {
+    renderHeader(true, '0.4.0')
+    const label = screen.getByText('beta 0.4.0')
+    expect(label.closest('a')).toBeNull()
+    const logo = screen.getByRole('img', { name: 'Asinko, go to home' })
+    expect(logo.closest('a')).toHaveAccessibleName('Asinko, go to home')
+  })
+
+  it('has no beta label without a version', () => {
+    renderHeader()
+    expect(screen.queryByText(/^beta/)).toBeNull()
   })
 
   it('has the search given by the layout, without tokens (specs/search SR-01, HR-02)', () => {

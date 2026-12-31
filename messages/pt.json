@@ -68,7 +68,8 @@
     "steps": {
       "step": "Passo {n} de {total}:",
       "stepDone": "Passo {n} de {total}, completo:"
-    }
+    },
+    "beta": "beta {version}"
   },
   "errors": {
     "notFound": {

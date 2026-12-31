@@ -23,6 +23,7 @@ export function AppShell({
   profileAvatarUrl = null,
   bells,
   messages,
+  version,
   search,
   leftFolded = false,
   footer,
@@ -46,6 +47,8 @@ export function AppShell({
   bells?: { top: ReactNode; bar: ReactNode }
   /** The direct messages' icons, of the top bar from md and below it (specs/direct-messages). */
   messages?: { top: ReactNode; mobile: ReactNode }
+  /** The version that runs, by the logo while Asinko is a beta (specs/beta BT-01). */
+  version?: string
   /** The search of each bar: the top one's pill and magnifier, and the bottom one's (specs/search). */
   search?: { bar: ReactNode; icon: ReactNode; nav: ReactNode }
   children: ReactNode
@@ -66,6 +69,7 @@ export function AppShell({
         profileAvatarUrl={profileAvatarUrl}
         bell={bells?.top}
         messages={messages}
+        version={version}
         search={search?.bar}
         searchIcon={search?.icon}
         menu={<MobileSidebar>{sidebar}</MobileSidebar>}

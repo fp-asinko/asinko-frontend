@@ -29,6 +29,7 @@ export function SiteHeader({
   search,
   searchIcon,
   messages,
+  version,
 }: {
   menu: ReactNode
   /** The viewer's username: their photo opens the account menu (specs/profile-menu). */
@@ -46,6 +47,8 @@ export function SiteHeader({
    * by the magnifier below it (the bottom bar is full).
    */
   messages?: { top: ReactNode; mobile: ReactNode }
+  /** The version that runs: "beta 0.4.0" by the logo (specs/beta BT-01 to BT-05). */
+  version?: string
 }) {
   const t = useTranslations('common')
 
@@ -69,6 +72,12 @@ export function SiteHeader({
               <AsinkoLogo label={t('logo')} />
             </Link>
           </HoverHint>
+          {/* Text, not part of the logo's link: read after it (BT-04). */}
+          {version && (
+            <span className="ml-1 shrink-0 type-meta whitespace-nowrap text-muted-foreground italic md:ml-0">
+              {t('beta', { version })}
+            </span>
+          )}
         </div>
 
         {/* Mirrors the shell's center: the main column (sm:px-4, max 780px) and the right one. */}

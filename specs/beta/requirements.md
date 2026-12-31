@@ -27,15 +27,15 @@
 
 ### "beta" y la versión, al lado del logo
 
-- [ ] **BT-01** Al lado del logo de la barra superior dice **"beta 0.4.0"**: la palabra "beta" y la
+- [x] **BT-01** Al lado del logo de la barra superior dice **"beta 0.4.0"**: la palabra "beta" y la
       versión que corre, en **itálica**, chica (`type-meta`) y en gris (`text-muted-foreground`).
-- [ ] **BT-02** La versión sale de `package.json`, la misma que muestra Recursos
+- [x] **BT-02** La versión sale de `package.json`, la misma que muestra Recursos
       (`specs/sidebar-resources`). Cambia sola con cada release (`conventions.md § Versiones`).
 - [ ] **BT-03** Se ve **en todos los tamaños**, también a 360 px, sin empujar los íconos de la barra
       ni provocar scroll horizontal.
-- [ ] **BT-04** Es texto, no un link: el link del logo sigue llevando al Home con su nombre de
+- [x] **BT-04** Es texto, no un link: el link del logo sigue llevando al Home con su nombre de
       siempre. Un lector de pantalla lee "beta 0.4.0" después del logo.
-- [ ] **BT-05** "beta" se escribe igual en los tres idiomas.
+- [x] **BT-05** "beta" se escribe igual en los tres idiomas.
 
 ### Bienvenida
 
