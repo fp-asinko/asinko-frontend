@@ -22,7 +22,10 @@ const base = {
   createdAt: z.iso.datetime(),
   /** Its last event: the list's order. */
   updatedAt: z.iso.datetime(),
-  /** Who caused the last event; null in system notices and for a deleted account. */
+  /**
+   * Who caused the last event; null in system notices. A deleted account comes as `del_…` with
+   * `deleted: true` (P-076, 2026-12-30); older notices still have it null.
+   */
   actor: person.nullable(),
   /** The last three, newest first; [] without actor. */
   actors: z.array(person).max(3),
@@ -120,6 +123,17 @@ export const notificationSchema = z.discriminatedUnion('type', [
       metric: z.literal('VOTES'),
       contentType: z.literal('thesis'),
       contentId: z.uuid(),
+    }),
+  }),
+  // 2026-12-30 (specs/backend-answer-1230 BR-07): the group of an account that was deleted passed
+  // to you. No actor nor target: the payload says which group.
+  z.object({
+    ...base,
+    type: z.literal('GROUP_OWNERSHIP_RECEIVED'),
+    payload: z.object({
+      communityId: z.uuid(),
+      communitySlug: z.string().min(1),
+      communityName: z.string().min(1),
     }),
   }),
 ])

@@ -7,9 +7,9 @@ import { sessionCaller } from './auth'
 import type { MockContext, MockResponse } from './types'
 
 // P-058 (implemented 2026-12-10, specs/backend-answer-1210): each account's choices in this
-// process's memory, so a test with its own account never sees another's. Always the seven types
+// process's memory, so a test with its own account never sees another's. Always the eight types
 // (two left on 2026-12-15, specs/backend-answer-1215; THESIS_VOTE came on 2026-12-17,
-// specs/backend-answer-1217), with the three channels; a type nobody touched has the backend's
+// specs/backend-answer-1217; GROUP_OWNERSHIP_RECEIVED on 2026-12-30), with the three channels; a type nobody touched has the backend's
 // defaults. In the backend's order (2026-12-17 § 1): the front sorts them its own way.
 
 type Channels = Pick<RawNotificationPreference, 'inApp' | 'email' | 'push'>
@@ -26,6 +26,9 @@ const DEFAULTS: Record<NotificationPreferenceType, Channels> = {
   CONTENT_MILESTONE: { inApp: true, email: true, push: false },
   // 2026-12-17: the same as the milestones (specs/backend-answer-1217).
   THESIS_VOTE: { inApp: true, email: true, push: false },
+  // 2026-12-30 (specs/backend-answer-1230 BR-09): the backend did not say its defaults; it asks
+  // for attention, as a reply.
+  GROUP_OWNERSHIP_RECEIVED: { inApp: true, email: true, push: true },
 }
 
 const SAVED = new Map<string, Map<NotificationPreferenceType, Channels>>()
@@ -47,6 +50,7 @@ const BACKEND_ORDER: readonly NotificationPreferenceType[] = [
   'NEW_FOLLOWER',
   'CONTENT_MILESTONE',
   'THESIS_VOTE',
+  'GROUP_OWNERSHIP_RECEIVED',
 ]
 
 function preferencesOf(userId: string): RawNotificationPreference[] {

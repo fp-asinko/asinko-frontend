@@ -26,6 +26,7 @@ function item(over: Partial<NotificationItem> = {}): NotificationItem {
     symbol: null,
     price: null,
     milestone: null,
+    communityName: null,
     detail: null,
     href: '#comment-1',
     read: false,
@@ -104,9 +105,21 @@ describe('NotificationRows (NC-05 to NC-07)', () => {
       { actor: null, milestone: { threshold: 1, metric: 'votes', on: 'thesis' } },
       'Your thesis reached 1 vote',
     ],
+    // specs/backend-answer-1230: a deleted account (BR-04) and a group that passed to you (BR-07).
+    ['reply', { actor: { deleted: true } }, 'Deleted account replied to your comment'],
+    [
+      'groupOwnership',
+      { actor: null, communityName: 'Group One' },
+      'You now run Group One. The person who ran it deleted their account.',
+    ],
   ])('says what happened: %s', (kind, over, text) => {
     renderWithIntl(rows(item({ kind, ...over })))
     expect(screen.getByRole('link')).toHaveTextContent(text)
+  })
+  it('shows no photo for a deleted account (specs/backend-answer-1230 BR-04)', () => {
+    const { container } = renderWithIntl(rows(item({ actor: { deleted: true } })))
+    expect(container.querySelector('img')).toBeNull()
+    expect(screen.getByRole('link')).not.toHaveTextContent('@')
   })
 
   // The Spanish and Portuguese branches agree the verb and the possessive on their own.

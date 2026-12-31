@@ -12,12 +12,16 @@ export type NotificationKind =
   | 'newFollower'
   | 'milestone'
   | 'thesisVote'
+  | 'groupOwnership'
 
 export type NotificationItem = {
   id: string
   kind: NotificationKind
-  /** Who did it last; null when nobody did (a thesis resolved, a price alert, a milestone, votes). */
-  actor: { username: string; avatarUrl: string | null } | null
+  /**
+   * Who did it last; null when nobody did (a thesis resolved, a price alert, a milestone, votes).
+   * A deleted account is not named (P-076, specs/backend-answer-1230 BR-04).
+   */
+  actor: { deleted?: false; username: string; avatarUrl: string | null } | { deleted: true } | null
   /** The others who did the same, newest first, after `actor`: at most two names (A2). */
   others: string[]
   /** How many events it groups: 1 when it does not (A2). */
@@ -32,6 +36,8 @@ export type NotificationItem = {
     metric: 'upvotes' | 'pollVotes' | 'votes'
     on: 'post' | 'poll' | 'thesis' | 'comment'
   } | null
+  /** GROUP_OWNERSHIP_RECEIVED: the group that passed to you (BR-07). */
+  communityName: string | null
   /** What they wrote, or the title of where it is. */
   detail: string | null
   /** Where it leads; null in a poll, which has no page (Q5), or once its content was deleted. */
@@ -54,6 +60,7 @@ export const PREFERENCE_TYPES = [
   'thesisResolved',
   'thesisVote',
   'priceAlert',
+  'groupOwnership',
 ] as const
 
 export type PreferenceType = (typeof PREFERENCE_TYPES)[number]

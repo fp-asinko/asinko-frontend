@@ -12,7 +12,8 @@ import { setPreference } from '../actions/set-preference.action'
 import type { PreferenceType, Preferences } from '../notifications.types'
 
 const GROUPS = [
-  { id: 'activity', types: ['reply', 'mention', 'newFollower', 'milestone'] },
+  // specs/backend-answer-1230 BR-08: a group of a deleted account that passes to you.
+  { id: 'activity', types: ['reply', 'mention', 'newFollower', 'milestone', 'groupOwnership'] },
   // specs/backend-answer-1217 Q3: the votes on your theses, after their result.
   { id: 'theses', types: ['thesisResolved', 'thesisVote'] },
   { id: 'market', types: ['priceAlert'] },

@@ -47,15 +47,15 @@ Que la web no muestre mal una cuenta borrada antes de abrir el 04/01, conectar l
 - [x] **BR-01** Los esquemas de toda persona que llega del backend leen `deleted` (opcional: sin el campo, `false`). Son el autor o creador de posts, encuestas, tesis y comentarios; las listas de personas; y el `actor` y los `actors` de un aviso.
 - [x] **BR-02** Un post, una encuesta, una tesis o un comentario de una cuenta borrada muestra "Deleted account", sin foto (el lugar neutro de siempre), sin link y sin tarjeta al pasar el mouse (Q1). El contenido se ve igual. Su `del_…` no aparece en ningún lado: ni en el texto, ni en un `href`, ni en el nombre accesible.
 - [x] **BR-03** En las listas de personas (seguidores, seguidos, miembros, búsqueda, sugerencias del onboarding y de la columna) una cuenta borrada no aparece (Q2).
-- [ ] **BR-04** En un aviso, una cuenta borrada se nombra "Deleted account" y sin foto. El aviso lleva al contenido si tiene uno; un `NEW_FOLLOWER` de una cuenta borrada no lleva a ningún lado. En un aviso agrupado, las cuentas borradas no se nombran entre los otros (Q3).
+- [x] **BR-04** En un aviso, una cuenta borrada se nombra "Deleted account" y sin foto. El aviso lleva al contenido si tiene uno; un `NEW_FOLLOWER` de una cuenta borrada no lleva a ningún lado. En un aviso agrupado, las cuentas borradas no se nombran entre los otros (Q3).
 - [ ] **BR-05** `/user/del_…` da 404, igual que una cuenta con `status: DELETED` (Q4).
 - [x] **BR-06** Los mocks tienen una cuenta borrada, con un post, un comentario, un seguidor y un aviso, con la forma de producción (`del_…` y `deleted: true`). `fixtures.test.ts` la valida.
 
 ### El aviso nuevo (§ 2, Q5, Q6)
 
-- [ ] **BR-07** `GROUP_OWNERSHIP_RECEIVED` se muestra con el texto de Q5 y lleva a la página del grupo (`communitySlug`). Sin `actor` y sin `target`, con el ícono de un grupo.
-- [ ] **BR-08** Las preferencias de avisos muestran el tipo nuevo con el nombre de Q6 y se puede prender y apagar, como los otros siete.
-- [ ] **BR-09** El mock de avisos tiene uno de este tipo, y el de preferencias manda los ocho.
+- [x] **BR-07** `GROUP_OWNERSHIP_RECEIVED` se muestra con el texto de Q5 y lleva a la página del grupo (`communitySlug`). Sin `actor` y sin `target`, con el ícono de un grupo.
+- [x] **BR-08** Las preferencias de avisos muestran el tipo nuevo con el nombre de Q6 y se puede prender y apagar, como los otros siete.
+- [x] **BR-09** El mock de avisos tiene uno de este tipo, y el de preferencias manda los ocho.
 
 ### `onboardingAnsweredAt` (§ 3)
 

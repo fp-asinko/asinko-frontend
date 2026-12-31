@@ -131,6 +131,24 @@ describe('NotificationSettings (specs/notification-settings)', () => {
     await vi.waitFor(() => expect(votes).not.toBeChecked())
   })
 
+  it('shows the groups handed to you among the activity, and saves them (backend-answer-1230 BR-08)', async () => {
+    deps.loadPreferences.mockResolvedValue({ ok: true, data: { ...ON, groupOwnership: true } })
+    deps.setPreference.mockResolvedValue({ ok: true, data: { ...ON, groupOwnership: false } })
+    renderWithIntl(<NotificationSettings />)
+    const activity = await screen.findByRole('region', { name: 'Activity' })
+    const handed = within(activity).getByRole('switch', { name: 'Groups handed to you' })
+    expect(handed).toHaveAccessibleDescription(
+      'When a group passes to you because the person who ran it deleted their account.',
+    )
+    expect(handed).toBeChecked()
+    await userEvent.click(handed)
+    expect(deps.setPreference).toHaveBeenCalledExactlyOnceWith({
+      type: 'groupOwnership',
+      inApp: false,
+    })
+    await vi.waitFor(() => expect(handed).not.toBeChecked())
+  })
+
   it('works from the keyboard', async () => {
     deps.setPreference.mockResolvedValue({ ok: true, data: { ...ON, reply: false } })
     renderWithIntl(<NotificationSettings />)

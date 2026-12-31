@@ -8,6 +8,7 @@ import {
   ScaleIcon,
   TrophyIcon,
   UserPlusIcon,
+  UsersIcon,
   type LucideIcon,
 } from 'lucide-react'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
@@ -30,6 +31,8 @@ const ICONS: Record<NotificationKind, LucideIcon> = {
   milestone: TrophyIcon,
   // A step reached, as a milestone (specs/backend-answer-1217 Q2).
   thesisVote: TrophyIcon,
+  // specs/backend-answer-1230 BR-07: a group that passed to you.
+  groupOwnership: UsersIcon,
 }
 
 /**
@@ -58,6 +61,9 @@ export function NotificationRows({ items }: { items: readonly NotificationItem[]
   return items.map((item) => {
     const Icon = ICONS[item.kind]
     const { group, rest } = groupOf(item)
+    // A deleted account has no photo: the icon alone, and its name in words (BR-04).
+    const person = item.actor && !item.actor.deleted ? item.actor : null
+    const user = item.actor?.deleted ? t('deletedAccount') : `@${person?.username ?? ''}`
     return (
       <li key={item.id}>
         <NotificationLink
@@ -68,9 +74,9 @@ export function NotificationRows({ items }: { items: readonly NotificationItem[]
           unreadLabel={t('unread')}
         >
           <span aria-hidden className="relative size-9 shrink-0">
-            {item.actor ? (
+            {person ? (
               <>
-                <UserAvatar name={item.actor.username} imageUrl={item.actor.avatarUrl} size="md" />
+                <UserAvatar name={person.username} imageUrl={person.avatarUrl} size="md" />
                 <span className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full border bg-background text-muted-foreground">
                   <Icon className="size-3" />
                 </span>
@@ -84,7 +90,8 @@ export function NotificationRows({ items }: { items: readonly NotificationItem[]
           <span className="flex min-w-0 flex-1 flex-col gap-0.5 wrap-anywhere">
             <span className="type-ui">
               {t.rich(`kind.${item.kind}`, {
-                user: `@${item.actor?.username ?? ''}`,
+                user,
+                communityName: item.communityName ?? '',
                 second: item.others[0] ? `@${item.others[0]}` : '',
                 group,
                 rest,

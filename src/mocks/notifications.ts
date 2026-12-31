@@ -1,10 +1,12 @@
 import type { RawNotification } from '@/lib/api/contract'
 import { mockCaller } from './auth'
 import { COMMENTS_BY_CONTENT } from './fixtures/comments'
+import { communityBySlug } from './fixtures/communities'
 import { daysAgo, hoursAgo, minutesAgo, mockId } from './fixtures/ids'
 import { POLLS } from './fixtures/polls'
 import { POSTS } from './fixtures/posts'
 import { THESES } from './fixtures/theses'
+import { DELETED_USERNAME } from './fixtures/users'
 import { paginate } from './paginate'
 import type { MockContext, MockResponse } from './types'
 
@@ -22,6 +24,15 @@ type Person = NonNullable<RawNotification['actor']>
 type Target = NonNullable<RawNotification['target']>
 
 const person = (username: string): Person => ({ username, displayName: null, avatarUrl: null })
+
+/** An account that was deleted (P-076): `del_…`, without photo (specs/backend-answer-1230 BR-09). */
+const gone: Person = { ...person(DELETED_USERNAME), deleted: true }
+
+const cpi = POSTS.find((each) => each.title.startsWith('CPI comes out'))!
+const cpiComment = COMMENTS_BY_CONTENT[cpi.id]!.find(
+  (each) => each.author.username === DELETED_USERNAME,
+)!
+const handed = communityBySlug('trading-on-chain')!
 
 const thesisOf = (username: string) =>
   THESES.find((each) => each.creator?.username === username && each.state === 'OPEN')!
@@ -196,6 +207,54 @@ const SEEDS: { seed: Seed; at: string; since?: string; unread?: boolean }[] = [
       payload: { contentType: 'post', contentId: post.id, byUsername: 'maria' },
       actor: person('maria'),
       target: postTarget(),
+    },
+  },
+  {
+    // P-076: a reply by a deleted account still leads to the comment, without its name.
+    at: hoursAgo(50),
+    seed: {
+      type: 'COMMENT_REPLY',
+      payload: {
+        commentId: cpiComment.id,
+        parentContentType: 'post',
+        parentContentId: cpi.id,
+        byUsername: DELETED_USERNAME,
+      },
+      actor: gone,
+      target: {
+        kind: 'post',
+        id: cpi.id,
+        title: cpi.title,
+        assetSymbol: null,
+        side: null,
+        excerpt: cpiComment.body,
+      },
+    },
+  },
+  {
+    // P-076: a follower who deleted the account leads nowhere; Jeppe is named, not them.
+    at: hoursAgo(60),
+    seed: {
+      type: 'NEW_FOLLOWER',
+      payload: { followerUsername: DELETED_USERNAME },
+      actor: gone,
+      actors: [gone, person('jeppe')],
+      count: 2,
+      target: null,
+    },
+  },
+  {
+    // 2026-12-30 (BR-07): the group of a deleted account passed to the demo.
+    at: hoursAgo(70),
+    seed: {
+      type: 'GROUP_OWNERSHIP_RECEIVED',
+      payload: {
+        communityId: handed.id,
+        communitySlug: handed.slug,
+        communityName: handed.name,
+      },
+      actor: null,
+      target: null,
     },
   },
   {

@@ -51,10 +51,68 @@ describe('toNotification (specs/notifications-center NC-06, NC-12; specs/backend
       symbol: null,
       price: null,
       milestone: null,
+      communityName: null,
       detail: 'I agree',
       href: `/post/${id(3)}/hello-world#comment-${id(2)}`,
       read: false,
       at: base.updatedAt,
+    })
+  })
+
+  describe('a deleted account (P-076, specs/backend-answer-1230 BR-04)', () => {
+    const gone = { ...person('del_7f3a2c91'), deleted: true }
+
+    it('is not named nor shown, and its reply still leads to the comment', () => {
+      const item = map({ ...reply('post'), actor: gone, actors: [gone] })
+      expect(item.actor).toEqual({ deleted: true })
+      expect(item.href).toBe(`/post/${id(3)}/hello-world#comment-${id(2)}`)
+      expect(JSON.stringify(item)).not.toContain('del_')
+    })
+
+    it('as a follower, leads nowhere, and is left out of the others', () => {
+      const item = map({
+        type: 'NEW_FOLLOWER',
+        payload: { followerUsername: 'del_7f3a2c91' },
+        actor: maria,
+        actors: [maria, gone, person('juan')],
+        count: 3,
+      })
+      expect(item).toMatchObject({ others: ['juan'], count: 3 })
+      const alone = map({
+        type: 'NEW_FOLLOWER',
+        payload: { followerUsername: 'del_7f3a2c91' },
+        actor: gone,
+        actors: [gone],
+      })
+      expect(alone).toMatchObject({ actor: { deleted: true }, href: null })
+    })
+
+    it('in an older notice, without actor, is told by its del_ name', () => {
+      const item = map({
+        type: 'NEW_FOLLOWER',
+        payload: { followerUsername: 'del_7f3a2c91' },
+      })
+      expect(item).toMatchObject({ actor: { deleted: true }, href: null })
+    })
+  })
+
+  describe('a group that passed to you (GROUP_OWNERSHIP_RECEIVED, BR-07)', () => {
+    const handed = (communitySlug: string) => ({
+      type: 'GROUP_OWNERSHIP_RECEIVED',
+      payload: { communityId: id(5), communitySlug, communityName: 'Group One' },
+    })
+
+    it('names the group and leads to it, with nobody in the photo', () => {
+      expect(map(handed('GroupOne'))).toMatchObject({
+        kind: 'groupOwnership',
+        actor: null,
+        communityName: 'Group One',
+        href: '/hub/GroupOne',
+      })
+    })
+
+    it('leads nowhere with a slug that is not one', () => {
+      expect(map(handed('../settings')).href).toBeNull()
     })
   })
 
@@ -131,7 +189,7 @@ describe('toNotification (specs/notifications-center NC-06, NC-12; specs/backend
       count: 5,
     })
     expect(grouped).toMatchObject({ count: 5, others: ['juan', 'ana'] })
-    expect(grouped.actor?.username).toBe('maria')
+    expect(grouped.actor).toMatchObject({ username: 'maria' })
   })
 
   it.each([

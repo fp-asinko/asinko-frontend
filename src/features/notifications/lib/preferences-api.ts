@@ -19,6 +19,7 @@ const BACKEND_TYPE: Record<PreferenceType, NotificationPreferenceType> = {
   newFollower: 'NEW_FOLLOWER',
   milestone: 'CONTENT_MILESTONE',
   thesisVote: 'THESIS_VOTE',
+  groupOwnership: 'GROUP_OWNERSHIP_RECEIVED',
 }
 
 /**

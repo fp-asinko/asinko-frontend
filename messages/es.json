@@ -1799,6 +1799,7 @@
   "notifications": {
     "title": "Notificaciones",
     "unread": "Sin leer:",
+    "deletedAccount": "Cuenta eliminada",
     "preferences": "Preferencias de notificaciones",
     "filter": {
       "label": "Mostrar",
@@ -1823,7 +1824,8 @@
       "priceAlert": "<b>{symbol}</b> llegó a {price}",
       "newFollower": "{group, select, two {<b>{user}</b> y <b>{second}</b> empezaron} many {<b>{user}</b>, <b>{second}</b> y {rest, plural, one {# persona más} other {# personas más}} empezaron} some {<b>{user}</b> y {rest, plural, one {# persona más} other {# personas más}} empezaron} other {<b>{user}</b> empezó}} a seguirte",
       "milestone": "Tu {on, select, post {post} poll {encuesta} thesis {tesis} other {comentario}} llegó a <b>{metric, select, pollVotes {{threshold, plural, one {# voto} other {# votos}}} other {{threshold, plural, one {# voto positivo} other {# votos positivos}}}}</b>",
-      "thesisVote": "Tu tesis{hasSymbol, select, yes { de {symbol}} other {}} llegó a <b>{threshold, plural, one {# voto} other {# votos}}</b>"
+      "thesisVote": "Tu tesis{hasSymbol, select, yes { de {symbol}} other {}} llegó a <b>{threshold, plural, one {# voto} other {# votos}}</b>",
+      "groupOwnership": "Ahora administras <b>{communityName}</b>: quien lo administraba borró su cuenta."
     },
     "markAll": {
       "button": "Marcar todas como leídas",
@@ -1875,6 +1877,10 @@
         "priceAlert": {
           "name": "Alertas de precio",
           "description": "Cuando un activo llega al precio de una alerta tuya."
+        },
+        "groupOwnership": {
+          "name": "Grupos que te pasan",
+          "description": "Cuando un grupo pasa a ti porque quien lo administraba borró su cuenta."
         }
       },
       "saved": "Preferencias guardadas",

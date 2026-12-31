@@ -1799,6 +1799,7 @@
   "notifications": {
     "title": "Notifications",
     "unread": "Unread:",
+    "deletedAccount": "Deleted account",
     "preferences": "Notification preferences",
     "filter": {
       "label": "Show",
@@ -1823,7 +1824,8 @@
       "priceAlert": "<b>{symbol}</b> reached {price}",
       "newFollower": "{group, select, two {<b>{user}</b> and <b>{second}</b>} many {<b>{user}</b>, <b>{second}</b> and {rest, plural, one {# other} other {# others}}} some {<b>{user}</b> and {rest, plural, one {# other} other {# others}}} other {<b>{user}</b>}} started following you",
       "milestone": "Your {on, select, post {post} poll {poll} thesis {thesis} other {comment}} reached <b>{metric, select, pollVotes {{threshold, plural, one {# vote} other {# votes}}} other {{threshold, plural, one {# upvote} other {# upvotes}}}}</b>",
-      "thesisVote": "Your {hasSymbol, select, yes {{symbol} } other {}}thesis reached <b>{threshold, plural, one {# vote} other {# votes}}</b>"
+      "thesisVote": "Your {hasSymbol, select, yes {{symbol} } other {}}thesis reached <b>{threshold, plural, one {# vote} other {# votes}}</b>",
+      "groupOwnership": "You now run <b>{communityName}</b>. The person who ran it deleted their account."
     },
     "markAll": {
       "button": "Mark all as read",
@@ -1875,6 +1877,10 @@
         "priceAlert": {
           "name": "Price alerts",
           "description": "When an asset reaches the price of one of your alerts."
+        },
+        "groupOwnership": {
+          "name": "Groups handed to you",
+          "description": "When a group passes to you because the person who ran it deleted their account."
         }
       },
       "saved": "Preferences saved",

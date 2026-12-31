@@ -19,7 +19,7 @@ const inApp = (response: { body?: unknown }, type: string) =>
   )?.inApp
 
 describe('notification preferences mock (P-058)', () => {
-  it('starts with the seven types, in the backend’s order, with its defaults per channel (backend-answer-1217 TV-08)', () => {
+  it('starts with the eight types, in the backend’s order, with its defaults per channel (backend-answer-1217 TV-08, backend-answer-1230 BR-09)', () => {
     const response = getNotificationPreferences(context())
     expect(response.status).toBe(200)
     const { preferences } = response.body as { preferences: unknown[] }
@@ -40,6 +40,7 @@ describe('notification preferences mock (P-058)', () => {
       'NEW_FOLLOWER',
       'CONTENT_MILESTONE',
       'THESIS_VOTE',
+      'GROUP_OWNERSHIP_RECEIVED',
     ])
     expect(types).not.toContain('THESIS_UPDATE')
     expect(types).not.toContain('FOLLOWED_THESIS_RESOLVED')

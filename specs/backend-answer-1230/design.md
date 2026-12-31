@@ -35,11 +35,12 @@
   - **Los otros:** `others` saca a los `deleted`. El número de "y {count} más" lo da el backend (`count`) y no cambia.
   - **El destino:** `hrefOf` no arma el link a un perfil con un actor borrado, así que un `NEW_FOLLOWER` queda sin `href`, como hoy un aviso sin `target`. Los que llevan a un contenido siguen llevando.
   - `usernameOf`, que tomaba el nombre del `payload` cuando el actor venía `null` en una cuenta borrada, ya no aplica a ese caso. Queda para los avisos viejos que todavía lo traen así.
-- **El tipo nuevo:** `GROUP_OWNERSHIP_RECEIVED` es una variante más de la unión de `notifications.ts`, con `payload: { communityId, communitySlug, communityName }` y `actor`/`target` en `null`. Lo nuevo es `kind: 'groupOwnership'`, con el texto de Q5, el ícono `Users` de lucide y el link a `communityPath('community', communitySlug)`. `communitySlug` se valida con `communitySlugSchema`: si no cumple, el aviso no lleva a ningún lado.
+- **El tipo nuevo:** `GROUP_OWNERSHIP_RECEIVED` es una variante más de la unión de `notifications.ts`, con `payload: { communityId, communitySlug, communityName }` y `actor`/`target` en `null`. Lo nuevo es `kind: 'groupOwnership'`, con el texto de Q5, el ícono `Users` de lucide y el link a `communityPath('group', communitySlug)`. `communitySlug` se valida con `communitySlugSchema`: si no cumple, el aviso no lleva a ningún lado.
 
 ## 5. Las preferencias (BR-08)
 
 - `PREFERENCE_TYPES` (`notifications.types.ts`) suma `groupOwnership`, y `BACKEND_TYPE` lo traduce a `GROUP_OWNERSHIP_RECEIVED`. El nombre de Q6 va en `notifications.preferences.types.groupOwnership`.
+- Su explicación, que Q6 no fijó, va con el mismo `TODO(i18n)`: "When a group passes to you because the person who ran it deleted their account." / "Cuando un grupo pasa a ti porque quien lo administraba borró su cuenta." / "Quando um grupo passa para você porque quem o administrava excluiu a conta." Va en el grupo Actividad. El mock lo prende en los tres canales: el backend no dijo sus valores por defecto.
 - Si el backend todavía no lo manda en un ambiente, la fila no aparece: ya es así para cualquier tipo que falta (`preferences-api.ts`).
 
 ## 6. El perfil de una cuenta borrada (BR-05)

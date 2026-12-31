@@ -1,4 +1,5 @@
 import type { RawNotification } from '@/lib/api/contract'
+import { communitySlugSchema } from '@/lib/communities/community-slug.schema'
 import { communityPath } from '@/lib/communities/paths'
 import { allowedImageUrl } from '@/lib/images'
 import { postPath } from '@/lib/posts/paths'
@@ -85,6 +86,11 @@ function hrefOf(raw: RawNotification, username: string | null, postTitle: string
       return communityPath('asset', raw.payload.assetSymbol)
     case 'NEW_FOLLOWER':
       return username === null ? null : communityPath('user', username)
+    case 'GROUP_OWNERSHIP_RECEIVED': {
+      // A slug that is not one leads nowhere (specs/backend-answer-1230 BR-07).
+      const slug = communitySlugSchema.safeParse(raw.payload.communitySlug)
+      return slug.success ? communityPath('group', slug.data) : null
+    }
     default:
       return null
   }
@@ -123,13 +129,30 @@ function kindOf(raw: RawNotification): NotificationKind {
       return 'milestone'
     case 'THESIS_VOTE':
       return 'thesisVote'
+    case 'GROUP_OWNERSHIP_RECEIVED':
+      return 'groupOwnership'
   }
 }
 
-/** Who did it when the backend has no actor for it: a deleted account keeps its name in the payload. */
+/**
+ * Who did it when the backend has no actor for it: older notices of a deleted account, from before
+ * P-076, keep its name in the payload.
+ */
 function usernameOf(raw: RawNotification): string | null {
   if (raw.type === 'COMMENT_REPLY' || raw.type === 'MENTION') return raw.payload.byUsername
   return raw.type === 'NEW_FOLLOWER' ? raw.payload.followerUsername : null
+}
+
+/** A deleted account (P-076): `deleted`, or the `del_` name the backend gives it and reserves. */
+const isDeleted = (person: { username: string; deleted?: boolean }) =>
+  person.deleted === true || person.username.startsWith('del_')
+
+/** The one in the photo: a deleted account is not named, nor its profile linked (BR-04). */
+function actorOf(raw: RawNotification): NotificationItem['actor'] {
+  const username = raw.actor?.username ?? usernameOf(raw)
+  if (username === null) return null
+  if (isDeleted({ username, deleted: raw.actor?.deleted })) return { deleted: true }
+  return { username, avatarUrl: allowedImageUrl(raw.actor?.avatarUrl ?? null) }
 }
 
 /** A backend notification as its row shows it (P-056, A2). */
@@ -137,24 +160,25 @@ export function toNotification(
   raw: RawNotification,
   postTitle: string | null = null,
 ): NotificationItem {
-  const username = raw.actor?.username ?? usernameOf(raw)
+  const actor = actorOf(raw)
+  const username = actor && !actor.deleted ? actor.username : null
   const alert = raw.type === 'PRICE_ALERT_TRIGGERED' ? raw.payload : null
   return {
     id: raw.id,
     kind: kindOf(raw),
-    actor:
-      username === null
-        ? null
-        : { username, avatarUrl: allowedImageUrl(raw.actor?.avatarUrl ?? null) },
-    // The others, newest first, after the one in the photo: at most two names (BN-06).
+    actor,
+    // The others, newest first, after the one in the photo: at most two names (BN-06), never a
+    // deleted account's (BR-04). The count stays the backend's.
     others: raw.actors
+      .filter((each) => !isDeleted(each))
       .map((each) => each.username)
-      .filter((each) => each !== username)
+      .filter((each) => each !== raw.actor?.username)
       .slice(0, 2),
     count: raw.count,
     symbol: alert?.assetSymbol ?? raw.target?.assetSymbol ?? null,
     price: alert?.triggeredPrice ?? null,
     milestone: milestoneOf(raw),
+    communityName: raw.type === 'GROUP_OWNERSHIP_RECEIVED' ? raw.payload.communityName : null,
     detail: raw.target?.excerpt ?? raw.target?.title ?? null,
     href: hrefOf(raw, username, postTitle),
     read: raw.readAt !== null,
