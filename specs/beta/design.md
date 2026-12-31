@@ -261,3 +261,7 @@ https://api.resend.com/emails` con `fetch`, `Authorization: Bearer RESEND_API_KE
   ya trae el idioma; sin `from`, al Home del idioma.
 - **`fetch` se lee al enviar** (`create-send-email.ts`): un default `fetch = fetch` quedaba atado al
   global de cuando se creó, y un test llegó a llamar a Resend de verdad (401, sin mail).
+- **Presupuesto de JS (T-06, T-11).** Con y sin la cookie pesa lo mismo: el stub de la bienvenida
+  viaja en todas las rutas igual, y la ventana se carga diferida solo sin la cookie. Sobre lo medido
+  al cerrar `launch-0104` suma entre 0,4 y 0,9 KB: el Home, 202,2 KB; un grupo, 206,5; `/quiz`,
+  206,8 (queda 0,2 KB); `/en/report-bug`, 189,1. Anotado en `seo.md`.

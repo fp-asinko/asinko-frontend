@@ -68,6 +68,8 @@ test.describe('JavaScript budget', () => {
     '/en/settings',
     '/en/settings?tab=preferences',
     '/en/settings?tab=notifications',
+    // The bug report page, its form deferred (specs/beta BT-22).
+    '/en/report-bug',
     // specs/onboarding OB-16, OB3-21: its three steps
     '/en/onboarding',
     '/en/onboarding?step=groups',

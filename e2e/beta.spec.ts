@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { expectNoA11yViolations } from './fixtures/axe'
 import { WELCOME_SEEN } from './fixtures/welcome'
 
-// specs/beta: "beta" and the version by the logo, the welcome and Report a bug. These tests start
+// specs/beta: "beta" and the version by the logo, the welcome and the Report a bug page. These tests start
 // without the welcome's cookie, which every other context has (playwright.config.ts).
 
 const TIME_ZONE = {
@@ -19,15 +19,6 @@ const TIME_ZONE = {
 test.use({ storageState: { cookies: [TIME_ZONE], origins: [] } })
 
 const welcome = (page: Page) => page.getByRole('dialog', { name: 'Welcome to the Asinko beta' })
-
-function mail(href: string | null) {
-  const url = new URL(href ?? '')
-  return {
-    to: url.pathname,
-    subject: url.searchParams.get('subject'),
-    body: url.searchParams.get('body') ?? '',
-  }
-}
 
 test.describe('Beta (specs/beta)', () => {
   test('says beta and the version by the logo, also at 360 px (BT-01, BT-03)', async ({
@@ -61,7 +52,7 @@ test.describe('Beta (specs/beta)', () => {
     await expect(welcome(page)).toBeHidden({ timeout: 2000 })
   })
 
-  test('without a session it points to the "⋯", whose Report a bug writes to the team (BT-07, BT-12)', async ({
+  test('without a session it points to the "⋯", whose Report a bug opens its page and sends (BT-07, BT-12 to BT-17)', async ({
     page,
     context,
     baseURL,
@@ -73,15 +64,45 @@ test.describe('Beta (specs/beta)', () => {
     await expect(welcome(page)).toBeHidden()
 
     await page.getByRole('button', { name: 'More options' }).click()
-    const item = page.getByRole('menuitem', { name: 'Report a bug' })
-    const report = mail(await item.getAttribute('href'))
-    expect(report.to).toBe('dev@asinko.com')
-    expect(report.subject).toMatch(/^Bug report — Asinko beta \d+\.\d+\.\d+$/)
-    expect(report.body).toContain('Page: /en/hub/defi\nVersion: ')
-    expect(report.body).toContain('Language: en')
+    await page.getByRole('menuitem', { name: 'Report a bug' }).click()
+    await expect(page).toHaveURL(/\/en\/report-bug\?from=%2Fen%2Fhub%2Fdefi$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Report a bug' })).toBeVisible()
+
+    // A field left wrong says so and takes the focus; nothing is sent (BT-17).
+    const send = page.getByRole('button', { name: 'Send' })
+    await send.click()
+    const happened = page.getByLabel('What happened?')
+    await expect(happened).toBeFocused()
+    await expect(page.getByText('Tell us what happened, in 10 to 2000 characters.')).toBeVisible()
+
+    // Without a session it asks for an email to reply (BT-14). Without Resend's key the e2e server
+    // simulates the send (BT-21).
+    await happened.fill('The join button does nothing on the defi group')
+    await page.getByLabel('Your email (optional)').fill('someone@example.com')
+    await send.click()
+    await expect(page.getByRole('heading', { name: 'Thanks! We got your report.' })).toBeFocused()
+    await expect(page.getByRole('link', { name: 'Back to where you were' })).toHaveAttribute(
+      'href',
+      '/en/hub/defi',
+    )
   })
 
-  test('with a session, Report a bug is in the profile menu (BT-12)', async ({
+  test("the page fits 360 px, is accessible, and redirects another locale's word (BT-13, BT-22)", async ({
+    page,
+    context,
+  }) => {
+    await context.addCookies([WELCOME_SEEN])
+    await page.setViewportSize({ width: 360, height: 780 })
+    const response = await page.goto('/en/reportar-bug?from=/en/hub/defi')
+    expect(response?.request().redirectedFrom()?.url()).toMatch(/\/en\/reportar-bug/)
+    await expect(page).toHaveURL(/\/en\/report-bug\?from=%2Fen%2Fhub%2Fdefi$/)
+    await expect(page.getByRole('button', { name: 'Send' })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+    await expectNoA11yViolations(page)
+  })
+
+  test('with a session, Report a bug is in the profile menu and asks no email (BT-12, BT-14)', async ({
     page,
     context,
     isMobile,
@@ -98,6 +119,9 @@ test.describe('Beta (specs/beta)', () => {
           .getByRole('dialog', { name: 'Profile: your account menu' })
           .getByRole('link', { name: 'Report a bug' })
       : page.getByRole('menuitem', { name: 'Report a bug' })
-    expect(mail(await item.getAttribute('href')).to).toBe('dev@asinko.com')
+    await item.click()
+    await expect(page).toHaveURL(/\/en\/report-bug\?from=%2Fen$/)
+    await expect(page.getByLabel('What happened?')).toBeVisible()
+    await expect(page.getByLabel('Your email (optional)')).toHaveCount(0)
   })
 })

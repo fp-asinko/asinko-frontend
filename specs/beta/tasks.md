@@ -13,7 +13,7 @@
       Textos `betaWelcome.*`. Tests del stub y de la ventana (BT-06 a BT-10).
 - [x] **T-05** (M) e2e: la cookie en todos los contextos de Playwright y `e2e/beta.spec.ts` (§ 4).
       Corre la suite entera para ver que nada más se traba.
-- [ ] **T-06** (S) Presupuesto de JS con y sin la cookie (BT-11, § 5); anotar en `seo.md` si cambia.
+- [x] **T-06** (S) Presupuesto de JS con y sin la cookie (BT-11, § 5); anotar en `seo.md` si cambia.
       Pasar el `ui-reviewer`.
 
 ### Revisión 2

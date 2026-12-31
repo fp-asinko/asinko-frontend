@@ -24,6 +24,12 @@
 | Recortar imágenes        | `react-easy-crop`                         | Foto y banner del perfil (`specs/profile-presentation` PP-07): arrastre, zoom con dos dedos, rueda y teclado. Solo en la ventana "Editar perfil", que se carga diferida (MIT, TypeScript, sin dependencias)                                                                        |
 | Código solo de servidor  | `server-only`                             | En los módulos de acceso a datos. Rompe el build si se importan desde el cliente (ver `security.md`)                                                                                                                                                                               |
 
+### Servicios externos sin librería
+
+| Servicio | Para qué                                                                 | Cómo                                                                                                                                                       |
+| -------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Resend   | Mandar los reportes de bugs a `dev@asinko.com` (`specs/beta` revisión 2) | Su API REST con `fetch` desde el servidor (`src/lib/email/`), sin el SDK: son unas 30 líneas (criterio 2). La clave, `RESEND_API_KEY`, solo en el servidor |
+
 Testing y tooling: ver `testing.md` y `tooling.md`.
 
 ## Solo si hace falta

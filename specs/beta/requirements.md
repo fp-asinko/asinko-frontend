@@ -61,7 +61,7 @@
       `/onboarding`.
 - [x] **BT-10** Accesible: diálogo con su título como nombre, el foco entra en "Got it" y vuelve a la
       página al cerrar. A 360 px entra entera, sin scroll horizontal.
-- [ ] **BT-11** No suma peso a la primera carga de quien ya la vio: la ventana se carga diferida y
+- [x] **BT-11** No suma peso a la primera carga de quien ya la vio: la ventana se carga diferida y
       solo cuando hace falta.
 
 ### Reportar un bug (revisión 2)
@@ -104,7 +104,7 @@
 - [x] **BT-21** Sin la clave de Resend (desarrollo, CI, preview con mocks), el envío se simula: la
       página responde igual y no sale ningún mail. En producción la clave es obligatoria: sin ella
       el build falla.
-- [ ] **BT-22** Accesible y mobile first: cada campo con su rótulo visible, entra en 360 px sin scroll
+- [x] **BT-22** Accesible y mobile first: cada campo con su rótulo visible, entra en 360 px sin scroll
       horizontal, campos de 16 px o más. El formulario se carga diferido (zod, `seo.md`).
 
 ## Fuera de alcance

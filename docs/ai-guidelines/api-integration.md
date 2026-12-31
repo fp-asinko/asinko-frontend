@@ -20,9 +20,12 @@ Navegador ──► asinko-web (Next.js)  ──HTTP──►  asinko-app /api/v
 | `API_BASE_URL`      | Servidor | URL base de `asinko-app` por ambiente (sin `NEXT_PUBLIC_`). Desarrollo: `https://asinko-app-web.vercel.app` (o `http://localhost:3001` con el backend local)                                                         |
 | `SUPABASE_URL`      | Servidor | Mismo proyecto Supabase que el backend (`specs/auth`). Obligatoria en producción                                                                                                                                     |
 | `SUPABASE_ANON_KEY` | Servidor | Key pública; la protección real son las políticas RLS. Solo del servidor: el navegador no habla con Supabase                                                                                                         |
+| `RESEND_API_KEY`    | Servidor | Clave de Resend para mandar los reportes de bugs (`specs/beta`). Obligatoria en producción; sin ella, el envío se simula                                                                                             |
 | `API_FRONT_KEY`     | Servidor | Secreto compartido con el backend para su límite de pedidos (`specs/rate-limit-ip`, P-063). Uno por ambiente, de 32 caracteres o más; lo genera el backend y lo pasa por un canal privado. Obligatoria en producción |
 
-Todas validadas en `src/env.ts` (ver `libraries.md`). **Nunca** usar la `service_role` key de Supabase en este repo.
+Todas validadas en `src/env.ts` (ver `libraries.md`).
+
+**El único mail que sale de este repo** es el reporte de bugs (`specs/beta` revisión 2): una Server Action lo manda con Resend (`src/lib/email/send-email.ts`), en texto plano, a `dev@asinko.com`. No pasa por el backend porque no es un dato del producto. Todo otro correo (confirmar la cuenta, recuperar la contraseña) lo manda Supabase. **Nunca** usar la `service_role` key de Supabase en este repo.
 
 ## Cliente HTTP
 
