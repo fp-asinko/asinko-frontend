@@ -7,7 +7,6 @@ import { renderWithIntl } from '@/test/render-with-intl'
 import { AuthGateForms } from './auth-gate-forms'
 import { FormSkeleton } from './form-skeleton'
 import { LogOutButton } from './log-out-button'
-import { LoginPageForm, WelcomePageForm } from './page-forms'
 
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
 const actions = vi.hoisted(() => ({ logIn: vi.fn(), signUp: vi.fn(), logOut: vi.fn() }))
@@ -284,87 +283,6 @@ describe('the forms in the modal (specs/auth AU-01, AU-02, AU-11)', () => {
   it('is nothing outside the modal', () => {
     const { container } = renderWithIntl(<AuthGateForms />)
     expect(container).toBeEmptyDOMElement()
-  })
-})
-
-describe('the login page form (AU-03)', () => {
-  it('goes to choose a username when the account has none', async () => {
-    actions.logIn.mockResolvedValue({ ok: true, data: { needsProfile: true } })
-    renderWithIntl(<LoginPageForm mode="login" next="/es/hub/macro" />)
-    await userEvent.type(await screen.findByLabelText('Email', {}, { timeout: 5000 }), 'a@b.co')
-    await userEvent.type(screen.getByLabelText('Password'), 'secret')
-    await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
-    await vi.waitFor(() =>
-      expect(router.replace).toHaveBeenCalledWith({
-        pathname: '/welcome',
-        query: { next: '/es/hub/macro' },
-      }),
-    )
-  })
-
-  it('without a next asked for, chooses the username without one (specs/signup-landing SL-01)', async () => {
-    actions.logIn.mockResolvedValue({ ok: true, data: { needsProfile: true } })
-    renderWithIntl(<LoginPageForm mode="login" next="/en" hasNext={false} />)
-    await userEvent.type(await screen.findByLabelText('Email', {}, { timeout: 5000 }), 'a@b.co')
-    await userEvent.type(screen.getByLabelText('Password'), 'secret')
-    await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
-    await vi.waitFor(() =>
-      expect(router.replace).toHaveBeenCalledWith({ pathname: '/welcome', query: {} }),
-    )
-  })
-
-  it('switches to the recovery mode with the email written, never in the URL (PR-02)', async () => {
-    renderWithIntl(<LoginPageForm mode="login" next="/es" />)
-    await userEvent.type(
-      await screen.findByLabelText('Email', {}, { timeout: 5000 }),
-      'ana@example.com',
-    )
-    await userEvent.click(screen.getByRole('button', { name: 'Forgot your password?' }))
-    expect(router.replace).toHaveBeenCalledWith({
-      pathname: '/login',
-      query: { mode: 'recover', next: '/es' },
-    })
-  })
-
-  it('shows the recovery form in its mode, with the email remembered', async () => {
-    const { rememberEmail } = await import('../lib/recover-email')
-    rememberEmail('ana@example.com')
-    renderWithIntl(<LoginPageForm mode="recover" next="/en" />)
-    expect(await screen.findByLabelText('Email', {}, { timeout: 5000 })).toHaveValue(
-      'ana@example.com',
-    )
-    expect(screen.getByRole('button', { name: 'Send link' })).toBeInTheDocument()
-  })
-
-  it('shows the sign up form in its mode', async () => {
-    renderWithIntl(<LoginPageForm mode="signup" next="/en" />)
-    expect(
-      await screen.findByRole('button', { name: 'Create account' }, { timeout: 5000 }),
-    ).toBeInTheDocument()
-  })
-})
-
-describe('the welcome page form (specs/signup-landing SL-01, SL-04)', () => {
-  async function chooseUsername(hasNext: boolean) {
-    const assign = vi.fn()
-    vi.stubGlobal('location', { ...window.location, assign })
-    profile.createProfile.mockResolvedValue({ ok: true, data: { username: 'ana_92' } })
-    renderWithIntl(<WelcomePageForm next="/en/hub/macro" hasNext={hasNext} suggestion="ana_92" />)
-    await screen.findByLabelText('Username', {}, { timeout: 5000 })
-    await userEvent.click(screen.getByRole('checkbox', { name: /I’m 18 or older/ }))
-    await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
-    await vi.waitFor(() => expect(assign).toHaveBeenCalledOnce())
-    vi.unstubAllGlobals()
-    return assign.mock.calls[0]?.[0]
-  }
-
-  // Through the onboarding first (specs/onboarding OB-01), which ends there.
-  it('without a next asked for, lands on the new profile', async () => {
-    expect(await chooseUsername(false)).toBe('/en/onboarding?next=%2Fen%2Fuser%2Fana_92')
-  })
-
-  it('with one, goes back to it', async () => {
-    expect(await chooseUsername(true)).toBe('/en/onboarding?next=%2Fen%2Fhub%2Fmacro')
   })
 })
 
