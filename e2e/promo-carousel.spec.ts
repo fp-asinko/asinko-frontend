@@ -24,7 +24,7 @@ test.describe('The right column banners', () => {
     await page.clock.runFor(6000)
     await expect(shown(page)).toContainText('Call it. Beat them.')
     await page.clock.runFor(6000)
-    await expect(shown(page)).toContainText('Markets move.')
+    await expect(shown(page)).toContainText('Talk markets, live.')
     expect((await carousel(page).boundingBox())!.height).toBe(height)
   })
 
