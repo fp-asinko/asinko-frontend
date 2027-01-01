@@ -135,7 +135,7 @@ Lo que no se puede cerrar desde el código y va en la descripción del PR:
 - [ ] **TODO(i18n)**: `metadata.description` en `es` y `pt` usa el texto en inglés. Es copy de marketing: se espera la traducción aprobada (i18n.md § Reglas 2).
 - [ ] **Prueba manual con lector de pantalla** (NVDA o VoiceOver) del shell, el panel mobile y las páginas de error (design-system.md § Accesibilidad). Axe no la reemplaza.
 - [ ] **Prueba en dispositivos reales** (iPhone con notch, Android): áreas seguras y barras translúcidas (skill `mobile-native`).
-- [ ] **Primera corrida del CI** cuando exista el repositorio remoto.
+- [x] **Primera corrida del CI** cuando exista el repositorio remoto. Corre en cada push y PR de `fp-asinko/asinko-frontend`; verde en `develop` el 2027-01-01 (`d8b86ba3`).
 - [ ] F-32 verificado a mano en T-14 (ver mapeo).
 
 ## Mapeo de criterios a verificación

@@ -27,7 +27,7 @@ Cada tarea trae sus tests. Un commit por tarea en `feature/versioning-release-pl
   - `tooling.md`: `release.yml` en el CI y por qué el PR de release no corre el CI.
   - `structure.md`: `src/lib/app-config/` y `CHANGELOG.md` en el árbol.
   - → VR-08, VR-14
-- [ ] **T-05 (S)** Cierre:
+- [x] **T-05 (S)** Cierre (2027-01-01: tres releases publicadas, `v0.2.0` a `v0.4.0`; MVP-246 cerrado):
   - `status.md` con lo hecho y lo que falta.
   - Se integra a `develop` con el OK de Juan.
   - Se verifica en GitHub que el workflow corre y que el PR de release propone `0.2.0` con un CHANGELOG corto. El resultado va a `status.md`.
@@ -35,6 +35,7 @@ Cada tarea trae sus tests. Un commit por tarea en `feature/versioning-release-pl
   - Se avisa en `asinko-mobile` (con el OK de Juan) que `EXPO_PUBLIC_APP_CONFIG_URL` ya puede apuntar a `https://<web>/app-config.json`, y que el esquema está copiado en la web (D-8).
   - Se cierra MVP-246.
   - → VR-02, VR-04, VR-07
+- [ ] **Pendiente de T-05:** el aviso a `asinko-mobile` (con el OK de Juan): que `EXPO_PUBLIC_APP_CONFIG_URL` apunte a `https://<web>/app-config.json` y que su D-8 anote que el esquema está copiado en la web. No se encontró hecho al 2027-01-01.
 
 ## Orden
 
