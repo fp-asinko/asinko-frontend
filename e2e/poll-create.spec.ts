@@ -36,8 +36,10 @@ test.describe('Create a poll', () => {
     await expect(page).toHaveURL(/\/en\/submit\?community=latam&type=poll$/)
     await main(page).getByRole('textbox', { name: 'Question' }).fill(question)
 
-    // No description until the backend keeps it (PL-05, P-067); none per option either.
-    await expect(main(page).getByRole('textbox', { name: /Description/ })).toHaveCount(0)
+    // The poll's description, Markdown with its mentions (PL-05, P-067); none per option.
+    await main(page)
+      .getByRole('textbox', { name: 'Description (optional)' })
+      .fill('The Fed meets **next week**. Any move below today’s rate counts as a cut. $BTC')
 
     // Two options to start, and a third added with the focus on it (PL-03, PL-04).
     await option(page, 1).fill('Yes, 100 bps or more')
@@ -54,13 +56,16 @@ test.describe('Create a poll', () => {
 
     await main(page).getByRole('button', { name: 'Publish' }).click()
 
-    // Its page (PL-11, PL-17): the question as the h1, its options as the meta description
-    // (PL-20), and when it closes. Results show once voted (ON_VOTE).
+    // Its page (PL-11, PL-17): the question as the h1, its description in full with its
+    // mention, the description as plain text for search (PL-20), and when it closes. Results
+    // show once voted (ON_VOTE).
     await expect(page).toHaveURL(/\/en\/poll\/[0-9a-f-]{36}$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(question)
+    await expect(main(page).getByText('next week', { exact: true })).toBeVisible()
+    await expect(main(page).getByRole('link', { name: '$BTC' }).first()).toBeVisible()
     await expect(page.locator('head meta[name="description"]')).toHaveAttribute(
       'content',
-      /Yes, 100 bps or more/,
+      /^The Fed meets next week\./,
     )
     await expect(main(page).getByText('Closes in 3 days')).toBeVisible()
     await expect(main(page).getByRole('region', { name: /comment/i })).toBeVisible()

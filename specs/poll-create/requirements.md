@@ -47,7 +47,7 @@
   - Cada opción es obligatoria y no puede repetir el texto de otra (sin distinguir mayúsculas ni espacios de los bordes).
   - El largo máximo de una opción sale del backend (Q6).
 - [x] **PL-05** **Descripción de la encuesta** (Q9): opcional, en la caja del cuerpo de un post, debajo de la pregunta. Markdown, con la misma barra de formato y las sugerencias de `$ # @` que el cuerpo de un post. Hasta 2000 caracteres, con el contador desde el 80 %. Una descripción vacía o de solo espacios no se manda. Las opciones no llevan descripción.
-  - _En espera de P-067 (PO, 2026-12-25):_ el backend de `dev` todavía no guarda la descripción y lo escrito se perdería. El formulario no la ofrece (`POLL_DESCRIPTION_ENABLED = false`) hasta que el backend la implemente; la tarjeta y la página la muestran si una encuesta la trae. Está hecha y testeada con el campo encendido (`withDescription`).
+  - _En espera de P-067 del 2026-12-25 al 2027-01-01 (PO):_ el formulario no la ofrecía mientras el backend no la guardara. El backend la implementó el 2026-12-30 (`Poll.description VarChar(2000)`, Markdown con sus `entities`; vacía, `null`) y el formulario la ofrece desde el 2027-01-01: salió el flag `POLL_DESCRIPTION_ENABLED`.
 - [x] **PL-06** **Duración:** un selector con 1, 3, 7, 14 y 30 días, 7 por defecto. Al publicar, el servidor calcula `closesAt` desde ese momento. El formulario no manda una fecha armada en el navegador.
 - [x] **PL-07** Debajo de la duración, una línea fija avisa que "Los resultados se ven al votar. El voto no se puede cambiar." Quien crea la encuesta sabe así cómo va a funcionar.
 
@@ -83,7 +83,7 @@
 ## Preguntas abiertas
 
 - **Q5. ¿Encuesta en el canal personal?** El contrato pide `communityId`. **Respondida (2026-12-16, código de `asinko-app` dev):** sí, con las mismas reglas que un post (`requirePublishTarget`): solo el canal propio; otro, `403 PERSONAL_CHANNEL_OWNER_ONLY`.
-- **Q6. Largos de opción y descripción.** El contrato no los dice. Proponíamos 80 y 140. **Respondida (2026-12-16, código de `asinko-app` dev):** el backend corta en 120 para la opción y 300 para la descripción (el largo de sus columnas), con `422 VALIDATION_ERROR`. Usamos 120 para la opción; la descripción de una opción ya no se usa (Q9). Falta sumarlo al contrato (P-066).
+- **Q6. Largos de opción y descripción.** El contrato no los dice. Proponíamos 80 y 140. **Respondida (2026-12-16, código de `asinko-app` dev):** el backend corta en 120 para la opción y 300 para la descripción (el largo de sus columnas), con `422 VALIDATION_ERROR`. Usamos 120 para la opción; la descripción de una opción ya no se usa (Q9). En el contrato (E03) desde el 2027-01-01 (P-066).
 
 ## Fuera de alcance
 
@@ -97,4 +97,4 @@
 
 - `POST /api/v1/polls` en `asinko-app` dev. Se verifica con `pnpm api:smoke`, que solo hace `GET`, así que la creación se prueba a mano contra dev.
 - Q5 y Q6: respondidas con el código del backend. Los largos de Q6 pasan al contrato con Eugenio.
-- **P-067, la descripción de la encuesta** (Q9). Hasta que el backend la implemente, se mockea. Con `API_MOCKS=true` se guarda y se ve; contra `dev`, el backend ignora el campo (no valida lo que no conoce, verificado en su código el 2026-12-17): la encuesta se crea sin descripción y no falla.
+- **P-067, la descripción de la encuesta** (Q9). Implementada en el backend el 2026-12-30 (verificado en su código el 2027-01-01: hasta 2000, Markdown, menciones en `entities`, vacía como `null`) y adoptada el 2027-01-01. Crearla contra `dev` se prueba a mano: `api:smoke` solo hace `GET`.

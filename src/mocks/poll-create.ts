@@ -9,15 +9,15 @@ import type { MockResponse } from './types'
 
 // Creating a poll (E03 `POST /api/v1/polls`, specs/poll-create PL-16), for the demo viewer.
 // Validates as the backend does (asinko-app `api/v1/polls/route.ts`). Created polls live in this
-// process's memory. The poll's `description` is a proposal (P-067, specs/poll-create Q9): the real
-// backend ignores it until it is built.
+// process's memory. The poll's `description` (P-067, specs/poll-create Q9) is the backend's since
+// 2026-12-30: Markdown up to 2000, its mentions as `entities`, blank kept as null.
 
 const QUESTION_MAX = 300
 const OPTIONS_MIN = 2
 const OPTIONS_MAX = 6
 const LABEL_MAX = 120
 const DESCRIPTION_MAX = 300
-/** P-067: the poll's own description, Markdown. */
+/** P-067: the poll's own description, Markdown (`VarChar(2000)` in the backend). */
 const POLL_DESCRIPTION_MAX = 2000
 const VISIBILITIES = ['ALWAYS', 'ON_VOTE', 'ON_CLOSE'] as const
 

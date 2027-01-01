@@ -1,9 +1,8 @@
 import { z } from 'zod'
 
 /**
- * A poll's limits (specs/poll-create PL-03 to PL-05). The question's and an option's are the
- * backend's (POST /polls, E03; `VarChar(120)` for an option, Q6); the description's is proposed
- * (P-067, Q9).
+ * A poll's limits (specs/poll-create PL-03 to PL-05), the backend's (POST /polls, E03):
+ * `VarChar(120)` for an option (Q6) and `VarChar(2000)` for the description (P-067, Q9).
  */
 export const POLL_LIMITS = {
   question: 300,
@@ -12,13 +11,6 @@ export const POLL_LIMITS = {
   minOptions: 2,
   maxOptions: 6,
 } as const
-
-/**
- * Whether the form offers the poll's description (PL-05). Off until the backend keeps it (P-067):
- * today it ignores the field, and what someone wrote would be lost. The card and the page show it
- * when a poll brings one. PO, 2026-12-25.
- */
-export const POLL_DESCRIPTION_ENABLED = false
 
 /** How long a poll stays open, in days (PL-06, Q2): every poll closes. */
 export const POLL_DURATIONS = [1, 3, 7, 14, 30] as const
