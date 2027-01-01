@@ -131,7 +131,8 @@ test.describe('notifications (specs/notifications-center)', () => {
     await panel(page).getByRole('button', { name: 'Load more' }).scrollIntoViewIfNeeded()
     // Two fewer since the backend took away two types (specs/backend-answer-1215 BA-07), and two
     // more with a thesis's votes (specs/backend-answer-1217 TV-08).
-    await expect(rows(page)).toHaveCount(29)
+    // Three more with a deleted account and a group handed to you (specs/backend-answer-1230).
+    await expect(rows(page)).toHaveCount(32)
     await expect(panel(page).getByRole('button', { name: 'Load more' })).toHaveCount(0)
   })
 
@@ -267,7 +268,7 @@ test.describe('notifications (specs/notifications-center)', () => {
             name: /^(Notification preferences|Preferencias de notificaciones|Preferências de notificações)$/,
           })
           .click()
-        await expect(page.getByRole('dialog').getByRole('switch')).toHaveCount(7)
+        await expect(page.getByRole('dialog').getByRole('switch')).toHaveCount(8)
         const box = (await page.getByRole('dialog').boundingBox())!
         expect(box.width).toBe(360)
         expect(

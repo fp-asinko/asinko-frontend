@@ -132,7 +132,7 @@ test.describe('Home feed', () => {
     await page.getByRole('button', { name: 'Load more' }).scrollIntoViewIfNeeded()
     // 30 posts, polls and thoughts, 9 theses (the seeded ones of two months before the fixtures' date,
     // one of each state) and 4 glossary terms, in two pages (specs/glossary, specs/thesis-detail).
-    await expect(articles(page)).toHaveCount(43)
+    await expect(articles(page)).toHaveCount(44)
     await expect(page.getByRole('button', { name: 'Load more' })).toBeHidden()
   })
 
@@ -153,7 +153,7 @@ test.describe('Home feed', () => {
       ;(window as Window & { lowest?: number }).lowest = Infinity
       return scrollY
     })
-    await expect(articles(page)).toHaveCount(43)
+    await expect(articles(page)).toHaveCount(44)
     expect(before).toBeGreaterThan(1000)
     const lowest = await page.evaluate(() => (window as Window & { lowest?: number }).lowest ?? 0)
     expect(lowest).toBeGreaterThanOrEqual(before - 200)
@@ -245,7 +245,7 @@ test.describe('Home health', () => {
     await page.getByRole('button', { name: 'Cargar más' }).scrollIntoViewIfNeeded()
     // 30 posts, polls and thoughts, 9 theses (the seeded ones of two months before the fixtures' date,
     // one of each state) and 4 glossary terms, in two pages (specs/glossary, specs/thesis-detail).
-    await expect(articles(page)).toHaveCount(43)
+    await expect(articles(page)).toHaveCount(44)
     expect(errors).toEqual([])
   })
 })

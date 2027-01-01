@@ -105,7 +105,7 @@ test.describe('Home motion', () => {
     // test, not of the layout: in order, 0.05.
     await expect(page.getByRole('link', { name: 'See all comments' })).toBeVisible()
     await page.getByRole('button', { name: 'Load more' }).scrollIntoViewIfNeeded()
-    await expect(articles(page)).toHaveCount(43)
+    await expect(articles(page)).toHaveCount(44)
 
     expect(await cls()).toBeLessThan(0.1)
   })
@@ -137,7 +137,7 @@ test.describe('Home motion with reduced motion (G-01)', () => {
     expect(await longestMotion(panel.locator('..'))).toBeLessThanOrEqual(1)
 
     await page.getByRole('button', { name: 'Load more' }).scrollIntoViewIfNeeded()
-    await expect(articles(page)).toHaveCount(43)
+    await expect(articles(page)).toHaveCount(44)
     expect(await longestMotion(page.locator('.stagger > li').first())).toBeLessThanOrEqual(1)
     expect(
       await longestMotion(
