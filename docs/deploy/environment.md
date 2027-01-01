@@ -38,14 +38,14 @@ Con `APP_ENV=production`, el build también falla sin `API_FRONT_KEY` ni `RESEND
 
 Objetivo: el backend real de `dev` para todo lo que ya existe, y mocks solo para lo que el backend todavía no tiene (logros, widgets de los grupos, "abierto a", marcas), con el login real para probar escrituras.
 
-| Variable               | Valor en DEV                                                                               | ¿Secreto?                           |
-| ---------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------- |
-| `APP_ENV`              | `development`                                                                              | No                                  |
-| `NEXT_PUBLIC_SITE_URL` | La URL del deploy de `develop` en Vercel (por ejemplo `https://asinko-web-dev.vercel.app`) | No                                  |
-| `API_BASE_URL`         | `https://asinko-app-web.vercel.app`                                                        | No                                  |
-| `API_MOCKS`            | `missing`                                                                                  | No                                  |
-| `SUPABASE_URL`         | La `NEXT_PUBLIC_SUPABASE_URL` de `asinko-app` en su ambiente `dev`                         | No                                  |
-| `SUPABASE_ANON_KEY`    | La `NEXT_PUBLIC_SUPABASE_ANON_KEY` de `asinko-app` en su ambiente `dev`                    | Pública, pero no se pega en el repo |
+| Variable               | Valor en DEV                                                                                                   | ¿Secreto?                           |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `APP_ENV`              | `development`                                                                                                  | No                                  |
+| `NEXT_PUBLIC_SITE_URL` | La URL del deploy de `develop` en Vercel (por ejemplo `https://asinko-web-dev.vercel.app`)                     | No                                  |
+| `API_BASE_URL`         | `https://asinko-app-web-git-dev-asinko1.vercel.app` (la rama `dev`; `asinko-app-web.vercel.app` es producción) | No                                  |
+| `API_MOCKS`            | `missing`                                                                                                      | No                                  |
+| `SUPABASE_URL`         | La `NEXT_PUBLIC_SUPABASE_URL` de `asinko-app` en su ambiente `dev`                                             | No                                  |
+| `SUPABASE_ANON_KEY`    | La `NEXT_PUBLIC_SUPABASE_ANON_KEY` de `asinko-app` en su ambiente `dev`                                        | Pública, pero no se pega en el repo |
 
 **No hacen falta en DEV:** `API_TIMEOUT_MS` (el default alcanza contra el backend en Vercel), `SENTRY_DSN` y `NEXT_PUBLIC_SENTRY_DSN` (opcionales; si se cargan, los errores de DEV llegan a Sentry).
 
