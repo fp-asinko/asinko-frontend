@@ -64,7 +64,8 @@ export function SiteHeader({
           {/* What each control does, under it on hover (PO, 2026-10-27). */}
           {/* Text, not part of the logo's link: read after it (BT-04). Under the logo on phones,
               where a guest's bar has no room for it beside (BT-03); beside it from md. */}
-          {/* The label sits on the letters' line from md (Juan, 2026-12-31): baseline, not centered. */}
+          {/* A gray pill, like the welcome's (Juan, 2027-01-01), on the letters' line from md:
+              baseline, not centered (Juan, 2026-12-31). */}
           <div className="relative flex items-center md:items-baseline">
             <HoverHint label={t('hints.home')} side="bottom" align="start">
               {/* From md the logo starts where the left column's content does: 28px from the edge
@@ -77,7 +78,7 @@ export function SiteHeader({
               </Link>
             </HoverHint>
             {version && (
-              <span className="pointer-events-none absolute top-9.5 left-1.5 text-[11px] leading-none whitespace-nowrap text-muted-foreground italic md:pointer-events-auto md:static md:type-meta">
+              <span className="pointer-events-none absolute top-8.5 left-1 rounded-full bg-muted px-1.5 py-0.5 text-[11px] leading-none whitespace-nowrap text-muted-foreground italic md:pointer-events-auto md:static md:px-2 md:type-meta">
                 {t('beta', { version })}
               </span>
             )}

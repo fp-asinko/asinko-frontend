@@ -287,8 +287,10 @@ https://api.resend.com/emails` con `fetch`, `Authorization: Bearer RESEND_API_KE
   y estática desde `md`.
 - **Esqueleto** con las alturas medidas en el navegador: 182, 124 y 102 px por campo, la línea de
   contexto (dos renglones en el teléfono) y la misma barra de acciones.
-- **"beta X" sobre el renglón del logo** desde `md` (Juan, 2026-12-31): `items-baseline` en vez de
-  centrado; la línea base del SVG es su borde de abajo, que coincide con la de las letras.
+- **"beta X" como badge** (Juan, 2027-01-01; antes, texto suelto sobre el renglón del logo): la
+  píldora gris de la bienvenida (`rounded-full bg-muted`, `type-meta` en itálica). Desde `md`, su
+  texto apoya en el renglón de las letras del logo (`items-baseline`, no centrada: Juan lo pidió
+  dos veces); la píldora sobresale un poco por debajo. En el teléfono va debajo del logo, a 11 px, y entra en la barra de 60 px.
 - **Columna derecha**: `@right/report-bug` y `@right/reportar-bug` con `RightColumn` y
   `BugReportTips` (servidor, `bugReport.tips.*`). No suma JS: `/en/report-bug` sigue en unos
   189 KB.
