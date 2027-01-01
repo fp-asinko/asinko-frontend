@@ -249,8 +249,12 @@ export function toGlossaryItem(term: RawGlossaryTerm): GlossaryItem {
 
 /** A thesis of a feed or of its page (specs/thesis-detail § 2). */
 export function toThesisItem(thesis: RawThesis, signedIn = false): ThesisItem {
+  const ticket = toThesisTicket(thesis)
+  // Open past its deadline (RV-02): no cancelling nor answering, even if the backend still allows
+  // it until the worker marks it EXPIRED (P-054).
+  const waiting = thesis.state === 'OPEN' && ticket.state === 'expired'
   return {
-    ...toThesisTicket(thesis),
+    ...ticket,
     kind: 'thesis',
     path: thesisPath(thesis.id),
     claim: thesis.claim,
@@ -262,8 +266,10 @@ export function toThesisItem(thesis: RawThesis, signedIn = false): ThesisItem {
     viewerVote: thesis.viewerVote,
     argumentCount: thesis.argumentCounts,
     // The backend says it: only its author, while it is open and not in the last 10 % (E11).
-    canCancel: thesis.canCancel,
-    agreement: thesis.agreement ? toThesisAgreement(thesis.agreement) : null,
+    canCancel: thesis.canCancel && !waiting,
+    agreement: thesis.agreement
+      ? { ...toThesisAgreement(thesis.agreement), ...(waiting ? { canVote: false } : {}) }
+      : null,
     publishedAt: thesis.publishedAt,
   }
 }

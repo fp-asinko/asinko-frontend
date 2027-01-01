@@ -349,6 +349,23 @@ describe('toThesisItem (specs/thesis-detail § 2)', () => {
     expect(item.resolution).toBeNull()
   })
 
+  it('shows an open one past its deadline as waiting, without cancelling nor answering (RV-01, RV-02)', () => {
+    const open = byState('OPEN')
+    const past = {
+      ...open,
+      deadline: new Date(Date.now() - 3600_000).toISOString(),
+      canCancel: true,
+      agreement: { yes: 4, no: 2, viewerVote: null, canVote: true },
+    }
+    const item = toThesisItem(past, true)
+    expect(item.state).toBe('expired')
+    expect(item.canCancel).toBe(false)
+    expect(item.agreement).toMatchObject({ yes: 4, no: 2, canVote: false })
+    // Before its deadline, as the backend says.
+    const ahead = toThesisItem({ ...past, deadline: new Date(Date.now() + 3600_000).toISOString() })
+    expect(ahead).toMatchObject({ state: 'open', canCancel: true, agreement: { canVote: true } })
+  })
+
   it('says how a resolved one ended, and why a cancelled one was', () => {
     expect(toThesisItem(byState('CORRECT')).resolution).toMatchObject({
       price: 182.47,

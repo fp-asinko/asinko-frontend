@@ -1,7 +1,8 @@
 import type { RawThesis } from '@/lib/api/contract'
 import { communityPath } from '@/lib/communities/paths'
 import { thesisAssetLogo } from './asset-logo'
-import type { ThesisTicketData, ThesisTicketState } from './ticket.types'
+import { presentedThesisState } from './state'
+import type { ThesisTicketData } from './ticket.types'
 
 const CONVICTION = { LOW: 1, MEDIUM: 2, HIGH: 3, EXTREME: 4 } as const
 
@@ -45,7 +46,8 @@ export function toThesisTicket(thesis: RawThesis): ThesisTicketData {
     // P-047: only an author's thesis has one (TN-05).
     number: thesis.creatorType === 'USER' ? (thesis.authorSequence ?? null) : null,
     conviction: CONVICTION[thesis.conviction],
-    state: thesis.state.toLowerCase() as ThesisTicketState,
+    // Open past its deadline, it waits for its result (specs/thesis-resolution-vote RV-01).
+    state: presentedThesisState(thesis.state, thesis.deadline),
     resolution:
       resolved && thesis.resolvedAt
         ? {

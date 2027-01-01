@@ -17,7 +17,7 @@ import { mentionOf } from '@/lib/communities/paths'
 import { postPath } from '@/lib/posts/paths'
 import { betOf } from '@/lib/theses/bet'
 import { toThesisTicket } from '@/lib/theses/ticket'
-import type { FeaturedItem, ThesisItem } from '../communities.types'
+import type { FeaturedItem } from '../communities.types'
 
 // What a person put at the front of their profile (P-025, backend 2026-10-20, specs/profile-showcase,
 // specs/backend-answer-1020 BA-04). The userId of a write always comes from the server session.
@@ -61,12 +61,14 @@ export function toFeaturedItem(featured: RawFeatured): FeaturedItem {
     }
   }
   const thesis = featured.content
+  const ticket = toThesisTicket(thesis)
   return {
     kind: 'thesis',
     id: thesis.id,
     claim: thesis.claim,
-    bet: betOf(toThesisTicket(thesis)),
-    state: thesis.state.toLowerCase() as ThesisItem['state'],
+    bet: betOf(ticket),
+    // Open past its deadline, it waits for its result (specs/thesis-resolution-vote RV-01).
+    state: ticket.state,
     community: communityOf(thesis.community),
   }
 }
