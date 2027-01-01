@@ -280,8 +280,26 @@ const DEMO: Seed[] = [
   },
 ]
 
-// @demo's go last: the others keep their ids (e2e links to /thesis/…9001).
-export const THESES: RawThesis[] = [...MARIA, ...FEDERICO, ...DEMO].map((seed, index) =>
+/**
+ * Open past its deadline, not resolved yet: the worker has not run since (specs/thesis-resolution-vote
+ * RV-01). Its deadline counts from today, so it is always yesterday. Published over two months ago,
+ * like @demo's, so the feeds do not carry it: on its page and its author's tab.
+ */
+const WAITING: Seed[] = [
+  {
+    author: 'federico',
+    asset: 'SOL',
+    claim: 'SOL above $250 before the year ends',
+    state: 'OPEN',
+    target: 250,
+    conviction: 'MEDIUM',
+    deadlineIn: -1,
+    publishedDaysAgo: 75,
+  },
+]
+
+// @demo's and the waiting one go last: the others keep their ids (e2e links to /thesis/…9001).
+export const THESES: RawThesis[] = [...MARIA, ...FEDERICO, ...DEMO, ...WAITING].map((seed, index) =>
   thesis(index + 1, seed),
 )
 
