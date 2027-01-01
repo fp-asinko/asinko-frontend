@@ -1,6 +1,6 @@
 # Votar el resultado de una tesis vencida — Requirements
 
-> Estado: **preguntas decididas** (2026-11-16). **La votación (parte B) queda pospuesta** (Q1 a): el backend la dejó fuera del MVP y hoy no hay tesis que se puedan votar. El alcance de ahora es la parte A, pendiente de que se pida su implementación.
+> Estado: **preguntas decididas** (2026-11-16). **La votación (parte B) queda pospuesta** (Q1 a): el backend la dejó fuera del MVP y hoy no hay tesis que se puedan votar. La parte A se implementó el 2027-01-01 (Juan lo pidió ese día); P-054 ya la había implementado el backend el 2026-12-10.
 >
 > Fuente: el tablero del sprint 2 ("Votar la resolución de una tesis vencida. El endpoint ya existe"), `specs/thesis-detail` (dejó fuera "el voto de resolución de la comunidad: otro ticket") y `overview.md § Tesis` (Vencida, Disputada).
 
@@ -48,9 +48,9 @@
 
 ### A. Vencida sin resultado (Q2; sirve con cualquier respuesta a Q1)
 
-- [ ] **RV-01** Una tesis `OPEN` con el deadline en el pasado se muestra como **Vencida: "Esperando resolución"**, igual que una `EXPIRED` (`thesis-detail`): la píldora del estado, el ticket sin la barra de progreso hacia el objetivo y sin "Faltan N días".
-- [ ] **RV-02** En ese estado no se ofrecen "¿Estás de acuerdo?", cancelar ni publicar una actualización. "¿Estás de acuerdo?" pasa a su resultado en solo lectura (`thesis-agree` AG-02).
-- [ ] **RV-03** P-054 en `proposals.md`: el backend marca `EXPIRED` una tesis con objetivo cuyo deadline pasó sin cierre. Con P-054 implementada, RV-01 sigue funcionando sin cambios.
+- [x] **RV-01** Una tesis `OPEN` con el deadline en el pasado se muestra como **Vencida: "Esperando resolución"**, igual que una `EXPIRED` (`thesis-detail`): la píldora del estado, el ticket sin la barra de progreso hacia el objetivo y sin "Faltan N días".
+- [x] **RV-02** En ese estado no se ofrecen "¿Estás de acuerdo?", cancelar ni publicar una actualización. "¿Estás de acuerdo?" pasa a su resultado en solo lectura (`thesis-agree` AG-02).
+- [x] **RV-03** P-054 en `proposals.md`: el backend marca `EXPIRED` una tesis con objetivo cuyo deadline pasó sin cierre. Con P-054 implementada, RV-01 sigue funcionando sin cambios.
 
 ### B. La votación (pospuesta, Q1)
 
