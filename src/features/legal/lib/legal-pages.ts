@@ -1,6 +1,7 @@
 /**
  * The five legal pages (specs/launch-0104 LA-01), in the order of the footer. Their titles are the
- * texts' own, in English in every language (LA-03): the text is.
+ * texts' own, in English in every language (LA-03): the text is, and they link its mentions. The
+ * tab's title follows the URL's language (`siteFooter.links`).
  */
 export const LEGAL_SLUGS = ['terms', 'privacy', 'rules', 'cookies', 'risk'] as const
 

@@ -82,7 +82,7 @@ scripts/legal-import.mjs    # pnpm legal:import: md → legal-content.ts
 
 ### 1.6 SEO (LA-07, Q2)
 
-- `generateMetadata`: el título de la página ("Terms of Use · ASINKO"), una descripción corta en inglés y el canonical.
+- `generateMetadata`: el título de la página en el idioma de la URL, con los nombres del pie (`siteFooter.links`: "Terms of Use · ASINKO", "Términos de uso · ASINKO"; LA-03, Juan 2027-01-01), una descripción corta en inglés y el canonical.
 - **El canonical de las tres apunta a `/en/<slug>`**, con `hreflang` de los tres idiomas. `/es/<slug>` y `/pt/<slug>` llevan `noindex, follow`.
 - El sitemap incluye solo las cinco en inglés, y solo si están publicadas. Se genera en el build, como `robots.txt`: en Vercel, cambiar la variable ya pide un deploy nuevo, que lo vuelve a generar.
 

@@ -32,11 +32,11 @@
 - **El link vencido** se lee una vez, por el foco, sin `role="alert"`.
 - **Tests nuevos:** reenviar desde un login sin confirmar, en el modal.
 
-Quedan abiertos tres puntos del reviewer, para decidir:
+Los tres puntos que el reviewer dejó abiertos, cerrados el 2027-01-01:
 
-- **Los títulos de las pestañas legales** siguen en inglés en `/es` y `/pt` (design § 1.6), y LA-03 dice que siguen el idioma de la URL: hay que elegir uno.
-- **La fecha legal** se arma con `Intl` en inglés y no con `getFormatter`, porque el texto es siempre inglés.
-- **`page-forms.tsx`** no tiene un test propio: lo cubre `e2e/email-confirmation`.
+- **Los títulos de las pestañas legales** siguen el idioma de la URL, como dice LA-03 (Juan): "Términos de uso · ASINKO" en `/es/terms`. Salen de `siteFooter.links`, los mismos nombres del pie. El texto y su `h1` siguen en inglés; la descripción también, porque `/es` y `/pt` no se indexan.
+- **La fecha legal** queda con `Intl` en inglés, no con `getFormatter`: va dentro del texto, que es siempre inglés, y en `/es` diría "4 de enero de 2027" en medio de una frase en inglés.
+- **`page-forms.tsx`** tiene su test (`page-forms.test.tsx`): los modos de la página, que antes estaban en el del modal, y "Check your email" después de registrarse, desde un login sin confirmar y con otro correo.
 
 ## Qué espera de afuera
 

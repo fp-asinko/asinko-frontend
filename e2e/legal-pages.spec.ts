@@ -12,6 +12,25 @@ const PAGES = [
   ['risk', 'Risk Disclosure'],
 ] as const
 
+// The tab's title follows the URL's language, the text staying in English (LA-03).
+const TAB_TITLES: Record<string, Record<(typeof PAGES)[number][0], string>> = {
+  en: Object.fromEntries(PAGES) as Record<(typeof PAGES)[number][0], string>,
+  es: {
+    terms: 'Términos de uso',
+    privacy: 'Política de privacidad',
+    rules: 'Reglas de la comunidad',
+    cookies: 'Política de cookies',
+    risk: 'Aviso de riesgos',
+  },
+  pt: {
+    terms: 'Termos de uso',
+    privacy: 'Política de privacidade',
+    rules: 'Regras da comunidade',
+    cookies: 'Política de cookies',
+    risk: 'Aviso de riscos',
+  },
+}
+
 test.beforeEach(async ({ context, baseURL }) => {
   await context.addCookies([{ name: 'asinko-mock-guest', value: '1', url: baseURL! }])
 })
@@ -25,6 +44,7 @@ test.describe('The legal pages (specs/launch-0104)', () => {
         const response = await page.goto(`/${locale}/${slug}`)
         expect(response?.status()).toBe(200)
         await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+        await expect(page).toHaveTitle(new RegExp(`^${TAB_TITLES[locale]![slug]}`))
         await expect(page.getByRole('main')).toContainText('Not published yet')
         await expect(page.locator('html')).toHaveAttribute('lang', locale)
         await expect(page.getByRole('article')).toHaveAttribute('lang', 'en')

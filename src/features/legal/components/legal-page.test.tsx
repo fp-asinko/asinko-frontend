@@ -18,6 +18,23 @@ const notFound = vi.hoisted(() =>
   }),
 )
 vi.mock('next/navigation', () => ({ notFound }))
+vi.mock('next-intl/server', async () => {
+  const { createTranslator } = await import('next-intl')
+  const messages = {
+    en: (await import('../../../../messages/en.json')).default,
+    es: (await import('../../../../messages/es.json')).default,
+    pt: (await import('../../../../messages/pt.json')).default,
+  }
+  return {
+    getTranslations: async ({
+      locale,
+      namespace,
+    }: {
+      locale: 'en' | 'es' | 'pt'
+      namespace: string
+    }) => createTranslator({ locale, messages: messages[locale], namespace: namespace as never }),
+  }
+})
 
 const { LegalPage, legalMetadata } = await import('./legal-page')
 
@@ -47,8 +64,8 @@ describe('a legal page (specs/launch-0104 LA-01 to LA-08)', () => {
     expect(screen.getByText(/Not published yet/)).toBeInTheDocument()
   })
 
-  it('points every language’s canonical to English, indexing only it (LA-07)', () => {
-    const en = legalMetadata('privacy', 'en')
+  it('points every language’s canonical to English, indexing only it (LA-07)', async () => {
+    const en = await legalMetadata('privacy', 'en')
     expect(en).toMatchObject({
       title: 'Privacy Policy',
       alternates: {
@@ -62,13 +79,23 @@ describe('a legal page (specs/launch-0104 LA-01 to LA-08)', () => {
       },
     })
     expect(en.robots).toBeUndefined()
-    const es = legalMetadata('privacy', 'es')
+    const es = await legalMetadata('privacy', 'es')
+    expect(es.title).toBe('Política de privacidad')
     expect(es.alternates?.canonical).toBe('https://beta.asinko.com/en/privacy')
     expect(es.robots).toEqual({ index: false, follow: true })
   })
 
-  it('is never indexed outside production', () => {
+  it('titles the tab in the URL’s language, the text staying in English (LA-03)', async () => {
+    expect((await legalMetadata('terms', 'en')).title).toBe('Terms of Use')
+    expect((await legalMetadata('terms', 'es')).title).toBe('Términos de uso')
+    expect((await legalMetadata('risk', 'pt')).title).toBe('Aviso de riscos')
+    expect((await legalMetadata('terms', 'es')).description).toBe(
+      'The terms that apply to everyone who uses ASINKO.',
+    )
+  })
+
+  it('is never indexed outside production', async () => {
     env.APP_ENV = 'preview'
-    expect(legalMetadata('terms', 'en').robots).toEqual({ index: false, follow: false })
+    expect((await legalMetadata('terms', 'en')).robots).toEqual({ index: false, follow: false })
   })
 })
