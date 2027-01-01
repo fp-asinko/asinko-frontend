@@ -39,6 +39,7 @@ All of them are essential, and all are set by ASINKO on its own domain. None is 
 | `asinko-left-column` | ASINKO | Remembers whether the left column is open or closed | 1 year |
 | `asinko-left-column-submit` | ASINKO | Remembers the same on the page for publishing | 1 year |
 | `asinko-profile-checklist` | ASINKO | Remembers that you hid “Complete your profile” | 1 year |
+| `asinko-beta-welcome` | ASINKO | Remembers that you saw the welcome to the beta | 1 year |
 | `theme` (local storage) | ASINKO | Remembers the light or dark theme | Until you clear it |
 | `asinko:post-draft:…` and `asinko:thesis-draft:…` (local storage) | ASINKO | Keeps the draft of a post or a thesis | Until you publish or discard it |
 | `asinko:recent-searches` and `asinko:recent-searches-owner` (local storage) | ASINKO | Shows your recent searches | Until you clear it |
