@@ -14,7 +14,7 @@
 | 6   | El perfil de una cuenta borrada da 404                                                                               | BR-05                | El test de la ruta del perfil, `e2e/profile*.spec.ts`                                                           | S      | 2       | Hecha (MVP-696) |
 | 7   | `onboardingAnsweredAt` contra el backend real                                                                        | BR-10                | `handlers.test.ts`                                                                                              | S      | —       | Hecha (MVP-697) |
 | 8   | La dirección de desarrollo: `.env.example`, `API_SMOKE_BASE_URL`, `api-integration.md`; T-13 de `launch-0104`; smoke | BR-11, BR-12         | `pnpm api:smoke`                                                                                                | S      | 2       | Hecha (MVP-698) |
-| 9   | e2e con la cuenta borrada, peso y `ui-reviewer`                                                                      | BR-15                | e2e de avisos, feed, detalle y perfil; `e2e/performance.spec.ts`                                                | S      | 3 a 6   | Pendiente       |
+| 9   | e2e con la cuenta borrada, peso y `ui-reviewer`                                                                      | BR-15                | e2e de avisos, feed, detalle y perfil; `e2e/performance.spec.ts`                                                | S      | 3 a 6   | Hecha (MVP-699) |
 | 10  | `proposals.md` y nuestra respuesta (`respuesta-2026-12-30.md`)                                                       | BR-14                | Manual                                                                                                          | S      | 1 a 9   | Hecha (MVP-700) |
 
 ## Notas
@@ -22,3 +22,8 @@
 - **Lo que importa para el 04/01 son las tareas 2 a 6:** sin ellas, una cuenta borrada se ve como `del_…` en producción. Van primero; la 7 y la 8 pueden ir en paralelo.
 - **Las tareas 3 a 6 no dependen entre sí,** solo de la 2.
 - **Los textos en es y pt** (tareas 3 y 5) los propone el asistente: `TODO(i18n)` hasta que los apruebe el PO.
+
+## Cierre (2027-01-01)
+
+- **E2E completo** contra el build, rebaseado sobre `develop`: 1126 pasaron. Los 11 que fallaron (tesis en mobile, login y recuperar la contraseña) eran timeouts con la máquina cargada; corridos de nuevo, sin reintentos, pasaron los 76 de esos archivos.
+- **`ui-reviewer`**: sin bloqueantes. Se sumó `showsChannel` (`lib/authors.ts`, con test) para la regla de las imágenes para compartir. Quedan como mejoras: "Recently viewed" guarda "Deleted account" ya traducido, como guarda las demás etiquetas, y no hay e2e del canal personal de una cuenta borrada, porque el mock no tiene uno (sumarlo movería los conteos de muchos tests); `channelName` lo cubre en unitarios.
