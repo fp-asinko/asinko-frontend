@@ -5,6 +5,7 @@ import { FeaturedMenuContext } from '@/components/organisms/featured'
 import { renderWithIntl } from '@/test/render-with-intl'
 import { pollItem } from '../feed-items.fixture'
 import { PollCard } from './poll-card'
+import { stubNavigator } from '@/test/stub-navigator'
 
 vi.mock('@/lib/communities/join-community.action', () => ({ joinCommunity: vi.fn() }))
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
@@ -155,7 +156,7 @@ describe('PollCard (H-13)', () => {
           ({ matches: query === '(pointer: coarse)', addEventListener() {} }) as never,
       )
       const share = vi.fn().mockResolvedValue(undefined)
-      vi.stubGlobal('navigator', { ...navigator, share })
+      stubNavigator({ share })
       const poll = pollItem()
       renderWithIntl(<PollCard poll={poll} />)
       await userEvent.click(screen.getByRole('button', { name: 'Share' }))

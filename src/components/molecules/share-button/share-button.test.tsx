@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/render-with-intl'
 import { ShareButton } from './share-button'
+import { stubNavigator } from '@/test/stub-navigator'
 
 function pointer(coarse: boolean) {
   vi.stubGlobal(
@@ -60,7 +61,7 @@ describe('ShareButton (specs/comment-threads CT-11, specs/share-menu SM-09)', ()
   it("opens the system's share sheet in a phone", async () => {
     pointer(true)
     const share = vi.fn().mockRejectedValue(new Error('closed'))
-    vi.stubGlobal('navigator', { ...navigator, share })
+    stubNavigator({ share })
     renderWithIntl(
       <ShareButton href="/hub/macro" share={GROUP}>
         Share
@@ -147,7 +148,7 @@ describe('ShareButton with a post (specs/share-menu SM-01 to SM-05)', () => {
   it("still opens the system's sheet in a phone", async () => {
     pointer(true)
     const share = vi.fn().mockResolvedValue(undefined)
-    vi.stubGlobal('navigator', { ...navigator, share })
+    stubNavigator({ share })
     renderWithIntl(
       <ShareButton href="/post/1/hello" share={POST}>
         Share
