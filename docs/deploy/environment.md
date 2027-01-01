@@ -12,19 +12,27 @@
 
 ## Todas las variables
 
-| Variable                 | Obligatoria | Qué es                                                                                                                                                                      |
-| ------------------------ | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `APP_ENV`                | Sí          | `development`, `preview` o `production`. Decide si el sitio se indexa (solo en `production`) y si se permiten los mocks y el login de desarrollo (en `production`, no).     |
-| `NEXT_PUBLIC_SITE_URL`   | Sí          | URL pública de ese deploy, sin barra al final. Canonical, `metadataBase`, sitemap e imágenes para compartir.                                                                |
-| `API_BASE_URL`           | Sí          | URL base del backend `asinko-app`, sin `/api/v1`.                                                                                                                           |
-| `API_MOCKS`              | No          | `true`, `missing` o `false` (por defecto `false`). Ver [`api-integration.md § Mocks`](../ai-guidelines/api-integration.md). Con `APP_ENV=production` tiene que ser `false`. |
-| `API_TIMEOUT_MS`         | No          | Cuánto espera cada pedido al backend, en ms (1000 a 60000; por defecto 10000).                                                                                              |
-| `SENTRY_DSN`             | No          | DSN de Sentry para el servidor. Sin él, Sentry queda apagado.                                                                                                               |
-| `NEXT_PUBLIC_SENTRY_DSN` | No          | DSN de Sentry para el navegador (el mismo proyecto).                                                                                                                        |
-| `SUPABASE_URL`           | Producción  | URL del proyecto Supabase **del backend**, para el login (specs/auth).                                                                                                      |
-| `SUPABASE_ANON_KEY`      | Producción  | La anon key de ese proyecto (la pública, **nunca** la `service_role`).                                                                                                      |
+| Variable                   | Obligatoria | Qué es                                                                                                                                                                                                          |
+| -------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_ENV`                  | Sí          | `development`, `preview` o `production`. Decide si el sitio se indexa (solo en `production`) y si se permiten los mocks y el login de desarrollo (en `production`, no).                                         |
+| `NEXT_PUBLIC_SITE_URL`     | Sí          | URL pública de ese deploy, sin barra al final. Canonical, `metadataBase`, sitemap e imágenes para compartir.                                                                                                    |
+| `API_BASE_URL`             | Sí          | URL base del backend `asinko-app`, sin `/api/v1`.                                                                                                                                                               |
+| `API_MOCKS`                | No          | `true`, `missing` o `false` (por defecto `false`). Ver [`api-integration.md § Mocks`](../ai-guidelines/api-integration.md). Con `APP_ENV=production` tiene que ser `false`.                                     |
+| `API_TIMEOUT_MS`           | No          | Cuánto espera cada pedido al backend, en ms (1000 a 60000; por defecto 10000).                                                                                                                                  |
+| `SENTRY_DSN`               | No          | DSN de Sentry para el servidor. Sin él, Sentry queda apagado.                                                                                                                                                   |
+| `NEXT_PUBLIC_SENTRY_DSN`   | No          | DSN de Sentry para el navegador (el mismo proyecto).                                                                                                                                                            |
+| `SUPABASE_URL`             | Producción  | URL del proyecto Supabase **del backend**, para el login (specs/auth).                                                                                                                                          |
+| `SUPABASE_ANON_KEY`        | Producción  | La anon key de ese proyecto (la pública, **nunca** la `service_role`).                                                                                                                                          |
+| `API_FRONT_KEY`            | Producción  | Secreto compartido con el backend para su límite de pedidos (`specs/rate-limit-ip`). 32 caracteres o más, uno por ambiente; lo genera el backend.                                                               |
+| `RESEND_API_KEY`           | Producción  | Key de Resend para mandar los reportes de bugs (`specs/beta`). Sin ella, fuera de producción el envío se simula y no llega nada.                                                                                |
+| `BUG_REPORT_FROM`          | No          | Remitente de los reportes de bugs, de un dominio verificado en Resend. Por defecto `Asinko beta <dev@asinko.com>`.                                                                                              |
+| `LEGAL_PUBLISHED_ON`       | No          | Día en que se publicaron las páginas legales, `YYYY-MM-DD` (`specs/launch-0104`). Sin ella, en producción dan 404 y sus links dicen "Próximamente". El sitemap se arma en el build: cambiarla pide un redeploy. |
+| `NEXT_PUBLIC_GOOGLE_LOGIN` | No          | `on` (por defecto) u `off`. Con `off` no está "Continue with Google" y `/auth/google` da 404.                                                                                                                   |
+| `QUIZ_ENABLED`             | No          | `true` o `false`. Sin valor, el cuestionario del gran inversor está prendido en development y preview, y apagado en producción (`specs/investor-quiz`).                                                         |
 
 Sin `SUPABASE_URL` y `SUPABASE_ANON_KEY`, el login dice que no está disponible y la app funciona igual, sin sesión. En producción son obligatorias: el build falla sin ellas.
+
+Con `APP_ENV=production`, el build también falla sin `API_FRONT_KEY` ni `RESEND_API_KEY`. Para `RESEND_API_KEY`, antes hay que verificar en Resend el dominio del remitente (asinko.com).
 
 ## Ambiente DEV (`develop`): lo que hace falta hoy
 
@@ -76,5 +84,8 @@ Para probar con sesión, cada dev crea su cuenta con el propio "Crear cuenta" de
 | `API_MOCKS`                            | `missing`              | `false` (obligatorio)    |
 | `SUPABASE_*`                           | Las del Supabase de QA | Obligatorias             |
 | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN` | Recomendadas           | Recomendadas             |
+| `API_FRONT_KEY`                        | La de QA               | Obligatoria              |
+| `RESEND_API_KEY`                       | Recomendada            | Obligatoria              |
+| `LEGAL_PUBLISHED_ON`                   | Opcional               | El día de la publicación |
 
 Producción todavía no tiene login real ni la fase 3 del backend: logros y widgets no deberían publicarse ahí hasta entonces.
