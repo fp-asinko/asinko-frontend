@@ -148,7 +148,8 @@
 - El menú "⋯" (`MoreMenu`, `specs/header-refresh`).
 - El modal de cuenta y el onboarding (`specs/auth`, `specs/onboarding`), para no encimarse.
 - **Resend** (revisión 2): una cuenta, el dominio `asinko.com` verificado (registros DNS) y una API
-  key por ambiente en Vercel (`RESEND_API_KEY`). Lo hace Juan: el front no crea cuentas.
+  key por ambiente en Vercel (`RESEND_API_KEY`). El front no crea cuentas: se pide en
+  [P-082](../../docs/references/api/proposals/P-082-resend-para-reportes.md) (Juan, 2027-01-01).
 
 ## Preguntas abiertas
 

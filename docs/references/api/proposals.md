@@ -8,6 +8,7 @@
 - **Lo que hace el backend más adelante:** anuncios (P-031, con MVP-208 en el sprint MVP-7, ahora también entre los argumentos de una tesis) e historial de precios (P-046, con el plan pago de Twelve Data). Mockeados.
 - **Espera una decisión de producto:** glosario (P-032, en backlog), las marcas por comunidad (P-023), cuánto dura el bloqueo del username de una cuenta borrada (hoy no vence) y el texto de los Términos para "18 años o más" (P-033).
 - **Configuración de Supabase, avisa el backend:** la contraseña de 8 o más (P-033) y la recuperación de la contraseña con SMTP propio (P-050).
+- **Configuración antes de producción** (2027-01-01): el dominio `asinko.com` en Resend y una key por ambiente para los reportes de bugs de la web (P-082). Sin la key, el build de producción falla.
 - **Para publicar la app en las tiendas** (2026-12-27): borrar la cuenta también en Auth (P-076, que retoma el punto 3 de P-036), reportar (P-077) y lo que le falta a bloquear (P-078). Las pide `asinko-mobile` con `specs/account-delete` y `specs/report-block`. Aparte, sin apuro: la versión mínima de la app desde el backend (P-079), que hoy publica la web en `/app-config.json`.
 - **Fase 3 del backend:** los logros (P-030). En el front ya se ven, contra mocks. Los widgets (P-028, P-029) los implementó el 2026-12-23.
 
@@ -101,6 +102,7 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 | --------- | ------ |
 | [P-046: el historial de precios de un activo](proposals/P-046-historial-de-precios.md) | Twelve Data lo da con el plan actual, pero el gratis no permite mostrarlo en público: se implementa con el plan pago, para el lanzamiento. Mockeado. |
 | [P-050: configurar Supabase para recuperar la contraseña](proposals/P-050-recuperar-contrasena.md) | Configuración de Supabase Auth (SMTP propio, la plantilla y las Redirect URLs), a cargo de quien lo administra. |
+| [P-082: Resend para los reportes de bugs](proposals/P-082-resend-para-reportes.md) | Nueva (2027-01-01), sin mandar. Verificar `asinko.com` en Resend, una key de envío por ambiente en `RESEND_API_KEY` (Vercel, `asinko-frontend`) y el buzón `dev@asinko.com`. **Antes de producción:** sin la key, el build falla. |
 
 ## Fase 3 del backend: solo visual en el front
 
