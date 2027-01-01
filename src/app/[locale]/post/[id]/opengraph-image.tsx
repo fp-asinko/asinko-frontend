@@ -10,7 +10,7 @@ import { SHARE_CONTENT_TYPE, SHARE_HEADERS, SHARE_SIZE } from '@/lib/share-image
 import { LOGO_SRC } from '../../_share/brand'
 import { GenericShareCard } from '../../_share/generic-card'
 import { markdownText, postExcerpt } from '@/features/feed/lib/post-excerpt'
-import { liveAuthor } from '@/features/feed/lib/authors'
+import { liveAuthor, showsChannel } from '@/features/feed/lib/authors'
 
 // A post's image for other apps (specs/share-preview SP-01, SP-06; specs/share-cards SC-08, SC-09,
 // SC-11). In post/[id], not in [[...slug]]: the same image with or without the slug. The post is the
@@ -71,8 +71,7 @@ export default async function Image({ params }: { params: Promise<Params> }) {
       body={post.thought || imageSrc ? null : fitBody(title, markdownText(post.body))}
       imageSrc={imageSrc}
       community={
-        // A deleted account's channel is `#del_…`: no header (specs/backend-answer-1230 BR-02).
-        community && !(community.personal && post.author?.deleted)
+        community && showsChannel(community, post.author)
           ? {
               handle: community.personal
                 ? (liveAuthor(post.author)?.handle ?? community.handle)

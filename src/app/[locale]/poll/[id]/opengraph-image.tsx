@@ -9,7 +9,7 @@ import { clampTitle, shareFonts } from '@/lib/share-image/share-image'
 import { SHARE_CONTENT_TYPE, SHARE_HEADERS, SHARE_SIZE } from '@/lib/share-image/share-size'
 import { LOGO_SRC } from '../../_share/brand'
 import { GenericShareCard } from '../../_share/generic-card'
-import { liveAuthor } from '@/features/feed/lib/authors'
+import { liveAuthor, showsChannel } from '@/features/feed/lib/authors'
 
 // A poll's image for other apps (specs/poll-create PL-20, specs/share-cards SC-10): its question and
 // up to three options with their bars. One that cannot be shown gets the brand's image.
@@ -68,8 +68,7 @@ export default async function Image({ params }: { params: Promise<Params> }) {
       }))}
       more={hidden ? t('moreOptions', { count: hidden }) : null}
       community={
-        // A deleted account's channel is `#del_…`: no header (specs/backend-answer-1230 BR-02).
-        community && !(community.personal && poll.author?.deleted)
+        community && showsChannel(community, poll.author)
           ? {
               handle: community.personal
                 ? (liveAuthor(poll.author)?.handle ?? community.handle)

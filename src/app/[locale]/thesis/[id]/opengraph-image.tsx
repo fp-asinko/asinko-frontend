@@ -12,7 +12,7 @@ import { thesisPrice } from '@/lib/theses/price'
 import { getThesisTitle } from '@/lib/theses/thesis-title'
 import { LOGO_SRC } from '../../_share/brand'
 import { GenericShareCard } from '../../_share/generic-card'
-import { liveAuthor } from '@/features/feed/lib/authors'
+import { liveAuthor, showsChannel } from '@/features/feed/lib/authors'
 
 // A thesis's image for other apps (specs/thesis-detail TD-11, specs/share-cards SC-12, SC-13): its
 // claim (its bet without one, P-042) and its ticket, as the app draws it, with its author's accuracy.
@@ -70,8 +70,7 @@ export default async function Image({ params }: { params: Promise<Params> }) {
       logoSrc={LOGO_SRC}
       claim={clampTitle(await getThesisTitle(thesis.claim, betOf(thesis), locale), 90)}
       community={
-        // A deleted account's channel is `#del_…`: no header (specs/backend-answer-1230 BR-02).
-        community && !(community.personal && thesis.author?.deleted)
+        community && showsChannel(community, thesis.author)
           ? {
               handle: community.personal
                 ? (liveAuthor(thesis.author)?.handle ?? community.handle)

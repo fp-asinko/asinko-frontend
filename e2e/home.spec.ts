@@ -130,8 +130,9 @@ test.describe('Home feed', () => {
     await page.goto('/en')
     await expect(articles(page)).toHaveCount(22)
     await page.getByRole('button', { name: 'Load more' }).scrollIntoViewIfNeeded()
-    // 30 posts, polls and thoughts, 9 theses (the seeded ones of two months before the fixtures' date,
-    // one of each state) and 4 glossary terms, in two pages (specs/glossary, specs/thesis-detail).
+    // 31 posts, polls and thoughts (one by a deleted account, specs/backend-answer-1230), 9 theses
+    // (the seeded ones of two months before the fixtures' date, one of each state) and 4 glossary
+    // terms, in two pages (specs/glossary, specs/thesis-detail).
     await expect(articles(page)).toHaveCount(44)
     await expect(page.getByRole('button', { name: 'Load more' })).toBeHidden()
   })
@@ -243,8 +244,9 @@ test.describe('Home health', () => {
       .click()
     await expect(page.getByRole('link', { name: 'Ver todos los comentarios' })).toBeVisible()
     await page.getByRole('button', { name: 'Cargar más' }).scrollIntoViewIfNeeded()
-    // 30 posts, polls and thoughts, 9 theses (the seeded ones of two months before the fixtures' date,
-    // one of each state) and 4 glossary terms, in two pages (specs/glossary, specs/thesis-detail).
+    // 31 posts, polls and thoughts (one by a deleted account, specs/backend-answer-1230), 9 theses
+    // (the seeded ones of two months before the fixtures' date, one of each state) and 4 glossary
+    // terms, in two pages (specs/glossary, specs/thesis-detail).
     await expect(articles(page)).toHaveCount(44)
     expect(errors).toEqual([])
   })

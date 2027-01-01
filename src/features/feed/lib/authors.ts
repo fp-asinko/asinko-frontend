@@ -20,3 +20,14 @@ export function channelName(
   if (author?.deleted) return deletedLabel
   return liveAuthor(author)?.handle ?? fallback
 }
+
+/**
+ * Whether a share image names where it was published: not for a deleted account's personal
+ * channel, whose handle is `#del_…` (specs/backend-answer-1230 BR-02).
+ */
+export function showsChannel(
+  community: { personal: boolean } | null | undefined,
+  author: Author | null | undefined,
+): boolean {
+  return Boolean(community) && !(community?.personal && author?.deleted)
+}
