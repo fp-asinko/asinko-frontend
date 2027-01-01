@@ -24,7 +24,7 @@ import { ThesisMenu } from './thesis-menu'
 import { ThesisArguments } from './thesis-arguments'
 import { ThesisUpdates } from './thesis-updates'
 import { thesisArgumentsQuerySchema } from '../schemas/thesis-arguments-query.schema'
-import { liveAuthor } from '../lib/authors'
+import { channelName, liveAuthor } from '../lib/authors'
 
 /** "Above $150,000 by Dec 3, 2026": the thesis's description, as its summary says it. */
 async function targetLine(thesis: ThesisItem, locale: ReturnType<typeof safeLocale>) {
@@ -100,14 +100,18 @@ export async function ThesisDetail({
   /** User input from the URL: validated here (security.md § 5). */
   searchParams: Record<string, string | string[] | undefined>
 }) {
-  const [viewer, title] = await Promise.all([
+  const [viewer, title, card] = await Promise.all([
     getViewer(),
     getThesisTitle(thesis.claim, betOf(thesis)),
+    getTranslations('feed.card'),
   ])
   return (
     <>
       {/* Into the right column's "Recently viewed" (specs/recently-viewed RV-11). */}
-      <RecordView item={recentThesis(thesis, title)} owner={viewer?.id ?? GUEST_OWNER} />
+      <RecordView
+        item={recentThesis(thesis, title, card('deletedAccount'))}
+        owner={viewer?.id ?? GUEST_OWNER}
+      />
       <ThesisCard
         thesis={thesis}
         variant="detail"
@@ -163,10 +167,13 @@ function UpdatesSkeleton() {
  * A thesis as "Recently viewed" shows it (RV-11): where it bets ($BTC, or its community without an
  * asset), its claim (or its bet without one), its votes, and its arguments as comments.
  */
-function recentThesis(thesis: ThesisItem, title: string) {
+function recentThesis(thesis: ThesisItem, title: string, deletedLabel: string) {
+  const community = thesis.community
   const label = thesis.asset
     ? `$${thesis.asset.symbol}`
-    : (thesis.community?.handle ?? liveAuthor(thesis.author)?.handle ?? '')
+    : community && !community.personal
+      ? community.handle
+      : channelName(thesis.author, community?.handle ?? '', deletedLabel)
   return {
     id: thesis.id,
     href: thesis.path,

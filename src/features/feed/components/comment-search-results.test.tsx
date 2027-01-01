@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/render-with-intl'
 import { commentNode } from '../feed-items.fixture'
+import { DELETED_AUTHOR } from '../lib/authors'
 import { CommentSearchResults } from './comment-search-results'
 
 vi.mock('@/i18n/navigation', () => import('@/test/navigation-mock'))
@@ -31,6 +32,23 @@ describe('CommentSearchResults (specs/post-detail-refresh PD-05)', () => {
       'data-preview',
       'user:maria',
     )
+  })
+
+  it('names a deleted account in words, without link (specs/backend-answer-1230 BR-02)', () => {
+    renderWithIntl(
+      <>
+        <p id="live" role="status" />
+        <CommentSearchResults
+          query="blobs"
+          allHref={PATH}
+          announcer="live"
+          comments={[commentNode({ author: DELETED_AUTHOR, body: 'The blobs pay.' })]}
+        />
+      </>,
+    )
+    expect(screen.getByText('Deleted account')).toBeVisible()
+    expect(screen.queryByRole('link', { name: /Deleted account/ })).toBeNull()
+    expect(document.body).not.toHaveTextContent('del_')
   })
 
   it('says when nothing matches', () => {

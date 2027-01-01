@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/render-with-intl'
 import { thesisItem } from '../feed-items.fixture'
+import { DELETED_AUTHOR } from '../lib/authors'
 import { ThesisCard } from './thesis-card'
 
 vi.mock('@/lib/communities/join-community.action', () => ({ joinCommunity: vi.fn() }))
@@ -22,6 +23,16 @@ describe('ThesisCard in a feed (specs/thesis-detail TD-02 to TD-05, specs/thesis
     expect(card).toHaveTextContent(/^MAmacro.*maria.*Thesis.*\$BTC.*Deadline\s*Open/)
     // Seen, in gray (PO, 2026-11-05): only on its page, in a phone, it keeps just the icon.
     expect(screen.getByText('Thesis')).not.toHaveClass('sr-only')
+  })
+
+  it('names a deleted account in words, without link nor del_ (specs/backend-answer-1230 BR-02)', () => {
+    renderWithIntl(<ThesisCard thesis={thesisItem({ author: DELETED_AUTHOR })} />)
+    const card = screen.getByRole('article', {
+      name: 'BTC will close above $150K before December 2026',
+    })
+    expect(card).toHaveTextContent('Deleted account')
+    expect(card).not.toHaveTextContent('del_')
+    expect(screen.queryByRole('link', { name: /Deleted account/ })).toBeNull()
   })
 
   it('says under the claim that it is its author’s opinion (specs/launch-0104 LA-16)', () => {

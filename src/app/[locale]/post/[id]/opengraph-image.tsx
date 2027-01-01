@@ -71,7 +71,8 @@ export default async function Image({ params }: { params: Promise<Params> }) {
       body={post.thought || imageSrc ? null : fitBody(title, markdownText(post.body))}
       imageSrc={imageSrc}
       community={
-        community
+        // A deleted account's channel is `#del_…`: no header (specs/backend-answer-1230 BR-02).
+        community && !(community.personal && post.author?.deleted)
           ? {
               handle: community.personal
                 ? (liveAuthor(post.author)?.handle ?? community.handle)

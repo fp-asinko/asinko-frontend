@@ -70,7 +70,8 @@ export default async function Image({ params }: { params: Promise<Params> }) {
       logoSrc={LOGO_SRC}
       claim={clampTitle(await getThesisTitle(thesis.claim, betOf(thesis), locale), 90)}
       community={
-        community
+        // A deleted account's channel is `#del_…`: no header (specs/backend-answer-1230 BR-02).
+        community && !(community.personal && thesis.author?.deleted)
           ? {
               handle: community.personal
                 ? (liveAuthor(thesis.author)?.handle ?? community.handle)

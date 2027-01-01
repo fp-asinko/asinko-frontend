@@ -68,7 +68,8 @@ export default async function Image({ params }: { params: Promise<Params> }) {
       }))}
       more={hidden ? t('moreOptions', { count: hidden }) : null}
       community={
-        community
+        // A deleted account's channel is `#del_…`: no header (specs/backend-answer-1230 BR-02).
+        community && !(community.personal && poll.author?.deleted)
           ? {
               handle: community.personal
                 ? (liveAuthor(poll.author)?.handle ?? community.handle)

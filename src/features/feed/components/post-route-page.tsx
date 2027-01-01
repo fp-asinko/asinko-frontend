@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import { BackButton } from '@/components/molecules/back-button'
 import { env } from '@/env'
@@ -18,7 +19,7 @@ import { PostCard } from './post-card'
 import { PostComments } from './post-comments'
 import { RecordView } from './record-view'
 import { ScrollToTop } from './scroll-to-top'
-import { liveAuthor } from '../lib/authors'
+import { channelName, liveAuthor } from '../lib/authors'
 
 /**
  * Title, description, canonical and hreflang of a post's page (PC-12). A deleted post keeps its
@@ -102,12 +103,15 @@ export function PostDetail({
   /** Whose "Recently viewed" it goes to (specs/recently-viewed RV-10). */
   recentOwner: string
 }) {
+  const t = useTranslations('feed.card')
   return (
     <CommentThread>
       <ScrollToTop id={post.id} />
       <PostCard post={post} variant="detail" leading={<BackButton variant="plain" />} />
       {/* Into the right column's "Recently viewed" (specs/recently-viewed); a deleted post, no. */}
-      {!post.deleted && <RecordView item={recentItem(post)} owner={recentOwner} />}
+      {!post.deleted && (
+        <RecordView item={recentItem(post, t('deletedAccount'))} owner={recentOwner} />
+      )}
       <PostComments
         target={{ kind: 'post', id: post.id }}
         path={post.path}
@@ -120,12 +124,12 @@ export function PostDetail({
 }
 
 /** What "Recently viewed" keeps of a post: where it was published (or its author), title, numbers. */
-function recentItem(post: PostItem) {
+function recentItem(post: PostItem, deletedLabel: string) {
   const community = post.community
   const label =
     community && !community.personal
       ? community.handle
-      : (liveAuthor(post.author)?.handle ?? community?.handle ?? '')
+      : channelName(post.author, community?.handle ?? '', deletedLabel)
   return {
     id: post.id,
     href: post.path,

@@ -1,10 +1,10 @@
-import { liveAuthor } from '../lib/authors'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { FeaturedMenuContext } from '@/components/organisms/featured'
 import { renderWithIntl } from '@/test/render-with-intl'
 import { postItem } from '../feed-items.fixture'
+import { DELETED_AUTHOR, liveAuthor } from '../lib/authors'
 import { PostCard } from './post-card'
 
 vi.mock('@/lib/communities/join-community.action', () => ({ joinCommunity: vi.fn() }))
@@ -317,6 +317,16 @@ describe('PostCard: thoughts and posts without a body (specs/thoughts)', () => {
       media: null,
       ...overrides,
     })
+
+  it("names a deleted account's thought without its del_ name (specs/backend-answer-1230 BR-02)", () => {
+    renderWithIntl(<PostCard post={thought({ author: DELETED_AUTHOR })} />)
+    const card = screen.getByRole('article', { name: 'Thought by Deleted account' })
+    expect(card).not.toHaveTextContent('del_')
+    expect(screen.queryByRole('link', { name: /Deleted account/ })).toHaveAttribute(
+      'href',
+      '/post/post-1/the-market-can-stay-irrational',
+    )
+  })
 
   it('shows a thought as a quote with its badge, named for who cannot see it (TH-06)', () => {
     renderWithIntl(<PostCard post={thought()} />)
