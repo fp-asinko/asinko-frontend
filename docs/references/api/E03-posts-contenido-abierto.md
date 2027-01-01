@@ -93,6 +93,8 @@ Soft-delete.
   "communityId": "uuid",
   "community": { "id": "uuid", "slug": "string", "name": "string", "type": "CommunityType" }, // P-004 (dev, 3cfff41)
   "question": "string",
+  "description": "string | null", // P-067 (2026-12-30): Markdown, null si no tiene o la cuenta se borró
+  "entities": "Entity[]", // P-067: las menciones de description, como las del body de un post (P-001)
   "options": [{ "id": "uuid", "label": "string", "description": "string | null", "position": "number", "voteCount": "number" }],
   "closesAt": "ISO 8601 | null",
   "isClosed": "boolean",
@@ -114,7 +116,7 @@ Soft-delete.
 **Auth:** requerida.
 **Usuario:** sin ownership, `userId` explícito — `userId` (body) debe coincidir con la sesión — se convierte en `Poll.creatorId`.
 
-**Request body:** `userId`, `communityId`, `question` (≤300), `options` (array de 2 a 6 objetos `{ label, description? }`), `closesAt?`, `allowVoteChange?` (default `true`), `resultsVisibility` (`ALWAYS | ON_VOTE | ON_CLOSE`)
+**Request body:** `userId`, `communityId`, `question` (≤300), `description?` (≤2000, Markdown; vacío o solo espacios se guarda `null`; P-067), `options` (array de 2 a 6 objetos `{ label, description? }`; `label` ≤120 y `description` ≤300, P-066), `closesAt?`, `allowVoteChange?` (default `true`), `resultsVisibility` (`ALWAYS | ON_VOTE | ON_CLOSE`)
 **Respuesta `201`:** el `Poll` creado.
 **Errores:** `403 USER_MISMATCH` · `422`.
 
