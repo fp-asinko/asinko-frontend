@@ -35,7 +35,7 @@ Cada tarea trae sus tests. Un commit por tarea en `feature/versioning-release-pl
   - Se avisa en `asinko-mobile` (con el OK de Juan) que `EXPO_PUBLIC_APP_CONFIG_URL` ya puede apuntar a `https://<web>/app-config.json`, y que el esquema está copiado en la web (D-8).
   - Se cierra MVP-246.
   - → VR-02, VR-04, VR-07
-- [ ] **Pendiente de T-05:** el aviso a `asinko-mobile` (con el OK de Juan): que `EXPO_PUBLIC_APP_CONFIG_URL` apunte a `https://<web>/app-config.json` y que su D-8 anote que el esquema está copiado en la web. No se encontró hecho al 2027-01-01.
+- [x] **Aviso a `asinko-mobile` (de T-05):** hecho el 2027-01-01 en su PR #33 (`d092484`). Su D-8 anota que la web publica el archivo y que el esquema está copiado acá, y `EXPO_PUBLIC_APP_CONFIG_URL` entra en su tabla de variables: hoy `https://beta.asinko.com/app-config.json` (200), con `social.asinko.com` al cambiar de dominio (MVP-255).
 
 ## Orden
 
