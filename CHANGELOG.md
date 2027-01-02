@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.7.0](https://github.com/fp-asinko/asinko-frontend/compare/v0.6.0...v0.7.0) (2027-01-02)
+
+
+### Features
+
+* **legal-pages-polish:** e2e, js budget and ui review (T-04) ([9cf10a7](https://github.com/fp-asinko/asinko-frontend/commit/9cf10a7a07cb04b27aa5864bd3b692ae521be538))
+* **legal-pages-polish:** header, document pills, language notice and index (T-02) ([6d3860c](https://github.com/fp-asinko/asinko-frontend/commit/6d3860cf8919fbc5f07395f694548afb5f381801))
+* **legal-pages-polish:** split the legal texts and anchor their sections (T-01) ([3f80931](https://github.com/fp-asinko/asinko-frontend/commit/3f8093109f65a190d8971b3028b73aee33d972f7))
+* **legal-pages-polish:** the home's right column on the legal pages (T-03) ([3988776](https://github.com/fp-asinko/asinko-frontend/commit/3988776303a2365599ba6fd8fc1e6a599fc68323))
+
 ## [0.6.0](https://github.com/fp-asinko/asinko-frontend/compare/v0.5.0...v0.6.0) (2027-01-02)
 
 
