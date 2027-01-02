@@ -20,7 +20,7 @@ T-01 ── T-02 ── T-03 ── T-04
   - `LegalHeader`, `LegalNav`, `LegalToc` y `LegalPage` armándolos; los textos en en, es y pt;
   - Tests: `legal-header.test.tsx`, `legal-nav.test.tsx` (cinco links, la actual con `aria-current`), `legal-toc.test.tsx` (cerrado, se abre, un link por sección con `#id`), `legal-page.test.tsx` (un solo `h1`, el aviso en es y pt y no en en).
   - → LP-03, LP-05 a LP-08, LP-10
-- [ ] **T-03 (S)** La columna derecha (DLP-1, DLP-6):
+- [x] **T-03 (S)** La columna derecha (DLP-1, DLP-6):
   - las cinco rutas de `@right`;
   - CW-02, `launch-0104` design § 1.1 y el comentario de `@right/default.tsx`.
   - → LP-01, LP-02

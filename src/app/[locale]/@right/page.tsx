@@ -7,7 +7,7 @@ import { getViewer } from '@/lib/session'
 // The Home's right column: the banners, Season Tokens first (specs/season-tokens-banner,
 // specs/promo-carousel PC-11), then "Recently
 // viewed" (specs/recently-viewed), which arrives after the page loads and so goes below. Only here
-// (specs/community-widgets CW-02). Imported by path, not by the features' index (seo.md). For now
+// and on the legal pages, which reexport it (specs/community-widgets CW-02, specs/legal-pages-polish). Imported by path, not by the features' index (seo.md). For now
 // the banner goes without its text and its button (ST-17): to bring them back, pass it
 // notify={<Suspense fallback={<NotifyLaunchSkeleton />}><WaitlistNotify /></Suspense>}.
 export default async function HomeRight() {

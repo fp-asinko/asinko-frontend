@@ -18,7 +18,7 @@
 Cinco páginas en `src/app/[locale]/(legal)/{terms,privacy,rules,cookies,risk}/page.tsx`, iguales en los tres idiomas (Q4), fuera de `pathnames`. Cada `page.tsx` solo compone: `<LegalPage slug="terms" />`.
 
 - `(legal)` es un grupo sin `loading.tsx`: la página se resuelve en el servidor y no hay nada que esperar (y un 404 es real, `i18n.md § 404`).
-- Van con el shell y sin columna derecha propia: `@right` cae en su `default.tsx`.
+- Van con el shell. Al principio sin columna derecha propia (`@right` caía en su `default.tsx`); desde `specs/legal-pages-polish` LP-01 llevan la del Home.
 
 ### 1.2 El contenido
 

@@ -23,7 +23,7 @@ Que la página de un grupo se sienta como su sitio: un banner que la abre de lad
 
 ### La columna derecha de cada página (Q1)
 
-- [x] **CW-02** El **Home** sigue con Season Tokens y "Vistos recientemente". En las demás páginas no aparecen.
+- [x] **CW-02** El **Home** sigue con Season Tokens y "Vistos recientemente". En las demás páginas no aparecen, salvo las cinco legales, que llevan la misma columna (`specs/legal-pages-polish` LP-01, Juan 2027-01-01).
 - [x] **CW-03** Un **grupo** muestra sus widgets (CW-05). El **detalle de un post** de un grupo muestra los widgets de ese grupo. Un **activo** muestra su ficha con los datos de mercado. El **perfil** muestra su tarjeta sin "Vistos recientemente". El resto (404, crear post ya tiene la suya) muestra solo el pie.
 - [x] **CW-04** Por debajo de `lg` no hay columna derecha. En la página del grupo, los widgets van en un desplegable **"Acerca de la comunidad"** debajo de la cabecera, cerrado al entrar. Así el contenido es el mismo en mobile y desktop.
 
