@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.0](https://github.com/fp-asinko/asinko-frontend/compare/v0.5.0...v0.6.0) (2027-01-02)
+
+
+### Features
+
+* **message-compose:** new message from the messages window ([#5](https://github.com/fp-asinko/asinko-frontend/issues/5)) ([980aa96](https://github.com/fp-asinko/asinko-frontend/commit/980aa9647b031864933557542de1bfa98060cb91))
+* **polls:** offer the poll's description when creating one ([eabbbac](https://github.com/fp-asinko/asinko-frontend/commit/eabbbac3fa7ba8a049c99619c7fb8bf356ca5c6f))
+
 ## [0.5.0](https://github.com/fp-asinko/asinko-frontend/compare/v0.4.0...v0.5.0) (2027-01-01)
 
 
