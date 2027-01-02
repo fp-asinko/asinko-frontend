@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/organisms/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { loadInbox, loadRequests } from '../actions/inbox.action'
+import { PILL } from './pill'
 import type { Conversation } from '../messages.types'
 
 type List = 'inbox' | 'requests'
@@ -36,6 +37,7 @@ export function InboxView({
   selected,
   onOpen,
   onRequests,
+  onCompose,
 }: {
   list: List
   /** Requests waiting, for the entry above the inbox (DM-10). */
@@ -45,9 +47,12 @@ export function InboxView({
   selected?: string
   onOpen: (conversation: Conversation) => void
   onRequests: () => void
+  /** "New message", offered by an empty inbox too (specs/message-compose NM-03). */
+  onCompose?: () => void
 }) {
   const t = useTranslations('directMessages.inbox')
   const tWindow = useTranslations('directMessages.window')
+  const tCompose = useTranslations('directMessages.compose')
   const when = useWhen()
   const [items, setItems] = useState<Conversation[] | null>(null)
   const [next, setNext] = useState<string | null>(null)
@@ -164,6 +169,13 @@ export function InboxView({
           icon={<MessageCircleIcon />}
           title={t(list === 'inbox' ? 'emptyTitle' : 'noRequestsTitle')}
           description={t(list === 'inbox' ? 'emptyBody' : 'noRequestsBody')}
+          action={
+            list === 'inbox' && onCompose ? (
+              <button type="button" onClick={onCompose} className={PILL}>
+                {tCompose('button')}
+              </button>
+            ) : undefined
+          }
         />
       ) : (
         <ul ref={rowsRef} className="flex flex-col">

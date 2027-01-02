@@ -82,6 +82,7 @@ import { membersOf } from './fixtures/members'
 import { feedTheses, THESES, thesesBy, thesisById } from './fixtures/theses'
 import { answerMockThesis, unanswerMockThesis } from './thesis-agreement'
 import { mockSearch } from './search'
+import { fold } from '@/lib/text/fold'
 import {
   mockInterests,
   mockOnboardingQuestions,
@@ -131,6 +132,7 @@ import {
 import { paginate } from './paginate'
 import {
   acceptRequest,
+  blockedInMessages,
   blockUser,
   countMessagesUnread,
   declineRequest,
@@ -138,6 +140,7 @@ import {
   listConversations,
   listMessages,
   listRequests,
+  messagingFollows,
   openConversation,
   readConversation,
   SEEDED,
@@ -393,14 +396,29 @@ export const MOCK_ROUTES: readonly MockRoute[] = [
     example: { ...noRequest, params: { userId: DEMO_USER.id } },
     // P-051 (backend 2026-11-25): your own carries each favorite, and favorites come first.
     handler: ({ params, query, accessToken }) => {
-      if (!PROFILES.some((each) => each.id === params.userId)) return notFound
-      const own = params.userId === mockCaller(accessToken)
-      const items = followingOf(params.userId ?? '').map((id) => ({
+      const caller = mockCaller(accessToken)
+      const own = params.userId === caller
+      const known = PROFILES.some((each) => each.id === params.userId)
+      if (!known && !own) return notFound
+      // An account of its own (an e2e's) follows whom the messages mock says, without whom it
+      // blocked there (specs/message-compose DNM-5, NM-09).
+      const ids = known ? followingOf(params.userId ?? '') : messagingFollows(caller)
+      const visible = own ? ids.filter((id) => !blockedInMessages(caller, id)) : ids
+      const items = visible.map((id) => ({
         ...listItem(id),
         isFavorite: own ? channelFavorite(id) : null,
       }))
       if (own) items.sort((a, b) => Number(b.isFavorite) - Number(a.isFavorite))
-      return { status: 200, body: paginate(items, query.cursor) }
+      // P-081 (proposal, specs/message-compose DNM-5): `q` filters before paging. The real backend
+      // ignores it until then, and the web filters what comes back either way.
+      const term = fold((query.q ?? '').trim().slice(0, 100))
+      const found = term
+        ? items.filter(
+            (each) =>
+              fold(each.username).includes(term) || fold(each.displayName ?? '').includes(term),
+          )
+        : items
+      return { status: 200, body: paginate(found, query.cursor) }
     },
   },
 

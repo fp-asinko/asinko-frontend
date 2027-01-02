@@ -697,3 +697,60 @@ describe('mock writes (stateless, demo viewer)', () => {
     })
   })
 })
+
+describe('GET /users/:userId/following with q (P-081, specs/message-compose DNM-5)', () => {
+  const usernames = (body: unknown) =>
+    (body as { items: Array<{ username: string }> }).items.map((each) => each.username)
+  const following = (q?: string) =>
+    call('GET', '/api/v1/users/:userId/following', {
+      params: { userId: DEMO_USER.id },
+      query: q === undefined ? {} : { q },
+    })
+
+  it('filters by name or username without accents nor case, before paging', async () => {
+    const all = usernames((await following()).body)
+    expect(all).toContain('maria')
+    expect(usernames((await following('RUÍZ')).body)).toEqual(['maria'])
+    expect(usernames((await following('jepp')).body)).toEqual(['jeppe'])
+    expect(usernames((await following('nobody-here')).body)).toEqual([])
+  })
+
+  it('gives everyone with an empty q', async () => {
+    expect(usernames((await following('  ')).body)).toEqual(usernames((await following()).body))
+  })
+})
+
+describe('GET /users/:userId/following for an account of its own (specs/message-compose DNM-5)', () => {
+  const reader = '00000000-0000-4000-8000-00000000abcd'
+  const token = `mock-access.${reader}.e2e`
+  const usernames = (body: unknown) =>
+    (body as { items: Array<{ username: string }> }).items.map((each) => each.username)
+
+  it('follows whom the messages mock lets it write to, and not someone else’s unknown list', async () => {
+    const own = await call('GET', '/api/v1/users/:userId/following', {
+      params: { userId: reader },
+      accessToken: token,
+    })
+    expect(own.status).toBe(200)
+    expect(usernames(own.body)).toContain('federico')
+    expect(usernames(own.body)).not.toContain('macropilar')
+    const other = await call('GET', '/api/v1/users/:userId/following', {
+      params: { userId: reader },
+    })
+    expect(other.status).toBe(404)
+  })
+
+  it('leaves out whom it blocked from the messages (NM-09)', async () => {
+    const federico = PROFILES.find((each) => each.username === 'federico')!.id
+    await call('PUT', '/api/v1/users/:userId/block/:targetUserId', {
+      params: { userId: reader, targetUserId: federico },
+      accessToken: token,
+    })
+    const own = await call('GET', '/api/v1/users/:userId/following', {
+      params: { userId: reader },
+      accessToken: token,
+      query: { q: 'fede' },
+    })
+    expect(usernames(own.body)).toEqual([])
+  })
+})

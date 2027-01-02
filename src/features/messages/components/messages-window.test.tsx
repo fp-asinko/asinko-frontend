@@ -53,6 +53,35 @@ vi.mock('./conversation-view', () => ({
   ),
 }))
 
+// "New message" has its own tests too: here, where it goes and what choosing someone opens.
+vi.mock('./compose-view', () => ({
+  ComposeView: ({
+    back,
+    onPick,
+  }: {
+    back: React.ReactNode
+    onPick: (person: { userId: string; username: string }) => void
+  }) => (
+    <div>
+      <p>compose</p>
+      {back}
+      <button
+        type="button"
+        onClick={() =>
+          onPick({
+            userId: FEDERICO_ID,
+            username: 'federico',
+            displayName: null,
+            avatarUrl: null,
+          } as never)
+        }
+      >
+        pick federico
+      </button>
+    </div>
+  ),
+}))
+
 const target = { userId: FEDERICO_ID, username: 'federico', displayName: null, avatarUrl: null }
 let stop: () => void
 
@@ -174,5 +203,101 @@ describe('MessagesWindow with two panes, from lg (DM-04)', () => {
 
     expect(await screen.findByText('Choose a conversation')).toBeInTheDocument()
     await waitFor(() => expect(actions.loadInbox.mock.calls.length).toBeGreaterThan(calls))
+  })
+})
+
+describe('MessagesWindow, new message (specs/message-compose)', () => {
+  it('has the pencil only on the inbox, and opens in place of the list (NM-01, NM-02)', async () => {
+    act(() => openMessages())
+    renderWithIntl(<MessagesWindow />)
+    await screen.findByRole('button', { name: /@federico/ })
+    await userEvent.click(screen.getByRole('button', { name: 'New message' }))
+
+    expect(screen.getByText('compose')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /@federico/ })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Back to messages' }))
+    expect(await screen.findByRole('button', { name: /@federico/ })).toBeInTheDocument()
+  })
+
+  it('has no pencil on the requests', async () => {
+    act(() => {
+      openMessages()
+      setMessagesUnread({ count: 1, messages: 0, requests: 1 })
+    })
+    renderWithIntl(<MessagesWindow />)
+    await userEvent.click(await screen.findByRole('button', { name: /Message requests/ }))
+    await screen.findByText('No message requests')
+    expect(screen.queryByRole('button', { name: 'New message' })).not.toBeInTheDocument()
+  })
+
+  it('opens the existing conversation, and back goes to the inbox (NM-10)', async () => {
+    actions.findConversationWith.mockResolvedValue({ ok: true, data: conversation() })
+    act(() => openMessages())
+    renderWithIntl(<MessagesWindow />)
+    await userEvent.click(await screen.findByRole('button', { name: 'New message' }))
+    await userEvent.click(screen.getByRole('button', { name: 'pick federico' }))
+
+    expect(await screen.findByText(`conversation existing ${CONVERSATION_ID}`)).toBeInTheDocument()
+    expect(actions.findConversationWith).toHaveBeenCalledWith(FEDERICO_ID)
+    await userEvent.click(screen.getByRole('button', { name: 'Back to messages' }))
+    expect(await screen.findByRole('button', { name: /@federico/ })).toBeInTheDocument()
+    expect(screen.queryByText('compose')).not.toBeInTheDocument()
+  })
+
+  it('opens a new conversation when there is none (NM-10)', async () => {
+    actions.findConversationWith.mockResolvedValue({ ok: true, data: null })
+    act(() => openMessages())
+    renderWithIntl(<MessagesWindow />)
+    await userEvent.click(await screen.findByRole('button', { name: 'New message' }))
+    await userEvent.click(screen.getByRole('button', { name: 'pick federico' }))
+    expect(await screen.findByText(`conversation new ${FEDERICO_ID}`)).toBeInTheDocument()
+  })
+
+  it('opens a new conversation when finding the existing one fails (NM-10)', async () => {
+    actions.findConversationWith.mockRejectedValue(new Error('connection dropped'))
+    act(() => openMessages())
+    renderWithIntl(<MessagesWindow />)
+    await userEvent.click(await screen.findByRole('button', { name: 'New message' }))
+    await userEvent.click(screen.getByRole('button', { name: 'pick federico' }))
+    expect(await screen.findByText(`conversation new ${FEDERICO_ID}`)).toBeInTheDocument()
+  })
+
+  it('offers it from an empty inbox (NM-03)', async () => {
+    actions.loadInbox.mockResolvedValue({ ok: true, data: { items: [], nextCursor: null } })
+    act(() => openMessages())
+    renderWithIntl(<MessagesWindow />)
+    expect(
+      await screen.findByText(
+        'Write to someone you follow with “New message” or from their profile.',
+      ),
+    ).toBeInTheDocument()
+    const buttons = screen.getAllByRole('button', { name: 'New message' })
+    expect(buttons).toHaveLength(2)
+    await userEvent.click(buttons[1]!)
+    expect(screen.getByText('compose')).toBeInTheDocument()
+  })
+})
+
+describe('MessagesWindow, new message with two panes (NM-02)', () => {
+  beforeEach(() => {
+    const original = window.matchMedia
+    vi.stubGlobal('matchMedia', (query: string) => ({ ...original(query), matches: true }))
+  })
+
+  it('goes in the right pane, with the list in sight and nothing marked', async () => {
+    act(() => openMessages())
+    renderWithIntl(<MessagesWindow />)
+    const row = await screen.findByRole('button', { name: /@federico/ })
+    await userEvent.click(row)
+    await userEvent.click(screen.getByRole('button', { name: 'New message' }))
+
+    expect(screen.getByText('compose')).toBeInTheDocument()
+    expect(screen.queryByText(/^conversation /)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /@federico/ })).not.toHaveAttribute('aria-current')
+    expect(screen.queryByRole('button', { name: 'Back to messages' })).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: /@federico/ }))
+    expect(screen.queryByText('compose')).not.toBeInTheDocument()
+    expect(screen.getByText(`conversation existing ${CONVERSATION_ID}`)).toBeInTheDocument()
   })
 })

@@ -175,6 +175,21 @@ function inboxOf(me: string): Inbox {
   return inbox
 }
 
+/**
+ * Whom an account of its own (an e2e's) follows, as this mock says: everyone but NOT_FOLLOWED
+ * (specs/message-compose DNM-5), so "New message" lists the people it can write to.
+ */
+export function messagingFollows(me: string): string[] {
+  return PROFILES.filter((each) => each.id !== me && !NOT_FOLLOWED.has(each.username)).map(
+    (each) => each.id,
+  )
+}
+
+/** Whom the caller blocked from the messages: `following` leaves them out (NM-09). */
+export function blockedInMessages(me: string, userId: string): boolean {
+  return INBOXES.get(me)?.blocked.has(userId) ?? false
+}
+
 /** Forget every account's inbox: for the tests. */
 export function resetMockMessages() {
   INBOXES.clear()

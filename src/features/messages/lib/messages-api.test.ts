@@ -7,6 +7,7 @@ import {
   getConversation,
   getConversations,
   getMessages,
+  getFollowing,
   getMessagesUnread,
   getRequests,
   markRead,
@@ -181,5 +182,68 @@ describe('messages-api', () => {
     expect(await declineRequest(ME, CONVERSATION)).toBe(failure)
     expect(await blockUser(ME, OTHER)).toBe(failure)
     expect(await getMessagesUnread()).toBe(failure)
+  })
+
+  describe('getFollowing (specs/message-compose DNM-2, DNM-3)', () => {
+    const person = (n: number, username: string, displayName: string | null) => ({
+      id: id(200 + n),
+      username,
+      displayName,
+      avatarUrl: n === 1 ? 'javascript:alert(1)' : null,
+      accuracyRate: 0.7,
+      isFollowedByViewer: true,
+      isFavorite: n === 1,
+    })
+    const people = [person(1, 'maria', ' María Gómez '), person(2, 'quant', null)]
+
+    it('asks for the session user, maps to what opens a conversation and keeps valid items', async () => {
+      api.apiRequest.mockResolvedValue(
+        ok({ items: [...people, { id: 'broken' }], nextCursor: 'c2' }),
+      )
+      expect(await getFollowing(ME)).toEqual({
+        ok: true,
+        data: {
+          items: [
+            { userId: id(201), username: 'maria', displayName: 'María Gómez', avatarUrl: null },
+            { userId: id(202), username: 'quant', displayName: null, avatarUrl: null },
+          ],
+          nextCursor: 'c2',
+        },
+      })
+      expect(api.apiRequest).toHaveBeenCalledWith(
+        expect.objectContaining({
+          path: '/api/v1/users/:userId/following',
+          params: { userId: ME },
+          query: undefined,
+        }),
+      )
+      expect(api.dropped).toHaveBeenCalled()
+    })
+
+    it('sends q, cleaned, with the cursor (P-081)', async () => {
+      api.apiRequest.mockResolvedValue(ok({ items: [], nextCursor: null }))
+      await getFollowing(ME, { q: '  @mar ', cursor: 'c2' })
+      expect(api.apiRequest).toHaveBeenCalledWith(
+        expect.objectContaining({ query: { q: 'mar', cursor: 'c2' } }),
+      )
+    })
+
+    it('filters what a backend without P-081 sends back', async () => {
+      api.apiRequest.mockResolvedValue(ok({ items: people, nextCursor: null }))
+      const result = await getFollowing(ME, { q: 'GOMEZ' })
+      expect(result.ok && result.data.items.map((each) => each.username)).toEqual(['maria'])
+    })
+
+    it('checks the id and the cursor before the network', async () => {
+      expect((await getFollowing('x')).ok).toBe(false)
+      expect((await getFollowing(ME, { cursor: 'bad cursor' })).ok).toBe(false)
+      expect(api.apiRequest).not.toHaveBeenCalled()
+    })
+
+    it('passes a failure through', async () => {
+      const failure = { ok: false, errorKey: 'api.errors.UNAVAILABLE' }
+      api.apiRequest.mockResolvedValue(failure)
+      expect(await getFollowing(ME)).toBe(failure)
+    })
   })
 })

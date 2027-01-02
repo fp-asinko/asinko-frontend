@@ -1,12 +1,7 @@
+import { fold } from '@/lib/text/fold'
+
 /** A piece of a text: plain, or a match of what was searched (specs/post-detail-refresh PD-05). */
 export type Highlighted = { text: string; match: boolean }
-
-/** One character folded as the search does: lower case, without accents ("É" → "e"). */
-const fold = (char: string) =>
-  char
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
 
 /**
  * Splits a text into plain parts and the matches of a search, without minding case or accents,

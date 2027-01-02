@@ -2185,7 +2185,7 @@
       "requests": "Message requests",
       "requestsCount": "{count, plural, one {# waiting} other {# waiting}}",
       "emptyTitle": "No messages yet",
-      "emptyBody": "Write to someone you follow from their profile.",
+      "emptyBody": "Write to someone you follow with “New message” or from their profile.",
       "noRequestsTitle": "No message requests",
       "noRequestsBody": "When someone you don't follow writes to you, it shows up here.",
       "errorTitle": "Couldn't load your messages",
@@ -2257,6 +2257,23 @@
     "profile": {
       "message": "Message",
       "messageTo": "Message @{username}"
+    },
+    "compose": {
+      "button": "New message",
+      "title": "New message",
+      "searchLabel": "Search people you follow",
+      "placeholder": "Search people you follow",
+      "rowLabel": "{name}, @{username}",
+      "rowLabelHandle": "@{username}",
+      "loading": "Loading people you follow",
+      "noFollowingTitle": "You don't follow anyone yet",
+      "noFollowingBody": "You can only write to people you follow.",
+      "noMatch": "No one you follow matches “{q}”",
+      "more": "There may be more: look for them on their profile.",
+      "errorTitle": "We couldn't load the people you follow",
+      "retry": "Try again",
+      "loadMore": "Load more",
+      "loadMoreError": "We couldn't load more. Try again."
     }
   },
   "betaWelcome": {

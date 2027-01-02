@@ -93,3 +93,20 @@ describe('InboxView (DM-08 to DM-11)', () => {
     expect(await screen.findByRole('button', { name: /@jeppe/ })).toHaveFocus()
   })
 })
+
+describe('InboxView, new message (specs/message-compose NM-03)', () => {
+  it('offers "New message" in an empty inbox', async () => {
+    actions.loadInbox.mockResolvedValue(page([]))
+    const onCompose = vi.fn()
+    renderInbox({ onCompose })
+    await userEvent.click(await screen.findByRole('button', { name: 'New message' }))
+    expect(onCompose).toHaveBeenCalled()
+  })
+
+  it('does not offer it in the empty requests', async () => {
+    actions.loadRequests.mockResolvedValue(page([]))
+    renderInbox({ list: 'requests', onCompose: vi.fn() })
+    await screen.findByText('No message requests')
+    expect(screen.queryByRole('button', { name: 'New message' })).not.toBeInTheDocument()
+  })
+})

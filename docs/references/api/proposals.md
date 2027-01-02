@@ -95,6 +95,7 @@ Lo que necesita sesión está en [Por verificar con datos reales](#por-verificar
 | 15 | [P-078: lo que le falta a bloquear](proposals/P-078-bloqueo-completo.md) | app | Resumida el 2026-12-28; el archivo, el 2026-12-30. El backend la hace después de abrir. La lista de bloqueados, `viewerBlocked` en el perfil y filtrar lo bloqueado en feeds y comentarios (Apple 1.2). |
 | 16 | [P-079: la versión mínima de la app, desde el backend](proposals/P-079-version-minima.md) | app | Resumida el 2026-12-28; el archivo, el 2026-12-30. El backend la hace después de abrir. `GET /app-config` con la forma de `/app-config.json`, que hoy publica la web (`specs/versioning`). |
 | 17 | [P-080: escribirle a alguien desde su perfil](proposals/P-080-mensajes-desde-el-perfil.md) | web | Nueva (2026-12-30), sin mockear: `GET /conversations?with=` y `viewerIsFollowedBy` en el perfil, para el botón Mensaje (`specs/direct-messages`). El front funciona sin esto. Mandada el 2026-12-31, sin respuesta. |
+| 18 | [P-081: buscar entre las personas que sigues](proposals/P-081-buscar-en-a-quien-sigues.md) | web y app | Nueva (2026-12-31), mockeada en la app: `q` en `GET /users/{userId}/following`, para "Nuevo mensaje" desde la bandeja (`asinko-mobile` `specs/message-compose`). El front funciona sin esto. Todavía sin mandar. |
 
 ## Pendientes del backend y bugs
 

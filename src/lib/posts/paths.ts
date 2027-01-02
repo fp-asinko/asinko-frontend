@@ -1,3 +1,5 @@
+import { fold } from '@/lib/text/fold'
+
 /** Longest slug kept in a post URL: enough to read it, short enough to share. */
 const SLUG_MAX = 60
 
@@ -7,10 +9,7 @@ const SLUG_MAX = 60
  * SEO: the id decides which post it is. An empty result (a title of emoji) becomes "post".
  */
 export function postSlug(title: string): string {
-  const words = title
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
+  const words = fold(title)
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
     .split(' ')

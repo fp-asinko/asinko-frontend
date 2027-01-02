@@ -2185,7 +2185,7 @@
       "requests": "Solicitações de mensagem",
       "requestsCount": "{count, plural, one {# aguardando} other {# aguardando}}",
       "emptyTitle": "Ainda não há mensagens",
-      "emptyBody": "Escreva para alguém que você segue pelo perfil da pessoa.",
+      "emptyBody": "Escreva para alguém que você segue com “Nova mensagem” ou pelo perfil da pessoa.",
       "noRequestsTitle": "Nenhuma solicitação de mensagem",
       "noRequestsBody": "Quando alguém que você não segue escrever para você, aparece aqui.",
       "errorTitle": "Não conseguimos carregar suas mensagens",
@@ -2257,6 +2257,23 @@
     "profile": {
       "message": "Mensagem",
       "messageTo": "Mensagem para @{username}"
+    },
+    "compose": {
+      "button": "Nova mensagem",
+      "title": "Nova mensagem",
+      "searchLabel": "Buscar quem você segue",
+      "placeholder": "Buscar quem você segue",
+      "rowLabel": "{name}, @{username}",
+      "rowLabelHandle": "@{username}",
+      "loading": "Carregando quem você segue",
+      "noFollowingTitle": "Você ainda não segue ninguém",
+      "noFollowingBody": "Você só pode escrever para quem você segue.",
+      "noMatch": "Ninguém que você segue corresponde a “{q}”",
+      "more": "Pode haver mais: procure pelo perfil da pessoa.",
+      "errorTitle": "Não conseguimos carregar quem você segue",
+      "retry": "Tentar de novo",
+      "loadMore": "Carregar mais",
+      "loadMoreError": "Não conseguimos carregar mais. Tente de novo."
     }
   },
   "betaWelcome": {

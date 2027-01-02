@@ -45,7 +45,7 @@ Que dos personas se escriban en privado, sin salir de la página en la que está
 - [ ] **DM-08** La bandeja lista las conversaciones, de la más reciente a la más vieja: la foto y el nombre de la otra persona, la última línea del último mensaje ("Vos: …" si es tuyo), cuándo fue y un punto si tiene algo sin leer. Carga de a 20, con "Cargar más".
 - [ ] **DM-09** Un pedido que mandaste y todavía no aceptaron se ve en la bandeja con "Pendiente".
 - [ ] **DM-10** Arriba de la lista, **Pedidos de mensaje** con su número, si hay alguno: abre la lista de los pedidos recibidos, con la misma forma y la vista previa del mensaje.
-- [ ] **DM-11** Sin conversaciones, un estado vacío que explica que se escribe desde el perfil de alguien que seguís. Si la bandeja no carga, un error con "Reintentar"; el resto de la página sigue funcionando.
+- [ ] **DM-11** Sin conversaciones, un estado vacío que explica que se escribe desde el perfil de alguien que seguís (o con "Nuevo mensaje", `specs/message-compose` NM-03). Si la bandeja no carga, un error con "Reintentar"; el resto de la página sigue funcionando.
 
 ### Conversación
 
@@ -102,7 +102,7 @@ Que dos personas se escriban en privado, sin salir de la página en la que está
 - **La notificación de un DM nuevo:** es de MVP-213, del backend, y sigue en curso. Cuando llegue, su link abre la ventana en esa conversación.
 - **Una página `/messages` con la bandeja en pantalla completa en desktop.** No es para buscadores (no se indexa).
 - **Tiempo real** (WebSocket o Supabase Realtime), "escribiendo…", confirmación de lectura y emojis o reacciones a un mensaje.
-- **Buscar en los mensajes, y escribirle a alguien desde la bandeja** sin pasar por su perfil.
+- **Buscar en los mensajes.** Escribirle a alguien desde la bandeja, sin pasar por su perfil, llegó con `specs/message-compose` (2026-12-31).
 - **Minimizar la ventana** o abrir más de una conversación a la vez.
 - La app (`asinko-mobile`).
 
