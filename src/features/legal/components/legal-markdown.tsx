@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react'
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Link } from '@/i18n/navigation'
+import { sectionId } from '../lib/legal-sections'
 
 /**
  * The legal texts' Markdown (specs/launch-0104 LA-08, design.md § 1.3). Rendered on the server
@@ -65,10 +66,21 @@ function Anchor({ href, children }: ComponentProps<'a'>) {
   )
 }
 
+type HastNode = { type: string; value?: string; children?: HastNode[] }
+
+/** A heading's text as written, for its id: the same the index reads from the Markdown. */
+const textOf = (node: HastNode | undefined): string =>
+  node?.type === 'text' ? (node.value ?? '') : (node?.children ?? []).map(textOf).join('')
+
 const components: Components = {
   a: Anchor,
   h1: ({ children }) => <h1 className="type-page-title">{children}</h1>,
-  h2: ({ children }) => <h2 className="mt-4 type-post-title">{children}</h2>,
+  // Each section its anchor, from its title (specs/legal-pages-polish LP-09).
+  h2: ({ node, children }) => (
+    <h2 id={sectionId(textOf(node))} className="mt-4 type-post-title">
+      {children}
+    </h2>
+  ),
   h3: ({ children }) => <h3 className="mt-2 font-semibold">{children}</h3>,
   ul: ({ children }) => <ul className="list-disc pl-5">{children}</ul>,
   ol: ({ children }) => <ol className="list-decimal pl-5">{children}</ol>,

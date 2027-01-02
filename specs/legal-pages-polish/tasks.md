@@ -1,6 +1,6 @@
 # Páginas legales más fáciles de leer — Tasks
 
-> **Spec:** `legal-pages-polish` · **Estado:** 📝 en revisión
+> **Spec:** `legal-pages-polish` · **Estado:** ✅ aprobado (Juan, 2027-01-01), con Q1 cerrado · Jira MVP-718 a MVP-721 (bajo MVP-674)
 > Cada tarea lleva sus tests (`testing.md`) y deja el gate verde (`format:check`, `lint`, `typecheck`, `test:coverage`).
 
 ## Orden
@@ -11,7 +11,7 @@ T-01 ── T-02 ── T-03 ── T-04
 
 ## Tareas
 
-- [ ] **T-01 (S)** Partir el texto (DLP-2):
+- [x] **T-01 (S)** Partir el texto (DLP-2):
   - `lib/legal-sections.ts` (`splitLegal`, `sectionId`, `legalSections`);
   - el `id` de cada `h2` en `LegalMarkdown`;
   - Tests: `legal-sections.test.ts` (los cinco archivos se parten, el número y los acentos en el id, un archivo mal armado lanza), `legal-content.test.ts` (ids sin repetir en cada archivo), `legal-markdown.test.tsx` (cada `h2` con su id).

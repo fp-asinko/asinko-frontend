@@ -1,6 +1,6 @@
 # Páginas legales más fáciles de leer — Design
 
-> **Spec:** `legal-pages-polish` · **Estado:** 📝 en revisión
+> **Spec:** `legal-pages-polish` · **Estado:** ✅ aprobado (Juan, 2027-01-01), con Q1 cerrado · Jira MVP-718 a MVP-721 (bajo MVP-674)
 
 ## Estado actual
 

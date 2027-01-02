@@ -22,6 +22,15 @@ describe('LegalMarkdown (specs/launch-0104 LA-08, design.md § 1.3)', () => {
     expect(container.querySelector('hr')).not.toBeNull()
   })
 
+  it('gives each section its anchor from its title (specs/legal-pages-polish LP-09)', () => {
+    renderWithIntl(<LegalMarkdown>{'## 9. Your **rights**\n\nText\n\n### A sub'}</LegalMarkdown>)
+    expect(screen.getByRole('heading', { level: 2, name: '9. Your rights' })).toHaveAttribute(
+      'id',
+      'your-rights',
+    )
+    expect(screen.getByRole('heading', { level: 3 })).not.toHaveAttribute('id')
+  })
+
   it('renders a table with its header row, scrolling on its own (the privacy and cookie policies)', () => {
     const { container } = renderWithIntl(
       <LegalMarkdown>

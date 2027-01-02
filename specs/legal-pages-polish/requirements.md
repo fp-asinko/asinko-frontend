@@ -1,6 +1,6 @@
 # Páginas legales más fáciles de leer — Requirements
 
-> **Spec:** `legal-pages-polish` · **Rama:** `feature/legal-pages-polish` · **Estado:** 📝 en revisión
+> **Spec:** `legal-pages-polish` · **Rama:** `feature/legal-pages-polish` · **Estado:** ✅ aprobado (Juan, 2027-01-01), con Q1 cerrado · Jira MVP-718 a MVP-721 (bajo MVP-674)
 > **Origen:** Juan (2027-01-01), viendo `/en/terms` en el preview: traer la columna derecha del Home a las páginas legales y mejorarlas. Eligió las cuatro mejoras propuestas el mismo día.
 > **Backend:** sin cambios. Los textos siguen siendo los de `specs/launch-0104`, sin tocar una palabra.
 
