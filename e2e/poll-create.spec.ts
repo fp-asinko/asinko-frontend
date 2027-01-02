@@ -63,10 +63,10 @@ test.describe('Create a poll', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(question)
     await expect(main(page).getByText('next week', { exact: true })).toBeVisible()
     await expect(main(page).getByRole('link', { name: '$BTC' }).first()).toBeVisible()
-    await expect(page.locator('head meta[name="description"]')).toHaveAttribute(
-      'content',
-      /^The Fed meets next week\./,
-    )
+    // What search reads is the server's HTML: after a client navigation the head briefly holds the
+    // old description too, which made this flaky (CI, 2027-01-02).
+    const html = await (await page.request.get(page.url())).text()
+    expect(html).toMatch(/<meta name="description" content="The Fed meets next week\./)
     await expect(main(page).getByText('Closes in 3 days')).toBeVisible()
     await expect(main(page).getByRole('region', { name: /comment/i })).toBeVisible()
     await expectNoA11yViolations(page)
