@@ -19,7 +19,7 @@ src/app/[locale]/@right/{terms,privacy,rules,cookies,risk}/page.tsx
 
 - Son las mismas rutas sin traducir que las páginas (LA-01), así que no van en `pathnames`.
 - Reexportar y no copiar: la columna sigue siendo una sola (LP-01). Si un día el Home cambia la suya, las legales la siguen. Si se quiere que dejen de seguirla, cada archivo pasa a tener la suya.
-- `RightColumn` ya se oculta por debajo de `xl` (LP-02): nada que hacer.
+- `RightColumn` ya se oculta por debajo de `lg` (LP-02): nada que hacer.
 - **Peso:** las legales miden hoy 188,2 KB; el Home, con esta misma columna, 202,2. Se espera que las legales queden cerca del Home, debajo de 207. Se mide en T-04.
 
 ## DLP-2. Partir el texto (LP-03, LP-04, LP-08, LP-09)

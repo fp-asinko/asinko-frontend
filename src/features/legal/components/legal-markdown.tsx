@@ -77,7 +77,7 @@ const components: Components = {
   h1: ({ children }) => <h1 className="type-page-title">{children}</h1>,
   // Each section its anchor, from its title (specs/legal-pages-polish LP-09).
   h2: ({ node, children }) => (
-    <h2 id={sectionId(textOf(node))} className="mt-4 type-post-title">
+    <h2 id={sectionId(textOf(node))} className="mt-4 scroll-mt-4 type-post-title">
       {children}
     </h2>
   ),

@@ -13,7 +13,7 @@ export function LegalToc({ sections }: { sections: LegalSection[] }) {
   if (sections.length === 0) return null
   return (
     <Collapsible className="rounded-lg border bg-surface">
-      <CollapsibleTrigger className="group flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-lg px-3.5 type-action outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+      <CollapsibleTrigger className="group flex min-h-10 w-full items-center gap-2 rounded-lg px-3.5 type-action outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
         <ListIcon aria-hidden className="size-4" />
         <span className="flex-1 text-left">{t('onThisPage')}</span>
         <ChevronDownIcon
@@ -27,7 +27,7 @@ export function LegalToc({ sections }: { sections: LegalSection[] }) {
             <li key={id}>
               <a
                 href={`#${id}`}
-                className="inline-flex min-h-8 items-center type-small text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                className="inline-flex min-h-8 items-center rounded-sm type-small text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 {title}
               </a>

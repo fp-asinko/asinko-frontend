@@ -3,7 +3,8 @@ import { Link } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
 import { LEGAL_SLUGS, legalPath, type LegalSlug } from '../lib/legal-pages'
 
-const PILL = 'inline-flex min-h-8 tap items-center rounded-full px-3 type-action'
+const PILL =
+  'inline-flex min-h-8 tap items-center rounded-full px-3 type-action outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
 
 /**
  * The five legal documents as pills (specs/legal-pages-polish LP-05, LP-06), in the footer's order

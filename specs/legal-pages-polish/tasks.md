@@ -24,7 +24,7 @@ T-01 ── T-02 ── T-03 ── T-04
   - las cinco rutas de `@right`;
   - CW-02, `launch-0104` design § 1.1 y el comentario de `@right/default.tsx`.
   - → LP-01, LP-02
-- [ ] **T-04 (M)** e2e, peso y revisión:
+- [x] **T-04 (M)** e2e, peso y revisión:
   - `e2e/legal-pages.spec.ts`: la columna en desktop y no en mobile, las píldoras llevan al otro documento, el índice abre y su link baja a la sección sin quedar tapada, `#your-rights` directo, el aviso en `/es`, axe en las cinco (mobile y desktop);
   - las cinco rutas en `e2e/performance.spec.ts`, con el peso medido anotado en `seo.md`;
   - `ui-reviewer` sobre los componentes nuevos.
