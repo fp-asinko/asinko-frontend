@@ -56,6 +56,28 @@ describe('a legal page (specs/launch-0104 LA-01 to LA-08)', () => {
     )
   })
 
+  it('puts the header, the five documents and the index over the text (specs/legal-pages-polish)', () => {
+    renderWithIntl(<LegalPage slug="privacy" />)
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByText('Effective date: January 4, 2027')).toHaveClass('type-meta')
+    expect(screen.getByRole('navigation', { name: 'Legal documents' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'On this page' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: '9. Your rights' })).toHaveAttribute(
+      'id',
+      'your-rights',
+    )
+    expect(screen.queryByText(/only available in English/)).toBeNull()
+  })
+
+  it.each([
+    ['es', 'Este documento está disponible solo en inglés.'],
+    ['pt', 'Este documento está disponível apenas em inglês.'],
+  ] as const)('says in %s that the text is in English (LP-07)', (locale, notice) => {
+    renderWithIntl(<LegalPage slug="terms" />, { locale })
+    const line = screen.getByText(notice)
+    expect(line.closest('[lang]')).toHaveAttribute('lang', locale)
+  })
+
   it('is a 404 in production until published, and a preview elsewhere (LA-06)', () => {
     env.LEGAL_PUBLISHED_ON = undefined
     expect(() => renderWithIntl(<LegalPage slug="privacy" />)).toThrow('NEXT_NOT_FOUND')

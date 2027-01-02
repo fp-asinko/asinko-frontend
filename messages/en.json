@@ -2319,5 +2319,10 @@
       "device": "Whether it was on a phone or a computer.",
       "note": "Every report reaches the team, and we read them all."
     }
+  },
+  "legal": {
+    "documents": "Legal documents",
+    "onThisPage": "On this page",
+    "englishOnly": "This document is only available in English."
   }
 }

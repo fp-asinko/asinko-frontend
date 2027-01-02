@@ -2319,5 +2319,10 @@
       "device": "Si fue en el teléfono o en la computadora.",
       "note": "Cada reporte llega al equipo, y los leemos todos."
     }
+  },
+  "legal": {
+    "documents": "Documentos legales",
+    "onThisPage": "En esta página",
+    "englishOnly": "Este documento está disponible solo en inglés."
   }
 }

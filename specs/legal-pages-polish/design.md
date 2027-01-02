@@ -44,7 +44,7 @@ export function legalSections(body: string): { id: string; title: string }[]
 
 ## DLP-3. Los componentes (LP-03 a LP-10)
 
-Todos de servidor, en `features/legal/components/`, salvo el desplegable, que usa el `Collapsible` de shadcn:
+Todos de servidor y sincrónicos (`useTranslations`, así se prueban con Vitest), en `features/legal/components/`, salvo el desplegable, que usa el `Collapsible` de shadcn:
 
 | Componente    | Qué dibuja                                                                                                                                     |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -53,7 +53,7 @@ Todos de servidor, en `features/legal/components/`, salvo el desplegable, que us
 | `LegalToc`    | `Collapsible` cerrado: el disparador "On this page" con el chevron, y una `<ol lang="en">` de links `#id`.                                     |
 | `LegalPage`   | Arma todo: cabecera, píldoras, el aviso (solo `es` y `pt`), el índice y el cuerpo con `LegalMarkdown`.                                         |
 
-- El `<article lang="en">` envuelve la cabecera y el cuerpo. Las píldoras, el aviso y el rótulo del índice van fuera, en el idioma de la URL.
+- El `<article lang="en">` envuelve todo. Las píldoras, el aviso y el índice van en un bloque con `lang` del idioma de la URL; la lista del índice vuelve a `lang="en"`.
 - El aviso es un `<p className="type-meta text-muted-foreground">`, sin ícono ni rol: no es un error ni cambia.
 - Los textos los pasa el servidor por props (`getTranslations`): el `Collapsible` no necesita un namespace en `CLIENT_NAMESPACES`.
 

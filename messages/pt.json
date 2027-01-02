@@ -2319,5 +2319,10 @@
       "device": "Se foi no celular ou no computador.",
       "note": "Cada relato chega à equipe, e lemos todos."
     }
+  },
+  "legal": {
+    "documents": "Documentos legais",
+    "onThisPage": "Nesta página",
+    "englishOnly": "Este documento está disponível apenas em inglês."
   }
 }

@@ -1,6 +1,7 @@
 import 'server-only'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { useLocale, useTranslations } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import { env } from '@/env'
 import { localizedUrl } from '@/i18n/alternates'
@@ -10,7 +11,11 @@ import { LEGAL_CONTENT } from '../content/legal-content'
 import { linkLegalMentions } from '../lib/legal-links'
 import { LEGAL_DESCRIPTIONS, legalPath, type LegalSlug } from '../lib/legal-pages'
 import { legalPublication, withDate } from '../lib/legal-published'
+import { legalSections, splitLegal } from '../lib/legal-sections'
+import { LegalHeader } from './legal-header'
 import { LegalMarkdown } from './legal-markdown'
+import { LegalNav } from './legal-nav'
+import { LegalToc } from './legal-toc'
 
 /**
  * A legal page's metadata (specs/launch-0104 LA-07, design.md § 1.6). The text is the same in the
@@ -37,15 +42,29 @@ export async function legalMetadata(slug: LegalSlug, locale: Locale): Promise<Me
 /**
  * A legal page (LA-01 to LA-08): its text, with the other pages' names as links and the date in
  * place. In English in every language, said so to screen readers. Not published, a 404 in
- * production and a preview elsewhere (LA-06).
+ * production and a preview elsewhere (LA-06). Over the text, the header, the five documents, in
+ * es and pt a line saying the text is in English, and the index (specs/legal-pages-polish).
  */
 export function LegalPage({ slug }: { slug: LegalSlug }) {
   const publication = legalPublication()
+  const locale = useLocale()
+  const t = useTranslations('legal')
   if (!publication.visible) notFound()
-  const text = withDate(linkLegalMentions(LEGAL_CONTENT[slug], slug), publication.dateText)
+  const { title, dateLine, body } = splitLegal(
+    withDate(linkLegalMentions(LEGAL_CONTENT[slug], slug), publication.dateText),
+  )
   return (
-    <article lang="en" className="px-4 pt-4 pb-8 md:px-0 md:pt-0">
-      <LegalMarkdown>{text}</LegalMarkdown>
+    <article lang="en" className="flex flex-col gap-4 px-4 pt-4 pb-8 md:px-0 md:pt-0">
+      <LegalHeader title={title} dateLine={dateLine} />
+      {/* The site's own words go in the URL's language (LP-05 to LP-08). */}
+      <div lang={locale} className="flex flex-col gap-3">
+        <LegalNav current={slug} />
+        {locale !== routing.defaultLocale && (
+          <p className="type-meta text-muted-foreground">{t('englishOnly')}</p>
+        )}
+        <LegalToc sections={legalSections(body)} />
+      </div>
+      <LegalMarkdown>{body}</LegalMarkdown>
     </article>
   )
 }

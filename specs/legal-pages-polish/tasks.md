@@ -16,7 +16,7 @@ T-01 ── T-02 ── T-03 ── T-04
   - el `id` de cada `h2` en `LegalMarkdown`;
   - Tests: `legal-sections.test.ts` (los cinco archivos se parten, el número y los acentos en el id, un archivo mal armado lanza), `legal-content.test.ts` (ids sin repetir en cada archivo), `legal-markdown.test.tsx` (cada `h2` con su id).
   - → LP-04, LP-09
-- [ ] **T-02 (M)** La cabecera, las píldoras, el aviso y el índice (DLP-3, DLP-4):
+- [x] **T-02 (M)** La cabecera, las píldoras, el aviso y el índice (DLP-3, DLP-4):
   - `LegalHeader`, `LegalNav`, `LegalToc` y `LegalPage` armándolos; los textos en en, es y pt;
   - Tests: `legal-header.test.tsx`, `legal-nav.test.tsx` (cinco links, la actual con `aria-current`), `legal-toc.test.tsx` (cerrado, se abre, un link por sección con `#id`), `legal-page.test.tsx` (un solo `h1`, el aviso en es y pt y no en en).
   - → LP-03, LP-05 a LP-08, LP-10
